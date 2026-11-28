@@ -65,6 +65,30 @@ button,input,select{font:inherit;color:inherit}
   .app.cside .split.v .split-tog{top:calc(50% - 17px)}
   .app.cbottom .split.h .split-tog{left:calc(50% - 17px)}
 }
+/* panel chooser */
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px;width:min(92vw,440px);max-height:86dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.66)}
+dialog h2{margin:0 0 4px}
+.pnl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;margin:12px 0 16px}
+.pnl-foot{position:sticky;bottom:-18px;background:var(--card);padding:10px 0 18px;margin-bottom:-18px}
+.pnl-list label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 8px;border-radius:12px;cursor:pointer}
+.pnl-list label:hover{background:var(--card-2)}
+.pnl-list input{width:18px;height:18px;accent-color:var(--green);flex:none}
+.pnl-list label.lock{opacity:.6;cursor:default}
+/* OKLab grid editors */
+.okcv{display:block;width:100%;touch-action:none;border-radius:14px;background:#0e0e10;margin:6px 0;cursor:crosshair}
+.okcv.sq{aspect-ratio:1;max-height:440px}
+.okcv.wide{height:170px}
+#okAng{position:relative!important;inset:auto!important;transform:none!important;display:block;width:100%;height:26px;margin:4px 0 8px;opacity:1!important}
+/* maximized photo: the photo card takes the whole window, on any device (no fullscreen API needed) */
+.maxbtn{position:absolute;right:10px;bottom:10px;z-index:7;width:40px;height:40px;border-radius:999px;border:0;background:rgba(18,18,20,.82);color:var(--ink);font:600 17px/1 var(--mono);cursor:pointer;display:grid;place-items:center}
+.maxbtn:hover,.maxbtn:focus-visible{background:var(--green);color:#0a0a0b;outline:none}
+.card.photo.max{position:fixed!important;inset:0;z-index:45;margin:0;border-radius:0;flex:none;width:100vw;height:100dvh;max-height:none}
+.card.photo.max::before,.card.photo.max::after{display:none}
+.card.photo.max>.card-tab,.card.photo.max>.card-head{display:none}
+.card.photo.max .card-body{padding:max(6px,env(safe-area-inset-top)) 6px max(6px,env(safe-area-inset-bottom));border-radius:0;height:100%}
+.card.photo.max .view{height:100%!important;flex:1;border-radius:12px}
+body.maxed{overflow:hidden}
 /* live camera: the edited video shows in the photo area; its controls float at the bottom of it */
 .livebar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:calc(100% - 16px)}
 .livebar .pill-group{box-shadow:0 6px 24px rgba(0,0,0,.6);flex-wrap:nowrap;width:max-content}
@@ -288,6 +312,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 </style>
 </head>
 <body>
+<dialog id="dlgPanels" aria-labelledby="dlgPanelsT"><h2 id="dlgPanelsT" data-i18n="panelsTitle"></h2><p class="sp-small" data-i18n="panelsHint"></p><div class="pnl-list" id="panelList"></div><div class="rowx sp pnl-foot"><span class="rowx"><button class="mx-btn" id="bPanAll" type="button" data-i18n="panAll"></button><button class="mx-btn" id="bPanNone" type="button" data-i18n="panNone"></button></span><button class="mx-btn" id="bPanDone" type="button" data-i18n="done" style="background:var(--green);color:#0a0a0b;border-color:transparent;font-weight:600"></button></div></dialog>
 <input type="file" id="fCam" class="vh" accept="image/*" capture="environment" tabindex="-1">
 <video id="camVid" class="vh" playsinline muted></video>
 <div class="cammenu" id="camMenu" hidden><button class="mx-btn" id="camLive" type="button" data-i18n="camLive"></button><button class="mx-btn" id="camSys" type="button" data-i18n="camSys"></button></div>
@@ -323,8 +348,9 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
           </div>
           <div class="fit"><canvas id="gl" hidden></canvas><canvas id="ovc"></canvas></div>
           <label class="empty" id="empty" for="fImg"><b data-i18n="emptyTitle"></b><span class="empty-acts"><span class="pill-btn active" data-i18n="open"></span><button class="pill-btn" id="bCam2" type="button" data-i18n="camera"></button></span><span data-i18n="emptySub"></span></label>
+          <button class="maxbtn" id="bMax" type="button" data-i18n-title="maxView">⤢</button>
           <span class="pill warn" id="badge" hidden>ORIGINAL</span>
-          <div class="livebar" id="liveBar" hidden><span class="pill live" data-i18n="liveOn"></span><div class="pill-group"><button class="pill-btn active" id="camShot" type="button" data-i18n="camShot"></button><button class="pill-btn" id="camFlip" type="button" data-i18n-title="camFlip">↺</button><button class="pill-btn" id="camClose" type="button" data-i18n-title="camCancel">✕</button></div></div>
+          <div class="livebar" id="liveBar" hidden><span class="pill live" data-i18n="liveOn"></span><div class="pill-group"><button class="pill-btn active" id="camShot" type="button" data-i18n="camShot"></button><button class="pill-btn" id="camRot" type="button" data-i18n-title="rotCw">⟳</button><button class="pill-btn" id="camFlip" type="button" data-i18n-title="camFlip">⇄</button><button class="pill-btn" id="camClose" type="button" data-i18n-title="camCancel">✕</button></div></div>
           <div id="curveHost" hidden></div>
           <div class="pop" id="popCmp" hidden>
             <div class="mx-head"><span data-i18n="compare"></span></div>
@@ -367,7 +393,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
             <div class="pill-group" id="wgSeg"><button class="pill-btn" data-wg="auto" aria-pressed="false" data-i18n="wgAuto"></button><button class="pill-btn" data-wg="off" aria-pressed="false">sRGB</button></div>
             <p class="sp-small" data-i18n="wgHint"></p>
             <p class="sp-small" data-i18n="layoutHint"></p>
-            <div><button class="mx-btn" id="bLayoutReset" data-i18n="resetLayout"></button></div>
+            <div class="rowx"><button class="mx-btn" id="bPanels" type="button" data-i18n="panelsBtn"></button><button class="mx-btn" id="bLayoutReset" data-i18n="resetLayout"></button></div>
           </div>
         </div>
       </div>
@@ -375,7 +401,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
     <div class="split v" id="splitV"><button class="split-tog" id="togSide" type="button"></button></div>
     <nav class="bar" id="bar" aria-label="Panels"></nav>
     <div class="dock side" id="dockSide">
-      <section class="card" data-id="hist"><div class="card-body"><canvas id="hist"></canvas></div></section>
+      <section class="card" data-id="hist"><div class="card-body"><div class="pill-group" id="scSeg" style="margin-bottom:8px"><button class="pill-btn" data-sc="hist" aria-pressed="false" data-i18n="scHist"></button><button class="pill-btn" data-sc="vec" aria-pressed="false" data-i18n="scVec"></button><button class="pill-btn" data-sc="wave" aria-pressed="false" data-i18n="scWave"></button></div><canvas id="hist"></canvas></div></section>
       <section class="card" data-id="basic"><div class="card-body" id="pBasic"></div></section>
       <section class="card mask" data-id="masks"><div class="card-body">
         <div class="mx-head"><span data-i18n="newMask"></span></div>
@@ -398,9 +424,13 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
             <button class="pill-btn" data-ch="r" aria-pressed="false">R</button>
             <button class="pill-btn" data-ch="g" aria-pressed="false">G</button>
             <button class="pill-btn" data-ch="b" aria-pressed="false">B</button>
+            <button class="pill-btn" data-ch="sl" aria-pressed="false" data-i18n-title="ch_sl">S×L</button>
+            <button class="pill-btn" data-ch="ss" aria-pressed="false" data-i18n-title="ch_ss">S→S</button>
+            <button class="pill-btn" data-ch="ls" aria-pressed="false" data-i18n-title="ch_ls">L×S</button>
           </div>
           <span class="rowx"><button class="mx-btn" id="bCurveOv"></button><button class="mx-btn" id="bCurveReset" data-i18n="resetCh"></button></span>
         </div>
+        <p class="sp-small" id="chHint" hidden></p>
         <canvas id="curve" tabindex="0" aria-label="Tone curve"></canvas>
         <div class="node">
           <div class="vals">
@@ -443,11 +473,21 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
         <div class="stack" id="pGmap"></div>
         <p class="sp-small" data-i18n="gmHint"></p>
       </div></section>
+      <section class="card color" data-id="okgrid"><div class="card-body">
+        <div class="rowx sp"><div class="pill-group" id="okSeg"><button class="pill-btn" data-ok="ab" aria-pressed="false">A/B</button><button class="pill-btn" data-ok="cl" aria-pressed="false">C/L</button><button class="pill-btn" data-ok="vol" aria-pressed="false">Volume</button></div><button class="mx-btn" id="okSmooth" type="button" data-i18n="okSmooth"></button></div>
+        <div id="ok_ab"><canvas id="cvAB" class="okcv sq"></canvas><p class="sp-small" data-i18n="okHintAB"></p></div>
+        <div id="ok_cl" hidden><div class="mx-head"><span data-i18n="okAxis"></span><span id="okAngOut">0°</span></div><input type="range" id="okAng" min="-90" max="90" step="1" value="0" data-i18n-title="okAxis">
+          <canvas id="cvCL0" class="okcv wide"></canvas><canvas id="cvCL1" class="okcv wide"></canvas><p class="sp-small" data-i18n="okHintCL"></p></div>
+        <div id="ok_vol" hidden><canvas id="cvVol" class="okcv sq"></canvas><p class="sp-small" data-i18n="okHintVol"></p></div>
+        <p class="sp-small" id="okRead"></p>
+      </div></section>
       <section class="card color" data-id="lut"><div class="card-body" id="pLut"></div></section>
       <section class="card color" data-id="calib"><div class="card-body" id="pCal"></div></section>
       <section class="card" data-id="fx"><div class="card-body" id="pFx"></div></section>
       <section class="card" data-id="crop"><div class="card-body">
         <div class="rowx sp"><button class="mx-btn" id="bCrop"></button><button class="mx-btn" id="bCropReset" data-i18n="cropReset"></button></div>
+        <div class="mx-head"><span data-i18n="rotHead"></span></div>
+        <div class="rowx"><button class="mx-btn" id="bRotL" type="button">⟲ <span data-i18n="rotCcw"></span></button><button class="mx-btn" id="bRotR" type="button">⟳ <span data-i18n="rotCw"></span></button><button class="mx-btn" id="bFlipH" type="button">⇋ <span data-i18n="flipH"></span></button><button class="mx-btn" id="bFlipV" type="button">⥯ <span data-i18n="flipV"></span></button></div>
         <div class="mx-head"><span data-i18n="aspect"></span></div>
         <div><div class="pill-group" id="arSeg">
           <button class="pill-btn" data-ar="" aria-pressed="false" data-i18n="free"></button>
@@ -499,8 +539,9 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const BANDS=[['red',0],['orange',30],['yellow',60],['green',120],['aqua',180],['blue',240],['purple',280],['magenta',320]];
 const NUMS=['temp','tint','exposure','contrast','highlights','shadows','whites','blacks','clarity','dehaze','vibrance','saturation','vignette','grain','glow','glowR','glowT'];
-const CH=['rgb','r','g','b'];
-const NODES=['basic','calib','chmix','mix','curve','grade','gmap','lut','fx','masks'];
+const CH=['rgb','r','g','b'], CHX=['sl','ss','ls'], CHA=[...CH,...CHX];   // RGB curves, and the OKLab ones: saturation by lightness, saturation by saturation, lightness by saturation
+const defCurve=c=>(c==='sl'||c==='ls')?[[0,.5],[1,.5]]:[[0,0],[1,1]];
+const NODES=['basic','calib','chmix','mix','curve','okgrid','grade','gmap','lut','fx','masks'];
 const BASIC_KEYS=['temp','tint','exposure','contrast','highlights','shadows','whites','blacks','clarity','dehaze','vibrance','saturation','bw'];
 const mkEl=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
 const LS_P='chromabox.presets.v1', LS_C='chromabox.current.v1', LS_L='chromabox.layout.v2', LS_LANG='chromabox.lang', LS_G='chromabox.groups.v1';
@@ -546,11 +587,22 @@ const TX={
  errGeneric:['Something failed: {0}','Algo falló: {0}'],exportPrev:['Full size could not be decoded, exported from the preview','No se pudo decodificar a tamaño completo, se exportó desde la vista previa'],exporting:['Exporting…','Exportando…'],
  p_calib:['Calibration','Calibración'],p_calib_s:['Primaries and shadows tint','Primarios y tinte de sombras'],calSh:['Shadows tint','Tinte de sombras'],calR:['Red primary','Primario rojo'],calG:['Green primary','Primario verde'],calB:['Blue primary','Primario azul'],
  calHint:['Moves the red, green and blue primaries the photo is read with; each one also shifts the other colors. Grays stay neutral. Fitted to Camera Raw measurements, not identical to it.','Mueve los primarios rojo, verde y azul con que se lee la foto; cada uno arrastra también a los otros colores. Los grises quedan neutros. Ajustado a mediciones de Camera Raw, no idéntico.'],
+ p_okgrid:['Color grids','Grillas de color'],p_okgrid_s:['Hue, chroma and lightness in OKLab','Tono, croma y luminosidad en OKLab'],okSmooth:['Smooth','Suavizar'],okAxis:['Axis of grid 1 (grid 2 is at right angles)','Eje de la grilla 1 (la 2 va en ángulo recto)'],
+ okHintAB:['Drag the nodes: the angle is hue and the distance from the center is chroma. The center node moves the neutrals (white balance). Double-click a node to reset it. The white dots are the photo.','Arrastrá los nodos: el ángulo es el tono y la distancia al centro es la croma. El nodo central mueve los neutros (balance de blancos). Doble clic en un nodo lo restablece. Los puntos blancos son la foto.'],
+ okHintCL:['Each grid: chroma along its axis (across) and lightness (up). Drag nodes to move those colors; double-click resets a node.','Cada grilla: croma sobre su eje (horizontal) y luminosidad (vertical). Arrastrá nodos para mover esos colores; doble clic restablece un nodo.'],
+ okHintVol:['The photo in OKLab: faint dots before, solid dots after. Drag to turn it.','La foto en OKLab: puntos tenues antes, puntos sólidos después. Arrastrá para girarla.'],
+ okReadAB:['chroma {0}% · hue {1}°','croma {0}% · tono {1}°'],okReadCL:['grid {0} · chroma on the axis {1}% · lightness {2}','grilla {0} · croma sobre el eje {1}% · luminosidad {2}'],
+ panelsBtn:['Panels…','Paneles…'],panelsTitle:['Panels','Paneles'],panelsHint:['Choose which panels are shown. A panel that is off keeps its settings and they still apply to the photo.','Elegí qué paneles se muestran. Un panel apagado conserva sus ajustes y se siguen aplicando a la foto.'],panAll:['All on','Prender todos'],panNone:['All off','Apagar todos'],panLock:['always on','siempre visible'],
  p_lut:['LUT','LUT'],p_lut_s:['Color look from a .cube file','Look de color desde un archivo .cube'],lutLoad:['Load .cube','Cargar .cube'],lutDel:['Remove','Quitar'],lutNone:['No LUT','Sin LUT'],lutMissing:['{0} (not on this device)','{0} (no está en este dispositivo)'],
  lutLoaded:['LUT loaded: {0} ({1} points per side)','LUT cargado: {0} ({1} puntos por lado)'],lut1d:['1D LUTs are not supported, only 3D','No se admiten LUT 1D, solo 3D'],lutBad:['Not a valid 3D .cube file','No es un archivo .cube 3D válido'],
  lutHint:['Applied after the gradient map and before glow, vignette and grain. Amount blends it with the photo. LUTs made for log video look too strong on a normal photo: lower the amount.','Se aplica después del mapa de degradado y antes de glow, viñeta y grano. Amount lo mezcla con la foto. Los LUT hechos para video log quedan muy fuertes en una foto normal: bajá la cantidad.'],
  expCube:['Export the current look as .cube','Exportar el look actual como .cube'],cubeDone:['Look exported as .cube. Clarity, dehaze, glow, vignette, grain, masks and crop cannot go in a LUT.','Look exportado como .cube. Clarity, dehaze, glow, viñeta, grano, máscaras y recorte no pueden ir en un LUT.'],
  wgHead:['Color space','Espacio de color'],wgAuto:['Auto (wide when the photo is)','Auto (amplio si la foto lo es)'],wgHint:['Photos with a Display P3, Adobe RGB or ProPhoto profile are edited and exported in Display P3 when this browser supports it. sRGB forces the classic space.','Las fotos con perfil Display P3, Adobe RGB o ProPhoto se editan y exportan en Display P3 cuando este navegador lo soporta. sRGB fuerza el espacio clásico.'],wideOn:['wide color: {0}, working in Display P3','color amplio: {0}, trabajando en Display P3'],wideNo:['{0} profile, but this browser cannot keep wide color: working in sRGB','perfil {0}, pero este navegador no conserva el color amplio: trabajando en sRGB'],
+ ch_sl:['S×L: saturation by lightness. Across: dark to light. Up: more saturation, middle line = unchanged.','S×L: saturación según luminosidad. Horizontal: de oscuro a claro. Arriba: más saturación, la línea del medio = sin cambio.'],
+ ch_ss:['S→S: saturation by saturation. Across: dull to vivid colors. The diagonal = unchanged; lift the left side to wake up dull colors, lower the right side to tame vivid ones.','S→S: saturación según saturación. Horizontal: de colores apagados a vivos. La diagonal = sin cambio; subí la izquierda para despertar los apagados, bajá la derecha para domar los vivos.'],
+ ch_ls:['L×S: lightness by saturation. Across: dull to vivid colors. Up: lighter, middle line = unchanged.','L×S: luminosidad según saturación. Horizontal: de colores apagados a vivos. Arriba: más claro, la línea del medio = sin cambio.'],
+ scHist:['Histogram','Histograma'],scVec:['Vectorscope','Vectorscopio'],scWave:['Waveform','Forma de onda'],maxView:['Maximize the photo','Maximizar la foto'],restView:['Restore','Restaurar'],
+ rotHead:['Rotate and mirror','Rotar y espejar'],rotCcw:['90° left','90° izquierda'],rotCw:['90° right','90° derecha'],flipH:['Mirror','Espejar'],flipV:['Flip vertical','Voltear vertical'],
  p_fx:['Effects','Efectos'],p_fx_s:['Vignette, grain and glow','Viñeta, grano y glow'],p_save:['Save preset','Guardar preset'],p_save_s:['All current adjustments','Todos los ajustes actuales'],
  p_mine:['My presets','Mis presets'],p_factory:['Built-in','De fábrica'],p_factory_s:['Starting points','Puntos de partida'],
  mReset:['Reset this panel','Restablecer este panel'],mSide:['Dock in side column','Acoplar en la columna lateral'],mBottom:['Dock in bottom row','Acoplar en la fila inferior'],mFloat:['Float','Flotar'],mBar:['Send to icon bar','Enviar a la barra de íconos'],
@@ -599,12 +651,13 @@ function t(k,...a){const e=TX[k];let s=e?e[lang==='es'?1:0]:k;a.forEach((v,i)=>{
 
 /* ---------- settings model ---------- */
 const DEF=()=>({temp:0,tint:0,exposure:0,contrast:0,highlights:0,shadows:0,whites:0,blacks:0,clarity:0,dehaze:0,vibrance:0,saturation:0,glow:0,glowR:50,glowT:0,bw:false,
-  curves:{rgb:[[0,0],[1,1]],r:[[0,0],[1,1]],g:[[0,0],[1,1]],b:[[0,0],[1,1]]},
+  curves:{rgb:[[0,0],[1,1]],r:[[0,0],[1,1]],g:[[0,0],[1,1]],b:[[0,0],[1,1]],sl:[[0,.5],[1,.5]],ss:[[0,0],[1,1]],ls:[[0,.5],[1,.5]]},
   hsl:{hue:[0,0,0,0,0,0,0,0],sat:[0,0,0,0,0,0,0,0],lum:[0,0,0,0,0,0,0,0]},
   grade:{sh:[40,0],mid:[40,0],hi:[40,0],balance:0},vignette:0,grain:0,gmap:{amt:0,stops:[[0,'#1b1035'],[50,'#c2410c'],[100,'#ffe9a8']]},   // stops: [position %, color]
   cm:{r:[100,0,0,0],g:[0,100,0,0],b:[0,0,100,0]},
   cal:{sh:0,r:[0,0],g:[0,0],b:[0,0]},
-  lut:{id:'',name:'',amt:100}});   // a loaded 3D LUT, referenced by id; the table itself lives in the LUT library   // calibration: shadows tint, and [hue, saturation] of each primary   // channel mixer: each output = % of R, G, B + constant
+  lut:{id:'',name:'',amt:100},
+  ok:{ab:new Array(168).fill(0),cl:[new Array(234).fill(0),new Array(234).fill(0)],ang:0}});   // OKLab grids: A/B (hue and chroma) and two C/L grids (chroma and lightness along an axis), stored as node offsets   // a loaded 3D LUT, referenced by id; the table itself lives in the LUT library   // calibration: shadows tint, and [hue, saturation] of each primary   // channel mixer: each output = % of R, G, B + constant
 const num=(v,d)=>Number.isFinite(+v)?+v:d;
 function uid(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
 function normalize(o){
@@ -613,7 +666,7 @@ function normalize(o){
   d.exposure=clamp(d.exposure,-5,5);
   for(const k of NUMS) if(k!=='exposure') d[k]=clamp(d[k],-100,100);
   d.bw=!!o.bw;
-  for(const c of CH){
+  for(const c of CHA){
     const src=o.curves&&o.curves[c];
     if(Array.isArray(src)){
       const pts=src.filter(p=>Array.isArray(p)&&Number.isFinite(+p[0])&&Number.isFinite(+p[1])).map(p=>[clamp(+p[0]),clamp(+p[1])]).sort((a,b)=>a[0]-b[0]);
@@ -633,6 +686,7 @@ function normalize(o){
     let st=Array.isArray(o.gmap.stops)?o.gmap.stops:Array.isArray(o.gmap.c)?o.gmap.c.map((h,i,a)=>[i*100/Math.max(1,a.length-1),h]):null;
     if(st){st=st.filter(x=>Array.isArray(x)&&Number.isFinite(+x[0])&&/^#[0-9a-f]{6}$/i.test(x[1])).map(x=>[clamp(+x[0],0,100),x[1].toLowerCase()]).sort((a,b)=>a[0]-b[0]).slice(0,12); if(st.length>=2) d.gmap.stops=st;}
   }
+  if(o.ok&&typeof o.ok==='object'){ const fix=(a,n)=>Array.isArray(a)&&a.length===n?a.map(v=>clamp(num(v,0),-.6,.6)):new Array(n).fill(0); d.ok={ab:fix(o.ok.ab,168),cl:[fix(o.ok.cl&&o.ok.cl[0],234),fix(o.ok.cl&&o.ok.cl[1],234)],ang:clamp(num(o.ok.ang,0),-90,90)}; }
   if(o.lut&&typeof o.lut==='object'){d.lut.id=String(o.lut.id||'').slice(0,120);d.lut.name=String(o.lut.name||'').slice(0,80);d.lut.amt=clamp(num(o.lut.amt,100),0,100);}
   if(o.cal&&typeof o.cal==='object'){d.cal.sh=clamp(num(o.cal.sh,0),-100,100);for(const k of ['r','g','b']){const src=o.cal[k];if(Array.isArray(src))d.cal[k]=[clamp(num(src[0],0),-100,100),clamp(num(src[1],0),-100,100)];}}
   for(const k of ['r','g','b']){const src=o.cm&&o.cm[k]; if(Array.isArray(src)) for(let i=0;i<4;i++) d.cm[k][i]=clamp(num(src[i],d.cm[k][i]),i<3?-200:-100,i<3?200:100);}
@@ -659,11 +713,11 @@ function normMasks(arr){
 }
 /* state that belongs to the photo, not to a preset: masks, crop, bypassed nodes, export size */
 function normCrop(c){ if(!Array.isArray(c)||c.length<4) return [0,0,1,1]; const x=clamp(num(c[0],0),0,.95), y=clamp(num(c[1],0),0,.95); return [x,y,clamp(num(c[2],1),.05,1-x),clamp(num(c[3],1),.05,1-y)]; }
-function normLocal(o){ o=o||{}; return {masks:normMasks(o.masks),crop:normCrop(o.crop),off:Object.fromEntries(NODES.filter(k=>o.off&&o.off[k]).map(k=>[k,true])),edge:clamp(Math.round(num(o.edge,0)),0,16384)}; }
+function normLocal(o){ o=o||{}; return {masks:normMasks(o.masks),crop:normCrop(o.crop),off:Object.fromEntries(NODES.filter(k=>o.off&&o.off[k]).map(k=>[k,true])),edge:clamp(Math.round(num(o.edge,0)),0,16384),rot:((Math.round(num(o.rot,0))%4)+4)%4,flip:!!o.flip}; }
 function eff(s){   // settings with bypassed nodes replaced by their neutral values
   const o=s.off; if(!o||!Object.keys(o).length) return s; const d=DEF(), e=Object.assign({},s);
   if(o.basic) for(const k of BASIC_KEYS) e[k]=d[k];
-  if(o.calib) e.cal=d.cal; if(o.chmix) e.cm=d.cm; if(o.lut) e.lut=d.lut; if(o.mix) e.hsl=d.hsl; if(o.curve) e.curves=d.curves; if(o.grade) e.grade=d.grade; if(o.gmap) e.gmap=d.gmap;
+  if(o.calib) e.cal=d.cal; if(o.chmix) e.cm=d.cm; if(o.lut) e.lut=d.lut; if(o.okgrid) e.ok=d.ok; if(o.mix) e.hsl=d.hsl; if(o.curve) e.curves=d.curves; if(o.grade) e.grade=d.grade; if(o.gmap) e.gmap=d.gmap;
   if(o.fx){e.vignette=0;e.grain=0;e.glow=0;} if(o.masks) e.masks=[];
   return e;
 }
@@ -692,7 +746,7 @@ const pname=p=>p.factory?t(p.key):p.name;
 var S=Object.assign(DEF(),normLocal());
 var presets=[];
 try{ const raw=JSON.parse(localStorage.getItem(LS_P)||'[]'); if(Array.isArray(raw)) presets=raw.filter(p=>p&&p.name).map(p=>({id:p.id||uid(),name:String(p.name),group:String(p.group||'').slice(0,30),s:normalize(p.s)})); }catch(e){}
-try{ const c=localStorage.getItem(LS_C); if(c){const o=JSON.parse(c);S=Object.assign(normalize(o),normLocal(o));S.crop=[0,0,1,1];} }catch(e){}
+try{ const c=localStorage.getItem(LS_C); if(c){const o=JSON.parse(c);S=Object.assign(normalize(o),normLocal(o));S.crop=[0,0,1,1];S.rot=0;S.flip=false;} }catch(e){}
 var G={}; try{const g=JSON.parse(localStorage.getItem(LS_G)||'{}'); if(g&&typeof g==='object') for(const k in g) G[k]={tags:Array.isArray(g[k].tags)?g[k].tags.map(String).slice(0,12):[],c:!!g[k].c};}catch(e){}
 function savePresets(){try{localStorage.setItem(LS_P,JSON.stringify(presets));}catch(e){toast(t('saveFail'));}}
 function saveCurrent(){try{localStorage.setItem(LS_C,JSON.stringify(S));}catch(e){}}
@@ -741,7 +795,7 @@ const FS=`#version 300 es
 precision highp float; precision highp sampler3D;
 in vec2 vUv,vP; out vec4 o;
 uniform sampler2D uImg,uBlur,uLut,uGrad,uHslLut,uGlowTex;
-uniform vec3 uWb,uTintS,uTintM,uTintH,uCmK,uAir,uSplit; uniform mat3 uCm,uCal,uS2W,uW2S; uniform vec3 uWbClip; uniform float uCalSh,uLutAmt,uLutN; uniform sampler2D uExpLut; uniform sampler3D uLut3;
+uniform vec3 uWb,uTintS,uTintM,uTintH,uCmK,uAir,uSplit; uniform mat3 uCm,uCal,uS2W,uW2S; uniform vec3 uWbClip; uniform float uCalSh,uLutAmt,uLutN,uOkOn; uniform sampler2D uExpLut; uniform sampler3D uLut3,uOkLut;
 uniform float uExp,uCon,uHi,uSh,uWh,uBl,uCla,uDehaze,uVib,uSat,uBw,uVig,uGrain,uBal,uBypass,uAspect,uGlow,uGlowLod,uGAmt,uSplitOn,uKey;
 const vec3 W=vec3(.2126,.7152,.0722);
 vec3 rgb2hsl(vec3 c){
@@ -795,6 +849,7 @@ void main(){
       c=mix(vec3(L),c,max(1.+uSat,0.)*max(1.+vf,0.)); }
     c=clamp(mix(c,vec3(dot(c,W)),uBw),0.,1.);
     c=vec3(textureLod(uLut,vec2((c.r*255.+.5)/256.,.5),0.).r,textureLod(uLut,vec2((c.g*255.+.5)/256.,.5),0.).g,textureLod(uLut,vec2((c.b*255.+.5)/256.,.5),0.).b);
+    if(uOkOn>.5) c=textureLod(uOkLut,clamp(c,0.,1.)*(32./33.)+.5/33.,0.).rgb;   // OKLab curves, baked into a 33-point table
     // three-way grading: shadows, midtones, highlights
     L=dot(c,W);
     float Lb=clamp(L+uBal*.5,0.,1.), ws=(1.-Lb)*(1.-Lb), wh=Lb*Lb, wm=1.-ws-wh;
@@ -881,7 +936,7 @@ void main(){
   r=mix(r,vec3(1.,.16,.34),uOverlay*m*.55);
   o=vec4(clamp(r,0.,1.),1.);
 }`;
-var U={}, UM={}, P={}, texImg, texBlur, texLut, texGrad, texHsl, texGlow, texExp, texLut3, lutKey=null, expKey=null, glowKey='', floatOK=false, glOK=false, perfEdge=2048, slowN=0;
+var U={}, UM={}, P={}, texImg, texBlur, texLut, texGrad, texHsl, texGlow, texExp, texLut3, texOk, okKey=null, lutKey=null, expKey=null, glowKey='', floatOK=false, glOK=false, perfEdge=2048, slowN=0;
 const FB=256;
 /* full = original bitmap (kept only for export); prev = reduced canvas everything else is derived from */
 const img={file:null,full:null,prev:null,pick:null,air:[.95,.95,.95],ow:0,oh:0,w:0,h:0,pw:0,ph:0,name:''};
@@ -909,9 +964,10 @@ async function initGL(){
   const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   texImg=mkTex(); texBlur=mkTex(); texLut=mkTex(); texGrad=mkTex(); texHsl=mkTex(); texGlow=mkTex(); texExp=mkTex(); expKey=null; glowKey='';
+  texOk=gl.createTexture(); okKey=null; for(const tx3 of [texOk]){ gl.bindTexture(gl.TEXTURE_3D,tx3); for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D,k,gl.LINEAR); for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D,k,gl.CLAMP_TO_EDGE); }
   texLut3=gl.createTexture(); lutKey=null; gl.bindTexture(gl.TEXTURE_3D,texLut3); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_R,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_3D,k,v);
   floatOK=!!gl.getExtension('EXT_color_buffer_float');
-  gl.useProgram(P.main); gl.uniform1i(U.uImg,0); gl.uniform1i(U.uBlur,1); gl.uniform1i(U.uLut,2); gl.uniform1i(U.uGrad,5); gl.uniform1i(U.uHslLut,6); gl.uniform1i(U.uGlowTex,7); gl.uniform1i(U.uExpLut,8); gl.uniform1i(U.uLut3,9);
+  gl.useProgram(P.main); gl.uniform1i(U.uImg,0); gl.uniform1i(U.uBlur,1); gl.uniform1i(U.uLut,2); gl.uniform1i(U.uGrad,5); gl.uniform1i(U.uHslLut,6); gl.uniform1i(U.uGlowTex,7); gl.uniform1i(U.uExpLut,8); gl.uniform1i(U.uLut3,9); gl.uniform1i(U.uOkLut,10);
   gl.useProgram(P.mask); gl.uniform1i(UM.uImg,0); gl.uniform1i(UM.uBlur,1); gl.uniform1i(UM.uPrev,3); gl.uniform1i(UM.uBrush,4); gl.uniform1i(UM.uGlowTex,7);
 }
 /* Glow source: brightness above the threshold, squared, as a mipmapped texture. Thresholding before the
@@ -1030,6 +1086,136 @@ function expLUT(ev){   // one lookup per channel: display-encoded ProPhoto in, d
   gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,N,1,0,gl.RED,gl.FLOAT,a);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
 }
+/* ---------- OKLab curves (from Color Matcher) ----------
+   S×L scales chroma by lightness (0.5 = unchanged), S→S remaps chroma, L×S shifts lightness by chroma (0.5 = unchanged).
+   They work on OKLab lightness and chroma, with chroma measured against OK_CMAX. A color pushed out of gamut has
+   its chroma pulled back at constant lightness instead of clipping each channel. The result is baked into a
+   33-point 3D table every time one of the three curves changes. */
+const OK_CMAX=.32, okLin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4), okEnc=v=>v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055;
+function okFrom(r,g,b){ const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b), m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b), q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*q,1.9779984951*l-2.428592205*m+.4505937099*q,.0259040371*l+.7827717662*m-.808675766*q]; }
+function okTo(L,a,b){ const l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, q=(L-.0894841775*a-1.291485548*b)**3;
+  return [4.0767416621*l-3.3077115913*m+.2309699292*q,-1.2684380046*l+2.6097574011*m-.3413193965*q,-.0041960863*l-.7034186147*m+1.707614701*q]; }
+const okIn=v=>v[0]>=-1e-4&&v[0]<=1.0001&&v[1]>=-1e-4&&v[1]<=1.0001&&v[2]>=-1e-4&&v[2]<=1.0001;
+/* Grids, ported from Color Matcher. A/B is a polar grid over OKLab a and b (6 rings, 12 sectors): moving a node
+   drags the colors around it, so angle is hue and distance is chroma; the center node moves the neutrals.
+   Each C/L grid is a 12 x 8 lattice over chroma along one axis (across) and lightness (up); the second axis is
+   at right angles to the first. A color's shift is the bilinear blend of the four nodes around it. */
+const OK_NR=6, OK_NS=12, OK_UM=.25, OK_NX=12, OK_NY=8, TAU=Math.PI*2, okNZ=a=>{for(let i=0;i<a.length;i++) if(Math.abs(a[i])>1e-6) return true; return false;};
+const okAbBase=(k,j)=>{ if(!k) return [0,0]; const r=k/OK_NR*OK_CMAX, t=j/OK_NS*TAU; return [r*Math.cos(t),r*Math.sin(t)]; };
+function okAbCells(a,b){
+  const C=Math.hypot(a,b), r=C/OK_CMAX*OK_NR; let th=Math.atan2(b,a); if(th<0) th+=TAU;
+  const sct=th/TAU*OK_NS, j=Math.floor(sct)%OK_NS, u=sct-Math.floor(sct), j2=(j+1)%OK_NS; let k=Math.floor(r), t=r-k; if(k>=OK_NR){k=OK_NR-1;t=1;}
+  return [[k,j,(1-t)*(1-u)],[k,j2,(1-t)*u],[k+1,j,t*(1-u)],[k+1,j2,t*u]];
+}
+function okAbDisp(G,a,b){ let da=0,db=0; for(const [k,j,w] of okAbCells(a,b)){ if(!w) continue; const i=(k*OK_NS+j)*2; da+=w*G[i]; db+=w*G[i+1]; } return [da,db]; }
+function okClDisp(G,u,L){
+  const fx=clamp((u+OK_UM)/(2*OK_UM)*OK_NX,0,OK_NX), fy=clamp(L*OK_NY,0,OK_NY); let ix=Math.floor(fx), iy=Math.floor(fy); if(ix>=OK_NX) ix=OK_NX-1; if(iy>=OK_NY) iy=OK_NY-1;
+  const tx=fx-ix, ty=fy-iy, at=(x,y)=>(y*(OK_NX+1)+x)*2, q=[[at(ix,iy),(1-tx)*(1-ty)],[at(ix+1,iy),tx*(1-ty)],[at(ix,iy+1),(1-tx)*ty],[at(ix+1,iy+1),tx*ty]];
+  let du=0,dl=0; for(const [i,w] of q){du+=w*G[i];dl+=w*G[i+1];} return [du,dl];
+}
+function okPrep(s){   // everything the OKLab stage needs, read once
+  const c=s.curves, G=s.ok, cur=CHX.some(k=>JSON.stringify(c[k])!==JSON.stringify(defCurve(k))), abOn=okNZ(G.ab), clOn=[okNZ(G.cl[0]),okNZ(G.cl[1])];
+  return {on:cur||abOn||clOn[0]||clOn[1],cur,abOn,clOn,G,SL:curveLUT(c.sl),SS:curveLUT(c.ss),LS:curveLUT(c.ls),cs:[0,1].map(g=>{const a=(G.ang+(g?90:0))*Math.PI/180;return [Math.cos(a),Math.sin(a)];})};
+}
+function okStage(P,L,A,B,ctx){   // one color through the curves and the grids; ctx collects where it sits in each editor
+  if(P.cur){ const C=Math.hypot(A,B), cx=clamp(C/OK_CMAX); if(C>1e-6){ const C2=lerpLUT(P.SS,cx)*OK_CMAX*lerpLUT(P.SL,clamp(L))*2; A*=C2/C; B*=C2/C; } L+=(lerpLUT(P.LS,cx)-.5)*.5; }
+  if(ctx) ctx.ab=[L,A,B];
+  if(P.abOn){ const q=okAbDisp(P.G.ab,A,B); A+=q[0]; B+=q[1]; }
+  for(let g=0;g<2;g++){ const [c,sn]=P.cs[g]; let u=A*c+B*sn; const v=-A*sn+B*c; if(ctx) ctx['cl'+g]=[u,L];
+    if(P.clOn[g]){ const q=okClDisp(P.G.cl[g],u,L); u+=q[0]; L+=q[1]; A=u*c-v*sn; B=u*sn+v*c; } }
+  return [clamp(L),A,B];
+}
+function okRGB(L,A,B){ let v=okTo(L,A,B); if(!okIn(v)){ let lo=0,hi=1; for(let i=0;i<10;i++){const m=(lo+hi)/2; if(okIn(okTo(L,A*m,B*m))) lo=m; else hi=m;} v=okTo(L,A*lo,B*lo); } return [okEnc(clamp(v[0])),okEnc(clamp(v[1])),okEnc(clamp(v[2]))]; }
+function okBind(s){
+  gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_3D,texOk);
+  const P=okPrep(s); gl.uniform1f(U.uOkOn,P.on?1:0); if(!P.on) return;
+  const key=JSON.stringify([s.curves.sl,s.curves.ss,s.curves.ls,s.ok]); if(key===okKey) return; okKey=key;
+  const N=33, d=new Float32Array(N*N*N*3); let o=0;
+  for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++){
+    const q=okFrom(okLin(r/(N-1)),okLin(g/(N-1)),okLin(b/(N-1))), f=okStage(P,q[0],q[1],q[2]), v=okRGB(f[0],f[1],f[2]); d[o++]=v[0]; d[o++]=v[1]; d[o++]=v[2];
+  }
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.texImage3D(gl.TEXTURE_3D,0,gl.RGB16F,N,N,N,0,gl.RGB,gl.FLOAT,d);
+}
+/* ---- grid editors ---- */
+var okMode='ab', okCloud=null, okSel=null, okVol={yaw:.6,pitch:.35}, okBg={};
+function okCloudUpdate(){   // a small sample of the photo's colors as they enter the OKLab stage
+  if(!img.prev||!okShown()){ okCloud=null; return; }
+  const s0=Object.assign({},S,{ok:DEF().ok,curves:Object.assign({},S.curves,{sl:defCurve('sl'),ss:defCurve('ss'),ls:defCurve('ls')}),masks:[],lut:DEF().lut,gmap:DEF().gmap,vignette:0,grain:0,glow:0});
+  const {px,w,h}=drawSmall(s0,56,pools.small), n=w*h, P=okPrep(S), c={n,rgb:px,P,ab:new Float32Array(n*3),fin:new Float32Array(n*3),cl:[new Float32Array(n*2),new Float32Array(n*2)],orig:new Float32Array(n*3),out:new Uint8Array(n*3)};
+  for(let i=0;i<n;i++){ const q=okFrom(okLin(px[i*4]/255),okLin(px[i*4+1]/255),okLin(px[i*4+2]/255)), ctx={}, f=okStage(P,q[0],q[1],q[2],ctx), v=okRGB(f[0],f[1],f[2]);
+    c.orig.set(q,i*3); c.ab.set(ctx.ab,i*3); c.fin.set(f,i*3); c.cl[0].set(ctx.cl0,i*2); c.cl[1].set(ctx.cl1,i*2); c.out[i*3]=v[0]*255; c.out[i*3+1]=v[1]*255; c.out[i*3+2]=v[2]*255; }
+  okCloud=c;
+}
+function okBack(key,w,h,fn){ if(okBg[key]) return okBg[key]; const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'), id=x.createImageData(w,h), d=id.data;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){ const lin=fn(i,y), og=lin.some(v=>v<-.003||v>1.003), k=(y*w+i)*4; for(let ch=0;ch<3;ch++){let v=okEnc(clamp(lin[ch]))*255; if(og) v=v*.28+20*.72; d[k+ch]=v;} d[k+3]=255; }
+  x.putImageData(id,0,0); return okBg[key]=c; }
+function okNode(x,X,Y,moved,sel,sz){ x.fillStyle=moved?'#ff4d9d':'#0a0a0b'; x.strokeStyle=sel?'#fff':'rgba(255,255,255,.85)'; x.lineWidth=sel?2:1.2; const s2=sel?sz+3:sz; x.fillRect(X-s2/2,Y-s2/2,s2,s2); x.strokeRect(X-s2/2,Y-s2/2,s2,s2); }
+function okAbGeom(){ const r=$('#cvAB').getBoundingClientRect(), W=r.width, H=r.height, R=Math.min(W,H)/2-12; return {r,R,cx:W/2,cy:H/2,X:a=>W/2+a/OK_CMAX*R,Y:b=>H/2-b/OK_CMAX*R,iA:p=>(p-W/2)/R*OK_CMAX,iB:p=>-(p-H/2)/R*OK_CMAX}; }
+const okAbPos=(k,j)=>{const b=okAbBase(k,j),i=(k*OK_NS+j)*2;return [b[0]+S.ok.ab[i],b[1]+S.ok.ab[i+1]];};
+function drawAB(){
+  const {x}=prep($('#cvAB')), g=okAbGeom(), {X,Y,R,cx,cy}=g;
+  x.drawImage(okBack('ab',200,200,(i,y)=>okTo(.72,(i-99.5)/100*OK_CMAX,-(y-99.5)/100*OK_CMAX)),cx-R,cy-R,2*R,2*R);
+  const c=okCloud; if(c){ x.fillStyle='rgba(255,255,255,.4)'; for(let i=0;i<c.n;i++) x.fillRect(X(c.ab[i*3+1])-.8,Y(c.ab[i*3+2])-.8,1.6,1.6); }
+  x.strokeStyle='rgba(10,10,11,.8)'; x.lineWidth=1.2;
+  for(let k=1;k<=OK_NR;k++){ x.beginPath(); for(let j=0;j<=OK_NS;j++){const q=okAbPos(k,j%OK_NS); j?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1]));} x.stroke(); }
+  for(let j=0;j<OK_NS;j++){ x.beginPath(); for(let k=0;k<=OK_NR;k++){const q=okAbPos(k,k?j:0); k?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1]));} x.stroke(); }
+  for(let k=0;k<=OK_NR;k++)for(let j=0;j<(k?OK_NS:1);j++){ const q=okAbPos(k,j), i=(k*OK_NS+j)*2; okNode(x,X(q[0]),Y(q[1]),Math.abs(S.ok.ab[i])+Math.abs(S.ok.ab[i+1])>1e-5,okSel&&okSel[0]==='ab'&&okSel[1]===k&&(!k||okSel[2]===j),k?6:8); }
+}
+function okSetAB(k,j,da,db){ const A=S.ok.ab; if(k===0){ for(let q=0;q<OK_NS;q++){A[q*2]=da;A[q*2+1]=db;} } else { const i=(k*OK_NS+j)*2; A[i]=da; A[i+1]=db; } }
+function okClGeom(g){ const r=$('#cvCL'+g).getBoundingClientRect(), p=10, pw=r.width-2*p, ph=r.height-2*p; return {r,pw,ph,p,X:u=>p+(u+OK_UM)/(2*OK_UM)*pw,Y:l=>p+(1-l)*ph,iU:q=>-OK_UM+(q-p)/pw*2*OK_UM,iL:q=>1-(q-p)/ph}; }
+const okClPos=(g,ix,iy)=>{const i=(iy*(OK_NX+1)+ix)*2;return [-OK_UM+ix/OK_NX*2*OK_UM+S.ok.cl[g][i],iy/OK_NY+S.ok.cl[g][i+1]];};
+function drawCL(g){
+  const {x}=prep($('#cvCL'+g)), G=okClGeom(g), {X,Y,pw,ph,p}=G, an=(S.ok.ang+(g?90:0))*Math.PI/180, ca=Math.cos(an), sa=Math.sin(an);
+  x.drawImage(okBack('cl'+g+'|'+S.ok.ang,160,80,(i,y)=>{const u=-OK_UM+(i+.5)/160*2*OK_UM;return okTo(1-(y+.5)/80,u*ca,u*sa);}),p,p,pw,ph);
+  const c=okCloud; if(c){ x.fillStyle='rgba(255,255,255,.35)'; const d=c.cl[g]; for(let i=0;i<c.n;i++) x.fillRect(X(d[i*2])-.8,Y(d[i*2+1])-.8,1.6,1.6); }
+  x.strokeStyle='rgba(10,10,11,.8)'; x.lineWidth=1.1;
+  for(let iy=0;iy<=OK_NY;iy++){ x.beginPath(); for(let ix=0;ix<=OK_NX;ix++){const q=okClPos(g,ix,iy); ix?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1]));} x.stroke(); }
+  for(let ix=0;ix<=OK_NX;ix++){ x.beginPath(); for(let iy=0;iy<=OK_NY;iy++){const q=okClPos(g,ix,iy); iy?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1]));} x.stroke(); }
+  for(let iy=0;iy<=OK_NY;iy++)for(let ix=0;ix<=OK_NX;ix++){ const q=okClPos(g,ix,iy), i=(iy*(OK_NX+1)+ix)*2; okNode(x,X(q[0]),Y(q[1]),Math.abs(S.ok.cl[g][i])+Math.abs(S.ok.cl[g][i+1])>1e-5,okSel&&okSel[0]==='cl'+g&&okSel[1]===ix&&okSel[2]===iy,5); }
+  x.strokeStyle='rgba(255,255,255,.35)'; x.setLineDash([3,3]); x.beginPath(); x.moveTo(X(0),p); x.lineTo(X(0),p+ph); x.stroke(); x.setLineDash([]);
+}
+function drawVol(){
+  const {x,w,h}=prep($('#cvVol')), sc=Math.min(w,h)*.85, cx=w/2, cy=h/2, cyw=Math.cos(okVol.yaw), syw=Math.sin(okVol.yaw), cp=Math.cos(okVol.pitch), sp=Math.sin(okVol.pitch);
+  const pr=(L,a,b)=>{const X0=a/OK_CMAX*.5,Y0=L-.5,Z0=b/OK_CMAX*.5,x1=X0*cyw+Z0*syw,z1=-X0*syw+Z0*cyw;return [cx+x1*sc,cy-(Y0*cp-z1*sp)*sc];};
+  x.lineWidth=1; x.font='10px var(--mono)'; const axis=(p0,p1,lab,col)=>{const a=pr(...p0),b=pr(...p1);x.strokeStyle=col;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();x.fillStyle=col;x.fillText(lab,b[0]+4,b[1]);};
+  axis([0,0,0],[1,0,0],'L','#9a9aa3'); axis([.5,-OK_CMAX,0],[.5,OK_CMAX,0],'+a','rgba(255,90,120,.8)'); axis([.5,0,-OK_CMAX],[.5,0,OK_CMAX],'+b','rgba(230,220,80,.8)');
+  const c=okCloud; if(!c) return;
+  x.globalAlpha=.3; for(let i=0;i<c.n;i++){const q=pr(c.orig[i*3],c.orig[i*3+1],c.orig[i*3+2]);x.fillStyle=`rgb(${c.rgb[i*4]},${c.rgb[i*4+1]},${c.rgb[i*4+2]})`;x.fillRect(q[0]-1,q[1]-1,2,2);}
+  x.globalAlpha=.95; for(let i=0;i<c.n;i++){const q=pr(c.fin[i*3],c.fin[i*3+1],c.fin[i*3+2]);x.fillStyle=`rgb(${c.out[i*3]},${c.out[i*3+1]},${c.out[i*3+2]})`;x.fillRect(q[0]-1.2,q[1]-1.2,2.4,2.4);}
+  x.globalAlpha=1;
+}
+const okShown=()=>!!(L&&L.p&&L.p.okgrid&&!L.p.okgrid.c&&!L.p.okgrid.h);
+function drawOk(){ if(!okShown()) return; if(okMode==='ab') drawAB(); else if(okMode==='cl'){drawCL(0);drawCL(1);} else drawVol(); }
+function okChanged(){ okCloudUpdate(); requestRender(); }
+function okInit(){
+  const seg=$('#okSeg'), show=()=>{ for(const m of ['ab','cl','vol']) $('#ok_'+m).hidden=m!==okMode; press('#okSeg',$(`#okSeg [data-ok="${okMode}"]`)); $('#okAng').value=S.ok.ang; $('#okAngOut').textContent=S.ok.ang+'°'; drawOk(); };
+  seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;okMode=b.dataset.ok;show();});
+  syncers.push(show);
+  const cab=$('#cvAB'); let drag=null, moved=false;
+  const hitAB=e=>{ const g=okAbGeom(), px=e.clientX-g.r.left, py=e.clientY-g.r.top; let best=null, bd=TOUCH?22:12; for(let k=0;k<=OK_NR;k++)for(let j=0;j<(k?OK_NS:1);j++){const q=okAbPos(k,j),d=Math.hypot(g.X(q[0])-px,g.Y(q[1])-py);if(d<bd){bd=d;best=[k,j];}} return {g,px,py,best}; };
+  cab.addEventListener('pointerdown',e=>{const {best}=hitAB(e);if(!best)return;e.preventDefault();okSel=['ab',best[0],best[1]];drag=best;moved=false;cab.setPointerCapture(e.pointerId);drawAB();});
+  cab.addEventListener('pointermove',e=>{const {g,px,py}=hitAB(e); if(drag){const b=okAbBase(drag[0],drag[1]);okSetAB(drag[0],drag[1],clamp(g.iA(px)-b[0],-.6,.6),clamp(g.iB(py)-b[1],-.6,.6));moved=true;okChanged();}
+    const a=g.iA(px), b=g.iB(py); let hu=Math.atan2(b,a)*180/Math.PI; if(hu<0) hu+=360; $('#okRead').textContent=t('okReadAB',(Math.hypot(a,b)/OK_CMAX*100).toFixed(0),hu.toFixed(0)); });
+  const up=()=>{ if(drag&&moved) commit(); drag=null; }; cab.addEventListener('pointerup',up); cab.addEventListener('pointercancel',up);
+  cab.addEventListener('dblclick',e=>{const {best}=hitAB(e);if(!best)return;okSetAB(best[0],best[1],0,0);okChanged();commit();});
+  [0,1].forEach(g=>{ const cv2=$('#cvCL'+g); let dg=null, mv=false;
+    const hit=e=>{ const G=okClGeom(g), px=e.clientX-G.r.left, py=e.clientY-G.r.top; let best=null, bd=TOUCH?20:11; for(let iy=0;iy<=OK_NY;iy++)for(let ix=0;ix<=OK_NX;ix++){const q=okClPos(g,ix,iy),d=Math.hypot(G.X(q[0])-px,G.Y(q[1])-py);if(d<bd){bd=d;best=[ix,iy];}} return {G,px,py,best}; };
+    cv2.addEventListener('pointerdown',e=>{const {best}=hit(e);if(!best)return;e.preventDefault();okSel=['cl'+g,best[0],best[1]];dg=best;mv=false;cv2.setPointerCapture(e.pointerId);drawCL(g);});
+    cv2.addEventListener('pointermove',e=>{const {G,px,py}=hit(e); if(dg){const i=(dg[1]*(OK_NX+1)+dg[0])*2;S.ok.cl[g][i]=clamp(G.iU(px)-(-OK_UM+dg[0]/OK_NX*2*OK_UM),-.6,.6);S.ok.cl[g][i+1]=clamp(G.iL(py)-dg[1]/OK_NY,-.6,.6);mv=true;okChanged();}
+      $('#okRead').textContent=t('okReadCL',g+1,(G.iU(px)/OK_CMAX*100).toFixed(0),(G.iL(py)*100).toFixed(0)); });
+    const u2=()=>{ if(dg&&mv) commit(); dg=null; }; cv2.addEventListener('pointerup',u2); cv2.addEventListener('pointercancel',u2);
+    cv2.addEventListener('dblclick',e=>{const {best}=hit(e);if(!best)return;const i=(best[1]*(OK_NX+1)+best[0])*2;S.ok.cl[g][i]=0;S.ok.cl[g][i+1]=0;okChanged();commit();});
+  });
+  const vv=$('#cvVol'); let vd=null; vv.addEventListener('pointerdown',e=>{vd=[e.clientX,e.clientY,okVol.yaw,okVol.pitch];vv.setPointerCapture(e.pointerId);});
+  vv.addEventListener('pointermove',e=>{if(!vd)return;okVol.yaw=vd[2]+(e.clientX-vd[0])*.01;okVol.pitch=clamp(vd[3]+(e.clientY-vd[1])*.01,-1.5,1.5);drawVol();}); vv.addEventListener('pointerup',()=>vd=null); vv.addEventListener('pointercancel',()=>vd=null);
+  $('#okAng').oninput=e=>{S.ok.ang=+e.target.value;$('#okAngOut').textContent=S.ok.ang+'°';okChanged();}; $('#okAng').onchange=()=>commit();
+  $('#okSmooth').onclick=()=>{ const NS=OK_NS, NR=OK_NR, A=S.ok.ab, src=A.slice(), at=(k,j)=>(k*NS+((j+NS)%NS))*2;
+    for(let k=1;k<=NR;k++)for(let j=0;j<NS;j++){const nb=[at(k,j-1),at(k,j+1),at(k-1,k-1?j:0)];if(k<NR)nb.push(at(k+1,j));for(let c=0;c<2;c++){let q=0;for(const n of nb)q+=src[n+c];A[at(k,j)+c]=src[at(k,j)+c]*.5+.5*q/nb.length;}}
+    for(let g=0;g<2;g++){const B=S.ok.cl[g],s2=B.slice(),a2=(ix,iy)=>(iy*(OK_NX+1)+ix)*2;for(let iy=0;iy<=OK_NY;iy++)for(let ix=0;ix<=OK_NX;ix++){const nb=[];if(ix>0)nb.push(a2(ix-1,iy));if(ix<OK_NX)nb.push(a2(ix+1,iy));if(iy>0)nb.push(a2(ix,iy-1));if(iy<OK_NY)nb.push(a2(ix,iy+1));for(let c=0;c<2;c++){let q=0;for(const n of nb)q+=s2[n+c];B[a2(ix,iy)+c]=s2[a2(ix,iy)+c]*.5+.5*q/nb.length;}}}
+    okChanged(); commit(); };
+  show();
+}
 /* ---------- 3D LUTs (.cube) ----------
    The library keeps each table as floats; the photo's settings only name the one in use. Tables are kept in
    the browser's IndexedDB so they survive a reload; if that is unavailable they last for the session. */
@@ -1132,7 +1318,33 @@ function uploadSources(){   // preview, mipmapped blur pyramid (clarity, dehaze,
   for(let i=0;i<d.length;i+=16){const l=d[i]+d[i+1]+d[i+2]; if(l>best){best=l;bi=i;}}
   img.air=[0,1,2].map(k=>.5+.5*d[bi+k]/255);
 }
-function setSource(d,file){
+/* ---- Rotation and mirror ----
+   Quarter turns and mirroring are applied to the source pixels (preview, live frames and the full photo at export),
+   so everything downstream (crop, masks, overlays) keeps working in plain image coordinates.
+   Shown image = turn S.rot quarter turns clockwise ( mirror horizontally if S.flip ( source ) ). */
+function orient(src,w,h,rot,flip){
+  const odd=rot&1, c=document.createElement('canvas'); c.width=odd?h:w; c.height=odd?w:h; const x=ctx2d(c); x.imageSmoothingQuality='high';
+  x.translate(c.width/2,c.height/2); x.rotate(rot*Math.PI/2); if(flip) x.scale(-1,1); x.drawImage(src,-w/2,-h/2,w,h); return c;
+}
+function applyRot(){
+  const r=S.rot|0, f=!!S.flip, odd=r&1; if(!img.base0) return;
+  img.ow=odd?img.oh0:img.ow0; img.oh=odd?img.ow0:img.oh0; img.w=odd?img.h0:img.w0; img.h=odd?img.w0:img.h0; img.pw=odd?img.ph0:img.pw0; img.ph=odd?img.pw0:img.ph0;
+  img.prev=(r||f)?orient(img.base0,img.pw0,img.ph0,r,f):img.base0; img.rot=r; img.flip=f; uploadSources();
+  brushes.forEach(b=>gl.deleteTexture(b.tex)); brushes.clear();   // brush masks are redrawn from their strokes at the new shape
+}
+function rotateOp(op){   // 'cw', 'ccw' or 'flip': the photo and everything placed on it turn together
+  if(!img.prev||opening) return;
+  const mp=p=>op==='cw'?[1-p[1],p[0]]:op==='ccw'?[p[1],1-p[0]]:[1-p[0],p[1]], c=S.crop;
+  S.crop=normCrop(op==='cw'?[1-c[1]-c[3],c[0],c[3],c[2]]:op==='ccw'?[c[1],1-c[0]-c[2],c[3],c[2]]:[1-c[0]-c[2],c[1],c[2],c[3]]);
+  for(const m of S.masks){
+    if(m.a) m.a=mp(m.a); if(m.b) m.b=mp(m.b); if(m.c) m.c=mp(m.c); if(m.type==='radial'&&op!=='flip'){const q=m.rx;m.rx=m.ry;m.ry=q;}
+    if(m.strokes) for(const st of m.strokes) for(let i=0;i<st.p.length;i+=2){const q=mp([st.p[i],st.p[i+1]]);st.p[i]=q[0];st.p[i+1]=q[1];}
+    const q=mp([m.bx/100,m.by/100]); m.bx=q[0]*100; m.by=q[1]*100; m.ba=op==='flip'?(180-m.ba)%180:(m.ba+90)%180;
+  }
+  if(op==='cw') S.rot=(S.rot+1)%4; else if(op==='ccw') S.rot=(S.rot+3)%4; else { S.rot=(4-S.rot)%4; S.flip=!S.flip; }
+  cropAR=null; applyRot(); photoSub(); syncCrop(); renderMasks(); render(); fillThumbs(); commit();
+}
+function setSource(d,file,keepRot){
   if(img.full&&img.full.close) img.full.close();
   const src=d.src, ow=d.ow, oh=d.oh;
   img.file=file; img.full=d.full||null; img.ow=ow; img.oh=oh; img.name=file.name||'Photo';
@@ -1141,10 +1353,10 @@ function setSource(d,file){
   img.w=Math.max(1,Math.round(ow*ek)); img.h=Math.max(1,Math.round(oh*ek));
   const k=Math.min(1,PREV_MAX()/Math.max(ow,oh));
   img.pw=Math.max(1,Math.round(ow*k)); img.ph=Math.max(1,Math.round(oh*k));
-  img.prev=scaled(src,img.pw,img.ph,'medium');
+  img.base0=scaled(src,img.pw,img.ph,'medium'); img.ow0=ow; img.oh0=oh; img.w0=img.w; img.h0=img.h; img.pw0=img.pw; img.ph0=img.ph;
   if(!d.full&&src.close) src.close();
-  uploadSources();
-  brushes.forEach(b=>gl.deleteTexture(b.tex)); brushes.clear();
+  if(!keepRot){S.rot=0;S.flip=false;}
+  applyRot();
   S.crop=[0,0,1,1]; cropMode=false;
   cv.hidden=false; $('#empty').hidden=true;
   photoSub(); syncCrop(); render(); fillThumbs();
@@ -1166,7 +1378,7 @@ function setUniforms(s,bypass){
   gl.uniform1f(U.uBw,s.bw?1:0); gl.uniform1f(U.uBypass,bypass?1:0); gl.uniform1f(U.uAspect,(img.ow*cr[2])/(img.oh*cr[3]));
   gl.uniform1f(U.uSplitOn,curO.split?1:0); if(curO.split){const v=splitVec();gl.uniform3f(U.uSplit,v[0],v[1],v[2]);}
   gl.uniform1f(U.uGAmt,s.gmap.amt/100);
-  lutBind(s); expLUT(s.exposure); gl.uniformMatrix3fv(U.uW2S,false,[W2S[0],W2S[3],W2S[6],W2S[1],W2S[4],W2S[7],W2S[2],W2S[5],W2S[8]]);
+  okBind(s); lutBind(s); expLUT(s.exposure); gl.uniformMatrix3fv(U.uW2S,false,[W2S[0],W2S[3],W2S[6],W2S[1],W2S[4],W2S[7],W2S[2],W2S[5],W2S[8]]);
   { const wb=wbStage(s.temp,s.tint), c=mul3(calCore(s.cal),wb.M), tr=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
     gl.uniformMatrix3fv(U.uS2W,false,tr(S2W)); gl.uniform3f(U.uWbClip,wb.clip[0],wb.clip[1],wb.clip[2]); gl.uniformMatrix3fv(U.uCal,false,[c[0],c[3],c[6],c[1],c[4],c[7],c[2],c[5],c[8]]); gl.uniform1f(U.uCalSh,s.cal.sh/100); }
   const m=s.cm; gl.uniformMatrix3fv(U.uCm,false,[m.r[0],m.g[0],m.b[0],m.r[1],m.g[1],m.b[1],m.r[2],m.g[2],m.b[2]].map(v=>v/100)); gl.uniform3f(U.uCmK,m.r[3]/100,m.g[3]/100,m.b[3]/100);
@@ -1217,10 +1429,11 @@ function render(){
   if(!gl||!glOK||!img.prev){drawCurve();drawOverlay();return;}
   const tR=performance.now();
   const [W0,H0]=outDims(); if(cv.width!==W0||cv.height!==H0){cv.width=W0;cv.height=H0;} view.style.setProperty('--ar',(W0/H0).toFixed(4));
-  if(!live||liveN%8===0){ const {px}=drawSmall(S,FB,pools.small);
+  if(!live||liveN%8===0){ const sm=drawSmall(S,FB,pools.small), px=sm.px; scopeData=sm;
     H=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];
     for(let i=0;i<px.length;i+=4){H[0][px[i]]++;H[1][px[i+1]]++;H[2][px[i+2]]++;H[3][Math.round(.2126*px[i]+.7152*px[i+1]+.0722*px[i+2])]++;} }
   pipeline(S,pools.main,cv.width,cv.height,true,{bypass:comparing,float:true,overlay:showOv&&!cropMode?selMask:null,split:splitOn()&&!cropMode});
+  if(okShown()&&(!live||liveN%8===0)){ okCloudUpdate(); drawOk(); }
   drawHist(); drawCurve(); drawOverlay();
   slowN=performance.now()-tR>260?slowN+1:0;
   if(slowN>=3&&L.q==='auto'&&!opening&&!live&&Math.max(img.pw,img.ph)>700){slowN=0;setTimeout(shrinkPreview,0);}
@@ -1232,7 +1445,28 @@ function prep(c){const dpr=Math.min(2,devicePixelRatio||1),r=c.getBoundingClient
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);return {x,w,h};}
 function histPath(x,a,w,h,max,x0=0,y0=0){x.beginPath();x.moveTo(x0,y0+h);for(let i=0;i<256;i++)x.lineTo(x0+i/255*w,y0+h-Math.min(1,a[i]/max)*h);x.lineTo(x0+w,y0+h);x.closePath();}
 function histMax(arrs){let m=1;for(const a of arrs)for(let i=2;i<254;i++)if(a[i]>m)m=a[i];return m*1.05;}
+var scopeData=null;
+/* Vectorscope: every pixel placed by its OKLab a (across) and b (up), so the angle is hue and the distance from
+   the center is saturation; the ring marks OK_CMAX and the letters the six primary hues.
+   Waveform: every pixel placed by its column (across) and brightness (up), per channel. */
+function drawScope(mode){
+  const hc=$('#hist'); hc.style.height=mode==='vec'?'min(260px,70vw)':'170px'; const {x,w,h}=prep(hc); if(!scopeData) return;
+  const {px,w:pw,h:ph}=scopeData, n=pw*ph, step=Math.max(1,Math.floor(n/9000)); x.globalCompositeOperation='lighter';
+  if(mode==='vec'){
+    const R=Math.min(w,h)/2-12, cx=w/2, cy=h/2;
+    x.globalCompositeOperation='source-over'; x.strokeStyle='#34343c'; x.lineWidth=1; for(const k of [.5,1]){x.beginPath();x.arc(cx,cy,R*k,0,6.2832);x.stroke();}
+    x.beginPath();x.moveTo(cx-R,cy);x.lineTo(cx+R,cy);x.moveTo(cx,cy-R);x.lineTo(cx,cy+R);x.stroke(); x.font='10px var(--mono)'; x.textAlign='center'; x.textBaseline='middle';
+    for(const [lab,r,g,b] of [['R',1,0,0],['Y',1,1,0],['G',0,1,0],['C',0,1,1],['B',0,0,1],['M',1,0,1]]){const o=okFrom(r,g,b),an=Math.atan2(o[2],o[1]);x.fillStyle=`rgb(${r*255},${g*255},${b*255})`;x.fillText(lab,cx+Math.cos(an)*(R+7),cy-Math.sin(an)*(R+7));}
+    x.globalCompositeOperation='lighter'; x.globalAlpha=.3;
+    for(let i=0;i<n;i+=step){const k=i*4,o=okFrom(okLin(px[k]/255),okLin(px[k+1]/255),okLin(px[k+2]/255));x.fillStyle=`rgb(${px[k]},${px[k+1]},${px[k+2]})`;x.fillRect(cx+o[1]/OK_CMAX*R-1,cy-o[2]/OK_CMAX*R-1,2,2);}
+  } else {
+    const p=8, cols=['#d03a30','#2aa35a','#3a62d8']; x.globalAlpha=.22; const st=Math.max(1,Math.floor(n/14000));
+    for(let i=0;i<n;i+=st){const k=i*4,X=p+(i%pw)/pw*(w-2*p);for(let c=0;c<3;c++){x.fillStyle=cols[c];x.fillRect(X,h-p-px[k+c]/255*(h-2*p),1.5,1.5);}}
+  }
+  x.globalAlpha=1; x.globalCompositeOperation='source-over';
+}
 function drawHist(){
+  if(L.sc&&L.sc!=='hist'){ drawScope(L.sc); return; } $('#hist').style.height='';
   const {x,w,h}=prep($('#hist')); if(!H) return;
   const max=histMax(H.slice(0,3)), p=10; x.globalCompositeOperation='lighter';
   ['#d03a30','#2aa35a','#3a62d8'].forEach((col,c)=>{x.fillStyle=col;histPath(x,H[c],w-2*p,h-p-6,max,p,6);x.fill();});
@@ -1241,7 +1475,7 @@ function drawHist(){
 
 /* ---------- curve editor ---------- */
 var ch='rgb', drag=-1, sel=-1, lastTap={t:0,i:-1};
-const CC={rgb:'#f4f4f5',r:'#ff5a4f',g:'#3dff6e',b:'#5b8cff'};
+const CC={rgb:'#f4f4f5',r:'#ff5a4f',g:'#3dff6e',b:'#5b8cff',sl:'#ff4d9d',ss:'#ffe14d',ls:'#ff9a2e'};
 const curveCv=$('#curve'), PADC=14;
 const removable=i=>i>0&&i<S.curves[ch].length-1;
 function drawCurve(){
@@ -1251,9 +1485,9 @@ function drawCurve(){
   if(curveOv){x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=2.5;}
   x.strokeStyle=curveOv?'rgba(255,255,255,.4)':'#2e2e33';x.lineWidth=1;
   for(let i=0;i<=4;i++){x.beginPath();x.moveTo(X(i/4),Y(0));x.lineTo(X(i/4),Y(1));x.moveTo(X(0),Y(i/4));x.lineTo(X(1),Y(i/4));x.stroke();}
-  if(H&&!curveOv){const a=H[ch==='rgb'?3:CH.indexOf(ch)-1];x.fillStyle=ch==='rgb'?'#2e2e33':CC[ch]+'30';histPath(x,a,sx,sy,histMax([a]),cx0,cy0);x.fill();}
-  x.strokeStyle=curveOv?'rgba(255,255,255,.55)':'#3a3a42';x.setLineDash([3,4]);x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(1),Y(1));x.stroke();x.setLineDash([]);
-  for(const c of CH){ if(c===ch) continue; const p=S.curves[c]; if(p.length===2&&p[0][1]===0&&p[1][1]===1) continue; stroke(c,.4,1); }
+  if(H&&!curveOv&&CH.includes(ch)){const a=H[ch==='rgb'?3:CH.indexOf(ch)-1];x.fillStyle=ch==='rgb'?'#2e2e33':CC[ch]+'30';histPath(x,a,sx,sy,histMax([a]),cx0,cy0);x.fill();}
+  x.strokeStyle=curveOv?'rgba(255,255,255,.55)':'#3a3a42';x.setLineDash([3,4]);x.beginPath();x.moveTo(X(0),Y(defCurve(ch)[0][1]));x.lineTo(X(1),Y(defCurve(ch)[1][1]));x.stroke();x.setLineDash([]);
+  for(const c of CH){ if(c===ch||!CH.includes(ch)) continue; const p=S.curves[c]; if(p.length===2&&p[0][1]===0&&p[1][1]===1) continue; stroke(c,.4,1); }
   stroke(ch,1,2);
   pts.forEach((p,i)=>{const on=i===sel;x.beginPath();x.arc(X(p[0]),Y(p[1]),on?6.5:4.5,0,7);x.fillStyle=on?CC[ch]:'#0a0a0b';x.fill();x.strokeStyle=on?'#0a0a0b':CC[ch];x.lineWidth=on?2:1.5;x.stroke();
     if(on){x.beginPath();x.arc(X(p[0]),Y(p[1]),9.5,0,7);x.strokeStyle=CC[ch];x.lineWidth=1;x.stroke();}});
@@ -1308,8 +1542,9 @@ $('#nOut').addEventListener('change',e=>{
   q[1]=clamp(num(e.target.value,q[1]*255)/255); e.target.value=Math.round(q[1]*255); requestRender(); commit();
 });
 $('#bNodeDel').onclick=()=>{ if(!removeNode(sel)) toast(t('selectPt')); };
-$('#chSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ch=b.dataset.ch;sel=-1;press('#chSeg',b);drawCurve();});
-$('#bCurveReset').onclick=()=>{S.curves[ch]=[[0,0],[1,1]];sel=-1;requestRender();commit();};
+$('#chSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ch=b.dataset.ch;sel=-1;press('#chSeg',b);chHint();drawCurve();});
+function chHint(){ const e=$('#chHint'); e.hidden=CH.includes(ch); if(!e.hidden) e.textContent=t('ch_'+ch); }
+$('#bCurveReset').onclick=()=>{S.curves[ch]=defCurve(ch);sel=-1;requestRender();commit();};
 var curveOv=false; const curveBox=$('#curveBox'), curveHost=$('#curveHost'), curveHome=curveBox.parentElement;
 function curveOver(on){
   if(on&&!img.prev){toast(t('openFirst'));return;}
@@ -1434,6 +1669,7 @@ const TEMP_TR='linear-gradient(90deg,#2f6fe0,#8a8a90,#f0c030)', TINT_TR='linear-
     slider(c,{path:'cal.sh',key:'calSh',track:'linear-gradient(90deg,#3dff6e,#77777c,#e04dff)'});
     for(const [k,n] of [['r','calR'],['g','calG'],['b','calB']]){ group(c,n); slider(c,{path:'cal.'+k+'.0',key:'hue',track:H[k]}); slider(c,{path:'cal.'+k+'.1',key:'saturation',track:SA[k]}); }
     c.appendChild(mkEl('p','sp-small')).setAttribute('data-i18n','calHint'); }
+  okInit();
   { const c=$('#pLut'), row=mkEl('div','rowx'), sel=mkEl('select','pillin'), ld=mkEl('label','mx-btn'), rm=mkEl('button','mx-btn');
     sel.id='lutSel'; sel.setAttribute('data-i18n-title','p_lut'); ld.htmlFor='fLut'; ld.setAttribute('data-i18n','lutLoad'); ld.tabIndex=0; rm.type='button'; rm.setAttribute('data-i18n','lutDel');
     row.append(sel,ld,rm); c.appendChild(row);
@@ -1776,12 +2012,12 @@ function commit(){
   hist=hist.slice(0,hi+1); hist.push(j); if(hist.length>120) hist.shift(); hi=hist.length-1; afterChange();
 }
 function afterChange(){saveCurrent();markActive();$('#bUndo').disabled=hi<=0;$('#bRedo').disabled=hi>=hist.length-1;}
-function jump(d){const n=hi+d;if(n<0||n>=hist.length)return;hi=n;const o=JSON.parse(hist[hi]);S=Object.assign(normalize(o),normLocal(o));sel=-1;syncUI();requestRender();afterChange();}
+function jump(d){const n=hi+d;if(n<0||n>=hist.length)return;hi=n;const o=JSON.parse(hist[hi]);S=Object.assign(normalize(o),normLocal(o));sel=-1;if(img.base0&&((S.rot|0)!==img.rot||!!S.flip!==img.flip)){applyRot();photoSub();fillThumbs();}syncUI();requestRender();afterChange();}
 function apply(s){const loc=normLocal(S);S=Object.assign(normalize(JSON.parse(JSON.stringify(s))),loc);sel=-1;syncUI();requestRender();commit();}
 $('#bUndo').onclick=()=>jump(-1); $('#bRedo').onclick=()=>jump(1); $('#bReset').onclick=()=>{S.masks=[];S.crop=[0,0,1,1];S.off={};selMask=null;apply(DEF());};
 const RESET={
   basic(){const d=DEF();for(const k of BASIC_KEYS)S[k]=d[k];},
-  curve(){S.curves=DEF().curves;sel=-1;}, mix(){S.hsl=DEF().hsl;}, chmix(){S.cm=DEF().cm;}, calib(){S.cal=DEF().cal;}, grade(){S.grade=DEF().grade;}, fx(){S.vignette=0;S.grain=0;S.glow=0;S.glowR=50;S.glowT=0;}, masks(){S.masks=[];selMask=null;}, gmap(){S.gmap=DEF().gmap;}, lut(){S.lut=DEF().lut;}, crop(){S.crop=[0,0,1,1];S.edge=0;cropAR=null;}, nodes(){S.off={};}
+  curve(){S.curves=DEF().curves;sel=-1;}, mix(){S.hsl=DEF().hsl;}, chmix(){S.cm=DEF().cm;}, calib(){S.cal=DEF().cal;}, grade(){S.grade=DEF().grade;}, fx(){S.vignette=0;S.grain=0;S.glow=0;S.glowR=50;S.glowT=0;}, masks(){S.masks=[];selMask=null;}, gmap(){S.gmap=DEF().gmap;}, lut(){S.lut=DEF().lut;}, okgrid(){S.ok=DEF().ok;}, crop(){S.crop=[0,0,1,1];S.edge=0;cropAR=null;}, nodes(){S.off={};}
 };
 
 /* ---------- presets ---------- */
@@ -1953,6 +2189,7 @@ async function fullSource(){   // full-size pixels for export
   return null;
 }
 const view=$('#view'); var opening=false;
+var keepRotNext=false;   // set by the live camera so its shot keeps the rotation chosen while framing
 async function openFile(file,keepCrop){
   if(!file||opening) return; if(live) liveStop(true); opening=true; picking=false;
   const t0=performance.now(), paint=()=>new Promise(r=>setTimeout(r,40));   // each stage shows its message before it starts working
@@ -1965,7 +2202,7 @@ async function openFile(file,keepCrop){
     const sn=await sniff(file); setWS(!!(sn&&sn.prof)&&L.wg!=='off'); img.prof=sn&&sn.prof||'';
     const d=await withTimeout(decodePreview(file),45000,t('timeout')); if(!d.ow||!d.oh) throw new Error(t('badFormat'));
     clearTimeout(slow); toast(t('preparing'),60000); await paint();
-    setSource(d,file); if(keepCrop){S.crop=normCrop(keepCrop);syncCrop();requestRender();}
+    setSource(d,file,!!keepCrop||keepRotNext); keepRotNext=false; if(keepCrop){S.crop=normCrop(keepCrop);syncCrop();requestRender();}
     toast(t('opened',((performance.now()-t0)/1000).toFixed(1))+(WS!=='srgb'?' · '+t('wideOn',img.prof):img.prof&&L.wg!=='off'?' · '+t('wideNo',img.prof):''),WS!=='srgb'||img.prof?5000:undefined);
   }catch(e){ console.error(e); toast(t('openFail',e&&e.message?e.message:t('badFormat')),9000); }
   finally{ clearTimeout(slow); view.classList.remove('busy'); opening=false; }
@@ -2023,11 +2260,12 @@ async function liveStart(){
 function liveTick(){
   if(!live) return; const v=$('#camVid');
   if(v.readyState>=2&&v.videoWidth&&!opening){
-    gl.activeTexture(gl.TEXTURE0); upload(texImg,v,true);
+    let fr=v; if(S.rot||S.flip) fr=orient(v,v.videoWidth,v.videoHeight,S.rot|0,!!S.flip);   // rotation chosen while framing
+    gl.activeTexture(gl.TEXTURE0); upload(texImg,fr,true);
     if(liveN%3===0){   // small copy for clarity, dehaze and glow; its brightness statistics refresh less often
-      const m=Math.max(v.videoWidth,v.videoHeight), bw=Math.max(2,Math.round(v.videoWidth*512/m)), bh=Math.max(2,Math.round(v.videoHeight*512/m));
+      const fw=fr.videoWidth||fr.width, fh=fr.videoHeight||fr.height, m=Math.max(fw,fh), bw=Math.max(2,Math.round(fw*512/m)), bh=Math.max(2,Math.round(fh*512/m));
       if(!liveCan) liveCan=document.createElement('canvas'); if(liveCan.width!==bw||liveCan.height!==bh){liveCan.width=bw;liveCan.height=bh;}
-      const x=liveCan.getContext('2d',{willReadFrequently:true}); x.drawImage(v,0,0,bw,bh); gl.activeTexture(gl.TEXTURE1); upload(texBlur,liveCan,true); gl.activeTexture(gl.TEXTURE0);
+      const x=liveCan.getContext('2d',{willReadFrequently:true}); x.drawImage(fr,0,0,bw,bh); gl.activeTexture(gl.TEXTURE1); upload(texBlur,liveCan,true); gl.activeTexture(gl.TEXTURE0);
       if(liveN%15===0){ const bd=x.getImageData(0,0,bw,bh).data, lum=new Uint8Array(bw*bh); let sl=0;
         for(let i=0;i<lum.length;i++){lum[i]=Math.round(.2126*bd[i*4]+.7152*bd[i*4+1]+.0722*bd[i*4+2]);sl+=Math.log(Math.pow(lum[i]/255,2.2)+1e-4);}
         img.lum={w:bw,h:bh,d:lum}; img.lumId=(img.lumId||0)+1; img.key=clamp(Math.pow(Math.exp(sl/lum.length),1/2.2),.15,.6); }
@@ -2046,15 +2284,30 @@ async function liveShot(){
   if(!live) return; const v=$('#camVid'); let blob=null;
   try{ const tr=camStream.getVideoTracks()[0]; if(window.ImageCapture&&TOUCH) blob=await withTimeout(new ImageCapture(tr).takePhoto(),5000,'timeout'); }catch(e){ blob=null; }   // a real still where the browser offers it
   if(!blob){ const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95)); }
-  liveStop(true); if(blob) openFile(new File([blob],'camera-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.jpg',{type:blob.type||'image/jpeg'}));
+  keepRotNext=true; liveStop(true); if(blob) openFile(new File([blob],'camera-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.jpg',{type:blob.type||'image/jpeg'}));
 }
 function camMenu(btn){ const m=$('#camMenu'), r=btn.getBoundingClientRect(); m.hidden=false; m.style.left=clamp(r.left,8,innerWidth-m.offsetWidth-8)+'px'; m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px'; }
 function openCamera(btn){ if(opening) return; if(live){liveStop();return;} if(TOUCH) camMenu(btn); else liveStart(); }
 for(const id of ['bCam','bCam2']) $('#'+id).addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openCamera(e.currentTarget);});
 $('#camLive').onclick=()=>{$('#camMenu').hidden=true;liveStart();}; $('#camSys').onclick=()=>{$('#camMenu').hidden=true;$('#fCam').click();};
 addEventListener('pointerdown',e=>{ if(!$('#camMenu').hidden&&!e.target.closest('#camMenu,#bCam,#bCam2')) $('#camMenu').hidden=true; },true);
-$('#camClose').onclick=()=>liveStop(); $('#camFlip').onclick=()=>{camFacing=camFacing==='environment'?'user':'environment';liveStart();}; $('#camShot').onclick=liveShot;
-addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('#camMenu').hidden) $('#camMenu').hidden=true; else if(live) liveStop(); } });
+$('#camClose').onclick=()=>liveStop(); $('#camFlip').onclick=()=>{camFacing=camFacing==='environment'?'user':'environment';liveStart();}; $('#camShot').onclick=liveShot; $('#camRot').onclick=()=>rotateOp('cw');
+addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('#camMenu').hidden) $('#camMenu').hidden=true; else if(document.body.classList.contains('maxed')) setMax(false); else if(live) liveStop(); } });
+function setMax(on){ const c=view.closest('.card'); c.classList.toggle('max',on); document.body.classList.toggle('maxed',on); const b=$('#bMax'); b.textContent=on?'⤡':'⤢'; b.title=t(on?'restView':'maxView'); b.setAttribute('aria-label',b.title); b.setAttribute('aria-pressed',String(on)); requestAnimationFrame(()=>{drawOverlay();requestRender();}); }
+/* Panel chooser: turn panels on and off. A panel that is off keeps its settings and still applies them; it is
+   only removed from the screen and from the icon bar. */
+function panelDialog(){
+  const list=$('#panelList'); list.textContent='';
+  for(const p of PANELS){ const lb=mkEl('label',LOCKED.includes(p.id)?'lock':''), cb=mkEl('input'); cb.type='checkbox'; cb.checked=!L.p[p.id].h; cb.disabled=LOCKED.includes(p.id); cb.dataset.pid=p.id;
+    cb.onchange=()=>{L.p[p.id].h=!cb.checked;applyLayout();}; lb.append(cb,mkEl('span','',t('p_'+p.id)+(cb.disabled?' · '+t('panLock'):''))); list.appendChild(lb); }
+}
+$('#bPanels').onclick=()=>{ panelDialog(); const d=$('#dlgPanels'); if(d.showModal) d.showModal(); else d.setAttribute('open',''); };
+$('#bPanDone').onclick=()=>{ const d=$('#dlgPanels'); if(d.close) d.close(); else d.removeAttribute('open'); };
+$('#dlgPanels').addEventListener('click',e=>{ if(e.target===e.currentTarget) $('#bPanDone').click(); });   // a click on the backdrop closes it
+$('#bPanAll').onclick=()=>{ for(const id of IDS) L.p[id].h=false; applyLayout(); panelDialog(); };
+$('#bPanNone').onclick=()=>{ for(const id of IDS) L.p[id].h=!LOCKED.includes(id); applyLayout(); panelDialog(); };
+$('#bRotL').onclick=()=>rotateOp('ccw'); $('#bRotR').onclick=()=>rotateOp('cw'); $('#bFlipH').onclick=()=>rotateOp('flip'); $('#bFlipV').onclick=()=>{rotateOp('cw');rotateOp('flip');rotateOp('ccw');};
+$('#bMax').onclick=()=>setMax(!document.body.classList.contains('maxed'));
 addEventListener('focus',()=>setTimeout(pickDone,400));   // dialog closed without a file, where the cancel event is missing
 for(const id of ['bOpen','bImpJson']) $('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById(e.currentTarget.htmlFor).click();}});
 addEventListener('dragover',e=>{ if(![...(e.dataTransfer?e.dataTransfer.types:[])].includes('Files')) return; e.preventDefault();view.classList.add('over');});
@@ -2072,7 +2325,7 @@ $('#bExport').onclick=async()=>{
   try{
     const fs=await fullSource(); let [w,h]=exportDims(), note='';
     let src=fs?fs.src:img.prev; if(!fs){const k=Math.min(1,Math.max(img.pw*S.crop[2],img.ph*S.crop[3])/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));note=t('exportPrev');}
-    else if((src.naturalWidth||src.width)>img.w) src=scaled(src,img.w,img.h,'high');
+    else if((src.naturalWidth||src.width)>img.w0||S.rot||S.flip) src=orient(src,img.w0,img.h0,S.rot|0,!!S.flip);
     cv.width=w; cv.height=h; gl.activeTexture(gl.TEXTURE0); upload(texImg,src,true);
     pipeline(S,pools.main,w,h,true,{float:w*h<=6e6,crop:S.crop});
     const blob=await new Promise(r=>cv.toBlob(r,fmt,.93));
@@ -2119,6 +2372,7 @@ const PANELS=[
   {id:'calib',icon:'M12 4l8 14H4zM12 4v14M8 11l8 0',reset:1},
   {id:'grade',icon:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 3v18M12 7l6 3M12 12l8 2M12 17l5 1',reset:1},
   {id:'gmap',icon:'M4 6h16v12H4zM9 6v12M14 6v12',reset:1},
+  {id:'okgrid',icon:'M12 3l8 5v8l-8 5-8-5V8zM12 3v18M4 8l16 8M20 8L4 16',reset:1},
   {id:'lut',icon:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',reset:1},
   {id:'fx',icon:'M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3',reset:1},
   {id:'crop',icon:'M7 3v14h14M3 7h14v14',reset:1},
@@ -2130,15 +2384,16 @@ const PANELS=[
 const IDS=PANELS.map(p=>p.id), ZONES=['side','bottom','float','bar'];
 const app=$('#app'), work=$('#work'), dockS=$('#dockSide'), dockB=$('#dockBottom'), floats=$('#floats'), flyout=$('#flyout'), stash=$('#stash'), bar=$('#bar');
 const cardOf=id=>document.querySelector(`.card[data-id="${id}"]`);
-const LDEF=()=>({f:.667,side:'right',bh:260,cs:false,cb:false,q:'auto',wg:'auto',order:IDS.slice(),
-  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['save','mine','factory'].includes(id)?'bottom':'side',c:['chmix','calib','lut','grade','gmap','fx','crop','nodes'].includes(id),x:90+i*26,y:110+i*18}]))});
+const LOCKED=['basic'];   // panels that cannot be turned off
+const LDEF=()=>({f:.667,side:'right',bh:260,cs:false,cb:false,q:'auto',wg:'auto',sc:'hist',order:IDS.slice(),
+  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['save','mine','factory'].includes(id)?'bottom':'side',c:['chmix','calib','okgrid','lut','grade','gmap','fx','crop','nodes'].includes(id),x:90+i*26,y:110+i*18}]))});
 var L=LDEF(), flyOpen=null;
 try{
   const o=JSON.parse(localStorage.getItem(LS_L));
   if(o&&typeof o==='object'){
-    L.f=num(o.f,L.f); L.bh=num(o.bh,L.bh); if(o.side==='left') L.side='left'; L.cs=!!o.cs; L.cb=!!o.cb; if(['2048','1280','800'].includes(String(o.q))) L.q=String(o.q); if(o.wg==='off') L.wg='off';
+    L.f=num(o.f,L.f); L.bh=num(o.bh,L.bh); if(o.side==='left') L.side='left'; L.cs=!!o.cs; L.cb=!!o.cb; if(['2048','1280','800'].includes(String(o.q))) L.q=String(o.q); if(o.wg==='off') L.wg='off'; if(['vec','wave'].includes(o.sc)) L.sc=o.sc;
     if(Array.isArray(o.order)){const ord=o.order.filter(id=>IDS.includes(id));L.order=[...new Set([...ord,...IDS])];}
-    for(const id of IDS){const s=o.p&&o.p[id]; if(s&&typeof s==='object'){ if(ZONES.includes(s.z)) L.p[id].z=s.z; L.p[id].c=!!s.c; L.p[id].x=num(s.x,L.p[id].x); L.p[id].y=num(s.y,L.p[id].y); }}
+    for(const id of IDS){const s=o.p&&o.p[id]; if(s&&typeof s==='object'){ if(ZONES.includes(s.z)) L.p[id].z=s.z; L.p[id].c=!!s.c; L.p[id].h=!!s.h&&!LOCKED.includes(id); L.p[id].x=num(s.x,L.p[id].x); L.p[id].y=num(s.y,L.p[id].y); }}
   }
 }catch(e){}
 for(const p of PANELS){   // card header: tab (fold, drag) + action menu
@@ -2155,19 +2410,19 @@ function clampFloat(st){const r=app.getBoundingClientRect();st.x=clamp(st.x,0,Ma
 function saveLayout(){try{localStorage.setItem(LS_L,JSON.stringify(L));}catch(e){}}
 function applyLayout(){
   setVars(); app.dataset.side=L.side;
-  if(flyOpen&&L.p[flyOpen].z!=='bar') flyOpen=null;
+  if(flyOpen&&(L.p[flyOpen].z!=='bar'||L.p[flyOpen].h)) flyOpen=null;
   let ns=0,nb=0; const last=new Map(), af=document.activeElement;
   for(const id of L.order){
     const st=L.p[id], c=cardOf(id), z=st.z, folded=z!=='bar'&&st.c;
-    const host=z==='side'?dockS:z==='bottom'?dockB:z==='float'?floats:flyOpen===id?flyout:stash;
+    const host=st.h?stash:z==='side'?dockS:z==='bottom'?dockB:z==='float'?floats:flyOpen===id?flyout:stash;   // a panel turned off is parked out of sight
     /* move a card only when it is not already in place: re-inserting it would blur the field being typed in and close the touch keyboard */
     const prev=last.get(host), pe=c.previousElementSibling;
     if(!(c.parentNode===host&&(prev?pe===prev:!(pe&&pe.classList.contains('card'))))){
       if(prev) prev.after(c); else {const first=host.querySelector(':scope>.card'); if(first) host.insertBefore(c,first); else host.appendChild(c);}
     }
     last.set(host,c);
-    if(z==='side')ns++; if(z==='bottom')nb++;
-    if(z==='float'){clampFloat(st);c.style.left=st.x+'px';c.style.top=st.y+'px';} else {c.style.left='';c.style.top='';}
+    if(!st.h){ if(z==='side')ns++; if(z==='bottom')nb++; }
+    if(z==='float'&&!st.h){clampFloat(st);c.style.left=st.x+'px';c.style.top=st.y+'px';} else {c.style.left='';c.style.top='';}
     c.classList.toggle('collapsed',folded);
     const tab=c.querySelector('.card-tab'), menu=c.querySelector('.card-menu'), name=t('p_'+id);
     tab.setAttribute('aria-expanded',String(!folded)); tab.title=t('fold'); menu.title=t('panelActions',name); menu.setAttribute('aria-label',menu.title);
@@ -2179,12 +2434,13 @@ function applyLayout(){
     tb.textContent=L.cb?'▴':'▾'; tb.title=t(L.cb?'showBottom':'hideBottom'); tb.setAttribute('aria-label',tb.title); tb.setAttribute('aria-expanded',String(!L.cb)); }
   bar.textContent='';
   for(const p of PANELS){
+    if(L.p[p.id].h) continue;
     const st=L.p[p.id], b=document.createElement('button'), cls=cardOf(p.id).className.match(/\b(color|pre|mask)\b/);
     b.type='button'; b.className='round-btn'+(cls?' '+cls[1]:'')+(st.z==='bar'?' inbar':'')+(flyOpen===p.id?' open':''); b.dataset.bar=p.id; b.title=t('p_'+p.id); b.setAttribute('aria-label',b.title);
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p.icon}"/></svg>`; bar.appendChild(b);
   }
   press('#fSeg',$$('#fSeg button').find(x=>Math.abs(+x.dataset.f-L.f)<.005)||null);
-  press('#sideSeg',$(`#sideSeg [data-side="${L.side}"]`)); press('#qSeg',$(`#qSeg [data-q="${L.q}"]`)); press('#wgSeg',$(`#wgSeg [data-wg="${L.wg}"]`));
+  press('#sideSeg',$(`#sideSeg [data-side="${L.side}"]`)); press('#qSeg',$(`#qSeg [data-q="${L.q}"]`)); press('#wgSeg',$(`#wgSeg [data-wg="${L.wg}"]`)); press('#scSeg',$(`#scSeg [data-sc="${L.sc||'hist'}"]`));
   saveLayout(); placeFlyout();
   if(af&&af!==document.activeElement&&af!==document.body&&af.isConnected&&af.offsetParent){try{af.focus({preventScroll:true});}catch(e){}}
   requestAnimationFrame(()=>{drawHist();drawCurve();drawOverlay();});
@@ -2197,7 +2453,7 @@ function placeFlyout(){
   flyout.style.top=clamp(bt.top-a.top-24,8,Math.max(8,a.height-flyout.offsetHeight-8))+'px';
 }
 function reveal(id){
-  const st=L.p[id]; st.c=false; if(st.z==='side') L.cs=false; if(st.z==='bottom') L.cb=false;
+  const st=L.p[id]; st.c=false; st.h=false; if(st.z==='side') L.cs=false; if(st.z==='bottom') L.cb=false;
   if(st.z==='float'){L.order=L.order.filter(x=>x!==id).concat(id);}
   applyLayout(); const c=cardOf(id);
   c.scrollIntoView({block:isMobile()?'start':'nearest',inline:'nearest',behavior:'smooth'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
@@ -2286,6 +2542,7 @@ document.addEventListener('click',e=>{
 $('#bLayout').onclick=()=>{const p=$('#pop');p.hidden=!p.hidden;$('#bLayout').setAttribute('aria-expanded',String(!p.hidden));};
 $('#fSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L.f=+b.dataset.f;applyLayout();}});
 $('#sideSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L.side=b.dataset.side;applyLayout();}});
+$('#scSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L.sc=b.dataset.sc;applyLayout();drawHist();});
 $('#wgSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L.wg=b.dataset.wg;applyLayout();if(img.file)openFile(img.file,S.crop.slice());});
 $('#qSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L.q=b.dataset.q;applyLayout();if(img.file)openFile(img.file,S.crop.slice());});
 $('#bLayoutReset').onclick=()=>{L=LDEF();flyOpen=null;applyLayout();};
