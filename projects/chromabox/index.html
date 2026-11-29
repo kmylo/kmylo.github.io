@@ -498,6 +498,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
         <div id="ok_vol" hidden><canvas id="cvVol" class="okcv sq"></canvas><p class="sp-small" data-i18n="okHintVol"></p></div>
         <p class="sp-small" id="okRead"></p>
       </div></section>
+      <section class="card color" data-id="dye"><div class="card-body" id="pDye"></div></section>
       <section class="card color" data-id="lut"><div class="card-body" id="pLut"></div></section>
       <section class="card color" data-id="prim"><div class="card-body"><div class="wheels" id="wheels"></div><p class="sp-small" data-i18n="primHint"></p></div></section>
       <section class="card color" data-id="calib"><div class="card-body" id="pCal"></div></section>
@@ -560,7 +561,7 @@ const NUMS=['temp','tint','exposure','contrast','highlights','shadows','whites',
 const CH=['rgb','r','g','b'], CHX=['sl','ss','ls','hh','hs','hl'], CHH=['hh','hs','hl'], CHA=[...CH,...CHX];   // RGB curves, and the OKLab ones: saturation by lightness, saturation by saturation, lightness by saturation
 const defCurve=c=>CHH.includes(c)?[[0,.5],[.5,.5]]:(c==='sl'||c==='ls')?[[0,.5],[1,.5]]:[[0,0],[1,1]];   // hue curves start with two nodes on the neutral line; across is the hue circle
 const WHK=['lift','gamma','gain','off'];
-const NODES=['basic','prim','calib','chmix','mix','curve','okgrid','grade','gmap','lut','fx','masks'];
+const NODES=['basic','prim','calib','chmix','mix','curve','okgrid','grade','gmap','dye','lut','fx','masks'];
 const BASIC_KEYS=['temp','tint','exposure','contrast','highlights','shadows','whites','blacks','clarity','dehaze','vibrance','saturation','bw'];
 const mkEl=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
 const LS_P='chromabox.presets.v1', LS_C='chromabox.current.v1', LS_L='chromabox.layout.v2', LS_LANG='chromabox.lang', LS_G='chromabox.groups.v1';
@@ -585,6 +586,9 @@ const TX={
  cmHint:['Each output channel is a mix of the three source channels, in percent. Keeping the three near a total of 100 preserves brightness. With B&W on, it works as a black and white mix.','Cada canal de salida es una mezcla de los tres canales de origen, en porcentaje. Si los tres suman cerca de 100 se conserva el brillo. Con B&N activo funciona como mezcla de blanco y negro.'],
  dehaze:['Dehaze','Borrar neblina'],glow:['Glow','Resplandor'],glowR:['Glow radius','Radio del glow'],glowT:['Glow threshold','Umbral del glow'],midtones:['Midtones','Medios tonos'],
  location:['Location','Posición'],reverse:['Reverse','Invertir orden'],
+ p_dye:['Dye transfer','Dye transfer'],p_dye_s:['Technicolor-style subtractive print','Copia sustractiva tipo Technicolor'],dyeOff:['Off','Apagado'],dye2:['2-color','2 colores'],dye3:['3-strip','3 tiras'],
+ dyeDens:['Dye density','Densidad de tinte'],dyeSep:['Separation','Separación'],dyeKey:['Key (black)','Clave (negro)'],
+ dyeHint:['The photo is split into records, each record becomes a dye (cyan, magenta, yellow) and the dyes absorb light through their spectra, so more color is also darker. Measured: the three dye curves (Technicolor No. V print, filmcolors.org), read off the published chart. Estimated: Separation (how narrow the camera filters were), the key amount, the projection light (D50), and in 2-color the orange dye, built from magenta plus yellow.','La foto se separa en registros, cada registro pasa a ser un tinte (cian, magenta, amarillo) y los tintes absorben luz según su espectro, así que más color también es más oscuro. Medido: las tres curvas de tinte (copia Technicolor No. V, filmcolors.org), leídas del gráfico publicado. Estimado: Separación (qué tan angostos eran los filtros de cámara), la cantidad de clave, la luz de proyección (D50) y, en 2 colores, el tinte naranja, armado con magenta más amarillo.'],
  p_gmap:['Gradient map','Mapa de degradado'],p_gmap_s:['Brightness to a color ramp','Brillo a una rampa de color'],gmHint:['Each brightness level is replaced by the color at that point of the ramp. Amount blends it with the photo. Tap the bar to add a stop, drag a stop to move it, drag it away to remove it.','Cada nivel de brillo se reemplaza por el color en ese punto de la rampa. Cantidad lo mezcla con la foto. Tocá la barra para añadir un punto, arrastralo para moverlo, arrastralo lejos para quitarlo.'],
  p_crop:['Crop and resize','Recortar y redimensionar'],p_crop_s:['Frame and export size','Encuadre y tamaño de exportación'],cropEdit:['Edit crop','Editar recorte'],done:['Done','Listo'],cropReset:['Reset crop','Quitar recorte'],
  aspect:['Aspect ratio','Proporción'],free:['Free','Libre'],original:['Original','Original'],exportEdge:['Export long edge (px), 0 = full size','Lado largo al exportar (px), 0 = tamaño completo'],
@@ -667,7 +671,7 @@ const TX={
  pUpdated:['Preset updated: {0}','Preset actualizado: {0}'],pSaved:['Preset saved: {0}','Preset guardado: {0}'],pDeleted:['Preset deleted','Preset eliminado'],noOwn:['There are no presets of your own to export','No hay presets propios para exportar'],
  nImported:['{0} presets imported','{0} presets importados'],badJson:['That file is not a ChromaBox presets .json','Ese archivo no es un .json de presets de ChromaBox'],
  xmpDone:['XMP exported. Values are an approximation in Lightroom','XMP exportado. Los valores son una aproximación en Lightroom'],saveFail:['Could not save in this browser','No se pudo guardar en este navegador'],
- f0:['Warm film','Película cálida'],f1:['Teal and orange','Verde azulado y naranja'],f2:['Golden hour','Hora dorada'],f3:['Cool matte','Mate frío'],f4:['Punchy B&W','B&N contrastado'],f5:['Sepia','Sepia'],f6:['Cyanotype','Cianotipo'],f7:['iph15-byn','iph15-byn'],f8:['tuki','tuki'],
+ f0:['Warm film','Película cálida'],f1:['Teal and orange','Verde azulado y naranja'],f2:['Golden hour','Hora dorada'],f3:['Cool matte','Mate frío'],f4:['Punchy B&W','B&N contrastado'],f5:['Sepia','Sepia'],f6:['Cyanotype','Cianotipo'],f7:['iph15-byn','iph15-byn'],f8:['tuki','tuki'],f9:['Dye transfer, 3-strip','Dye transfer, 3 tiras'],f10:['Dye transfer, 2-color','Dye transfer, 2 colores'],
  opening:['Opening {0}…','Abriendo {0}…'],opened:['Photo opened in {0} s','Foto abierta en {0} s'],openFail:['Could not open the photo: {0}. Try JPG, PNG or WebP','No se pudo abrir la foto: {0}. Probá con JPG, PNG o WebP'],badFormat:['unsupported format','formato no compatible'],
  exported:['Photo exported at {0} × {1} px','Foto exportada a {0} × {1} px'],exportFail:['Could not export the photo','No se pudo exportar la foto'],
  noWebgl:['This browser does not provide WebGL2, which ChromaBox needs to process the photo. Try a recent Chrome, Firefox, Edge or Safari.','Este navegador no ofrece WebGL2, que ChromaBox necesita para procesar la foto. Probá con una versión reciente de Chrome, Firefox, Edge o Safari.']
@@ -682,6 +686,7 @@ const DEF=()=>({temp:0,tint:0,exposure:0,contrast:0,highlights:0,shadows:0,white
   grade:{sh:[40,0,0],mid:[40,0,0],hi:[40,0,0],gl:[40,0,0],balance:0,blend:50},vignette:0,grain:0,gmap:{amt:0,stops:[[0,'#1b1035'],[50,'#c2410c'],[100,'#ffe9a8']]},   // stops: [position %, color]
   cm:{r:[100,0,0,0],g:[0,100,0,0],b:[0,0,100,0]},
   cal:{sh:0,r:[0,0],g:[0,0],b:[0,0]},
+  dye:{mode:0,dens:100,sep:0,key:0,amt:100},   // dye transfer print: 0 off, 2 two-color, 3 three-strip
   wh:{lift:{x:0,y:0,m:0},gamma:{x:0,y:0,m:0},gain:{x:0,y:0,m:0},off:{x:0,y:0,m:0}},
   lut:{id:'',name:'',amt:100},
   ok:{ab:new Array(168).fill(0),cl:[new Array(234).fill(0),new Array(234).fill(0)],ang:0}});   // OKLab grids: A/B (hue and chroma) and two C/L grids (chroma and lightness along an axis), stored as node offsets   // a loaded 3D LUT, referenced by id; the table itself lives in the LUT library   // calibration: shadows tint, and [hue, saturation] of each primary   // channel mixer: each output = % of R, G, B + constant
@@ -716,6 +721,7 @@ function normalize(o){
   if(o.ok&&typeof o.ok==='object'){ const fix=(a,n)=>Array.isArray(a)&&a.length===n?a.map(v=>clamp(num(v,0),-.6,.6)):new Array(n).fill(0); d.ok={ab:fix(o.ok.ab,168),cl:[fix(o.ok.cl&&o.ok.cl[0],234),fix(o.ok.cl&&o.ok.cl[1],234)],ang:clamp(num(o.ok.ang,0),-90,90)}; }
   if(o.lut&&typeof o.lut==='object'){d.lut.id=String(o.lut.id||'').slice(0,120);d.lut.name=String(o.lut.name||'').slice(0,80);d.lut.amt=clamp(num(o.lut.amt,100),0,100);}
   if(o.wh&&typeof o.wh==='object') for(const k of WHK){ const q=o.wh[k]; if(q&&typeof q==='object'){ let x=clamp(num(q.x,0),-1,1), y=clamp(num(q.y,0),-1,1); const r=Math.hypot(x,y); if(r>1){x/=r;y/=r;} d.wh[k]={x,y,m:clamp(num(q.m,0),-100,100)}; } }
+  if(o.dye&&typeof o.dye==='object'){const q=o.dye;d.dye={mode:[0,2,3].includes(+q.mode)?+q.mode:0,dens:clamp(num(q.dens,100),50,200),sep:clamp(num(q.sep,0),0,100),key:clamp(num(q.key,0),0,50),amt:clamp(num(q.amt,100),0,100)};}
   if(o.cal&&typeof o.cal==='object'){d.cal.sh=clamp(num(o.cal.sh,0),-100,100);for(const k of ['r','g','b']){const src=o.cal[k];if(Array.isArray(src))d.cal[k]=[clamp(num(src[0],0),-100,100),clamp(num(src[1],0),-100,100)];}}
   for(const k of ['r','g','b']){const src=o.cm&&o.cm[k]; if(Array.isArray(src)) for(let i=0;i<4;i++) d.cm[k][i]=clamp(num(src[i],d.cm[k][i]),i<3?-200:-100,i<3?200:100);}
   return d;
@@ -747,7 +753,7 @@ function normLocal(o){ o=o||{}; const ms=normMasks(o.masks), ed=ms.some(m=>m.g&&
 function eff(s){   // settings with bypassed nodes replaced by their neutral values
   const o=s.off; if(!o||!Object.keys(o).length) return s; const d=DEF(), e=Object.assign({},s);
   if(o.basic) for(const k of BASIC_KEYS) e[k]=d[k];
-  if(o.prim) e.wh=d.wh; if(o.calib) e.cal=d.cal; if(o.chmix) e.cm=d.cm; if(o.lut) e.lut=d.lut; if(o.okgrid) e.ok=d.ok; if(o.mix) e.hsl=d.hsl; if(o.curve) e.curves=d.curves; if(o.grade) e.grade=d.grade; if(o.gmap) e.gmap=d.gmap;
+  if(o.prim) e.wh=d.wh; if(o.calib) e.cal=d.cal; if(o.chmix) e.cm=d.cm; if(o.lut) e.lut=d.lut; if(o.okgrid) e.ok=d.ok; if(o.mix) e.hsl=d.hsl; if(o.curve) e.curves=d.curves; if(o.grade) e.grade=d.grade; if(o.gmap) e.gmap=d.gmap; if(o.dye) e.dye=d.dye;
   if(o.fx){e.vignette=0;e.grain=0;e.glow=0;} if(o.masks) e.masks=[];
   return e;
 }
@@ -781,7 +787,9 @@ const FACTORY=[
   {bw:true,contrast:10,vignette:-15,curves:{rgb:[[0,.04],[1,.97]]},grade:{sh:[35,35],hi:[45,25]}},
   {bw:true,contrast:20,grade:{sh:[215,60],hi:[205,35]}},
   {bw:true,curves:{rgb:[[0,0],[0.4864,0.2752],[1,1]],r:[[0,0.0023],[0.0667,0.0554],[0.1333,0.1207],[0.2,0.1792],[0.3333,0.3138],[0.4667,0.4643],[0.6,0.61],[0.7333,0.7475],[0.8667,0.8853],[0.9333,0.9483],[1,0.9589]],g:[[0,0.0023],[0.0667,0.0722],[0.1333,0.1417],[0.2,0.2095],[0.2667,0.2763],[0.4667,0.4736],[0.5333,0.5381],[0.6,0.6023],[0.6667,0.6671],[0.7333,0.7336],[0.8,0.8029],[0.8667,0.8699],[0.9333,0.9258],[1,0.9608]],b:[[0,0.0023],[0.0667,0.0712],[0.1333,0.141],[0.2,0.2098],[0.2667,0.2758],[0.3333,0.3369],[0.4,0.392],[0.4667,0.4445],[0.5333,0.4977],[0.6,0.5552],[0.6667,0.6191],[0.7333,0.6871],[0.8,0.7565],[0.8667,0.825],[0.9333,0.9003],[1,0.9216]]}},
-  {curves:{rgb:[[0,0],[0.4864,0.2752],[1,1]],r:[[0,0],[0.4119,0.198],[1,1]],g:[[0,0],[0.5788,0.7361],[1,1]]}}
+  {curves:{rgb:[[0,0],[0.4864,0.2752],[1,1]],r:[[0,0],[0.4119,0.198],[1,1]],g:[[0,0],[0.5788,0.7361],[1,1]]}},
+  {dye:{mode:3,dens:120,sep:35,key:15,amt:100}},
+  {dye:{mode:2,dens:110,sep:20,key:0,amt:100}}
 ].map((s,i)=>({id:'f'+i,key:'f'+i,s:normalize(s),factory:true}));
 const pname=p=>p.factory?t(p.key):p.name;
 
@@ -844,7 +852,7 @@ const FS=`#version 300 es
 precision highp float; precision highp sampler3D;
 in vec2 vUv,vP; out vec4 o;
 uniform sampler2D uImg,uBlur,uLut,uGrad,uHslLut,uGlowTex,uPrevN; uniform float uNodeIn;
-uniform vec3 uWb,uTintS,uTintM,uTintH,uTintG,uCmK,uAir,uSplit; uniform float uBlendE; uniform mat3 uCm,uCal,uS2W,uW2S; uniform vec3 uWbClip; uniform float uCalSh,uLutAmt,uLutN,uOkOn,uLggOn; uniform vec3 uLift,uGam,uGain,uOff; uniform sampler2D uExpLut; uniform sampler3D uLut3,uOkLut;
+uniform vec3 uWb,uTintS,uTintM,uTintH,uTintG,uCmK,uAir,uSplit; uniform float uBlendE; uniform mat3 uCm,uCal,uS2W,uW2S; uniform vec3 uWbClip; uniform float uCalSh,uLutAmt,uLutN,uOkOn,uLggOn,uDyeOn,uDye2,uDyeAmt; uniform mat3 uDyeSep; uniform highp sampler3D uDyeLut; uniform vec3 uLift,uGam,uGain,uOff; uniform sampler2D uExpLut; uniform sampler3D uLut3,uOkLut;
 uniform float uExp,uCon,uHi,uSh,uWh,uBl,uCla,uDehaze,uVib,uSat,uBw,uVig,uGrain,uBal,uBypass,uAspect,uGlow,uGlowLod,uGAmt,uSplitOn,uKey;
 const vec3 W=vec3(.2126,.7152,.0722);
 vec3 rgb2hsl(vec3 c){
@@ -907,6 +915,10 @@ void main(){
     // gradient map
     L=dot(c,W);
     c=mix(c,textureLod(uGrad,vec2((L*255.+.5)/256.,.5),0.).rgb,uGAmt);
+    if(uDyeOn>.5){   // dye transfer: linear records -> print density of each record -> dyes, through a table baked from the dye spectra
+      vec3 dn=-log(clamp(uDyeSep*pow(clamp(c,0.,1.),vec3(2.2)),.001,1.))/6.9078;   // density 0..3 as 0..1
+      if(uDye2>.5) dn.b=dn.g;   // two-color: no blue record, the green record carries the orange dye
+      c=mix(c,textureLod(uDyeLut,dn*(32./33.)+.5/33.,0.).rgb,uDyeAmt); }
     c=mix(c,textureLod(uLut3,clamp(c,0.,1.)*((uLutN-1.)/uLutN)+.5/uLutN,0.).rgb,uLutAmt);   // 3D LUT, sampled at texel centers
     // glow: blurred highlights screened over the image, tinted by the edited pixel so it never brings back removed color
     float gl=textureLod(uGlowTex,vUv,uGlowLod).r; L=dot(c,W);
@@ -988,7 +1000,7 @@ void main(){
   r=mix(r,vec3(1.,.16,.34),uOverlay*m*.55);
   o=vec4(clamp(r,0.,1.),1.);
 }`;
-var U={}, UM={}, P={}, texImg, texBlur, texLut, texGrad, texHsl, texGlow, texExp, texLut3, texOk, okTexs=new Map(), okKey=null, lutKey=null, expKey=null, glowKey='', floatOK=false, glOK=false, perfEdge=2048, slowN=0;
+var U={}, UM={}, P={}, texImg, texBlur, texLut, texGrad, texHsl, texGlow, texExp, texLut3, texDye, dyeKey=null, texOk, okTexs=new Map(), okKey=null, lutKey=null, expKey=null, glowKey='', floatOK=false, glOK=false, perfEdge=2048, slowN=0;
 const FB=256;
 /* full = original bitmap (kept only for export); prev = reduced canvas everything else is derived from */
 const img={file:null,full:null,prev:null,pick:null,air:[.95,.95,.95],ow:0,oh:0,w:0,h:0,pw:0,ph:0,name:''};
@@ -1016,10 +1028,11 @@ async function initGL(){
   const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   texImg=mkTex(); texBlur=mkTex(); texLut=mkTex(); texGrad=mkTex(); texHsl=mkTex(); texGlow=mkTex(); texExp=mkTex(); expKey=null; glowKey='';
+  texDye=gl.createTexture(); dyeKey=null; gl.bindTexture(gl.TEXTURE_3D,texDye); for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D,k,gl.LINEAR); for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D,k,gl.CLAMP_TO_EDGE);
   texOk=gl.createTexture(); okKey=null; okTexs=new Map(); for(const tx3 of [texOk]){ gl.bindTexture(gl.TEXTURE_3D,tx3); for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D,k,gl.LINEAR); for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D,k,gl.CLAMP_TO_EDGE); }
   texLut3=gl.createTexture(); lutKey=null; lutGL.clear(); gl.bindTexture(gl.TEXTURE_3D,texLut3); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_R,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_3D,k,v);
   floatOK=!!gl.getExtension('EXT_color_buffer_float');
-  gl.useProgram(P.main); gl.uniform1i(U.uImg,0); gl.uniform1i(U.uBlur,1); gl.uniform1i(U.uLut,2); gl.uniform1i(U.uGrad,5); gl.uniform1i(U.uHslLut,6); gl.uniform1i(U.uGlowTex,7); gl.uniform1i(U.uExpLut,8); gl.uniform1i(U.uLut3,9); gl.uniform1i(U.uOkLut,10); gl.uniform1i(U.uPrevN,3);
+  gl.useProgram(P.main); gl.uniform1i(U.uImg,0); gl.uniform1i(U.uBlur,1); gl.uniform1i(U.uLut,2); gl.uniform1i(U.uGrad,5); gl.uniform1i(U.uHslLut,6); gl.uniform1i(U.uGlowTex,7); gl.uniform1i(U.uExpLut,8); gl.uniform1i(U.uLut3,9); gl.uniform1i(U.uOkLut,10); gl.uniform1i(U.uPrevN,3); gl.uniform1i(U.uDyeLut,12);
   gl.useProgram(P.mask); gl.uniform1i(UM.uImg,0); gl.uniform1i(UM.uBlur,1); gl.uniform1i(UM.uPrev,3); gl.uniform1i(UM.uBrush,4); gl.uniform1i(UM.uGlowTex,7); gl.uniform1i(UM.uLut3,9); gl.uniform1i(UM.uNodeTex,11);
 }
 /* Glow source: brightness above the threshold, squared, as a mipmapped texture. Thresholding before the
@@ -1291,6 +1304,23 @@ function lutUse(l,uAmt,uN,amt){
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.texImage3D(gl.TEXTURE_3D,0,gl.RGB16F,l.n,l.n,l.n,0,gl.RGB,gl.FLOAT,l.data); lutGL.set(l.id,tx); }
   gl.uniform1f(uAmt,amt); gl.uniform1f(uN,l.n);
 }
+/* Dye transfer print. DYE_A: absorbance of the cyan, magenta and yellow dyes every 10 nm from 400 to 720 nm, read off the chart
+   published by filmcolors.org for a Technicolor No. V print (multispectral measurement by G. Trumpy), minus a 0.10 floor taken
+   as the film base. DYE_W: CIE 1931 2-degree observer times D50, already in linear ProPhoto, white = 1. DYE_U: the dye amounts
+   that make a neutral of density 1 with those spectra. Transmission follows Beer-Lambert: T = 10^-(sum of absorbances). */
+const DYE_A=[[0.247,0.372,1.022],[0.247,0.354,1.043],[0.233,0.335,1.039],[0.209,0.323,1.012],[0.177,0.334,0.948],[0.147,0.351,0.887],[0.124,0.406,0.803],[0.111,0.478,0.72],[0.108,0.561,0.627],[0.112,0.675,0.509],[0.126,0.78,0.408],[0.142,0.883,0.295],[0.17,0.944,0.238],[0.204,0.993,0.185],[0.259,0.991,0.152],[0.321,0.969,0.13],[0.391,0.928,0.108],[0.481,0.853,0.082],[0.573,0.756,0.057],[0.687,0.607,0.031],[0.754,0.49,0.021],[0.812,0.372,0.006],[0.87,0.288,0.007],[0.918,0.229,0.008],[0.97,0.181,0.006],[0.948,0.156,0.008],[0.88,0.129,0.008],[0.739,0.106,0.008],[0.596,0.09,0.008],[0.457,0.074,0.007],[0.32,0.055,0.008],[0.229,0.034,0.008],[0.146,0.014,0.008]], DYE_W=[[0.00074,-0.00027,0.00387],[0.00257,-0.00095,0.01354],[0.0084,-0.00308,0.04478],[0.01698,-0.00598,0.09257],[0.02663,-0.00848,0.15105],[0.02928,-0.00742,0.17865],[0.0251,-0.0029,0.17477],[0.01513,0.00498,0.13594],[0.00468,0.01577,0.08934],[-0.00297,0.02677,0.04943],[-0.0082,0.04464,0.03009],[-0.01143,0.06958,0.01766],[-0.00928,0.09594,0.00878],[3e-05,0.11764,0.00497],[0.01401,0.12283,0.00236],[0.03203,0.12314,0.00103],[0.05198,0.11201,0.00045],[0.07284,0.09494,0.00024],[0.09526,0.07654,0.00019],[0.1058,0.05186,0.00012],[0.11804,0.03469,9e-05],[0.11546,0.02008,4e-05],[0.09932,0.0103,2e-05],[0.07267,0.00454,1e-05],[0.05256,0.00188,0.0],[0.03228,0.00064,-0.0],[0.0193,0.00021,0.0],[0.01074,7e-05,0.0],[0.00553,2e-05,0.0],[0.00237,0.0,0.0],[0.00124,0.0,0.0],[0.00064,0.0,0.0],[0.00027,0.0,0.0]], DYE_U=[0.8945,0.6697,0.7227];
+function dyeBind(s){
+  const q=s.dye, on=q&&q.mode&&q.amt>0; gl.uniform1f(U.uDyeOn,on?1:0); gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_3D,texDye); if(!on) return;
+  const k=q.sep/100*.3; gl.uniformMatrix3fv(U.uDyeSep,false,[1+2*k,-k,-k,-k,1+2*k,-k,-k,-k,1+2*k]); gl.uniform1f(U.uDye2,q.mode===2?1:0); gl.uniform1f(U.uDyeAmt,q.amt/100);
+  const key=q.dens+'|'+q.key+'|'+WS; if(key===dyeKey) return; dyeKey=key;
+  const N=33, d=new Float32Array(N*N*N*3), kd=q.dens/100, kk=q.key/100, n=DYE_A.length, sp=new Float64Array(n); let o=0;
+  for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++){
+    const c=DYE_U[0]*kd*3*r/(N-1), m=DYE_U[1]*kd*3*g/(N-1), y=DYE_U[2]*kd*3*b/(N-1), nd=kk*3*g/(N-1);   // the key is a weak silver image of the green record
+    let R=0,G=0,Bq=0; for(let i=0;i<n;i++){ const a=DYE_A[i], T=Math.pow(10,-(c*a[0]+m*a[1]+y*a[2]+nd)), w=DYE_W[i]; R+=T*w[0]; G+=T*w[1]; Bq+=T*w[2]; }
+    d[o++]=Math.pow(clamp(W2S[0]*R+W2S[1]*G+W2S[2]*Bq),1/2.2); d[o++]=Math.pow(clamp(W2S[3]*R+W2S[4]*G+W2S[5]*Bq),1/2.2); d[o++]=Math.pow(clamp(W2S[6]*R+W2S[7]*G+W2S[8]*Bq),1/2.2);
+  }
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.texImage3D(gl.TEXTURE_3D,0,gl.RGB16F,N,N,N,0,gl.RGB,gl.FLOAT,d);
+}
 function lutBind(s){ const l=luts.get(s.lut.id); lutUse(l,U.uLutAmt,U.uLutN,l?s.lut.amt/100:0); }
 function parse3dl(text,fname){   // Autodesk / Lustre .3dl: integer triplets, blue changes fastest, red slowest; an optional first line lists the mesh points
   const rows=[]; let mesh=0;
@@ -1469,7 +1499,7 @@ function setUniforms(s,bypass){
     gl.uniform1f(U.uLggOn,on?1:0);
     if(on){ const li=v(w.lift,.25,.25), ga=v(w.gamma,.6,.6), gn=v(w.gain,.5,.5), of=v(w.off,.25,.25);
       gl.uniform3f(U.uLift,li[0],li[1],li[2]); gl.uniform3f(U.uGain,1+gn[0],1+gn[1],1+gn[2]); gl.uniform3f(U.uOff,of[0],of[1],of[2]); gl.uniform3f(U.uGam,Math.pow(2,-ga[0]),Math.pow(2,-ga[1]),Math.pow(2,-ga[2])); } }
-  okBind(s); lutBind(s); expLUT(s.exposure); gl.uniformMatrix3fv(U.uW2S,false,[W2S[0],W2S[3],W2S[6],W2S[1],W2S[4],W2S[7],W2S[2],W2S[5],W2S[8]]);
+  dyeBind(s); okBind(s); lutBind(s); expLUT(s.exposure); gl.uniformMatrix3fv(U.uW2S,false,[W2S[0],W2S[3],W2S[6],W2S[1],W2S[4],W2S[7],W2S[2],W2S[5],W2S[8]]);
   { const wb=wbStage(s.temp,s.tint), c=mul3(calCore(s.cal),wb.M), tr=m=>[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
     gl.uniformMatrix3fv(U.uS2W,false,tr(S2W)); gl.uniform3f(U.uWbClip,wb.clip[0],wb.clip[1],wb.clip[2]); gl.uniformMatrix3fv(U.uCal,false,[c[0],c[3],c[6],c[1],c[4],c[7],c[2],c[5],c[8]]); gl.uniform1f(U.uCalSh,s.cal.sh/100); }
   const m=s.cm; gl.uniformMatrix3fv(U.uCm,false,[m.r[0],m.g[0],m.b[0],m.r[1],m.g[1],m.b[1],m.r[2],m.g[2],m.b[2]].map(v=>v/100)); gl.uniform3f(U.uCmK,m.r[3]/100,m.g[3]/100,m.b[3]/100);
@@ -1756,6 +1786,11 @@ const TEMP_TR='linear-gradient(90deg,#2f6fe0,#8a8a90,#f0c030)', TINT_TR='linear-
   group(g,'blending');
   slider(g,{path:'grade.blend',key:'gBlend',min:0,max:100});
   slider(g,{path:'grade.balance',key:'balance'});
+  { const c=$('#pDye'), pg=mkEl('div','pill-group'), bs=[]; c.appendChild(pg);
+    for(const [m,k] of [[0,'dyeOff'],[2,'dye2'],[3,'dye3']]){ const b=mkEl('button','pill-btn'); b.type='button'; b.setAttribute('data-i18n',k); b.textContent=t(k); b.onclick=()=>{S.dye.mode=m;syncUI();requestRender();commit();}; pg.appendChild(b); bs.push([m,b]); }
+    syncers.push(()=>bs.forEach(([m,b])=>{b.classList.toggle('active',S.dye.mode===m);b.setAttribute('aria-pressed',String(S.dye.mode===m));}));
+    slider(c,{path:'dye.dens',key:'dyeDens',min:50,max:200,def:100}); slider(c,{path:'dye.sep',key:'dyeSep',min:0,max:100,def:0}); slider(c,{path:'dye.key',key:'dyeKey',min:0,max:50,def:0}); slider(c,{path:'dye.amt',key:'amount',min:0,max:100,def:100});
+    c.appendChild(mkEl('p','sp-small')).setAttribute('data-i18n','dyeHint'); }
   { const c=$('#pCal'), H={r:'linear-gradient(90deg,#d6337a,#ff4d42,#ff9a2e)',g:'linear-gradient(90deg,#c8d42a,#3dff6e,#22c7b8)',b:'linear-gradient(90deg,#22b8c7,#4c7dff,#8a4dff)'}, SA={r:'linear-gradient(90deg,#77777c,#ff4d42)',g:'linear-gradient(90deg,#77777c,#3dff6e)',b:'linear-gradient(90deg,#77777c,#4c7dff)'};
     slider(c,{path:'cal.sh',key:'calSh',track:'linear-gradient(90deg,#3dff6e,#77777c,#e04dff)'});
     for(const [k,n] of [['r','calR'],['g','calG'],['b','calB']]){ group(c,n); slider(c,{path:'cal.'+k+'.0',key:'hue',track:H[k]}); slider(c,{path:'cal.'+k+'.1',key:'saturation',track:SA[k]}); }
@@ -2146,7 +2181,7 @@ function apply(s){const loc=normLocal(S);S=Object.assign(normalize(JSON.parse(JS
 $('#bUndo').onclick=()=>jump(-1); $('#bRedo').onclick=()=>jump(1); $('#bReset').onclick=()=>{S.edit=null;S.masks=[];S.crop=[0,0,1,1];S.off={};selMask=null;apply(DEF());};
 const RESET={
   basic(){const d=DEF();for(const k of BASIC_KEYS)S[k]=d[k];},
-  curve(){S.curves=DEF().curves;sel=-1;}, mix(){S.hsl=DEF().hsl;}, chmix(){S.cm=DEF().cm;}, calib(){S.cal=DEF().cal;}, prim(){S.wh=DEF().wh;}, grade(){S.grade=DEF().grade;}, fx(){S.vignette=0;S.grain=0;S.glow=0;S.glowR=50;S.glowT=0;}, masks(){editNode(null,true);S.masks=[];selMask=null;}, gmap(){S.gmap=DEF().gmap;}, lut(){S.lut=DEF().lut;}, okgrid(){S.ok=DEF().ok;}, crop(){S.crop=[0,0,1,1];S.edge=0;cropAR=null;}, nodes(){S.off={};}
+  curve(){S.curves=DEF().curves;sel=-1;}, mix(){S.hsl=DEF().hsl;}, chmix(){S.cm=DEF().cm;}, calib(){S.cal=DEF().cal;}, prim(){S.wh=DEF().wh;}, grade(){S.grade=DEF().grade;}, fx(){S.vignette=0;S.grain=0;S.glow=0;S.glowR=50;S.glowT=0;}, masks(){editNode(null,true);S.masks=[];selMask=null;}, gmap(){S.gmap=DEF().gmap;}, dye(){S.dye=DEF().dye;}, lut(){S.lut=DEF().lut;}, okgrid(){S.ok=DEF().ok;}, crop(){S.crop=[0,0,1,1];S.edge=0;cropAR=null;}, nodes(){S.off={};}
 };
 
 /* ---------- presets ---------- */
@@ -2458,7 +2493,7 @@ $('#bExport').onclick=async()=>{
   try{
     const fs=await fullSource(); let [w,h]=exportDims(), note='';
     let src=fs?fs.src:img.prev; if(!fs){const k=Math.min(1,Math.max(img.pw*S.crop[2],img.ph*S.crop[3])/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));note=t('exportPrev');}
-    else if((src.naturalWidth||src.width)>img.w0||S.rot||S.flip) src=orient(src,img.w0,img.h0,S.rot|0,!!S.flip);
+    else if((src.naturalWidth||src.width)>img.w0||S.rot||S.flip||(typeof ImageBitmap!=='undefined'&&src instanceof ImageBitmap)) src=orient(src,img.w0,img.h0,S.rot|0,!!S.flip);
     cv.width=w; cv.height=h; gl.activeTexture(gl.TEXTURE0); upload(texImg,src,true);
     pipeline(S,pools.main,w,h,true,{float:w*h<=6e6,crop:S.crop});
     const blob=await new Promise(r=>cv.toBlob(r,fmt,.93));
@@ -2506,6 +2541,7 @@ const PANELS=[
   {id:'calib',icon:'M12 4l8 14H4zM12 4v14M8 11l8 0',reset:1},
   {id:'grade',icon:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 3v18M12 7l6 3M12 12l8 2M12 17l5 1',reset:1},
   {id:'gmap',icon:'M4 6h16v12H4zM9 6v12M14 6v12',reset:1},
+  {id:'dye',icon:'M5 5h14v4H5zM5 10h14v4H5zM5 15h14v4H5z',reset:1},
   {id:'okgrid',icon:'M12 3l8 5v8l-8 5-8-5V8zM12 3v18M4 8l16 8M20 8L4 16',reset:1},
   {id:'lut',icon:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',reset:1},
   {id:'fx',icon:'M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3',reset:1},
@@ -2520,7 +2556,7 @@ const app=$('#app'), work=$('#work'), dockS=$('#dockSide'), dockB=$('#dockBottom
 const cardOf=id=>document.querySelector(`.card[data-id="${id}"]`);
 const LOCKED=['basic'];   // panels that cannot be turned off
 const LDEF=()=>({f:.667,side:'right',bh:260,cs:false,cb:false,q:'auto',wg:'auto',sc:'hist',order:IDS.slice(),
-  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['save','mine','factory'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','fx','crop','nodes'].includes(id),x:90+i*26,y:110+i*18}]))});
+  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['save','mine','factory'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','dye','fx','crop','nodes'].includes(id),x:90+i*26,y:110+i*18}]))});
 var L=LDEF(), flyOpen=null;
 try{
   const o=JSON.parse(localStorage.getItem(LS_L));
