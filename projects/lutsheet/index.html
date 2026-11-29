@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lutsheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400..900&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* Misma familia visual que Color Matcher: tarjetas negras con pestana,
+     Tektur / Barlow Condensed / Space Mono, botones con esquinas cortadas y
+     un color de acento por tarjeta. Sin conexion, las fuentes caen a las del sistema. */
+  :root {
+    --bg: #121312; --card: #0b0c0b; --card-2: #161716; --card-3: #1f201f; --line: #2c2e2b;
+    --hair: rgba(233,235,230,.08);
+    --ink: #E9EBE6; --ink-2: #A9ADA5; --ink-3: #6B6D68;
+    --green: #C6F432; --yellow: #A99BFF; --pink: #ff2e63; --orange: #ff5a1f;
+    --rad: 28px; --cut: 9px;
+    --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --mono: 'Space Mono', ui-monospace, Consolas, Menlo, monospace;
+    --tek: 'Tektur', 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --accent: var(--green);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background-color: #000;
+    background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px);
+    background-size: 30px 30px;
+    color: var(--ink); font: 13px/1.55 var(--mono);
+    padding: 0 16px 16px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  button {
+    font: inherit; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; background: var(--card-3); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 0; padding: 9px 14px; cursor: pointer; white-space: nowrap;
+    transition: border-color .15s, background .15s, color .15s;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0b0b0b; border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  input[type="search"], input[type="number"] {
+    font: inherit; font-size: 12px; background: var(--card-3); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 0; padding: 7px 10px; outline: none;
+  }
+  input[type="search"]:focus, input[type="number"]:focus { border-color: var(--accent); }
+  input[type="number"] { width: 76px; }
+  select {
+    font: inherit; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+    background: var(--card-3); color: var(--ink); border: 1px solid var(--line); border-radius: 0; padding: 7px 10px;
+  }
+  input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+  kbd { font-family: var(--mono); background: var(--card-3); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 11px; }
+
+  /* Barra */
+  .bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px;
+    border-bottom: 1px solid var(--hair); margin: 0 -16px; padding: 8px 16px;
+    background: rgba(18,19,18,.85); min-height: 64px; flex: none;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand .logo { font-family: var(--tek); font-weight: 800; font-size: 26px; letter-spacing: -.02em; }
+  .brand .logo i { font-style: normal; color: var(--green); }
+  .brand b { display: block; font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .02em; text-transform: uppercase; line-height: 1; }
+  .brand small { display: block; font-size: 10.5px; letter-spacing: .18em; color: var(--ink-3); text-transform: uppercase; margin-top: 3px; }
+  .topbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-width: 0; }
+  #status {
+    font-size: 11px; letter-spacing: .06em; color: var(--ink-2); border: 1px solid var(--hair);
+    padding: 8px 12px; max-width: 440px; text-transform: uppercase;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #status::before {
+    content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); margin-right: 8px; box-shadow: 0 0 8px var(--green); vertical-align: 1px;
+  }
+  progress { width: 110px; accent-color: var(--green); }
+
+  /* Tarjetas con pestana */
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: 230px minmax(0, 1fr) 410px; gap: 22px; padding-top: 18px; }
+  .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; min-height: 0; overflow-y: auto; }
+  .card { position: relative; min-width: 0; display: flex; flex-direction: column; }
+  .card.yellow { --accent: var(--yellow); }
+  .card.pink { --accent: var(--pink); }
+  .card.orange { --accent: var(--orange); }
+  .card.fill { min-height: 0; }
+  .card.fill > .card-body { flex: 1; min-height: 0; }
+  .card-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex: none; }
+  .card-tab { position: relative; display: inline-flex; align-items: center; gap: 10px; background: var(--card); border-radius: var(--rad) var(--rad) 0 0; padding: 14px 22px 6px 18px; min-width: 0; }
+  .card-tab::after { content: ''; position: absolute; right: -28px; bottom: 0; width: 28px; height: 28px; background: radial-gradient(circle at 100% 0, transparent 27.5px, var(--card) 28px); }
+  .card-tab .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); flex: none; }
+  .card-tab h2 { margin: 0; font-family: var(--tek); font-weight: 700; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; line-height: 1; }
+  .card-tab small { display: block; color: var(--ink-2); font-size: 11px; min-height: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card-side { display: flex; gap: 8px; align-items: center; padding-bottom: 8px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .card-side label { display: inline-flex; align-items: center; gap: 8px; }
+  .card-menu { clip-path: none; width: 34px; height: 34px; border-radius: 50%; background: var(--card); border: 0; display: inline-flex; gap: 3px; align-items: center; justify-content: center; padding: 0; flex: none; }
+  .card-menu i { width: 4px; height: 4px; border-radius: 50%; background: var(--ink-2); }
+  .card-menu:hover i { background: var(--accent); }
+  .card-body { background: var(--card); border-radius: 0 var(--rad) var(--rad) var(--rad); padding: 18px; }
+  .card.collapsed .card-body { display: none; }
+  .card.collapsed .card-tab { border-radius: var(--rad); }
+  .card.collapsed .card-tab::after { display: none; }
+  .lbl { color: var(--ink-2); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .note { font-size: 12px; color: var(--ink-2); margin: 12px 0 0; }
+  .ctrl { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 10px 14px; align-items: center; }
+  .slider { display: flex; gap: 12px; align-items: center; }
+  .slider input { flex: 1; min-width: 0; }
+  .slider output { width: 64px; text-align: right; font-family: var(--display); font-weight: 300; font-size: 24px; line-height: 1; flex: none; }
+  .checks { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .seg { display: inline-flex; background: var(--card-2); border: 1px solid var(--line); padding: 3px; gap: 2px; flex-wrap: wrap; }
+  .seg label { padding: 6px 11px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; color: var(--ink-2); }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: var(--accent); color: #0a0a0b; }
+  .seg.wide { grid-column: 1 / -1; display: flex; flex-wrap: nowrap; }
+  .seg.wide label { flex: 1; text-align: center; white-space: nowrap; }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+  /* Carpetas */
+  #cardFolders > .card-body { overflow: auto; padding: 12px 0; }
+  .folder {
+    display: flex; justify-content: space-between; gap: 8px; width: 100%; clip-path: none; border: 0;
+    background: transparent; text-align: left; padding: 5px 16px; font-size: 12px; font-weight: 400;
+    letter-spacing: .02em; text-transform: none; color: var(--ink-2);
+  }
+  .folder span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  .folder span:last-child { color: var(--ink-3); }
+  .folder:hover { color: var(--ink); }
+  .folder[aria-current="true"] { background: var(--accent); color: #0a0a0b; font-weight: 700; }
+  .folder[aria-current="true"] span:last-child { color: #0a0a0b; }
+  #folders .note { padding: 0 16px; margin: 0; }
+
+  /* Grilla de LUTs */
+  #cardLuts > .card-body { display: flex; flex-direction: column; padding: 14px; }
+  #search { width: 170px; }
+  #cellSize { width: 110px; }
+  #gridWrap { position: relative; flex: 1; min-height: 0; }
+  #grid { position: absolute; inset: 0; overflow: auto; outline: none; padding: 3px; }
+  #sizer { position: relative; }
+  .cell { position: absolute; top: 0; left: 0; cursor: pointer; }
+  .frame { background: var(--card-2); }
+  .thumb { display: block; width: 100%; background: var(--card-3); }
+  .thumb canvas { display: block; width: 100%; height: 100%; }
+  .thumb.failed { display: grid; place-items: center; color: var(--pink); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  .rebate { display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; }
+  .num { color: var(--ink-3); font-size: 10px; min-width: 2.4em; }
+  .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--display); font-weight: 500; font-size: 15.5px; letter-spacing: .01em; line-height: 1; }
+  .pick { flex: none; width: 13px; height: 13px; padding: 0; clip-path: none; background: transparent; border: 1px solid var(--ink-3); }
+  .cell[aria-selected="true"] .pick { background: var(--accent); border-color: var(--accent); }
+  .cell[aria-selected="true"] .frame { outline: 2px solid var(--accent); }
+  .cell.focused .frame { outline: 2px solid var(--ink); }
+  .cell.focused[aria-selected="true"] .frame { outline: 2px solid var(--ink); box-shadow: 0 0 0 5px var(--accent); }
+  .cell.focused .name { color: var(--accent); font-weight: 700; }
+  .gridfoot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; flex: none; }
+  .gridfoot .lbl { margin-left: auto; text-align: right; }
+  #failedBtn { clip-path: none; border: 0; background: none; padding: 0; color: var(--pink); text-decoration: underline; letter-spacing: .06em; }
+
+  #empty { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 16px; padding: 4vw; overflow: auto; }
+  #empty h1 {
+    font-family: var(--tek); font-weight: 900; font-size: clamp(42px, 6.4vw, 104px); line-height: .86; margin: 0;
+    color: var(--green); text-transform: uppercase; text-shadow: 0 0 28px rgba(198,244,50,.35);
+  }
+  #empty p { color: var(--ink-2); margin: 0; max-width: 56ch; font-size: 12px; letter-spacing: .02em; }
+  #empty .row { margin-top: 2px; }
+  body.dragging #gridWrap::after {
+    content: "Soltá la carpeta o la imagen"; position: absolute; inset: 0; z-index: 5; display: grid; place-items: center;
+    font-family: var(--tek); font-weight: 800; font-size: 26px; text-transform: uppercase; color: var(--green);
+    background: rgba(0,0,0,.88); border: 1px dashed var(--green);
+  }
+
+  /* Vista previa */
+  #lutName { margin: 0; font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.05; overflow-wrap: anywhere; }
+  #lutSub { color: var(--ink-2); font-size: 11px; margin: 4px 0 10px; overflow-wrap: anywhere; }
+  .stage { position: relative; background: var(--card-2); padding: 8px; }
+  #preview { display: block; width: 100%; touch-action: none; }
+  canvas.split { cursor: ew-resize; }
+  #maximize { padding: 7px 12px; }
+
+  /* Vista maximizada */
+  #viewer {
+    position: fixed; inset: 0; z-index: 100; display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    background-color: #000; background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px); background-size: 30px 30px;
+    --accent: var(--pink); outline: none;
+  }
+  .vbar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--hair); background: rgba(18,19,18,.85); }
+  .vbar h2 { margin: 0; font-family: var(--tek); font-weight: 700; font-size: 22px; letter-spacing: .03em; text-transform: uppercase; line-height: 1.05; overflow-wrap: anywhere; }
+  .vbar small { display: block; color: var(--ink-2); font-size: 11px; }
+  .vbar .topbar { flex-wrap: wrap; }
+  #viewerCount { font-family: var(--display); font-weight: 300; font-size: 24px; line-height: 1; min-width: 5.5em; text-align: right; }
+  .vstage { position: relative; min-height: 0; margin: 14px; }
+  #big { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; touch-action: none; }
+  .vfoot { display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; padding: 10px 16px 14px; border-top: 1px solid var(--hair); background: rgba(18,19,18,.85); }
+  .vfoot .slider { flex: 1 1 260px; max-width: 460px; }
+  .vfoot .checks { margin: 0; }
+  .vfoot .lbl:last-child { margin-left: auto; }
+
+  dialog { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); padding: 20px; max-width: min(640px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.7); }
+  dialog h2 { margin: 0 0 10px; font-family: var(--tek); font-weight: 700; font-size: 18px; text-transform: uppercase; letter-spacing: .04em; }
+  dialog ul { margin: 0; padding: 0; list-style: none; max-height: 50vh; overflow: auto; }
+  dialog li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  dialog li small { display: block; color: var(--ink-2); }
+
+  @media (max-width: 1180px) { main { grid-template-columns: minmax(0, 1fr) 380px; } #cardFolders { display: none; } }
+  @media (max-width: 820px) {
+    html, body { height: auto; }
+    body { overflow: auto; display: block; }
+    main { display: flex; flex-direction: column; }
+    #cardLuts { height: 72vh; }
+    .col { overflow: visible; }
+    #status { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><span class="logo">&lt;{<i>C</i>}&gt;</span><div><b>Lutsheet</b><small>LTSH-01 / Explorador de LUTs</small></div></div>
+  <div class="topbar">
+    <progress id="progress" hidden></progress>
+    <span id="status">Abrí una carpeta con LUTs para empezar.</span>
+    <button id="openFolder" class="primary">Abrir carpeta</button>
+    <button id="openImage">Abrir imagen</button>
+    <button id="useChart" title="Volver a la carta de color incluida">Carta de color</button>
+  </div>
+  <input id="folderInput" type="file" webkitdirectory multiple hidden>
+  <input id="imageInput" type="file" accept="image/*" hidden>
+</header>
+
+<main>
+  <section class="card fill yellow" id="cardFolders">
+    <header class="card-head">
+      <div class="card-tab"><span class="dot"></span><div><h2>Carpetas</h2><small id="folderInfo">sin abrir</small></div></div>
+    </header>
+    <div class="card-body"><nav id="folders" aria-label="Carpetas"></nav></div>
+  </section>
+
+  <section class="card fill" id="cardLuts">
+    <header class="card-head">
+      <div class="card-tab"><span class="dot"></span><div><h2>LUTs</h2><small id="counts">.cube y .3dl</small></div></div>
+      <div class="card-side">
+        <input id="search" type="search" placeholder="Buscar por nombre" aria-label="Buscar por nombre">
+        <label><span class="lbl">Tamaño</span><input id="cellSize" type="range" min="130" max="380" value="210"></label>
+      </div>
+    </header>
+    <div class="card-body">
+      <div id="gridWrap">
+        <div id="grid" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="LUTs"><div id="sizer"></div></div>
+        <div id="empty">
+          <h1>Soltá tus<br>LUTs acá</h1>
+          <p>Arrastrá una carpeta con archivos .cube y .3dl, con todas sus subcarpetas. Todo se procesa en esta computadora: no se sube nada.</p>
+          <div class="row">
+            <button id="openFolder2" class="primary">Abrir carpeta</button>
+            <button id="loadDemo">Probar con LUTs de ejemplo</button>
+          </div>
+        </div>
+      </div>
+      <div class="gridfoot">
+        <button id="selectVisible">Seleccionar visibles</button>
+        <button id="clearSelection">Limpiar selección</button>
+        <button id="failedBtn" hidden></button>
+        <span class="lbl">Flechas: moverse / Espacio: seleccionar / Enter: maximizar</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="col">
+    <section class="card pink" id="cardPreview">
+      <header class="card-head">
+        <div class="card-tab"><span class="dot"></span><div><h2>Vista previa</h2><small id="previewInfo">antes / después</small></div></div>
+        <div class="card-side">
+          <button id="maximize" title="Ver en grande (Enter o doble clic)" disabled>Maximizar</button>
+          <button class="card-menu" title="Plegar" aria-label="Plegar Vista previa"><i></i><i></i><i></i></button>
+        </div>
+      </header>
+      <div class="card-body">
+        <h3 id="lutName">Sin LUT</h3>
+        <div id="lutSub">Carta de color</div>
+        <div class="stage">
+          <canvas id="preview" width="600" height="400"></canvas>
+        </div>
+        <div class="ctrl" style="margin-top:14px">
+          <span class="lbl">Intensidad</span>
+          <div class="slider"><input id="intensity" type="range" min="0" max="100" value="100" aria-label="Intensidad"><output id="intensityOut">100%</output></div>
+        </div>
+        <div class="checks"><label><input id="compare" type="checkbox" checked>Comparar antes y después</label></div>
+        <div class="row"><button id="saveOne" disabled>Guardar esta imagen</button></div>
+      </div>
+    </section>
+
+    <section class="card orange" id="cardCollage">
+      <header class="card-head">
+        <div class="card-tab"><span class="dot"></span><div><h2>Collage</h2><small id="summary">0 LUTs</small></div></div>
+        <div class="card-side"><button class="card-menu" title="Plegar" aria-label="Plegar Collage"><i></i><i></i><i></i></button></div>
+      </header>
+      <div class="card-body">
+        <div class="ctrl">
+          <div class="seg wide" role="group" aria-label="Qué exportar">
+            <label><input type="radio" name="scope" value="visible" checked><span id="scopeVisible">Visibles (0)</span></label>
+            <label><input type="radio" name="scope" value="selected"><span id="scopeSelected">Seleccionadas (0)</span></label>
+          </div>
+          <span class="lbl">Columnas</span><input id="cols" type="number" min="1" max="12" value="6">
+          <span class="lbl">Filas por hoja</span><input id="rows" type="number" min="1" max="12" value="6">
+          <span class="lbl">Ancho de celda</span><span><input id="cellPx" type="number" min="120" max="1200" step="10" value="320"> px</span>
+          <span class="lbl">Formato</span>
+          <select id="format"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+          <span class="lbl" id="destLabel">Guardar en</span>
+          <select id="dest"><option value="folder">Una carpeta</option><option value="zip">Un archivo ZIP</option></select>
+        </div>
+        <div class="checks">
+          <label><input id="labels" type="checkbox" checked>Nombre bajo cada miniatura</label>
+          <label><input id="withOriginal" type="checkbox" checked>Original en cada hoja</label>
+        </div>
+        <div class="row"><button id="exportCollage" class="primary" disabled>Exportar collage</button></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="viewer" hidden tabindex="-1" role="dialog" aria-modal="true" aria-label="Vista maximizada">
+  <div class="vbar">
+    <div><h2 id="viewerName">Sin LUT</h2><small id="viewerSub"></small></div>
+    <div class="topbar">
+      <span id="viewerCount"></span>
+      <button id="viewerPrev" title="Flecha izquierda">Anterior</button>
+      <button id="viewerNext" title="Flecha derecha">Siguiente</button>
+      <button id="viewerPick" title="Espacio">Seleccionar</button>
+      <button id="viewerClose" class="primary" title="Esc">Cerrar</button>
+    </div>
+  </div>
+  <div class="vstage"><canvas id="big" width="600" height="400"></canvas></div>
+  <div class="vfoot">
+    <span class="lbl">Intensidad</span>
+    <div class="slider"><input id="intensity2" type="range" min="0" max="100" value="100" aria-label="Intensidad"><output id="intensityOut2">100%</output></div>
+    <div class="checks"><label><input id="compare2" type="checkbox" checked>Comparar antes y después</label></div>
+    <span class="lbl">Flechas: cambiar de LUT / Espacio: seleccionar / Esc: cerrar</span>
+  </div>
+</div>
+
+<dialog id="failedDialog">
+  <h2>Archivos que no se pudieron leer</h2>
+  <ul id="failedList"></ul>
+  <div class="row"><button id="closeFailed">Cerrar</button></div>
+</dialog>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+/* ====================== Parsers ====================== */
+
+function parseCube(text) {
+  let size = 0, is1d = false, data = null, n = 0, expected = 0;
+  let dmin = [0, 0, 0], dmax = [1, 1, 1];
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
+  for (let k = 0; k < lines.length; k++) {
+    const line = lines[k].trim();
+    if (!line || line[0] === "#") continue;
+    const c = line.charCodeAt(0);
+    if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) {
+      const p = line.split(/\s+/);
+      switch (p[0].toUpperCase()) {
+        case "LUT_3D_SIZE":
+          size = parseInt(p[1], 10);
+          if (!(size >= 2 && size <= 256)) throw new Error("LUT_3D_SIZE fuera de rango");
+          expected = size * size * size;
+          data = new Float32Array(expected * 3);
+          break;
+        case "LUT_1D_SIZE": is1d = true; break;
+        case "DOMAIN_MIN": dmin = [+p[1], +p[2], +p[3]]; break;
+        case "DOMAIN_MAX": dmax = [+p[1], +p[2], +p[3]]; break;
+        case "LUT_3D_INPUT_RANGE": dmin = [+p[1], +p[1], +p[1]]; dmax = [+p[2], +p[2], +p[2]]; break;
+      }
+      continue;
+    }
+    if (!data) {
+      if (is1d) throw new Error("es una LUT 1D (solo se leen LUTs 3D)");
+      throw new Error("falta LUT_3D_SIZE");
+    }
+    const p = line.split(/\s+/);
+    const r = +p[0], g = +p[1], b = +p[2];
+    if (p.length < 3 || Number.isNaN(r + g + b)) throw new Error("línea de datos ilegible: " + line.slice(0, 40));
+    if (n >= expected) throw new Error("hay más entradas que " + size + "^3");
+    data[n * 3] = r; data[n * 3 + 1] = g; data[n * 3 + 2] = b; n++;
+  }
+  if (!data) throw new Error(is1d ? "es una LUT 1D (solo se leen LUTs 3D)" : "falta LUT_3D_SIZE");
+  if (n !== expected) throw new Error("se esperaban " + expected + " entradas y hay " + n);
+  for (let i = 0; i < 3; i++) {
+    if (!(dmax[i] > dmin[i])) throw new Error("DOMAIN_MAX debe ser mayor que DOMAIN_MIN");
+  }
+  return { size, data, dmin, dmax };
+}
+
+/* .3dl: valores enteros, linea inicial con los puntos de la grilla, y el azul
+   como indice rapido (al reves que .cube). */
+function parse3dl(text) {
+  const raw = [];
+  let shaperLen = 0, meshBits = 0, max = 0;
+  const lines = text.replace(/^﻿/, "").split(/\r?\n/);
+  for (let k = 0; k < lines.length; k++) {
+    const line = lines[k].trim();
+    if (!line || line[0] === "#" || line[0] === "<") continue;
+    const p = line.split(/\s+/);
+    if (Number.isNaN(Number(p[0]))) {           // "3DMESH", "Mesh 4 12", "LUT8"...
+      if (p[0].toLowerCase() === "mesh" && p[2]) meshBits = parseInt(p[2], 10) || 0;
+      continue;
+    }
+    if (p.length === 3) {
+      for (let j = 0; j < 3; j++) {
+        const v = +p[j];
+        if (Number.isNaN(v)) throw new Error("línea ilegible: " + line.slice(0, 40));
+        if (v > max) max = v;
+        raw.push(v);
+      }
+    } else if (p.length > 3 && raw.length === 0 && !shaperLen) {
+      shaperLen = p.length;
+    } else {
+      throw new Error("línea con " + p.length + " valores, se esperaban 3");
+    }
+  }
+  const count = raw.length / 3;
+  if (!count) throw new Error("no hay datos");
+  const size = shaperLen || Math.round(Math.cbrt(count));
+  if (size < 2 || size * size * size !== count) throw new Error("la cantidad de entradas no forma una grilla cúbica");
+  let scale;
+  if (meshBits >= 8 && meshBits <= 16) scale = Math.pow(2, meshBits) - 1;
+  else scale = [255, 1023, 4095, 16383, 65535].find((m) => max <= m);
+  if (!scale) throw new Error("valores por encima de 16 bits");
+  const data = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const r = Math.floor(i / (size * size)), g = Math.floor(i / size) % size, b = i % size;
+    const o = (r + g * size + b * size * size) * 3;
+    data[o] = raw[i * 3] / scale; data[o + 1] = raw[i * 3 + 1] / scale; data[o + 2] = raw[i * 3 + 2] / scale;
+  }
+  return { size, data, dmin: [0, 0, 0], dmax: [1, 1, 1] };
+}
+
+function lutFromFn(size, fn) {
+  const data = new Float32Array(size * size * size * 3), n = size - 1;
+  let o = 0;
+  for (let b = 0; b < size; b++) for (let g = 0; g < size; g++) for (let r = 0; r < size; r++) {
+    const c = fn(r / n, g / n, b / n);
+    for (let i = 0; i < 3; i++) data[o++] = Math.min(1, Math.max(0, c[i]));
+  }
+  return { size, data, dmin: [0, 0, 0], dmax: [1, 1, 1] };
+}
+
+/* ====================== LUTs de ejemplo ====================== */
+
+function demoLuts() {
+  const luma = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const sat = (c, k) => { const l = luma(...c); return c.map((v) => l + (v - l) * k); };
+  const sig = (t) => 1 / (1 + Math.exp(-t));
+  const sc = (x, k) => (sig(k * (x - 0.5)) - sig(-k / 2)) / (sig(k / 2) - sig(-k / 2));
+  const con = (c, k) => c.map((v) => sc(v, k));
+  const lift = (c, a, s) => c.map((v) => v * s + a);
+  const split = (c, sh, hi) => { const l = Math.min(1, Math.max(0, luma(...c))); return c.map((v, i) => v + sh[i] * (1 - l) + hi[i] * l); };
+  const looks = [
+    ["Cálido", (r, g, b) => [r * 1.08, g, b * 0.88]],
+    ["Frío", (r, g, b) => [r * 0.9, g, b * 1.1]],
+    ["Teal and Orange", (r, g, b) => sat(con(split([r, g, b], [-0.05, 0.02, 0.07], [0.07, 0.01, -0.07]), 4), 1.15)],
+    ["Alto contraste", (r, g, b) => con([r, g, b], 7)],
+    ["Lavado", (r, g, b) => sat(lift([r, g, b], 0.1, 0.82), 0.8)],
+    ["Blanco y negro", (r, g, b) => { const l = sc(luma(r, g, b), 5); return [l, l, l]; }],
+    ["Sepia", (r, g, b) => { const l = luma(r, g, b); return [l * 1.07, l * 0.93, l * 0.72]; }],
+    ["Bleach bypass", (r, g, b) => con(sat([r, g, b], 0.45), 7)],
+    ["Cross process", (r, g, b) => [sc(r, 6), Math.pow(g, 0.9), b * 0.7 + 0.15]],
+    ["Saturado", (r, g, b) => sat([r, g, b], 1.5)],
+    ["Noche azul", (r, g, b) => { const c = sat([r, g, b], 0.7); return [Math.pow(c[0], 1.3) * 0.6, Math.pow(c[1], 1.2) * 0.78, Math.pow(c[2], 1.1)]; }],
+    ["Vintage", (r, g, b) => sat(split(lift([r, g, b], 0.07, 0.86), [0, 0.03, -0.01], [0.05, 0.02, -0.06]), 0.85)],
+    ["Matte verde", (r, g, b) => split(lift([r, g, b], 0.06, 0.9), [-0.02, 0.05, 0], [0, 0, -0.02])],
+    ["Pastel", (r, g, b) => sat(lift([r, g, b], 0.18, 0.78), 0.7)],
+  ];
+  return looks.map(([name, fn]) => ({ name, dir: "", ext: "cube", lut: lutFromFn(33, fn), pinned: true }));
+}
+
+/* ====================== Carta de color ====================== */
+
+const PATCHES = [[115,82,68],[194,150,130],[98,122,157],[87,108,67],[133,128,177],[103,189,170],
+  [214,126,44],[80,91,166],[193,90,99],[94,60,108],[157,188,64],[224,163,46],
+  [56,61,150],[70,148,73],[175,54,60],[231,199,31],[187,86,149],[8,133,161],
+  [243,243,242],[200,200,200],[160,160,160],[122,122,121],[85,85,85],[52,52,52]];
+const SKIN = [[255,224,196],[241,194,167],[224,172,138],[198,134,103],[168,112,84],[141,85,58],[105,62,42],[70,42,30]];
+
+function hsv(h, s, v) {
+  const h6 = (((h % 1) + 1) % 1) * 6, i = Math.floor(h6) % 6, f = h6 - Math.floor(h6);
+  const p = v * (1 - s), q = v * (1 - s * f), t = v * (1 - s * (1 - f));
+  const c = [[v, t, p], [q, v, p], [p, v, t], [p, q, v], [t, p, v], [v, p, q]][i];
+  return c.map((x) => Math.round(x * 255));
+}
+
+function makeChart(width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(width, height), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 40; d[i + 3] = 255; }
+  const fill = (x0, y0, w, h, fn) => {
+    for (let y = y0; y < Math.min(y0 + h, height); y++) for (let x = x0; x < Math.min(x0 + w, width); x++) {
+      const c = fn(w > 1 ? (x - x0) / (w - 1) : 0, h > 1 ? (y - y0) / (h - 1) : 0), o = (y * width + x) * 4;
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2];
+    }
+  };
+  const m = Math.max(2, Math.round(width * 0.02)), g = Math.max(1, Math.round(width * 0.008));
+  const iw = width - 2 * m, ih = height - 2 * m, weights = [0.5, 0.06, 0.07, 0.25, 0.12];
+  const usable = ih - g * (weights.length - 1), bands = [];
+  let y = m;
+  for (const w of weights) { const h = Math.max(1, Math.floor(usable * w)); bands.push([y, h]); y += h + g; }
+  { // 24 parches de referencia
+    const [y0, h] = bands[0], pw = Math.floor((iw - g * 5) / 6), ph = Math.max(1, Math.floor((h - g * 3) / 4));
+    PATCHES.forEach((c, i) => fill(m + (i % 6) * (pw + g), y0 + Math.floor(i / 6) * (ph + g), pw, ph, () => c));
+  }
+  { const [y0, h] = bands[1]; fill(m, y0, iw, h, (u) => { const v = Math.round(u * 255); return [v, v, v]; }); }
+  { // escala de grises en 11 pasos
+    const [y0, h] = bands[2], sw = Math.floor(iw / 11);
+    for (let i = 0; i < 11; i++) { const v = Math.round(i / 10 * 255); fill(m + i * sw, y0, i === 10 ? iw - sw * i : sw, h, () => [v, v, v]); }
+  }
+  { const [y0, h] = bands[3]; fill(m, y0, iw, h, (u, v) => v < 0.5 ? hsv(u, v * 2, 1) : hsv(u, 1, 1 - (v - 0.5) * 2)); }
+  { const [y0, h] = bands[4], pw = Math.floor((iw - g * 7) / 8); SKIN.forEach((c, i) => fill(m + i * (pw + g), y0, pw, h, () => c)); }
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
+
+/* ====================== Motor WebGL ====================== */
+
+/* Interpolacion tetraedrica hecha a mano con texelFetch: da el mismo resultado
+   que el motor de escritorio y no depende del filtrado de la placa de video. */
+const FRAG = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+uniform sampler2D uImg;
+uniform sampler3D uLut;
+uniform float uN, uK, uH;
+uniform vec3 uMin, uMax;
+out vec4 outColor;
+#define F(x,y,z) texelFetch(uLut, i + ivec3(x,y,z), 0).rgb
+void main() {
+  ivec2 px = ivec2(int(gl_FragCoord.x), int(uH - 1.0 - floor(gl_FragCoord.y)));
+  vec3 c = texelFetch(uImg, px, 0).rgb;
+  vec3 t = clamp((c - uMin) / (uMax - uMin), 0.0, 1.0);
+  vec3 p = t * (uN - 1.0);
+  vec3 b = min(floor(p), vec3(uN - 2.0));
+  vec3 f = p - b;
+  ivec3 i = ivec3(b);
+  vec3 c000 = F(0,0,0), c111 = F(1,1,1), ca, cb;
+  float w0, w1, w2, w3;
+  if (f.r > f.g) {
+    if (f.g > f.b)      { w0 = 1.0 - f.r; w1 = f.r - f.g; w2 = f.g - f.b; w3 = f.b; ca = F(1,0,0); cb = F(1,1,0); }
+    else if (f.r > f.b) { w0 = 1.0 - f.r; w1 = f.r - f.b; w2 = f.b - f.g; w3 = f.g; ca = F(1,0,0); cb = F(1,0,1); }
+    else                { w0 = 1.0 - f.b; w1 = f.b - f.r; w2 = f.r - f.g; w3 = f.g; ca = F(0,0,1); cb = F(1,0,1); }
+  } else if (f.b > f.g) { w0 = 1.0 - f.b; w1 = f.b - f.g; w2 = f.g - f.r; w3 = f.r; ca = F(0,0,1); cb = F(0,1,1); }
+  else if (f.b > f.r)   { w0 = 1.0 - f.g; w1 = f.g - f.b; w2 = f.b - f.r; w3 = f.r; ca = F(0,1,0); cb = F(0,1,1); }
+  else                  { w0 = 1.0 - f.g; w1 = f.g - f.r; w2 = f.r - f.b; w3 = f.b; ca = F(0,1,0); cb = F(1,1,0); }
+  vec3 graded = w0 * c000 + w1 * ca + w2 * cb + w3 * c111;
+  outColor = vec4(clamp(mix(c, graded, uK), 0.0, 1.0), 1.0);
+}`;
+const VERT = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const engine = (() => {
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
+  if (!gl) return null;
+  const compile = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const U = {};
+  for (const n of ["uImg", "uLut", "uN", "uK", "uH", "uMin", "uMax"]) U[n] = gl.getUniformLocation(prog, n);
+  gl.uniform1i(U.uImg, 0); gl.uniform1i(U.uLut, 1);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+
+  const lutTex = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_3D, lutTex);
+  for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D, p, gl.NEAREST);
+  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, p, gl.CLAMP_TO_EDGE);
+  let currentLut = null;
+
+  return {
+    canvas,
+    maxSize: Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 8192),
+    /* Sube una imagen (canvas 2D) como textura. */
+    imageTexture(source) {
+      const tex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
+      for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE);
+      return { tex, w: source.width, h: source.height };
+    },
+    freeTexture(t) { if (t) gl.deleteTexture(t.tex); },
+    /* Aplica `lut` sobre la textura `img`. El resultado queda en engine.canvas. */
+    render(lut, img, k) {
+      if (canvas.width !== img.w || canvas.height !== img.h) { canvas.width = img.w; canvas.height = img.h; }
+      gl.viewport(0, 0, img.w, img.h);
+      if (currentLut !== lut) {
+        gl.activeTexture(gl.TEXTURE1);
+        gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB32F, lut.size, lut.size, lut.size, 0, gl.RGB, gl.FLOAT, lut.data);
+        currentLut = lut;
+      }
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, img.tex);
+      gl.uniform1f(U.uN, lut.size); gl.uniform1f(U.uK, k); gl.uniform1f(U.uH, img.h);
+      gl.uniform3fv(U.uMin, lut.dmin); gl.uniform3fv(U.uMax, lut.dmax);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+  };
+})();
+
+/* ====================== Estado ====================== */
+
+const THUMB_W = 256, PREVIEW_MAX = 1400, LUT_CACHE = 300, THUMB_CACHE = 700;
+const state = {
+  entries: [],            // { name, dir, ext, getFile, lut, error, pinned }
+  rootName: "LUTs",
+  folder: null,           // null = todas
+  filtered: [],
+  selected: new Set(),
+  focused: -1,
+  intensity: 1,
+  split: 0.5,
+  compare: true,
+  gen: 0,                 // cambia cuando las miniaturas dejan de valer
+  image: null,            // { name, full, preview, thumb, previewTex, thumbTex }
+  busy: false,
+};
+const lutLru = new Map();   // indice -> true, en orden de uso
+const thumbCache = new Map();
+const cells = new Map();    // indice -> elemento, solo las visibles
+let queue = [], pumping = false;
+
+function setStatus(text) { $("status").textContent = text; }
+
+function scaled(source, maxW, maxH) {
+  const s = Math.min(maxW / source.width, maxH / source.height, 1);
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(source.width * s));
+  c.height = Math.max(1, Math.round(source.height * s));
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, 0, 0, c.width, c.height);
+  return c;
+}
+
+function setImage(source, name) {
+  const full = scaled(source, engine.maxSize, engine.maxSize);
+  const preview = scaled(full, PREVIEW_MAX, PREVIEW_MAX);
+  const thumb = scaled(preview, THUMB_W, THUMB_W * 4);
+  if (state.image) for (const t of ["previewTex", "thumbTex", "bigTex"]) engine.freeTexture(state.image[t]);
+  state.image = { name, full, preview, thumb, big: null, bigTex: null,
+    previewTex: engine.imageTexture(preview), thumbTex: engine.imageTexture(thumb) };
+  sizeView(views.small);
+  if (viewerOpen()) ensureBig();
+  invalidateThumbs();
+  updateInspector();
+  layoutGrid(true);
+}
+
+function invalidateThumbs() {
+  state.gen++;
+  thumbCache.clear();
+  queue = [];
+  for (const [i, el] of cells) { el.remove(); cells.delete(i); }
+  renderGrid();
+}
+
+/* ====================== Carga de LUTs ====================== */
+
+const isLutName = (n) => /\.(cube|3dl)$/i.test(n) && !n.startsWith(".");
+const isImageName = (n) => /\.(jpe?g|png|webp|avif|bmp|gif)$/i.test(n);
+
+function makeEntry(fileName, dir, getFile) {
+  const dot = fileName.lastIndexOf(".");
+  return { name: fileName.slice(0, dot), dir, ext: fileName.slice(dot + 1).toLowerCase(), getFile, lut: null, error: null };
+}
+
+/* Recorre una carpeta elegida con el selector moderno (Chrome, Edge). */
+async function walkHandle(dirHandle, dir, out) {
+  for await (const [name, handle] of dirHandle.entries()) {
+    if (handle.kind === "directory") await walkHandle(handle, dir ? dir + "/" + name : name, out);
+    else if (isLutName(name)) out.push(makeEntry(name, dir, () => handle.getFile()));
+  }
+}
+
+/* Recorre una carpeta soltada sobre la pagina. */
+function walkEntry(entry, dir, out) {
+  return new Promise((resolve) => {
+    if (entry.isFile) {
+      if (isLutName(entry.name)) out.push(makeEntry(entry.name, dir, () => new Promise((ok, ko) => entry.file(ok, ko))));
+      resolve();
+      return;
+    }
+    const reader = entry.createReader(), jobs = [];
+    const next = () => reader.readEntries((batch) => {
+      if (!batch.length) { Promise.all(jobs).then(resolve); return; }
+      for (const e of batch) jobs.push(walkEntry(e, dir === null ? "" : (dir ? dir + "/" : "") + entry.name, out));
+      next();
+    }, () => resolve());
+    next();
+  });
+}
+
+function setEntries(entries, rootName) {
+  const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
+  entries.sort((a, b) => cmp(a.dir, b.dir) || cmp(a.name, b.name));
+  state.entries = entries;
+  state.rootName = rootName || "LUTs";
+  state.folder = null;
+  state.selected.clear();
+  state.focused = entries.length ? 0 : -1;
+  lutLru.clear();
+  $("search").value = "";
+  $("empty").hidden = entries.length > 0;
+  buildFolders();
+  refilter();
+  invalidateThumbs();
+  $("grid").scrollTop = 0;
+  updateInspector();
+  updateFailed();
+  setStatus(entries.length
+    ? entries.length + " LUTs en " + new Set(entries.map((e) => e.dir)).size + " carpetas."
+    : "No hay archivos .cube ni .3dl en esa carpeta.");
+}
+
+async function openFolder() {
+  if (window.showDirectoryPicker) {
+    try {
+      const handle = await window.showDirectoryPicker({ id: "lutsheet-luts", mode: "read" });
+      setStatus("Leyendo " + handle.name + "…");
+      const out = [];
+      await walkHandle(handle, "", out);
+      setEntries(out, handle.name);
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return;
+      // Algunos contextos bloquean el selector moderno: seguimos con el clasico.
+    }
+  }
+  $("folderInput").click();
+}
+
+$("folderInput").addEventListener("change", (ev) => {
+  const files = [...ev.target.files];
+  ev.target.value = "";
+  if (!files.length) return;
+  const root = (files[0].webkitRelativePath || "").split("/")[0];
+  const out = [];
+  for (const f of files) {
+    if (!isLutName(f.name)) continue;
+    const parts = (f.webkitRelativePath || f.name).split("/");
+    out.push(makeEntry(f.name, parts.slice(1, -1).join("/"), () => Promise.resolve(f)));
+  }
+  setEntries(out, root);
+});
+
+async function getLut(i) {
+  const e = state.entries[i];
+  if (e.error) throw new Error(e.error);
+  if (e.lut) { if (!e.pinned) { lutLru.delete(i); lutLru.set(i, true); } return e.lut; }
+  if (!e.loading) {
+    e.loading = (async () => {
+      try {
+        const text = await (await e.getFile()).text();
+        e.lut = e.ext === "3dl" ? parse3dl(text) : parseCube(text);
+        lutLru.set(i, true);
+        // Solo se guardan en memoria las LUTs usadas hace poco.
+        while (lutLru.size > LUT_CACHE) {
+          const old = lutLru.keys().next().value;
+          lutLru.delete(old);
+          if (old !== state.focused) state.entries[old].lut = null;
+        }
+        return e.lut;
+      } catch (err) {
+        e.error = err.message || String(err);
+        updateFailed();
+        updateSummary();
+        throw err;
+      } finally { e.loading = null; }
+    })();
+  }
+  return e.loading;
+}
+
+function updateFailed() {
+  const failed = state.entries.filter((e) => e.error);
+  const btn = $("failedBtn");
+  btn.hidden = !failed.length;
+  btn.textContent = failed.length + (failed.length === 1 ? " archivo sin leer" : " archivos sin leer");
+  $("failedList").replaceChildren(...failed.map((e) => {
+    const li = document.createElement("li");
+    li.textContent = (e.dir ? e.dir + "/" : "") + e.name + "." + e.ext;
+    const why = document.createElement("small");
+    why.textContent = e.error;
+    li.append(why);
+    return li;
+  }));
+}
+
+/* ====================== Carpetas y filtro ====================== */
+
+function buildFolders() {
+  const counts = new Map();
+  for (const e of state.entries) {
+    // Cada LUT cuenta para su carpeta y para todas las que la contienen.
+    const parts = e.dir ? e.dir.split("/") : [];
+    for (let k = 1; k <= parts.length; k++) {
+      const d = parts.slice(0, k).join("/");
+      counts.set(d, (counts.get(d) || 0) + 1);
+    }
+  }
+  const nav = $("folders");
+  $("folderInfo").textContent = state.entries.length ? counts.size + (counts.size === 1 ? " subcarpeta" : " subcarpetas") : "sin abrir";
+  const item = (label, count, value, depth, full) => {
+    const b = document.createElement("button");
+    b.className = "folder";
+    b.style.paddingLeft = 16 + depth * 12 + "px";
+    b.title = full;
+    b.dataset.folder = value === null ? "" : value;
+    b.setAttribute("aria-current", String(state.folder === value));
+    const a = document.createElement("span"), c = document.createElement("span");
+    a.textContent = label; c.textContent = count;
+    b.append(a, c);
+    b.onclick = () => { state.folder = value; buildFolders(); refilter(); $("grid").scrollTop = 0; renderGrid(); };
+    return b;
+  };
+  const cmp = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
+  const dirs = [...counts.keys()].sort(cmp);
+  if (!state.entries.length) {
+    const hint = document.createElement("p");
+    hint.className = "note";
+    hint.textContent = "Acá vas a ver las subcarpetas de tus LUTs.";
+    nav.replaceChildren(hint);
+    return;
+  }
+  nav.replaceChildren(item("Todas", state.entries.length, null, 0, state.rootName),
+    ...dirs.map((d) => item(d.split("/").pop(), counts.get(d), d, d.split("/").length - 1, d)));
+}
+
+function refilter() {
+  const needle = $("search").value.trim().toLowerCase(), f = state.folder;
+  state.filtered = [];
+  state.entries.forEach((e, i) => {
+    if (f !== null && e.dir !== f && !e.dir.startsWith(f + "/")) return;
+    if (needle && !e.name.toLowerCase().includes(needle)) return;
+    state.filtered.push(i);
+  });
+  updateCounts();
+}
+
+function updateCounts() {
+  const n = state.filtered.length, s = state.selected.size;
+  $("counts").textContent = state.entries.length ? n + " de " + state.entries.length + " visibles, " + s + " seleccionadas" : ".cube y .3dl";
+  $("scopeVisible").textContent = "Visibles (" + n + ")";
+  $("scopeSelected").textContent = "Seleccionadas (" + s + ")";
+  updateViewerMeta();
+  updateSummary();
+}
+
+/* ====================== Grilla virtual ====================== */
+
+const grid = $("grid"), sizer = $("sizer");
+const layout = { cols: 1, cellW: 200, imgH: 130, rowH: 160, pitch: 170, gap: 12 };
+
+function layoutGrid(force) {
+  if (!state.image) return;
+  const avail = grid.clientWidth - 6, gap = layout.gap, want = +$("cellSize").value;
+  const cols = Math.max(1, Math.floor((avail + gap) / (want + gap)));
+  const cellW = Math.floor((avail - gap * (cols - 1)) / cols);
+  if (!force && cols === layout.cols && cellW === layout.cellW) { renderGrid(); return; }
+  layout.cols = cols; layout.cellW = cellW;
+  layout.imgH = Math.round(cellW * state.image.thumb.height / state.image.thumb.width);
+  layout.rowH = layout.imgH + 28;
+  layout.pitch = layout.rowH + gap;
+  for (const [i, el] of cells) { el.remove(); cells.delete(i); }
+  renderGrid();
+}
+
+function makeCell(i, pos) {
+  const e = state.entries[i];
+  const el = document.createElement("div");
+  el.className = "cell"; el.setAttribute("role", "option"); el.dataset.i = i;
+  el.title = (e.dir ? e.dir + "/" : "") + e.name + "." + e.ext;
+  const frame = document.createElement("div"); frame.className = "frame";
+  const thumb = document.createElement("div"); thumb.className = "thumb";
+  const rebate = document.createElement("div"); rebate.className = "rebate";
+  const pick = document.createElement("button"); pick.className = "pick"; pick.tabIndex = -1;
+  pick.setAttribute("aria-label", "Seleccionar " + e.name);
+  const num = document.createElement("span"); num.className = "num"; num.textContent = pos + 1;
+  const name = document.createElement("span"); name.className = "name"; name.textContent = e.name;
+  rebate.append(pick, num, name);
+  frame.append(thumb, rebate);
+  el.append(frame);
+  return el;
+}
+
+function paintThumb(el, i) {
+  const holder = el.firstChild.firstChild, e = state.entries[i];
+  if (e.error) { holder.classList.add("failed"); holder.textContent = "No se pudo leer"; return true; }
+  const c = thumbCache.get(i);
+  if (!c) return false;
+  thumbCache.delete(i); thumbCache.set(i, c);     // marcar como usada
+  if (holder.firstChild !== c) holder.replaceChildren(c);
+  return true;
+}
+
+function renderGrid() {
+  if (!state.image) return;
+  const n = state.filtered.length, L = layout;
+  const rows = Math.ceil(n / L.cols);
+  sizer.style.height = Math.max(0, rows * L.pitch - L.gap) + "px";
+  const top = grid.scrollTop, view = grid.clientHeight;
+  const first = Math.max(0, Math.floor(top / L.pitch) - 1);
+  const last = Math.min(rows, Math.ceil((top + view) / L.pitch) + 1);
+  const wanted = new Map();
+  for (let p = first * L.cols; p < Math.min(n, last * L.cols); p++) wanted.set(state.filtered[p], p);
+  for (const [i, el] of cells) if (!wanted.has(i)) { el.remove(); cells.delete(i); }
+  queue = [];
+  for (const [i, p] of wanted) {
+    let el = cells.get(i);
+    if (!el) { el = makeCell(i, p); cells.set(i, el); sizer.append(el); }
+    el.style.width = L.cellW + "px";
+    el.style.transform = "translate(" + (p % L.cols) * (L.cellW + L.gap) + "px," + Math.floor(p / L.cols) * L.pitch + "px)";
+    el.firstChild.firstChild.style.height = L.imgH + "px";
+    el.querySelector(".num").textContent = p + 1;
+    el.classList.toggle("focused", i === state.focused);
+    el.setAttribute("aria-selected", String(state.selected.has(i)));
+    if (!paintThumb(el, i)) queue.push({ i, gen: state.gen });
+  }
+  pump();
+}
+
+const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+
+/* Genera las miniaturas pendientes de a tandas cortas para no trabar el scroll. */
+async function pump() {
+  if (pumping) return;
+  pumping = true;
+  let t0 = performance.now();
+  while (queue.length) {
+    const job = queue.shift();
+    if (job.gen !== state.gen || !cells.has(job.i)) continue;
+    try {
+      const lut = await getLut(job.i);
+      if (job.gen !== state.gen) continue;
+      engine.render(lut, state.image.thumbTex, state.intensity);
+      const c = document.createElement("canvas");
+      c.width = state.image.thumb.width; c.height = state.image.thumb.height;
+      c.getContext("2d").drawImage(engine.canvas, 0, 0);
+      thumbCache.set(job.i, c);
+      while (thumbCache.size > THUMB_CACHE) {
+        const old = [...thumbCache.keys()].find((k) => !cells.has(k));
+        if (old === undefined) break;
+        thumbCache.delete(old);
+      }
+    } catch (err) { /* el error queda anotado en la entrada */ }
+    const el = cells.get(job.i);
+    if (el) paintThumb(el, job.i);
+    if (performance.now() - t0 > 12) { await nextFrame(); t0 = performance.now(); }
+  }
+  pumping = false;
+}
+
+function setFocus(i, scroll) {
+  if (i === state.focused) return;
+  state.focused = i;
+  for (const [k, el] of cells) el.classList.toggle("focused", k === i);
+  if (scroll) {
+    const pos = state.filtered.indexOf(i);
+    if (pos >= 0) {
+      const y = Math.floor(pos / layout.cols) * layout.pitch;
+      if (y < grid.scrollTop) grid.scrollTop = y;
+      else if (y + layout.rowH > grid.scrollTop + grid.clientHeight - 24) grid.scrollTop = y + layout.rowH - grid.clientHeight + 24;
+    }
+  }
+  updateInspector();
+}
+
+function toggleSelected(i) {
+  if (!state.selected.delete(i)) state.selected.add(i);
+  const el = cells.get(i);
+  if (el) el.setAttribute("aria-selected", String(state.selected.has(i)));
+  updateCounts();
+}
+
+sizer.addEventListener("click", (ev) => {
+  const el = ev.target.closest(".cell");
+  if (!el) return;
+  const i = +el.dataset.i;
+  if (ev.target.closest(".pick") || ev.ctrlKey || ev.metaKey) toggleSelected(i);
+  if (!ev.target.closest(".pick")) setFocus(i, false);
+});
+sizer.addEventListener("dblclick", (ev) => {
+  const el = ev.target.closest(".cell");
+  if (el && !ev.target.closest(".pick")) { setFocus(+el.dataset.i, false); openViewer(); }
+});
+grid.addEventListener("scroll", renderGrid, { passive: true });
+new ResizeObserver(() => layoutGrid(false)).observe(grid);
+
+grid.addEventListener("keydown", (ev) => {
+  const n = state.filtered.length;
+  if (!n) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -layout.cols, ArrowDown: layout.cols }[ev.key];
+  if (step !== undefined) {
+    ev.preventDefault();
+    const pos = Math.max(0, state.filtered.indexOf(state.focused));
+    setFocus(state.filtered[Math.min(n - 1, Math.max(0, pos + step))], true);
+  } else if (ev.key === " " && state.focused >= 0) {
+    ev.preventDefault();
+    toggleSelected(state.focused);
+  } else if (ev.key === "Enter" && state.focused >= 0) {
+    ev.preventDefault();
+    openViewer();
+  }
+});
+
+/* ====================== Vista previa y vista maximizada ====================== */
+
+const BIG_MAX = 2560;
+/* Dos lienzos comparten la logica: el chico de la tarjeta y el de pantalla completa.
+   Cada uno guarda una copia de la imagen con la LUT aplicada para redibujar la
+   division sin volver a pasar por la GPU. */
+const views = {
+  small: { canvas: $("preview"), graded: document.createElement("canvas"), gradedFor: null,
+    src: () => state.image.preview, tex: () => state.image.previewTex },
+  big: { canvas: $("big"), graded: document.createElement("canvas"), gradedFor: null,
+    src: () => state.image.big, tex: () => state.image.bigTex },
+};
+let previewToken = 0;
+const viewerOpen = () => !$("viewer").hidden;
+const activeViews = () => (viewerOpen() ? [views.small, views.big] : [views.small]);
+
+function sizeView(v) {
+  const src = v.src();
+  for (const c of [v.canvas, v.graded]) { c.width = src.width; c.height = src.height; }
+  v.gradedFor = null;
+}
+
+function drawView(v) {
+  if (!state.image || !v.src()) return;
+  const pv = v.canvas, ctx = pv.getContext("2d");
+  ctx.drawImage(v.src(), 0, 0);
+  pv.classList.toggle("split", state.compare && v.gradedFor !== null);
+  if (v.gradedFor === null) return;
+  if (!state.compare) { ctx.drawImage(v.graded, 0, 0); return; }
+  // A la izquierda de la division el original, a la derecha la LUT.
+  const x = Math.round(pv.width * state.split);
+  ctx.drawImage(v.graded, x, 0, pv.width - x, pv.height, x, 0, pv.width - x, pv.height);
+  const s = pv.clientWidth ? pv.width / pv.clientWidth : 1;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(x - s, 0, 2 * s, pv.height);
+  ctx.beginPath(); ctx.arc(x, pv.height / 2, 6 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.font = "700 " + 10 * s + "px 'Space Mono', ui-monospace, Consolas, monospace";
+  ctx.textBaseline = "top";
+  for (const [text, right] of [["ANTES", false], ["DESPUÉS", true]]) {
+    const w = ctx.measureText(text).width + 12 * s, tx = right ? pv.width - w - 6 * s : 6 * s;
+    ctx.fillStyle = "rgba(0,0,0,.66)"; ctx.fillRect(tx, 6 * s, w, 19 * s);
+    ctx.fillStyle = "#fff"; ctx.fillText(text, tx + 6 * s, 10.5 * s);
+  }
+}
+
+async function updatePreview() {
+  const i = state.focused, token = ++previewToken, list = activeViews();
+  if (i < 0 || !state.image) { for (const v of list) { v.gradedFor = null; drawView(v); } return; }
+  try {
+    const lut = await getLut(i);
+    if (token !== previewToken) return;
+    for (const v of list) {
+      engine.render(lut, v.tex(), state.intensity);
+      v.graded.getContext("2d").drawImage(engine.canvas, 0, 0);
+      v.gradedFor = i;
+    }
+  } catch (err) {
+    if (token !== previewToken) return;
+    for (const v of list) v.gradedFor = null;
+    setStatus("No se pudo leer " + state.entries[i].name + ": " + (err.message || err));
+  }
+  for (const v of list) drawView(v);
+}
+
+function updateViewerMeta() {
+  const i = state.focused, e = state.entries[i];
+  $("viewerName").textContent = e ? e.name : "Sin LUT";
+  $("viewerSub").textContent = (e && e.dir ? e.dir + ", sobre " : "Sobre ") + (state.image ? state.image.name : "");
+  const pos = state.filtered.indexOf(i);
+  $("viewerCount").textContent = pos >= 0 ? (pos + 1) + " / " + state.filtered.length : "";
+  const on = state.selected.has(i), pick = $("viewerPick");
+  pick.textContent = on ? "Seleccionada" : "Seleccionar";
+  pick.setAttribute("aria-pressed", String(on));
+  pick.style.borderColor = on ? "var(--green)" : "";
+  pick.style.color = on ? "var(--green)" : "";
+}
+
+function updateInspector() {
+  const e = state.entries[state.focused];
+  $("lutName").textContent = e ? e.name : "Sin LUT";
+  $("lutSub").textContent = (e && e.dir ? e.dir + ", sobre " : "Sobre ") + (state.image ? state.image.name : "");
+  $("saveOne").disabled = !e || state.busy;
+  $("maximize").disabled = !e;
+  updateViewerMeta();
+  updatePreview();
+}
+
+/* La vista maximizada usa una copia mas grande de la imagen; se crea la primera vez. */
+function ensureBig() {
+  const img = state.image;
+  if (!img.big) {
+    img.big = scaled(img.full, BIG_MAX, BIG_MAX);
+    img.bigTex = engine.imageTexture(img.big);
+  }
+  if (views.big.canvas.width !== img.big.width || views.big.canvas.height !== img.big.height) sizeView(views.big);
+}
+
+function openViewer() {
+  if (!state.image || state.focused < 0) return;
+  ensureBig();
+  views.big.gradedFor = null;
+  $("viewer").hidden = false;
+  $("viewer").focus();
+  updateInspector();
+}
+
+function closeViewer() {
+  $("viewer").hidden = true;
+  grid.focus();
+}
+
+function stepFocus(delta) {
+  const n = state.filtered.length;
+  if (!n) return;
+  const pos = Math.max(0, state.filtered.indexOf(state.focused));
+  setFocus(state.filtered[Math.min(n - 1, Math.max(0, pos + delta))], true);
+}
+
+function setCompare(on) {
+  state.compare = on;
+  $("compare").checked = $("compare2").checked = on;
+  for (const v of activeViews()) drawView(v);
+}
+
+for (const v of Object.values(views)) {
+  const pv = v.canvas;
+  const move = (ev) => {
+    if (!state.compare || v.gradedFor === null) return;
+    const r = pv.getBoundingClientRect();
+    state.split = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+    for (const w of activeViews()) drawView(w);
+  };
+  pv.addEventListener("pointerdown", (ev) => { pv.setPointerCapture(ev.pointerId); move(ev); });
+  pv.addEventListener("pointermove", (ev) => { if (ev.buttons) move(ev); });
+}
+$("preview").addEventListener("dblclick", openViewer);
+
+document.addEventListener("keydown", (ev) => {
+  if (!viewerOpen()) return;
+  if (ev.key === "Escape") { ev.preventDefault(); closeViewer(); return; }
+  if (ev.target.tagName === "INPUT") return;          // dejar las flechas al control de intensidad
+  if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { ev.preventDefault(); stepFocus(-1); }
+  else if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { ev.preventDefault(); stepFocus(1); }
+  else if (ev.key === " " && ev.target.tagName !== "BUTTON") { ev.preventDefault(); toggleSelected(state.focused); }
+});
+
+/* ====================== Exportar ====================== */
+
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+
+const toBlob = (canvas, format) => new Promise((ok, ko) =>
+  canvas.toBlob((b) => b ? ok(b) : ko(new Error("no se pudo codificar la imagen")), format === "jpg" ? "image/jpeg" : "image/png", 0.92));
+
+/* ZIP sin compresion (las imagenes ya vienen comprimidas). */
+const crcTable = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+async function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const data = new Uint8Array(await f.blob.arrayBuffer()), name = enc.encode(f.name), crc = crc32(data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(6, 0x0800, true);
+    head.setUint32(14, crc, true); head.setUint32(18, data.length, true); head.setUint32(22, data.length, true);
+    head.setUint16(26, name.length, true);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true);
+    cen.setUint32(16, crc, true); cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true);
+    cen.setUint16(28, name.length, true); cen.setUint32(42, offset, true);
+    parts.push(head, name, data);
+    central.push(cen, name);
+    offset += 30 + name.length + data.length;
+  }
+  const size = central.reduce((s, p) => s + p.byteLength, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, size, true); end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, end], { type: "application/zip" });
+}
+
+function exportIndices() {
+  const scope = document.querySelector('input[name="scope"]:checked').value;
+  const list = scope === "selected" ? [...state.selected].sort((a, b) => a - b) : state.filtered.slice();
+  return list.filter((i) => !state.entries[i].error);   // los archivos rotos no van al collage
+}
+
+function collageOptions() {
+  const int = (id, lo, hi) => Math.min(hi, Math.max(lo, parseInt($(id).value, 10) || lo));
+  const o = { cols: int("cols", 1, 12), rows: int("rows", 1, 12), cellW: int("cellPx", 120, 1200),
+    labels: $("labels").checked, original: $("withOriginal").checked, format: $("format").value };
+  if (o.cols * o.rows < 2) o.original = false;
+  o.perPage = o.cols * o.rows - (o.original ? 1 : 0);
+  return o;
+}
+
+function updateSummary() {
+  const o = collageOptions(), count = exportIndices().length, pages = Math.ceil(count / o.perPage);
+  $("summary").textContent = count + " LUTs / " + pages + (pages === 1 ? " hoja" : " hojas") + " de " + o.perPage;
+  $("exportCollage").disabled = !count || state.busy;
+}
+
+function fitText(ctx, text, maxW) {
+  if (ctx.measureText(text).width <= maxW) return text;
+  for (let k = text.length - 1; k > 0; k--) {
+    const t = text.slice(0, k).trimEnd() + "…";
+    if (ctx.measureText(t).width <= maxW) return t;
+  }
+  return "";
+}
+
+function setBusy(busy, done, total) {
+  state.busy = busy;
+  const p = $("progress");
+  p.hidden = !busy;
+  if (busy && total) { p.max = total; p.value = done; } else p.removeAttribute("value");
+  $("saveOne").disabled = busy || state.focused < 0;
+  updateSummary();
+}
+
+async function exportCollage() {
+  const idx = exportIndices(), o = collageOptions();
+  if (!idx.length || state.busy) return;
+  const pages = Math.ceil(idx.length / o.perPage);
+  const useFolder = !!window.showDirectoryPicker && $("dest").value === "folder";
+  let outDir = null;
+  if (useFolder) {
+    try { outDir = await window.showDirectoryPicker({ id: "lutsheet-out", mode: "readwrite" }); }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  setBusy(true, 0, pages);
+  setStatus("Exportando collage…");
+  let cellTex = null;
+  try {
+    const img = state.image, cellW = o.cellW, cellH = Math.max(1, Math.round(cellW * img.full.height / img.full.width));
+    const cellSrc = document.createElement("canvas");
+    cellSrc.width = cellW; cellSrc.height = cellH;
+    const sctx = cellSrc.getContext("2d");
+    sctx.imageSmoothingQuality = "high";
+    sctx.drawImage(img.full, 0, 0, cellW, cellH);
+    cellTex = engine.imageTexture(cellSrc);
+
+    const margin = 24, gap = 12, fontPx = Math.min(40, Math.max(11, cellW * 0.047));
+    const labelH = o.labels ? Math.round(fontPx * 1.9) : 0, headerH = Math.round(fontPx * 2.6);
+    const family = getComputedStyle(document.body).fontFamily;
+    const title = state.rootName + (state.folder ? " / " + state.folder : "");
+    const digits = Math.max(2, String(pages).length), files = [];
+    const sheet = document.createElement("canvas"), ctx = sheet.getContext("2d");
+
+    for (let p = 0; p < pages; p++) {
+      const slice = idx.slice(p * o.perPage, (p + 1) * o.perPage);
+      const count = slice.length + (o.original ? 1 : 0), rowsUsed = Math.ceil(count / o.cols);
+      sheet.width = margin * 2 + o.cols * cellW + (o.cols - 1) * gap;
+      sheet.height = margin * 2 + headerH + rowsUsed * (cellH + labelH) + (rowsUsed - 1) * gap;
+      ctx.fillStyle = "#161618"; ctx.fillRect(0, 0, sheet.width, sheet.height);
+      ctx.textBaseline = "middle";
+      const headY = margin * 0.6 + headerH / 2;
+      const right = idx.length + " LUTs, hoja " + (p + 1) + " de " + pages;
+      ctx.font = fontPx + "px " + family; ctx.fillStyle = "#909093"; ctx.textAlign = "right";
+      ctx.fillText(right, sheet.width - margin, headY);
+      const rightW = ctx.measureText(right).width;
+      ctx.font = "600 " + fontPx * 1.25 + "px " + family; ctx.fillStyle = "#e1e1e4"; ctx.textAlign = "left";
+      ctx.fillText(fitText(ctx, title, sheet.width - 2 * margin - rightW - fontPx * 2), margin, headY);
+      ctx.font = fontPx + "px " + family;
+
+      for (let c = 0; c < count; c++) {
+        const x = margin + (c % o.cols) * (cellW + gap), y = margin + headerH + Math.floor(c / o.cols) * (cellH + labelH + gap);
+        let name;
+        if (o.original && c === 0) { ctx.drawImage(cellSrc, x, y); name = "Original"; }
+        else {
+          const i = slice[c - (o.original ? 1 : 0)];
+          name = state.entries[i].name;
+          try {
+            engine.render(await getLut(i), cellTex, state.intensity);
+            ctx.drawImage(engine.canvas, x, y);
+          } catch (err) {
+            ctx.fillStyle = "#2a2a2c"; ctx.fillRect(x, y, cellW, cellH);
+            name += " (no se pudo leer)";
+          }
+        }
+        if (o.labels) { ctx.fillStyle = "#e1e1e4"; ctx.fillText(fitText(ctx, name, cellW - 4), x + 2, y + cellH + labelH / 2); }
+      }
+
+      const blob = await toBlob(sheet, o.format);
+      const fileName = "collage-" + String(p + 1).padStart(digits, "0") + "." + o.format;
+      if (outDir) {
+        const fh = await outDir.getFileHandle(fileName, { create: true }), w = await fh.createWritable();
+        await w.write(blob); await w.close();
+      } else files.push({ name: fileName, blob });
+      setBusy(true, p + 1, pages);
+      await nextFrame();
+    }
+
+    const hojas = pages === 1 ? "1 hoja" : pages + " hojas";
+    if (outDir) setStatus(hojas + " guardadas en la carpeta " + outDir.name + ".");
+    else if (files.length === 1) { download(files[0].blob, files[0].name); setStatus("Collage descargado: " + files[0].name); }
+    else { download(await makeZip(files), "collage-" + state.rootName + ".zip"); setStatus(hojas + " descargadas en un ZIP."); }
+  } catch (err) {
+    setStatus("No se pudo exportar: " + (err.message || err));
+  } finally {
+    engine.freeTexture(cellTex);
+    setBusy(false);
+  }
+}
+
+async function saveOne() {
+  const i = state.focused;
+  if (i < 0 || state.busy) return;
+  setBusy(true);
+  let tex = null;
+  try {
+    const lut = await getLut(i), format = $("format").value;
+    tex = engine.imageTexture(state.image.full);
+    engine.render(lut, tex, state.intensity);
+    const out = document.createElement("canvas");
+    out.width = state.image.full.width; out.height = state.image.full.height;
+    out.getContext("2d").drawImage(engine.canvas, 0, 0);
+    const stem = state.image.name.replace(/\.[^.]+$/, "");
+    const name = stem + " - " + state.entries[i].name + "." + format;
+    download(await toBlob(out, format), name);
+    setStatus("Imagen descargada: " + name);
+  } catch (err) {
+    setStatus("No se pudo guardar: " + (err.message || err));
+  } finally {
+    engine.freeTexture(tex);
+    setBusy(false);
+    updatePreview();
+  }
+}
+
+/* ====================== Imagen de prueba ====================== */
+
+async function loadImageFile(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    setImage(bmp, file.name);
+    bmp.close();
+    setStatus("Imagen: " + file.name + " (" + state.image.full.width + " x " + state.image.full.height + ")");
+  } catch (err) {
+    setStatus("No se pudo abrir " + file.name + ". Usá JPG, PNG o WebP.");
+  }
+}
+
+/* ====================== Eventos ====================== */
+
+function init() {
+  if (!engine) {
+    $("empty").innerHTML = "<h1>Este navegador no tiene WebGL 2</h1><p>Lutsheet necesita WebGL 2 para aplicar las LUTs. Probá con una versión reciente de Chrome, Edge o Firefox.</p>";
+    for (const b of document.querySelectorAll("button")) b.disabled = true;
+    return;
+  }
+  if (!window.showDirectoryPicker) { $("dest").hidden = true; $("destLabel").hidden = true; }
+  setImage(makeChart(1500, 1000), "Carta de color");
+
+  $("openFolder").onclick = $("openFolder2").onclick = openFolder;
+  $("loadDemo").onclick = () => setEntries(demoLuts(), "LUTs de ejemplo");
+  $("openImage").onclick = () => $("imageInput").click();
+  $("imageInput").onchange = (ev) => { const f = ev.target.files[0]; ev.target.value = ""; if (f) loadImageFile(f); };
+  $("useChart").onclick = () => { setImage(makeChart(1500, 1000), "Carta de color"); setStatus("Imagen: carta de color."); };
+
+  $("search").oninput = () => { refilter(); grid.scrollTop = 0; renderGrid(); };
+  let thumbTimer = 0;
+  const onIntensity = (ev) => {
+    const value = ev.target.value;
+    state.intensity = value / 100;
+    $("intensity").value = $("intensity2").value = value;
+    $("intensityOut").textContent = $("intensityOut2").textContent = value + "%";
+    updatePreview();                       // la vista previa sigue al control en vivo
+    clearTimeout(thumbTimer);
+    thumbTimer = setTimeout(invalidateThumbs, 160);
+  };
+  $("intensity").oninput = $("intensity2").oninput = onIntensity;
+  $("compare").onchange = $("compare2").onchange = (ev) => setCompare(ev.target.checked);
+  $("maximize").onclick = openViewer;
+  $("viewerClose").onclick = closeViewer;
+  $("viewerPrev").onclick = () => stepFocus(-1);
+  $("viewerNext").onclick = () => stepFocus(1);
+  $("viewerPick").onclick = () => toggleSelected(state.focused);
+  for (const b of document.querySelectorAll(".card-menu")) b.onclick = () => b.closest(".card").classList.toggle("collapsed");
+  $("cellSize").oninput = () => layoutGrid(false);
+
+  for (const id of ["cols", "rows", "cellPx", "labels", "withOriginal"]) $(id).addEventListener("input", updateSummary);
+  for (const r of document.querySelectorAll('input[name="scope"]')) r.addEventListener("change", updateSummary);
+  $("exportCollage").onclick = exportCollage;
+  $("saveOne").onclick = saveOne;
+  $("selectVisible").onclick = () => { for (const i of state.filtered) state.selected.add(i); renderGrid(); updateCounts(); };
+  $("clearSelection").onclick = () => { state.selected.clear(); renderGrid(); updateCounts(); };
+  $("failedBtn").onclick = () => $("failedDialog").showModal();
+  $("closeFailed").onclick = () => $("failedDialog").close();
+
+  // Arrastrar una carpeta de LUTs o una imagen sobre la pagina.
+  let depth = 0;
+  addEventListener("dragenter", (ev) => { ev.preventDefault(); depth++; document.body.classList.add("dragging"); });
+  addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; document.body.classList.remove("dragging"); } });
+  addEventListener("dragover", (ev) => ev.preventDefault());
+  addEventListener("drop", async (ev) => {
+    ev.preventDefault();
+    depth = 0; document.body.classList.remove("dragging");
+    const items = [...(ev.dataTransfer.items || [])].filter((it) => it.kind === "file");
+    const roots = items.map((it) => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+    const image = [...ev.dataTransfer.files].find((f) => isImageName(f.name));
+    const lutRoots = roots.filter((r) => r.isDirectory || isLutName(r.name));
+    if (lutRoots.length) {
+      setStatus("Leyendo LUTs…");
+      const out = [];
+      // Con una sola carpeta soltada, su nombre es la raiz y no se repite en cada ruta.
+      const single = lutRoots.length === 1 && lutRoots[0].isDirectory;
+      for (const r of lutRoots) await walkEntry(r, single ? null : "", out);
+      setEntries(out, single ? lutRoots[0].name : "LUTs");
+    }
+    if (image) loadImageFile(image);
+  });
+
+  buildFolders();
+  updateCounts();
+}
+init();
+</script>
+</body>
+</html>
