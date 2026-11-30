@@ -320,6 +320,21 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .nodepills{flex-wrap:wrap;margin:2px 0 4px}
 .nodebadge{position:absolute;left:8px;bottom:8px;z-index:6;font:inherit;font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid #ffb020;background:rgba(0,0,0,.72);color:#ffb020;cursor:pointer;user-select:none;-webkit-user-select:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwbox{margin:4px 0 2px}
+.selpills{flex-wrap:wrap;margin-bottom:4px}
+.selpills .pill-btn.used{box-shadow:inset 0 -2px 0 #ffb020}
+:root:fullscreen{background:#000;overflow:auto}
+#chSeg{flex-wrap:wrap}
+#chSeg:not(.open) .pill-btn.x:not(.active){display:none}
+#chSeg .more{min-width:34px}
+#curveBox.ov>.rowx>.rowx{display:contents}
+#curveBox.ov #bCurveOv{order:-2;position:sticky;left:0;z-index:3;flex:none;background:var(--green);color:#000;border-color:transparent}
+#curveBox.ov #bCurveReset{order:2;flex:none}
+#curveBox.ov #chSeg{flex-wrap:nowrap;flex:none}
+.blendsel{background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;max-width:100%;min-height:34px}
+@media (pointer:coarse){.blendsel{font-size:16px}}
+.gq.mine{box-shadow:0 0 0 1px var(--yellow)}
+.gquick{margin-top:6px}
 </style>
 </head>
 <body>
@@ -329,6 +344,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 <div class="cammenu" id="camMenu" hidden><button class="mx-btn" id="camLive" type="button" data-i18n="camLive"></button><button class="mx-btn" id="camSys" type="button" data-i18n="camSys"></button></div>
 <input type="file" id="fImg" class="vh" accept=".jpg,.jpeg,.png,.webp,.avif,.heic,.heif,.gif,.bmp,.tif,.tiff" tabindex="-1">
 <input type="file" id="fJson" class="vh" accept=".json,application/json" tabindex="-1">
+<input type="file" id="fLr" class="vh" multiple tabindex="-1">
 <input type="file" id="fLut" class="vh" multiple tabindex="-1">
 <input type="file" id="fCurve" class="vh" accept=".json,.csv,.txt,.xmp,application/json,text/csv" tabindex="-1">
 <main class="app" id="app">
@@ -355,7 +371,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
               <button class="pill-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
               <button class="pill-btn" data-lang="es" aria-pressed="false" title="Español">ES</button>
             </div>
-            <div class="pill-group"><button class="pill-btn" id="bLayout" aria-expanded="false" data-i18n="layout"></button></div>
+            <div class="pill-group"><button class="pill-btn" id="bLayout" aria-expanded="false" data-i18n="layout"></button><button class="pill-btn" id="bFull" type="button" aria-pressed="false" data-i18n-title="fullView">⛶</button></div>
           </div>
           <div class="fit"><canvas id="gl" hidden></canvas><canvas id="ovc"></canvas></div>
           <label class="empty" id="empty" for="fImg"><b data-i18n="emptyTitle"></b><span class="empty-acts"><span class="pill-btn active" data-i18n="open"></span><button class="pill-btn" id="bCam2" type="button" data-i18n="camera"></button></span><span data-i18n="emptySub"></span></label>
@@ -424,6 +440,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
           <button class="mx-btn" data-add="brush">+ <span data-i18n="t_brush"></span></button>
           <button class="mx-btn" data-add="lum">+ <span data-i18n="t_lum"></span></button>
           <button class="mx-btn" data-add="color">+ <span data-i18n="t_color"></span></button>
+          <button class="mx-btn" data-add="skin">+ <span data-i18n="t_skin"></span></button>
           <button class="mx-btn" data-add="all">+ <span data-i18n="t_all"></span></button>
           <button class="mx-btn on" data-add="node">+ <span data-i18n="t_node"></span></button>
         </div>
@@ -438,12 +455,13 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
             <button class="pill-btn" data-ch="r" aria-pressed="false">R</button>
             <button class="pill-btn" data-ch="g" aria-pressed="false">G</button>
             <button class="pill-btn" data-ch="b" aria-pressed="false">B</button>
-            <button class="pill-btn" data-ch="sl" aria-pressed="false" data-i18n-title="ch_sl">S×L</button>
-            <button class="pill-btn" data-ch="ss" aria-pressed="false" data-i18n-title="ch_ss">S→S</button>
-            <button class="pill-btn" data-ch="ls" aria-pressed="false" data-i18n-title="ch_ls">L×S</button>
-            <button class="pill-btn" data-ch="hh" aria-pressed="false" data-i18n-title="ch_hh">H→H</button>
-            <button class="pill-btn" data-ch="hs" aria-pressed="false" data-i18n-title="ch_hs">H×S</button>
-            <button class="pill-btn" data-ch="hl" aria-pressed="false" data-i18n-title="ch_hl">H×L</button>
+            <button class="pill-btn x" data-ch="sl" aria-pressed="false" data-i18n-title="ch_sl">S×L</button>
+            <button class="pill-btn x" data-ch="ss" aria-pressed="false" data-i18n-title="ch_ss">S→S</button>
+            <button class="pill-btn x" data-ch="ls" aria-pressed="false" data-i18n-title="ch_ls">L×S</button>
+            <button class="pill-btn x" data-ch="hh" aria-pressed="false" data-i18n-title="ch_hh">H→H</button>
+            <button class="pill-btn x" data-ch="hs" aria-pressed="false" data-i18n-title="ch_hs">H×S</button>
+            <button class="pill-btn x" data-ch="hl" aria-pressed="false" data-i18n-title="ch_hl">H×L</button>
+            <button class="pill-btn more" id="chMore" type="button" aria-expanded="false" data-i18n-title="moreCh">+</button>
           </div>
           <span class="rowx"><button class="mx-btn" id="bCurveOv"></button><button class="mx-btn" id="bCurveReset" data-i18n="resetCh"></button></span>
         </div>
@@ -479,14 +497,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
       </div></section>
       <section class="card color" data-id="grade"><div class="card-body" id="pGrade"></div></section>
       <section class="card color" data-id="gmap"><div class="card-body">
-        <div class="gwrap" id="gmWrap"><div class="gbar" id="gmBar"></div><div class="gstops" id="gmStops"></div></div>
-        <div class="rowx">
-          <label class="cstop"><input type="color" id="gmCol"><span data-i18n="color"></span></label>
-          <label class="cstop"><span data-i18n="location"></span><input type="number" id="gmLoc" min="0" max="100" step="1" style="width:54px"><span>%</span></label>
-          <button class="mx-btn warn" id="gmDel" data-i18n="del"></button>
-          <button class="mx-btn" id="gmRev" data-i18n="reverse"></button>
-        </div>
-        <div class="rowx" id="gmQuick"></div>
+        <div id="gmHost"></div>
         <div class="stack" id="pGmap"></div>
         <p class="sp-small" data-i18n="gmHint"></p>
       </div></section>
@@ -498,6 +509,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
         <div id="ok_vol" hidden><canvas id="cvVol" class="okcv sq"></canvas><p class="sp-small" data-i18n="okHintVol"></p></div>
         <p class="sp-small" id="okRead"></p>
       </div></section>
+      <section class="card color" data-id="selcol"><div class="card-body" id="pSel"></div></section>
       <section class="card color" data-id="dye"><div class="card-body" id="pDye"></div></section>
       <section class="card color" data-id="lut"><div class="card-body" id="pLut"></div></section>
       <section class="card color" data-id="prim"><div class="card-body"><div class="wheels" id="wheels"></div><p class="sp-small" data-i18n="primHint"></p></div></section>
@@ -534,8 +546,10 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
         <input type="text" id="pGroup" class="pillin" list="groupList" maxlength="30" autocomplete="off" data-i18n-ph="groupPh"><datalist id="groupList"></datalist>
         <p class="sp-small" data-i18n="saveHint"></p>
         <div class="rowx">
-          <button class="mx-btn" id="bExpJson" data-i18n="expJson"></button>
+          <button class="mx-btn" id="bExpJson" data-i18n="expJson" data-i18n-title="expJsonTip"></button>
+          <button class="mx-btn" id="bExpAll" data-i18n="expAll" data-i18n-title="expAllTip"></button>
           <label class="mx-btn" for="fJson" id="bImpJson" tabindex="0" role="button" data-i18n="impJson"></label>
+          <label class="mx-btn" for="fLr" id="bImpLr" tabindex="0" role="button" data-i18n="impLr" data-i18n-title="impLrTip"></label>
           <button class="mx-btn" id="bXmp" data-i18n="toXmp" data-i18n-title="xmpTip"></button>
         </div>
       </div></section>
@@ -561,8 +575,8 @@ const NUMS=['temp','tint','exposure','contrast','highlights','shadows','whites',
 const CH=['rgb','r','g','b'], CHX=['sl','ss','ls','hh','hs','hl'], CHH=['hh','hs','hl'], CHA=[...CH,...CHX];   // RGB curves, and the OKLab ones: saturation by lightness, saturation by saturation, lightness by saturation
 const defCurve=c=>CHH.includes(c)?[[0,.5],[.5,.5]]:(c==='sl'||c==='ls')?[[0,.5],[1,.5]]:[[0,0],[1,1]];   // hue curves start with two nodes on the neutral line; across is the hue circle
 const WHK=['lift','gamma','gain','off'];
-const NODES=['basic','prim','calib','chmix','mix','curve','okgrid','grade','gmap','dye','lut','fx','masks'];
-const BASIC_KEYS=['temp','tint','exposure','contrast','highlights','shadows','whites','blacks','clarity','dehaze','vibrance','saturation','bw'];
+const NODES=['basic','prim','calib','chmix','mix','curve','okgrid','grade','gmap','selcol','dye','lut','fx','masks'];
+const BASIC_KEYS=['temp','tint','exposure','contrast','highlights','shadows','whites','blacks','clarity','dehaze','vibrance','saturation','bw','bwx','bwm'];
 const mkEl=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
 const LS_P='chromabox.presets.v1', LS_C='chromabox.current.v1', LS_L='chromabox.layout.v2', LS_LANG='chromabox.lang', LS_G='chromabox.groups.v1';
 /* the app used to be called Cuarto Claro: carry over what was saved under the old name */
@@ -584,11 +598,11 @@ const TX={
  p_mix:['Color mixer','Mezclador de color'],p_mix_s:['Eight hue bands','Ocho bandas de tono'],p_grade:['Color grading','Gradación de color'],p_grade_s:['Tint shadows and highlights','Virado de sombras y luces'],
  p_chmix:['Channel mixer','Mezclador de canales'],p_chmix_s:['Each output from R, G and B','Cada salida a partir de R, G y B'],output:['Output channel','Canal de salida'],constant:['Constant','Constante'],
  cmHint:['Each output channel is a mix of the three source channels, in percent. Keeping the three near a total of 100 preserves brightness. With B&W on, it works as a black and white mix.','Cada canal de salida es una mezcla de los tres canales de origen, en porcentaje. Si los tres suman cerca de 100 se conserva el brillo. Con B&N activo funciona como mezcla de blanco y negro.'],
- dehaze:['Dehaze','Borrar neblina'],glow:['Glow','Resplandor'],glowR:['Glow radius','Radio del glow'],glowT:['Glow threshold','Umbral del glow'],midtones:['Midtones','Medios tonos'],
+ dehaze:['Dehaze','Borrar neblina'],glow:['Glow','Resplandor'],hal:['Halation','Halación'],halColor:['Halation color','Color de la halación'],halT:['Halation threshold (0 to 255)','Umbral de la halación (0 a 255)'],halR:['Halation blur','Desenfoque de la halación'],halMaskHint:['Halation only inside this mask. The threshold is the one in Effects.','Halación solo dentro de esta máscara. El umbral es el de Efectos.'],halMode:['How the color mixes in where the halo falls. Screen and Linear dodge add light; Multiply and the burn modes darken instead.','Cómo se mezcla el color donde cae el halo. Trama y Sobreexposición lineal suman luz; Multiplicar y las subexposiciones oscurecen.'],halHint:['A solid color blended in around the brightest areas. It has its own threshold and blur.','Un color sólido que se mezcla alrededor de las zonas más claras. Tiene su propio umbral y desenfoque.'],gSave:['Save gradient','Guardar degradado'],gForget:['Remove saved','Quitar guardado'],gSaved:['Gradient saved. It now shows in every gradient editor.','Degradado guardado. Ahora aparece en todos los editores de degradado.'],gFull:['The gradient library is full (40)','La biblioteca de degradados está llena (40)'],mHide:['Hide this panel','Ocultar este panel'],hidDone:['Hidden. Bring it back from Layout, Panels.','Oculto. Se recupera desde Layout, Paneles.'],blendMode:['Blend mode','Modo de fusión'],bl_normal:['Normal','Normal'],bl_multiply:['Multiply','Multiplicar'],bl_screen:['Screen','Trama'],bl_overlay:['Overlay','Superponer'],bl_soft:['Soft light','Luz suave'],bl_darken:['Darken','Oscurecer'],bl_colorburn:['Color burn','Subexponer color'],bl_linearburn:['Linear burn','Subexposición lineal'],bl_darkercolor:['Darker color','Color más oscuro'],bl_lighten:['Lighten','Aclarar'],bl_colordodge:['Color dodge','Sobreexponer color'],bl_lineardodge:['Linear dodge (Add)','Sobreexposición lineal (Sumar)'],bl_lightercolor:['Lighter color','Color más claro'],bl_hardlight:['Hard light','Luz fuerte'],bl_vividlight:['Vivid light','Luz intensa'],bl_linearlight:['Linear light','Luz lineal'],bl_pinlight:['Pin light','Luz focal'],bl_hardmix:['Hard mix','Mezcla definida'],bl_difference:['Difference','Diferencia'],bl_exclusion:['Exclusion','Exclusión'],bl_subtract:['Subtract','Restar'],bl_divide:['Divide','Dividir'],bl_hue:['Hue','Tono'],bl_saturation:['Saturation','Saturación'],bl_color:['Color','Color'],bl_luminosity:['Luminosity','Luminosidad'],moreCh:['More curves','Más curvas'],glowR:['Glow radius','Radio del glow'],glowT:['Glow threshold','Umbral del glow'],midtones:['Midtones','Medios tonos'],
  location:['Location','Posición'],reverse:['Reverse','Invertir orden'],
  p_dye:['Dye transfer','Dye transfer'],p_dye_s:['Technicolor-style subtractive print','Copia sustractiva tipo Technicolor'],dyeOff:['Off','Apagado'],dye2:['2-color','2 colores'],dye3:['3-strip','3 tiras'],
  dyeDens:['Dye density','Densidad de tinte'],dyeSep:['Separation','Separación'],dyeKey:['Key (black)','Clave (negro)'],
- dyeHint:['The photo is split into records, each record becomes a dye (cyan, magenta, yellow) and the dyes absorb light through their spectra, so more color is also darker. Measured: the three dye curves (Technicolor No. V print, filmcolors.org), read off the published chart. Estimated: Separation (how narrow the camera filters were), the key amount, the projection light (D50), and in 2-color the orange dye, built from magenta plus yellow.','La foto se separa en registros, cada registro pasa a ser un tinte (cian, magenta, amarillo) y los tintes absorben luz según su espectro, así que más color también es más oscuro. Medido: las tres curvas de tinte (copia Technicolor No. V, filmcolors.org), leídas del gráfico publicado. Estimado: Separación (qué tan angostos eran los filtros de cámara), la cantidad de clave, la luz de proyección (D50) y, en 2 colores, el tinte naranja, armado con magenta más amarillo.'],
+ dyeHint:['The photo is split into three records, each record becomes a dye (cyan, magenta, yellow) and the dyes absorb light through their spectra, so more color is also darker. Separation at 0 shows the raw dyes, which wash color out; at 100 it cancels their unwanted absorption, so mid colors come back close to the original; above 100 it pushes past that. Measured: the three dye curves (Technicolor No. V print, filmcolors.org), read off the published chart. Estimated: how much separation the real process had, the key amount, and in 2-color the orange dye, built from magenta plus yellow.','La foto se separa en tres registros, cada registro pasa a ser un tinte (cian, magenta, amarillo) y los tintes absorben luz según su espectro, así que más color también es más oscuro. Separación en 0 muestra los tintes crudos, que lavan el color; en 100 cancela su absorción no deseada y los colores medios vuelven cerca del original; arriba de 100 va más allá. Medido: las tres curvas de tinte (copia Technicolor No. V, filmcolors.org), leídas del gráfico publicado. Estimado: cuánta separación tenía el proceso real, la cantidad de clave, y, en 2 colores, el tinte naranja, armado con magenta más amarillo.'],
  p_gmap:['Gradient map','Mapa de degradado'],p_gmap_s:['Brightness to a color ramp','Brillo a una rampa de color'],gmHint:['Each brightness level is replaced by the color at that point of the ramp. Amount blends it with the photo. Tap the bar to add a stop, drag a stop to move it, drag it away to remove it.','Cada nivel de brillo se reemplaza por el color en ese punto de la rampa. Cantidad lo mezcla con la foto. Tocá la barra para añadir un punto, arrastralo para moverlo, arrastralo lejos para quitarlo.'],
  p_crop:['Crop and resize','Recortar y redimensionar'],p_crop_s:['Frame and export size','Encuadre y tamaño de exportación'],cropEdit:['Edit crop','Editar recorte'],done:['Done','Listo'],cropReset:['Reset crop','Quitar recorte'],
  aspect:['Aspect ratio','Proporción'],free:['Free','Libre'],original:['Original','Original'],exportEdge:['Export long edge (px), 0 = full size','Lado largo al exportar (px), 0 = tamaño completo'],
@@ -634,7 +648,9 @@ const TX={
  p_mine:['My presets','Mis presets'],p_factory:['Built-in','De fábrica'],p_factory_s:['Starting points','Puntos de partida'],
  mReset:['Reset this panel','Restablecer este panel'],mSide:['Dock in side column','Acoplar en la columna lateral'],mBottom:['Dock in bottom row','Acoplar en la fila inferior'],mFloat:['Float','Flotar'],mBar:['Send to icon bar','Enviar a la barra de íconos'],
  panelActions:['{0}: actions','{0}: acciones'],fold:['Fold or unfold. Drag to move','Plegar o desplegar. Arrastrar para mover'],
- treatment:['Treatment','Tratamiento'],color:['Color','Color'],bw:['B&W','B&N'],wb:['White balance','Balance de blancos'],tone:['Tone','Tono'],presence:['Presence','Presencia'],
+ treatment:['Treatment','Tratamiento'],color:['Color','Color'],bw:['B&W','B&N'],bwMix:['Custom mix','Mezcla a medida'],bwMixTip:['Choose how light or dark each color family turns, as in the Photoshop Black & White adjustment','Elegí qué tan claro u oscuro queda cada familia de color, como en el ajuste Blanco y negro de Photoshop'],bwR:['Reds','Rojos'],bwY:['Yellows','Amarillos'],bwG:['Greens','Verdes'],bwC:['Cyans','Cianes'],bwB:['Blues','Azules'],bwM:['Magentas','Magentas'],fullView:['Full screen (whole app)','Pantalla completa (toda la app)'],camAuto:['Rotated to match how you held the phone','Rotada según cómo sostenías el teléfono'],
+ p_selcol:['Selective color','Color selectivo'],p_selcol_s:['CMYK per color range','CMYK por rango de color'],selW:['Whites','Blancos'],selN:['Neutrals','Neutros'],selK:['Blacks','Negros'],selC:['Cyan','Cian'],selM:['Magenta','Magenta'],selY:['Yellow','Amarillo'],selB:['Black','Negro'],selAbs:['Absolute','Absoluto'],selRange:['Colors','Colores'],
+ selHint:['Same idea as Selective Color in Photoshop. To limit it to an area, turn a mask into a Full node and use this panel while that node is selected.','La misma idea que Corrección selectiva en Photoshop. Para limitarlo a una zona, convertí una máscara en Nodo completo y usá este panel con ese nodo elegido.'],wb:['White balance','Balance de blancos'],tone:['Tone','Tono'],presence:['Presence','Presencia'],
  temp:['Temp','Temperatura'],tint:['Tint','Matiz'],exposure:['Exposure','Exposición'],contrast:['Contrast','Contraste'],highlights:['Highlights','Iluminaciones'],shadows:['Shadows','Sombras'],
  whites:['Whites','Blancos'],blacks:['Blacks','Negros'],clarity:['Clarity','Claridad'],vibrance:['Vibrance','Intensidad'],saturation:['Saturation','Saturación'],luminance:['Luminance','Luminancia'],hue:['Hue','Tono'],
  dbl:['Double-click to reset','Doble clic para restablecer'],
@@ -646,7 +662,7 @@ const TX={
  newMask:['New mask or node','Nueva máscara o nodo'],t_node:['Node','Nodo'],nodeEdit:['Panels are editing','Los paneles editan'],nodeBase:['Base','Base'],nodeGrading:['grading','graduando'],nodeBadge:['Node: {0}','Nodo: {0}'],
  nodeHint:['Each node is a full grade applied after the previous one. Pick which one the panels edit.','Cada nodo es una corrección completa que se aplica después de la anterior. Elegí cuál editan los paneles.'],
  nodeFull:['Full node','Nodo completo'],nodeFullTip:['Give this layer every tool (curves, wheels, grids, LUT), limited to its mask','Darle a esta capa todas las herramientas (curvas, ruedas, grillas, LUT), limitadas a su máscara'],
- nodeNew:['{0} added. The panels now edit it.','{0} agregado. Los paneles ahora lo editan.'],nodeEdHint:['This layer is a node: choose it under "Panels are editing" and use any panel. Clarity, dehaze and glow of a node still read the original photo.','Esta capa es un nodo: elegila en "Los paneles editan" y usá cualquier panel. Claridad, dehaze y glow de un nodo siguen leyendo la foto original.'],t_linear:['Linear','Lineal'],t_radial:['Radial','Radial'],t_brush:['Brush','Pincel'],t_lum:['Luminance','Luminancia'],t_color:['Color','Color'],bt_soft:['Soft','Suave'],bt_motion:['Motion','Movimiento'],bt_zoom:['Zoom','Zoom'],bt_spin:['Spin','Giro'],bt_lens:['Lens','Lente'],
+ nodeNew:['{0} added. The panels now edit it.','{0} agregado. Los paneles ahora lo editan.'],nodeEdHint:['This layer is a node: choose it under "Panels are editing" and use any panel. Clarity, dehaze and glow of a node still read the original photo.','Esta capa es un nodo: elegila en "Los paneles editan" y usá cualquier panel. Claridad, dehaze y glow de un nodo siguen leyendo la foto original.'],t_linear:['Linear','Lineal'],t_radial:['Radial','Radial'],t_brush:['Brush','Pincel'],t_lum:['Luminance','Luminancia'],t_color:['Color','Color'],t_skin:['Skin','Piel'],skRange:['Range','Rango'],skHint:['Selects skin-like colors anywhere in the photo, from a published chroma range (Chai and Ngan, 1999). It also catches things of the same color, such as wood or sand; combine it with Amount or another mask in the group.','Selecciona colores de piel en toda la foto, a partir de un rango de croma publicado (Chai y Ngan, 1999). También toma cosas del mismo color, como madera o arena; combinala con Cantidad o con otra máscara del grupo.'],dyeRed:['Protect red','Proteger rojos'],dyePrint:['Print','Copia'],dyeKel:['Projector light (K)','Luz de proyección (K)'],dyeReg:['Misregistration','Desregistro'],dyeView:['View (screen only)','Vista (solo en pantalla)'],dv0:['Result','Resultado'],dvR:['Red record','Registro rojo'],dvG:['Green record','Registro verde'],dvB:['Blue record','Registro azul'],dvK:['Key','Clave'],dyeSkin:['Skin anchor','Anclar piel'],bt_soft:['Soft','Suave'],bt_motion:['Motion','Movimiento'],bt_zoom:['Zoom','Zoom'],bt_spin:['Spin','Giro'],bt_lens:['Lens','Lente'],
  bAngle:['Angle','Ángulo'],bCx:['Center X','Centro X'],bCy:['Center Y','Centro Y'],bBoost:['Highlight boost','Realce de luces'],
  bh_soft:['Even, soft blur.','Desenfoque parejo y suave.'],bh_motion:['Streak along one direction, like camera or subject movement.','Barrido en una dirección, como movimiento de cámara o del sujeto.'],
  bh_zoom:['Streaks that radiate from the center, like zooming during the exposure.','Barrido que irradia desde el centro, como hacer zoom durante la toma.'],
@@ -665,13 +681,15 @@ const TX={
  editing:['editing','editando'],maskDoneTip:['Stop editing this mask (Esc)','Dejar de editar esta máscara (Esc)'],maskSelHint:['Tap a mask to edit it. Press Done, Esc or the mask again to stop editing; the mask keeps working.','Tocá una máscara para editarla. Con Listo, Esc o tocándola de nuevo dejás de editarla; la máscara sigue aplicada.'],
  maxMasks:['There is a limit of 16 masks','Hay un máximo de 16 máscaras'],openFirst:['Open a photo first','Primero abrí una foto'],
  presetName:['Preset name','Nombre del preset'],save:['Save','Guardar'],saveHint:['Stored in this browser. Export them to .json as a backup. Masks are not part of a preset.','Se conservan en este navegador. Exportalos a .json para respaldarlos. Las máscaras no forman parte del preset.'],
- expJson:['Export .json','Exportar .json'],impJson:['Import .json','Importar .json'],toXmp:['Current to .xmp','Actual a .xmp'],xmpTip:['Current adjustments as a Lightroom preset (approximate)','Ajustes actuales como preset de Lightroom (aproximado)'],
+ impLr:['Import Lightroom (.dng, .xmp)','Importar Lightroom (.dng, .xmp)'],impLrTip:['Reads the Lightroom adjustments stored in a preset DNG or an .xmp file. The photo inside the DNG is not opened.','Lee los ajustes de Lightroom guardados en un DNG de preset o en un .xmp. La foto del DNG no se abre.'],
+ lrNone:['No Lightroom adjustments found in {0}','No se encontraron ajustes de Lightroom en {0}'],lrDone:['"{0}" imported: {1} adjustments (approximate)','"{0}" importado: {1} ajustes (aproximado)'],lrSkip:['Not imported: {0}','No importado: {0}'],
+ expJson:['Export mine .json','Exportar míos .json'],expJsonTip:['Your presets and saved gradients','Tus presets y degradados guardados'],expAll:['Export all .json','Exportar todos .json'],expAllTip:['Your presets, the built-in ones and saved gradients. Importing this file adds the built-in ones to My presets, in a group called Built-in.','Tus presets, los de fábrica y los degradados guardados. Al importar este archivo, los de fábrica se suman a Mis presets, en un grupo llamado Built-in.'],impJson:['Import .json','Importar .json'],toXmp:['Current to .xmp','Actual a .xmp'],xmpTip:['Current adjustments as a Lightroom preset (approximate)','Ajustes actuales como preset de Lightroom (aproximado)'],
  noneYet:['None yet','Ninguno todavía'],nSaved:['{0} saved','{0} guardados'],oneSaved:['1 saved','1 guardado'],mineEmpty:['Adjust the photo and press Save to create the first one.','Ajustá la foto y pulsá Guardar para crear el primero.'],
  apply:['Apply','Aplicar'],overwrite:['Overwrite with current adjustments','Sobrescribir con los ajustes actuales'],rename:['Rename','Renombrar'],newName:['New name','Nuevo nombre'],delAsk:['Delete?','¿Borrar?'],
  pUpdated:['Preset updated: {0}','Preset actualizado: {0}'],pSaved:['Preset saved: {0}','Preset guardado: {0}'],pDeleted:['Preset deleted','Preset eliminado'],noOwn:['There are no presets of your own to export','No hay presets propios para exportar'],
  nImported:['{0} presets imported','{0} presets importados'],badJson:['That file is not a ChromaBox presets .json','Ese archivo no es un .json de presets de ChromaBox'],
  xmpDone:['XMP exported. Values are an approximation in Lightroom','XMP exportado. Los valores son una aproximación en Lightroom'],saveFail:['Could not save in this browser','No se pudo guardar en este navegador'],
- f0:['Warm film','Película cálida'],f1:['Teal and orange','Verde azulado y naranja'],f2:['Golden hour','Hora dorada'],f3:['Cool matte','Mate frío'],f4:['Punchy B&W','B&N contrastado'],f5:['Sepia','Sepia'],f6:['Cyanotype','Cianotipo'],f7:['iph15-byn','iph15-byn'],f8:['tuki','tuki'],f9:['Dye transfer, 3-strip','Dye transfer, 3 tiras'],f10:['Dye transfer, 2-color','Dye transfer, 2 colores'],
+ f0:['Warm film','Película cálida'],f1:['Teal and orange','Verde azulado y naranja'],f2:['Golden hour','Hora dorada'],f3:['Cool matte','Mate frío'],f4:['Punchy B&W','B&N contrastado'],f5:['Sepia','Sepia'],f6:['Cyanotype','Cianotipo'],f7:['iph15-byn','iph15-byn'],f8:['tuki','tuki'],f9:['Dye transfer, 3-strip','Dye transfer, 3 tiras'],f10:['Dye transfer, 2-color','Dye transfer, 2 colores'],f11:['CineStill 800T style','Estilo CineStill 800T'],f12:['CineStill 400D style','Estilo CineStill 400D'],f13:['Kodak Gold style','Estilo Kodak Gold'],f14:['Kodak Portra style','Estilo Kodak Portra'],f15:['CineStill 800T 2','CineStill 800T 2'],
  opening:['Opening {0}…','Abriendo {0}…'],opened:['Photo opened in {0} s','Foto abierta en {0} s'],openFail:['Could not open the photo: {0}. Try JPG, PNG or WebP','No se pudo abrir la foto: {0}. Probá con JPG, PNG o WebP'],badFormat:['unsupported format','formato no compatible'],
  exported:['Photo exported at {0} × {1} px','Foto exportada a {0} × {1} px'],exportFail:['Could not export the photo','No se pudo exportar la foto'],
  noWebgl:['This browser does not provide WebGL2, which ChromaBox needs to process the photo. Try a recent Chrome, Firefox, Edge or Safari.','Este navegador no ofrece WebGL2, que ChromaBox necesita para procesar la foto. Probá con una versión reciente de Chrome, Firefox, Edge o Safari.']
@@ -680,13 +698,15 @@ var lang='en'; try{const l=localStorage.getItem(LS_LANG);if(l==='es'||l==='en')l
 function t(k,...a){const e=TX[k];let s=e?e[lang==='es'?1:0]:k;a.forEach((v,i)=>{s=s.replace('{'+i+'}',v);});return s;}
 
 /* ---------- settings model ---------- */
-const DEF=()=>({temp:0,tint:0,exposure:0,contrast:0,highlights:0,shadows:0,whites:0,blacks:0,clarity:0,dehaze:0,vibrance:0,saturation:0,glow:0,glowR:50,glowT:0,bw:false,
+const DEF=()=>({temp:0,tint:0,exposure:0,contrast:0,highlights:0,shadows:0,whites:0,blacks:0,clarity:0,dehaze:0,vibrance:0,saturation:0,glow:0,glowR:50,glowT:0,hal:0,halC:'#ff4a14',halT:200,halR:50,halM:'normal',bw:false,bwx:false,bwm:[40,60,40,60,20,80],   // bwm: reds, yellows, greens, cyans, blues, magentas (%), used when bwx
+  sel:{abs:false,r:Array.from({length:9},()=>[0,0,0,0])},   // selective color: 9 ranges x cyan, magenta, yellow, black
+  
   curves:{rgb:[[0,0],[1,1]],r:[[0,0],[1,1]],g:[[0,0],[1,1]],b:[[0,0],[1,1]],sl:[[0,.5],[1,.5]],ss:[[0,0],[1,1]],ls:[[0,.5],[1,.5]],hh:[[0,.5],[.5,.5]],hs:[[0,.5],[.5,.5]],hl:[[0,.5],[.5,.5]]},
   hsl:{hue:[0,0,0,0,0,0,0,0],sat:[0,0,0,0,0,0,0,0],lum:[0,0,0,0,0,0,0,0]},
   grade:{sh:[40,0,0],mid:[40,0,0],hi:[40,0,0],gl:[40,0,0],balance:0,blend:50},vignette:0,grain:0,gmap:{amt:0,stops:[[0,'#1b1035'],[50,'#c2410c'],[100,'#ffe9a8']]},   // stops: [position %, color]
   cm:{r:[100,0,0,0],g:[0,100,0,0],b:[0,0,100,0]},
   cal:{sh:0,r:[0,0],g:[0,0],b:[0,0]},
-  dye:{mode:0,dens:100,sep:0,key:0,amt:100},   // dye transfer print: 0 off, 2 two-color, 3 three-strip
+  dye:{mode:0,dens:100,sep:100,key:0,red:0,skin:0,amt:100,kel:5000,pl:[100,100,100],reg:0},   // kel: projector light; pl: cyan, magenta, yellow density %; reg: misregistration   // dye transfer print: 0 off, 2 two-color, 3 three-strip
   wh:{lift:{x:0,y:0,m:0},gamma:{x:0,y:0,m:0},gain:{x:0,y:0,m:0},off:{x:0,y:0,m:0}},
   lut:{id:'',name:'',amt:100},
   ok:{ab:new Array(168).fill(0),cl:[new Array(234).fill(0),new Array(234).fill(0)],ang:0}});   // OKLab grids: A/B (hue and chroma) and two C/L grids (chroma and lightness along an axis), stored as node offsets   // a loaded 3D LUT, referenced by id; the table itself lives in the LUT library   // calibration: shadows tint, and [hue, saturation] of each primary   // channel mixer: each output = % of R, G, B + constant
@@ -697,7 +717,8 @@ function normalize(o){
   for(const k of NUMS) d[k]=num(o[k],d[k]);
   d.exposure=clamp(d.exposure,-5,5);
   for(const k of NUMS) if(k!=='exposure') d[k]=clamp(d[k],-100,100);
-  d.bw=!!o.bw;
+  d.bw=!!o.bw; d.bwx=!!o.bwx; if(Array.isArray(o.bwm)) for(let i=0;i<6;i++) d.bwm[i]=clamp(num(o.bwm[i],d.bwm[i]),-200,300);
+  if(o.sel&&typeof o.sel==='object'){ d.sel.abs=!!o.sel.abs; if(Array.isArray(o.sel.r)) for(let i=0;i<9;i++) if(Array.isArray(o.sel.r[i])) for(let j=0;j<4;j++) d.sel.r[i][j]=clamp(num(o.sel.r[i][j],0),-100,100); }
   for(const c of CHA){
     const src=o.curves&&o.curves[c];
     if(Array.isArray(src)){
@@ -712,6 +733,7 @@ function normalize(o){
   const g=o.grade||{};
   for(const k of ['sh','mid','hi','gl']) if(Array.isArray(g[k])) d.grade[k]=[clamp(num(g[k][0],40),0,360),clamp(num(g[k][1],0),0,100),clamp(num(g[k][2],0),-100,100)];
   d.grade.balance=clamp(num(g.balance,0),-100,100); d.grade.blend=clamp(num(g.blend,50),0,100);
+  d.hal=clamp(num(o.hal,0),0,100); d.halC=/^#[0-9a-f]{6}$/i.test(o.halC||'')?o.halC:'#ff4a14'; d.halT=clamp(num(o.halT,200),0,250); d.halR=clamp(num(o.halR,50),0,100); d.halM=BLENDS.includes(o.halM)?o.halM:(o.halAdd?'lineardodge':'normal');
   d.glow=clamp(d.glow,0,100); d.glowR=clamp(d.glowR,0,100); d.glowT=clamp(d.glowT,0,95);
   if(o.gmap&&typeof o.gmap==='object'){
     d.gmap.amt=clamp(num(o.gmap.amt,0),0,100);
@@ -721,20 +743,24 @@ function normalize(o){
   if(o.ok&&typeof o.ok==='object'){ const fix=(a,n)=>Array.isArray(a)&&a.length===n?a.map(v=>clamp(num(v,0),-.6,.6)):new Array(n).fill(0); d.ok={ab:fix(o.ok.ab,168),cl:[fix(o.ok.cl&&o.ok.cl[0],234),fix(o.ok.cl&&o.ok.cl[1],234)],ang:clamp(num(o.ok.ang,0),-90,90)}; }
   if(o.lut&&typeof o.lut==='object'){d.lut.id=String(o.lut.id||'').slice(0,120);d.lut.name=String(o.lut.name||'').slice(0,80);d.lut.amt=clamp(num(o.lut.amt,100),0,100);}
   if(o.wh&&typeof o.wh==='object') for(const k of WHK){ const q=o.wh[k]; if(q&&typeof q==='object'){ let x=clamp(num(q.x,0),-1,1), y=clamp(num(q.y,0),-1,1); const r=Math.hypot(x,y); if(r>1){x/=r;y/=r;} d.wh[k]={x,y,m:clamp(num(q.m,0),-100,100)}; } }
-  if(o.dye&&typeof o.dye==='object'){const q=o.dye;d.dye={mode:[0,2,3].includes(+q.mode)?+q.mode:0,dens:clamp(num(q.dens,100),50,200),sep:clamp(num(q.sep,0),0,100),key:clamp(num(q.key,0),0,50),amt:clamp(num(q.amt,100),0,100)};}
+  if(o.dye&&typeof o.dye==='object'){const q=o.dye;d.dye={mode:[0,2,3].includes(+q.mode)?+q.mode:0,dens:clamp(num(q.dens,100),50,200),sep:clamp(num(q.sep,100),0,150),key:clamp(num(q.key,0),0,50),kel:clamp(num(q.kel,5000),2800,7500),pl:[0,1,2].map(i=>clamp(num(q.pl&&q.pl[i],100),50,150)),reg:clamp(num(q.reg,0),0,100),red:clamp(num(q.red,0),0,100),skin:clamp(num(q.skin,0),0,100),amt:clamp(num(q.amt,100),0,100)};}
   if(o.cal&&typeof o.cal==='object'){d.cal.sh=clamp(num(o.cal.sh,0),-100,100);for(const k of ['r','g','b']){const src=o.cal[k];if(Array.isArray(src))d.cal[k]=[clamp(num(src[0],0),-100,100),clamp(num(src[1],0),-100,100)];}}
   for(const k of ['r','g','b']){const src=o.cm&&o.cm[k]; if(Array.isArray(src)) for(let i=0;i<4;i++) d.cm[k][i]=clamp(num(src[i],d.cm[k][i]),i<3?-200:-100,i<3?200:100);}
   return d;
 }
 /* masks live with the photo (history and session), not inside presets */
 const MADJ=()=>({exposure:0,contrast:0,highlights:0,shadows:0,temp:0,tint:0,saturation:0,clarity:0,glow:0,blur:0});
-const MTYPES=['linear','radial','brush','lum','color','all'], BTYPES=['soft','motion','zoom','spin','lens'];
+const BLENDS=['normal','darken','multiply','colorburn','linearburn','darkercolor','lighten','screen','colordodge','lineardodge','lightercolor','overlay','soft','hardlight','vividlight','linearlight','pinlight','hardmix','difference','exclusion','subtract','divide','hue','saturation','color','luminosity'], BLEND_BREAK=[1,6,11,18,22], GM0=()=>[[0,'#1b1035'],[50,'#c2410c'],[100,'#ffe9a8']], SEL0=()=>({abs:false,r:Array.from({length:9},()=>[0,0,0,0])});
+const MTYPES=['linear','radial','brush','lum','color','all','skin'], BTYPES=['soft','motion','zoom','spin','lens'];
 const pt=(v,d)=>Array.isArray(v)?[clamp(num(v[0],d[0]),-1,2),clamp(num(v[1],d[1]),-1,2)]:d;
 function normMasks(arr){
   if(!Array.isArray(arr)) return [];
   return arr.filter(m=>m&&MTYPES.includes(m.type)).slice(0,16).map(m=>{
     const o={id:String(m.id||uid()),name:String(m.name||m.type).slice(0,30),group:String(m.group||'').trim().slice(0,24),type:m.type,on:m.on!==false,invert:!!m.invert,amt:clamp(num(m.amt,100),0,100),adj:MADJ()};
     for(const k in o.adj) o.adj[k]=k==='exposure'?clamp(num(m.adj&&m.adj[k],0),-4,4):clamp(num(m.adj&&m.adj[k],0),k==='blur'||k==='glow'?0:-100,100);
+    o.gm={amt:clamp(num(m.gm&&m.gm.amt,0),0,100),stops:GM0()}; { let st=m.gm&&Array.isArray(m.gm.stops)?m.gm.stops.filter(x=>Array.isArray(x)&&Number.isFinite(+x[0])&&/^#[0-9a-f]{6}$/i.test(x[1])).map(x=>[clamp(+x[0],0,100),x[1].toLowerCase()]).sort((a,b)=>a[0]-b[0]).slice(0,12):null; if(st&&st.length>=2) o.gm.stops=st; }
+    { const h=m.hal||{}; o.hal={amt:clamp(num(h.amt,0),0,100),blur:clamp(num(h.blur,50),0,100),col:/^#[0-9a-f]{6}$/i.test(h.col||'')?h.col:'#ff4a14',mode:BLENDS.includes(h.mode)?h.mode:'normal'}; }
+    o.blend=BLENDS.includes(m.blend)?m.blend:'normal'; o.sel=SEL0(); if(m.sel&&typeof m.sel==='object'){ o.sel.abs=!!m.sel.abs; if(Array.isArray(m.sel.r)) for(let i=0;i<9;i++) if(Array.isArray(m.sel.r[i])) for(let j=0;j<4;j++) o.sel.r[i][j]=clamp(num(m.sel.r[i][j],0),-100,100); }
     o.lut={id:String(m.lut&&m.lut.id||'').slice(0,120),name:String(m.lut&&m.lut.name||'').slice(0,80),amt:clamp(num(m.lut&&m.lut.amt,100),0,100)};
     o.bt=BTYPES.includes(m.bt)?m.bt:'soft'; o.ba=clamp(num(m.ba,0),0,180); o.bx=clamp(num(m.bx,50),0,100); o.by=clamp(num(m.by,50),0,100); o.bb=clamp(num(m.bb,40),0,100);
     if(m.type==='linear'){o.a=pt(m.a,[.5,.2]);o.b=pt(m.b,[.5,.55]);}
@@ -742,6 +768,7 @@ function normMasks(arr){
     if(m.type==='brush'){o.size=clamp(num(m.size,12),1,60);o.hard=clamp(num(m.hard,30),0,95);o.flow=clamp(num(m.flow,60),1,100);
       o.strokes=(Array.isArray(m.strokes)?m.strokes:[]).filter(st=>st&&Array.isArray(st.p)&&st.p.length>=2).map(st=>({s:clamp(num(st.s,12),1,60),h:clamp(num(st.h,30),0,95),o:clamp(num(st.o,60),1,100),e:!!st.e,p:st.p.map(v=>num(v,0))}));}
     if(m.type==='lum'){o.lo=clamp(num(m.lo,60),0,100);o.hi=clamp(num(m.hi,100),0,100);o.soft=clamp(num(m.soft,15),0,100);}
+    if(m.type==='skin'){o.tol=clamp(num(m.tol,50),1,100);o.soft=clamp(num(m.soft,10),0,100);}
     if(m.type==='color'){o.col=Array.isArray(m.col)?m.col.slice(0,3).map(v=>clamp(num(v,.5))):[.3,.5,.9];while(o.col.length<3)o.col.push(.5);o.tol=clamp(num(m.tol,30),1,100);}
     if(m.g&&typeof m.g==='object') o.g=normalize(m.g);   // a full grade of its own: this layer is a serial node
     return o;
@@ -753,8 +780,8 @@ function normLocal(o){ o=o||{}; const ms=normMasks(o.masks), ed=ms.some(m=>m.g&&
 function eff(s){   // settings with bypassed nodes replaced by their neutral values
   const o=s.off; if(!o||!Object.keys(o).length) return s; const d=DEF(), e=Object.assign({},s);
   if(o.basic) for(const k of BASIC_KEYS) e[k]=d[k];
-  if(o.prim) e.wh=d.wh; if(o.calib) e.cal=d.cal; if(o.chmix) e.cm=d.cm; if(o.lut) e.lut=d.lut; if(o.okgrid) e.ok=d.ok; if(o.mix) e.hsl=d.hsl; if(o.curve) e.curves=d.curves; if(o.grade) e.grade=d.grade; if(o.gmap) e.gmap=d.gmap; if(o.dye) e.dye=d.dye;
-  if(o.fx){e.vignette=0;e.grain=0;e.glow=0;} if(o.masks) e.masks=[];
+  if(o.prim) e.wh=d.wh; if(o.calib) e.cal=d.cal; if(o.chmix) e.cm=d.cm; if(o.lut) e.lut=d.lut; if(o.okgrid) e.ok=d.ok; if(o.mix) e.hsl=d.hsl; if(o.curve) e.curves=d.curves; if(o.grade) e.grade=d.grade; if(o.gmap) e.gmap=d.gmap; if(o.dye) e.dye=d.dye; if(o.selcol) e.sel=d.sel;
+  if(o.fx){e.vignette=0;e.grain=0;e.glow=0;e.hal=0;} if(o.masks) e.masks=[];
   return e;
 }
 const hex3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
@@ -788,8 +815,18 @@ const FACTORY=[
   {bw:true,contrast:20,grade:{sh:[215,60],hi:[205,35]}},
   {bw:true,curves:{rgb:[[0,0],[0.4864,0.2752],[1,1]],r:[[0,0.0023],[0.0667,0.0554],[0.1333,0.1207],[0.2,0.1792],[0.3333,0.3138],[0.4667,0.4643],[0.6,0.61],[0.7333,0.7475],[0.8667,0.8853],[0.9333,0.9483],[1,0.9589]],g:[[0,0.0023],[0.0667,0.0722],[0.1333,0.1417],[0.2,0.2095],[0.2667,0.2763],[0.4667,0.4736],[0.5333,0.5381],[0.6,0.6023],[0.6667,0.6671],[0.7333,0.7336],[0.8,0.8029],[0.8667,0.8699],[0.9333,0.9258],[1,0.9608]],b:[[0,0.0023],[0.0667,0.0712],[0.1333,0.141],[0.2,0.2098],[0.2667,0.2758],[0.3333,0.3369],[0.4,0.392],[0.4667,0.4445],[0.5333,0.4977],[0.6,0.5552],[0.6667,0.6191],[0.7333,0.6871],[0.8,0.7565],[0.8667,0.825],[0.9333,0.9003],[1,0.9216]]}},
   {curves:{rgb:[[0,0],[0.4864,0.2752],[1,1]],r:[[0,0],[0.4119,0.198],[1,1]],g:[[0,0],[0.5788,0.7361],[1,1]]}},
-  {dye:{mode:3,dens:120,sep:35,key:15,amt:100}},
-  {dye:{mode:2,dens:110,sep:20,key:0,amt:100}}
+  {dye:{mode:3,dens:115,sep:120,key:8,red:20,skin:40,amt:100}},
+  {dye:{mode:2,dens:110,sep:100,key:0,amt:100}},
+  /* Film-style looks. They follow each stock's published character (color balance, contrast, palette, halation, grain); they are not measured emulations. */
+  {temp:-25,tint:4,contrast:5,highlights:-20,shadows:15,vibrance:10,saturation:-5,grain:30,glow:8,curves:{rgb:[[0,.04],[.25,.23],[.75,.78],[1,.97]]},hsl:{hue:{5:-10},sat:{0:10,3:-10}},grade:{sh:[200,22],hi:[30,10],balance:-10},hal:55,halT:210,halR:55,halC:'#ff3a1a',halM:'normal'},
+  {temp:8,contrast:-5,highlights:-25,shadows:20,vibrance:8,saturation:-5,grain:18,curves:{rgb:[[0,.03],[.5,.51],[1,.98]]},hsl:{hue:{3:-8},sat:{1:8,3:-15}},grade:{sh:[30,6],hi:[45,8]},hal:45,halT:215,halR:50,halC:'#ff5a2a',halM:'normal'},
+  {temp:18,tint:4,contrast:12,vibrance:18,grain:22,curves:{rgb:[[0,.01],[.25,.22],[.75,.79],[1,.99]]},hsl:{hue:{3:-10},sat:{0:8,1:10,2:15,5:-8}},grade:{sh:[170,8],hi:[48,18]}},
+  {temp:6,contrast:-12,highlights:-35,shadows:25,vibrance:-5,saturation:-8,grain:10,curves:{rgb:[[0,.03],[.5,.51],[1,.98]]},hsl:{hue:{3:-8},sat:{1:6,3:-20,5:-12},lum:{1:6}},grade:{sh:[30,5],hi:[40,8]}},
+  /* Values of the free "CineStill 800T" Lightroom preset from presetsstore.com, as read by the importer; its parametric curve and grain size are not carried over. */
+  {contrast:-6,highlights:-71,shadows:36,whites:-40,blacks:-38,clarity:-1,dehaze:-39,grain:37,
+   curves:{rgb:[[0.0,0.0627],[0.1529,0.1333],[0.3059,0.2902],[0.5255,0.5137],[0.7725,0.7529],[1.0,1.0]],r:[[0.0,0.0745],[0.1294,0.0902],[0.2863,0.2196],[0.6667,0.7765],[1.0,1.0]],g:[[0.0,0.0196],[0.1529,0.0471],[0.2627,0.1765],[0.451,0.4667],[0.6902,0.7882],[1.0,1.0]],b:[[0.0,0.0275],[0.1725,0.098],[0.4314,0.4431],[0.7059,0.7686],[1.0,1.0]]},
+   hsl:{hue:{0:-17,1:2,2:27,3:21,4:9,5:-10,6:13,7:19},sat:{0:-3,1:-30,2:-30,3:-46,5:-24,6:-48,7:-54},lum:{0:-12,1:6,2:12,4:12,5:-18,6:24,7:18}},
+   grade:{sh:[65,10,43],mid:[206,55,45],hi:[47,0,15],balance:-76,blend:74},cal:{sh:-2,r:[24,54],g:[42,-24],b:[-6,-30]}}
 ].map((s,i)=>({id:'f'+i,key:'f'+i,s:normalize(s),factory:true}));
 const pname=p=>p.factory?t(p.key):p.name;
 
@@ -851,9 +888,9 @@ void main(){vP=p*.5+.5; vUv=vec2(uCrop.x+vP.x*uCrop.z,1.-uCrop.y-uCrop.w+vP.y*uC
 const FS=`#version 300 es
 precision highp float; precision highp sampler3D;
 in vec2 vUv,vP; out vec4 o;
-uniform sampler2D uImg,uBlur,uLut,uGrad,uHslLut,uGlowTex,uPrevN; uniform float uNodeIn;
-uniform vec3 uWb,uTintS,uTintM,uTintH,uTintG,uCmK,uAir,uSplit; uniform float uBlendE; uniform mat3 uCm,uCal,uS2W,uW2S; uniform vec3 uWbClip; uniform float uCalSh,uLutAmt,uLutN,uOkOn,uLggOn,uDyeOn,uDye2,uDyeAmt; uniform mat3 uDyeSep; uniform highp sampler3D uDyeLut; uniform vec3 uLift,uGam,uGain,uOff; uniform sampler2D uExpLut; uniform sampler3D uLut3,uOkLut;
-uniform float uExp,uCon,uHi,uSh,uWh,uBl,uCla,uDehaze,uVib,uSat,uBw,uVig,uGrain,uBal,uBypass,uAspect,uGlow,uGlowLod,uGAmt,uSplitOn,uKey;
+uniform sampler2D uImg,uBlur,uLut,uGrad,uHslLut,uGlowTex,uPrevN,uHalTex; uniform float uNodeIn;
+uniform int uHalM; uniform vec3 uHalC,uWb,uTintS,uTintM,uTintH,uTintG,uCmK,uAir,uSplit; uniform float uBlendE; uniform mat3 uCm,uCal,uS2W,uW2S; uniform vec3 uWbClip; uniform float uCalSh,uLutAmt,uLutN,uOkOn,uLggOn,uDyeOn,uDye2,uDyeAmt,uDyeRed,uDyeSkin,uDyeReg; uniform vec3 uDyePL; uniform int uDyeView; uniform float uDyeKeyV; uniform vec2 uCropS; uniform mat3 uDyeSep; uniform highp sampler3D uDyeLut; uniform vec3 uLift,uGam,uGain,uOff; uniform sampler2D uExpLut; uniform sampler3D uLut3,uOkLut;
+uniform float uExp,uCon,uHi,uSh,uWh,uBl,uCla,uDehaze,uVib,uSat,uBw,uVig,uGrain,uBal,uBypass,uAspect,uGlow,uGlowLod,uGAmt,uSplitOn,uKey,uHal,uHalLod,uBwx,uBwm[6],uSelOn,uSelAbs; uniform vec4 uSel[9];
 const vec3 W=vec3(.2126,.7152,.0722);
 vec3 rgb2hsl(vec3 c){
   float mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),l=(mx+mn)*.5,d=mx-mn,h=0.,s=0.;
@@ -868,8 +905,58 @@ vec3 hsl2rgb(vec3 x){
   else if(hp<4.) r=vec3(0.,t,c); else if(hp<5.) r=vec3(t,0.,c); else r=vec3(c,0.,t);
   return r+(x.z-c*.5);
 }
+/* Layer blend modes (b = what is below, s = this layer), in Photoshop's menu order. Separable modes use the formulas commonly
+   documented for Photoshop; Hue, Saturation, Color and Luminosity follow the PDF / W3C Compositing definitions. */
+float bLum(vec3 c){ return dot(c,vec3(.3,.59,.11)); }
+vec3 bClip(vec3 c){ float l=bLum(c), n=min(c.r,min(c.g,c.b)), x=max(c.r,max(c.g,c.b)); if(n<0.) c=l+(c-l)*l/max(l-n,1e-5); if(x>1.) c=l+(c-l)*(1.-l)/max(x-l,1e-5); return c; }
+vec3 bSetLum(vec3 c,float l){ return bClip(c+(l-bLum(c))); }
+float bSat(vec3 c){ return max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); }
+vec3 bSetSat(vec3 c,float q){ float x=max(c.r,max(c.g,c.b)), n=min(c.r,min(c.g,c.b)); return x>n?(c-n)*q/(x-n):vec3(0.); }
+vec3 blendM(vec3 b,vec3 s,int k){
+  if(k==1) return min(b,s);
+  if(k==2) return b*s;
+  if(k==3) return 1.-min(vec3(1.),(1.-b)/max(s,vec3(1e-4)));
+  if(k==4) return max(b+s-1.,0.);
+  if(k==5) return bLum(s)<bLum(b)?s:b;
+  if(k==6) return max(b,s);
+  if(k==7) return 1.-(1.-b)*(1.-s);
+  if(k==8) return min(vec3(1.),b/max(1.-s,vec3(1e-4)));
+  if(k==9) return min(b+s,1.);
+  if(k==10) return bLum(s)>bLum(b)?s:b;
+  if(k==11) return mix(2.*b*s,1.-2.*(1.-b)*(1.-s),step(.5,b));
+  if(k==12) return mix(2.*b*s+b*b*(1.-2.*s),2.*b*(1.-s)+sqrt(b)*(2.*s-1.),step(.5,s));
+  if(k==13) return mix(2.*b*s,1.-2.*(1.-b)*(1.-s),step(.5,s));
+  if(k==14) return mix(1.-min(vec3(1.),(1.-b)/max(2.*s,vec3(1e-4))),min(vec3(1.),b/max(2.*(1.-s),vec3(1e-4))),step(.5,s));
+  if(k==15) return clamp(b+2.*s-1.,0.,1.);
+  if(k==16) return mix(min(b,2.*s),max(b,2.*s-1.),step(.5,s));
+  if(k==17) return step(1.,b+s);
+  if(k==18) return abs(b-s);
+  if(k==19) return b+s-2.*b*s;
+  if(k==20) return max(b-s,0.);
+  if(k==21) return min(vec3(1.),b/max(s,vec3(1e-4)));
+  if(k==22) return bSetLum(bSetSat(s,bSat(b)),bLum(b));
+  if(k==23) return bSetLum(bSetSat(b,bSat(s)),bLum(b));
+  if(k==24) return bSetLum(s,bLum(b));
+  if(k==25) return bSetLum(b,bLum(s));
+  return s;
+}
+/* Halo around the highlights: nine taps of the blurred highlight map, so the mip levels do not show as blocks; soft-limited so it fades out
+   instead of ending in an edge, and held back on the light itself so the core stays as it is. */
+float haloW(sampler2D tx,vec2 uv,float lod){
+  vec2 r=exp2(lod)*.75/vec2(textureSize(tx,0)); float a=textureLod(tx,uv,lod).r*2.;
+  for(int i=0;i<8;i++){ float t=float(i)*.7853982; a+=textureLod(tx,uv+r*vec2(cos(t),sin(t)),lod).r; }
+  return (1.-exp(-a*.1*exp2(lod*.9)*1.6))*(1.-.9*textureLod(tx,uv,0.).r);
+}
+/* Skin likeness of an encoded RGB color: the chroma box of Chai and Ngan (1999), Cb 77..127 and Cr 133..173 in studio-range YCbCr,
+   with soft edges. k widens or narrows the box, sf is the edge softness in the same units. */
+float skinW(vec3 q,float k,float sf){
+  float cb=128.-37.797*q.r-74.203*q.g+112.*q.b, cr=128.+112.*q.r-93.786*q.g-18.214*q.b;
+  return smoothstep(102.-25.*k-sf,102.-25.*k,cb)*(1.-smoothstep(102.+25.*k,102.+25.*k+sf,cb))*smoothstep(153.-20.*k-sf,153.-20.*k,cr)*(1.-smoothstep(153.+20.*k,153.+20.*k+sf,cr));
+}
 void main(){
   vec3 src=uNodeIn>.5?texture(uPrevN,vP).rgb:texture(uImg,vUv).rgb, c=src;   // a node reads the result so far
+  if(uDyeReg>0.){ vec2 ro=vec2(uDyeReg,uDyeReg*.4);   // misregistration: the red and blue records sit slightly off the green one
+    if(uNodeIn>.5){ c.r=texture(uPrevN,vP+ro).r; c.b=texture(uPrevN,vP-ro).b; } else { c.r=texture(uImg,vUv+ro*uCropS).r; c.b=texture(uImg,vUv-ro*uCropS).b; } }
   bool before=uBypass>.5||(uSplitOn>.5&&dot(vec3(vP,1.),uSplit)<0.);
   {
     // calibration: the photo's RGB is read as if its primaries had been moved, in linear light; neutrals stay neutral
@@ -905,7 +992,13 @@ void main(){
       float sv=ch/max(mxc,1e-4), hd=abs(mod(h.x,360.)-25.); hd=min(hd,360.-hd);
       float vf=uVib>0.?uVib*1.5*pow(max(1.-sv,0.),1.25)*mix(1.,.5,1.-smoothstep(12.,38.,hd)):uVib*smoothstep(.05,.75,sv);
       c=mix(vec3(L),c,max(1.+uSat,0.)*max(1.+vf,0.)); }
-    c=clamp(mix(c,vec3(dot(c,W)),uBw),0.,1.);
+    if(uBw>.5&&uBwx>.5){   // Photoshop-style Black & White: gray = the neutral part + what is left over, weighted per color family
+      float mn=min(c.r,min(c.g,c.b)), g=mn; vec3 d=c-mn;
+      if(d.r<=0.){ float q=min(d.g,d.b); g+=q*uBwm[3]+(d.g-q)*uBwm[2]+(d.b-q)*uBwm[4]; }
+      else if(d.g<=0.){ float q=min(d.r,d.b); g+=q*uBwm[5]+(d.r-q)*uBwm[0]+(d.b-q)*uBwm[4]; }
+      else { float q=min(d.r,d.g); g+=q*uBwm[1]+(d.r-q)*uBwm[0]+(d.g-q)*uBwm[2]; }
+      c=vec3(clamp(g,0.,1.)); }
+    else c=clamp(mix(c,vec3(dot(c,W)),uBw),0.,1.);
     c=vec3(textureLod(uLut,vec2((c.r*255.+.5)/256.,.5),0.).r,textureLod(uLut,vec2((c.g*255.+.5)/256.,.5),0.).g,textureLod(uLut,vec2((c.b*255.+.5)/256.,.5),0.).b);
     if(uOkOn>.5) c=textureLod(uOkLut,clamp(c,0.,1.)*(32./33.)+.5/33.,0.).rgb;   // OKLab curves, baked into a 33-point table
     // three-way grading: shadows, midtones, highlights
@@ -915,15 +1008,34 @@ void main(){
     // gradient map
     L=dot(c,W);
     c=mix(c,textureLod(uGrad,vec2((L*255.+.5)/256.,.5),0.).rgb,uGAmt);
+    if(uSelOn>.5){   // selective color: each range weighs the pixel by how much of that color it holds, then moves its CMY "inks"
+      vec3 v=clamp(c,0.,1.), ad=vec3(0.); float mx=max(v.r,max(v.g,v.b)), mn=min(v.r,min(v.g,v.b)), md=v.r+v.g+v.b-mx-mn; float sc[9];
+      sc[0]=v.r>=mx?mx-md:0.; sc[1]=v.b<=mn?md-mn:0.; sc[2]=v.g>=mx?mx-md:0.; sc[3]=v.r<=mn?md-mn:0.; sc[4]=v.b>=mx?mx-md:0.; sc[5]=v.g<=mn?md-mn:0.;
+      sc[6]=mn>.5?(mn-.5)*2.:0.; sc[7]=(mx>0.&&mn<1.)?1.-(abs(mx-.5)+abs(mn-.5)):0.; sc[8]=mx<.5?(.5-mx)*2.:0.;
+      for(int i=0;i<9;i++){ if(sc[i]<=0.) continue; vec4 a=uSel[i]; vec3 r=(-1.-a.rgb)*a.a-a.rgb; if(uSelAbs<.5) r*=(1.-v); ad+=clamp(r,-v,1.-v)*sc[i]; }
+      c=clamp(v+ad,0.,1.); }
     if(uDyeOn>.5){   // dye transfer: linear records -> print density of each record -> dyes, through a table baked from the dye spectra
-      vec3 dn=-log(clamp(uDyeSep*pow(clamp(c,0.,1.),vec3(2.2)),.001,1.))/6.9078;   // density 0..3 as 0..1
+      vec3 dn=-log(clamp(uS2W*pow(clamp(c,0.,1.),vec3(2.2)),.001,1.))/6.9078;   // records in wide (ProPhoto) primaries, as density 0..3 mapped to 0..1
       if(uDye2>.5) dn.b=dn.g;   // two-color: no blue record, the green record carries the orange dye
-      c=mix(c,textureLod(uDyeLut,dn*(32./33.)+.5/33.,0.).rgb,uDyeAmt); }
+      vec3 rec0=dn;
+      dn=clamp(uDyeSep*dn,0.,1.);   // masking in density: undoes (or overdoes) the unwanted absorption of the dyes; grays are untouched
+      dn=clamp(dn*uDyePL,0.,1.);   // printer lights: more or less of each dye
+      vec3 dy=textureLod(uDyeLut,dn*(32./33.)+.5/33.,0.).rgb, c0=clamp(c,0.,1.);
+      if(uDyeView>0){   // diagnostics: a record as a black and white positive, one dye alone, or the key
+        if(uDyeView<4){ float g=uDyeView==1?rec0.r:uDyeView==2?rec0.g:rec0.b; c=vec3(pow(exp(-g*6.9078),1./2.2)); }
+        else if(uDyeView<7){ vec3 one=uDyeView==4?vec3(dn.r,0.,0.):uDyeView==5?vec3(0.,dn.g,0.):vec3(0.,0.,dn.b); c=textureLod(uDyeLut,one*(32./33.)+.5/33.,0.).rgb; }
+        else c=vec3(pow(exp(-dn.g*6.9078*uDyeKeyV),1./2.2));
+      } else {
+      float keep=max(uDyeSkin*skinW(c0,1.,4.),uDyeRed*smoothstep(.05,.45,c0.r-max(c0.g,c0.b)));   // how much of the incoming color survives on skin and on reds
+      c=mix(c,mix(dy,c,keep),uDyeAmt); } }
     c=mix(c,textureLod(uLut3,clamp(c,0.,1.)*((uLutN-1.)/uLutN)+.5/uLutN,0.).rgb,uLutAmt);   // 3D LUT, sampled at texel centers
     // glow: blurred highlights screened over the image, tinted by the edited pixel so it never brings back removed color
     float gl=textureLod(uGlowTex,vUv,uGlowLod).r; L=dot(c,W);
   vec3 gt=mix(vec3(1.),min(c/max(L,.05),vec3(2.5)),smoothstep(.04,.3,L));
   c=1.-(1.-c)*(1.-clamp(gt*gl*uGlow*.8,0.,1.));
+  if(uHal>0.){   // halation: a solid color blended in where the halo of the highlights falls (its own threshold and blur)
+    vec3 cc=clamp(c,0.,1.); float hw=haloW(uHalTex,vUv,uHalLod)*uHal;
+    c=mix(c,clamp(blendM(cc,uHalC,uHalM),0.,1.),hw); }
     vec2 q=(vP-.5)*vec2(uAspect,1.);
     float f=pow(smoothstep(.25,1.,length(q)/length(vec2(uAspect,1.)*.5)),1.5);
     c=uVig<0.?c*(1.+uVig*f*.9):mix(c,vec3(1.),uVig*f*.7);
@@ -937,10 +1049,58 @@ const FSM=`#version 300 es
 precision highp float;
 in vec2 vUv,vP; out vec4 o;
 uniform sampler2D uImg,uBlur,uPrev,uBrush,uGlowTex,uNodeTex; uniform float uNode; uniform highp sampler3D uLut3; uniform float uLutAmt,uLutN;
-uniform int uType;
+uniform int uType,uBlend; uniform float uSelOn,uSelAbs,uGAmtM,uHalA,uHalLodM; uniform int uHalMm; uniform vec3 uHalCm; uniform vec4 uSel[9]; uniform sampler2D uGradM,uHalTex;
 uniform vec2 uA,uB,uC,uRad; uniform vec3 uWb,uCol,uSplit;
 uniform float uInv,uAmt,uOverlay,uAspect,uFeather,uRLo,uRHi,uSoft,uTol,uExp,uCon,uHi,uSh,uSat,uCla,uGlow,uGlowLod,uSplitOn,uBlurR,uBlurS,uBoost; uniform vec2 uPx,uBlurDir,uBlurC; uniform int uBlurType;
 const vec3 W=vec3(.2126,.7152,.0722);
+/* Skin likeness of an encoded RGB color: the chroma box of Chai and Ngan (1999), Cb 77..127 and Cr 133..173 in studio-range YCbCr,
+   with soft edges. k widens or narrows the box, sf is the edge softness in the same units. */
+float skinW(vec3 q,float k,float sf){
+  float cb=128.-37.797*q.r-74.203*q.g+112.*q.b, cr=128.+112.*q.r-93.786*q.g-18.214*q.b;
+  return smoothstep(102.-25.*k-sf,102.-25.*k,cb)*(1.-smoothstep(102.+25.*k,102.+25.*k+sf,cb))*smoothstep(153.-20.*k-sf,153.-20.*k,cr)*(1.-smoothstep(153.+20.*k,153.+20.*k+sf,cr));
+}
+/* Layer blend modes (b = what is below, s = this layer), in Photoshop's menu order. Separable modes use the formulas commonly
+   documented for Photoshop; Hue, Saturation, Color and Luminosity follow the PDF / W3C Compositing definitions. */
+float bLum(vec3 c){ return dot(c,vec3(.3,.59,.11)); }
+vec3 bClip(vec3 c){ float l=bLum(c), n=min(c.r,min(c.g,c.b)), x=max(c.r,max(c.g,c.b)); if(n<0.) c=l+(c-l)*l/max(l-n,1e-5); if(x>1.) c=l+(c-l)*(1.-l)/max(x-l,1e-5); return c; }
+vec3 bSetLum(vec3 c,float l){ return bClip(c+(l-bLum(c))); }
+float bSat(vec3 c){ return max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)); }
+vec3 bSetSat(vec3 c,float q){ float x=max(c.r,max(c.g,c.b)), n=min(c.r,min(c.g,c.b)); return x>n?(c-n)*q/(x-n):vec3(0.); }
+vec3 blendM(vec3 b,vec3 s,int k){
+  if(k==1) return min(b,s);
+  if(k==2) return b*s;
+  if(k==3) return 1.-min(vec3(1.),(1.-b)/max(s,vec3(1e-4)));
+  if(k==4) return max(b+s-1.,0.);
+  if(k==5) return bLum(s)<bLum(b)?s:b;
+  if(k==6) return max(b,s);
+  if(k==7) return 1.-(1.-b)*(1.-s);
+  if(k==8) return min(vec3(1.),b/max(1.-s,vec3(1e-4)));
+  if(k==9) return min(b+s,1.);
+  if(k==10) return bLum(s)>bLum(b)?s:b;
+  if(k==11) return mix(2.*b*s,1.-2.*(1.-b)*(1.-s),step(.5,b));
+  if(k==12) return mix(2.*b*s+b*b*(1.-2.*s),2.*b*(1.-s)+sqrt(b)*(2.*s-1.),step(.5,s));
+  if(k==13) return mix(2.*b*s,1.-2.*(1.-b)*(1.-s),step(.5,s));
+  if(k==14) return mix(1.-min(vec3(1.),(1.-b)/max(2.*s,vec3(1e-4))),min(vec3(1.),b/max(2.*(1.-s),vec3(1e-4))),step(.5,s));
+  if(k==15) return clamp(b+2.*s-1.,0.,1.);
+  if(k==16) return mix(min(b,2.*s),max(b,2.*s-1.),step(.5,s));
+  if(k==17) return step(1.,b+s);
+  if(k==18) return abs(b-s);
+  if(k==19) return b+s-2.*b*s;
+  if(k==20) return max(b-s,0.);
+  if(k==21) return min(vec3(1.),b/max(s,vec3(1e-4)));
+  if(k==22) return bSetLum(bSetSat(s,bSat(b)),bLum(b));
+  if(k==23) return bSetLum(bSetSat(b,bSat(s)),bLum(b));
+  if(k==24) return bSetLum(s,bLum(b));
+  if(k==25) return bSetLum(b,bLum(s));
+  return s;
+}
+/* Halo around the highlights: nine taps of the blurred highlight map, so the mip levels do not show as blocks; soft-limited so it fades out
+   instead of ending in an edge, and held back on the light itself so the core stays as it is. */
+float haloW(sampler2D tx,vec2 uv,float lod){
+  vec2 r=exp2(lod)*.75/vec2(textureSize(tx,0)); float a=textureLod(tx,uv,lod).r*2.;
+  for(int i=0;i<8;i++){ float t=float(i)*.7853982; a+=textureLod(tx,uv+r*vec2(cos(t),sin(t)),lod).r; }
+  return (1.-exp(-a*.1*exp2(lod*.9)*1.6))*(1.-.9*textureLod(tx,uv,0.).r);
+}
 float maskv(vec3 src){
   vec2 p=vec2(vUv.x,1.-vUv.y); float m=0., br=textureLod(uBrush,vUv,0.).a;
   if(uType==0){ vec2 d=(uB-uA)*vec2(uAspect,1.), q=(p-uA)*vec2(uAspect,1.); m=1.-smoothstep(0.,1.,dot(q,d)/max(dot(d,d),1e-6)); }
@@ -948,6 +1108,7 @@ float maskv(vec3 src){
   else if(uType==2){ m=br; }
   else if(uType==3){ float L=dot(src,W), sf=max(uSoft,.004); m=smoothstep(uRLo-sf,uRLo,L)*(1.-smoothstep(uRHi,uRHi+sf,L)); }
   else if(uType==5){ m=1.; }
+  else if(uType==6){ m=skinW(clamp(src,0.,1.),uTol*2.,max(uSoft*30.,.5)); }
   else { float Y=dot(src,W), Yc=dot(uCol,W); float dist=length(vec2(src.r-Y,src.b-Y)-vec2(uCol.r-Yc,uCol.b-Yc))*2.+abs(Y-Yc)*.35; float t=uTol*.8; m=1.-smoothstep(t*.5,t,dist); }
   if(uSplitOn>.5&&dot(vec3(vP,1.),uSplit)<0.) return 0.;
   return mix(m,1.-m,uInv)*uAmt;
@@ -995,12 +1156,21 @@ void main(){
   float gl=textureLod(uGlowTex,vUv,uGlowLod).r; L=dot(c,W);
   vec3 gt=mix(vec3(1.),min(c/max(L,.05),vec3(2.5)),smoothstep(.04,.3,L));
   c=1.-(1.-c)*(1.-clamp(gt*gl*uGlow*.8,0.,1.));
+  if(uSelOn>.5){   // selective color: each range weighs the pixel by how much of that color it holds, then moves its CMY "inks"
+  vec3 v=clamp(c,0.,1.), ad=vec3(0.); float mx=max(v.r,max(v.g,v.b)), mn=min(v.r,min(v.g,v.b)), md=v.r+v.g+v.b-mx-mn; float sc[9];
+  sc[0]=v.r>=mx?mx-md:0.; sc[1]=v.b<=mn?md-mn:0.; sc[2]=v.g>=mx?mx-md:0.; sc[3]=v.r<=mn?md-mn:0.; sc[4]=v.b>=mx?mx-md:0.; sc[5]=v.g<=mn?md-mn:0.;
+  sc[6]=mn>.5?(mn-.5)*2.:0.; sc[7]=(mx>0.&&mn<1.)?1.-(abs(mx-.5)+abs(mn-.5)):0.; sc[8]=mx<.5?(.5-mx)*2.:0.;
+  for(int i=0;i<9;i++){ if(sc[i]<=0.) continue; vec4 a=uSel[i]; vec3 r=(-1.-a.rgb)*a.a-a.rgb; if(uSelAbs<.5) r*=(1.-v); ad+=clamp(r,-v,1.-v)*sc[i]; }
+  c=clamp(v+ad,0.,1.); }
+  if(uGAmtM>0.) c=mix(c,textureLod(uGradM,vec2((dot(clamp(c,0.,1.),W)*255.+.5)/256.,.5),0.).rgb,uGAmtM);   // this layer's gradient map
   c=mix(c,textureLod(uLut3,clamp(c,0.,1.)*((uLutN-1.)/uLutN)+.5/uLutN,0.).rgb,uLutAmt);   // this layer's own LUT, after its adjustments
+  if(uHalA>0.){ vec3 cc=clamp(c,0.,1.); c=mix(c,clamp(blendM(cc,uHalCm,uHalMm),0.,1.),haloW(uHalTex,vUv,uHalLodM)*uHalA); }   // this layer's halation
+  if(uBlend>0) c=blendM(clamp(p0,0.,1.),clamp(c,0.,1.),uBlend);
   vec3 r=mix(p0,c,m);
   r=mix(r,vec3(1.,.16,.34),uOverlay*m*.55);
   o=vec4(clamp(r,0.,1.),1.);
 }`;
-var U={}, UM={}, P={}, texImg, texBlur, texLut, texGrad, texHsl, texGlow, texExp, texLut3, texDye, dyeKey=null, texOk, okTexs=new Map(), okKey=null, lutKey=null, expKey=null, glowKey='', floatOK=false, glOK=false, perfEdge=2048, slowN=0;
+var U={}, UM={}, P={}, texImg, texBlur, texLut, texGrad, texGradM, texHal, halKey='', texHsl, texGlow, texExp, texLut3, texDye, dyeKey=null, texOk, okTexs=new Map(), okKey=null, lutKey=null, expKey=null, glowKey='', floatOK=false, glOK=false, perfEdge=2048, slowN=0;
 const FB=256;
 /* full = original bitmap (kept only for export); prev = reduced canvas everything else is derived from */
 const img={file:null,full:null,prev:null,pick:null,air:[.95,.95,.95],ow:0,oh:0,w:0,h:0,pw:0,ph:0,name:''};
@@ -1027,21 +1197,36 @@ async function initGL(){
   U=finish(A); UM=finish(B); P.main=A.pr; P.mask=B.pr;
   const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  texImg=mkTex(); texBlur=mkTex(); texLut=mkTex(); texGrad=mkTex(); texHsl=mkTex(); texGlow=mkTex(); texExp=mkTex(); expKey=null; glowKey='';
+  texImg=mkTex(); texBlur=mkTex(); texLut=mkTex(); texGrad=mkTex(); texGradM=mkTex(); texHal=mkTex(); halKey=''; texHsl=mkTex(); texGlow=mkTex(); texExp=mkTex(); expKey=null; glowKey='';
   texDye=gl.createTexture(); dyeKey=null; gl.bindTexture(gl.TEXTURE_3D,texDye); for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D,k,gl.LINEAR); for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D,k,gl.CLAMP_TO_EDGE);
   texOk=gl.createTexture(); okKey=null; okTexs=new Map(); for(const tx3 of [texOk]){ gl.bindTexture(gl.TEXTURE_3D,tx3); for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_3D,k,gl.LINEAR); for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D,k,gl.CLAMP_TO_EDGE); }
   texLut3=gl.createTexture(); lutKey=null; lutGL.clear(); gl.bindTexture(gl.TEXTURE_3D,texLut3); for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_R,gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_3D,k,v);
   floatOK=!!gl.getExtension('EXT_color_buffer_float');
-  gl.useProgram(P.main); gl.uniform1i(U.uImg,0); gl.uniform1i(U.uBlur,1); gl.uniform1i(U.uLut,2); gl.uniform1i(U.uGrad,5); gl.uniform1i(U.uHslLut,6); gl.uniform1i(U.uGlowTex,7); gl.uniform1i(U.uExpLut,8); gl.uniform1i(U.uLut3,9); gl.uniform1i(U.uOkLut,10); gl.uniform1i(U.uPrevN,3); gl.uniform1i(U.uDyeLut,12);
-  gl.useProgram(P.mask); gl.uniform1i(UM.uImg,0); gl.uniform1i(UM.uBlur,1); gl.uniform1i(UM.uPrev,3); gl.uniform1i(UM.uBrush,4); gl.uniform1i(UM.uGlowTex,7); gl.uniform1i(UM.uLut3,9); gl.uniform1i(UM.uNodeTex,11);
+  gl.useProgram(P.main); gl.uniform1i(U.uImg,0); gl.uniform1i(U.uBlur,1); gl.uniform1i(U.uLut,2); gl.uniform1i(U.uGrad,5); gl.uniform1i(U.uHslLut,6); gl.uniform1i(U.uGlowTex,7); gl.uniform1i(U.uExpLut,8); gl.uniform1i(U.uLut3,9); gl.uniform1i(U.uOkLut,10); gl.uniform1i(U.uPrevN,3); gl.uniform1i(U.uDyeLut,12); gl.uniform1i(U.uHalTex,14);
+  gl.useProgram(P.mask); gl.uniform1i(UM.uImg,0); gl.uniform1i(UM.uBlur,1); gl.uniform1i(UM.uPrev,3); gl.uniform1i(UM.uBrush,4); gl.uniform1i(UM.uGlowTex,7); gl.uniform1i(UM.uLut3,9); gl.uniform1i(UM.uNodeTex,11); gl.uniform1i(UM.uGradM,13); gl.uniform1i(UM.uHalTex,14);
 }
 /* Glow source: brightness above the threshold, squared, as a mipmapped texture. Thresholding before the
    blur keeps small bright lights glowing instead of being averaged away. Rebuilt only when it changes. */
-function updGlow(th){
-  const key=img.lumId+'|'+th; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D,texGlow); if(key===glowKey) return; glowKey=key;
-  const lm=img.lum||{w:1,h:1,d:new Uint8Array(1)}, w=lm.w, h=lm.h, px=new Uint8Array(w*h*4), t0=th/100, k=1/(1-t0);
+/* Halation source: the highlights above the threshold, from a 1024 px brightness map so small sparkles keep their shape;
+   the mipmaps give the blur, and blur 0 leaves the halo tight around each light. */
+function updHal(th){
+  gl.activeTexture(gl.TEXTURE14); gl.bindTexture(gl.TEXTURE_2D,texHal);
+  let lm=img.lum||{w:1,h:1,d:new Uint8Array(1)};
+  if(!live&&img.prev){ if(!img.lumH||img.lumHId!==img.lumId){ const m=Math.max(img.pw,img.ph), k=Math.min(1,1024/m), c=scaled(img.prev,Math.max(2,Math.round(img.pw*k)),Math.max(2,Math.round(img.ph*k)),'medium',true), d=c.getContext('2d').getImageData(0,0,c.width,c.height).data, lu=new Uint8Array(c.width*c.height);
+      for(let i=0;i<lu.length;i++) lu[i]=Math.round(.2126*d[i*4]+.7152*d[i*4+1]+.0722*d[i*4+2]);
+      img.lumH={w:c.width,h:c.height,d:lu}; img.lumHId=img.lumId; } lm=img.lumH; }
+  const key=img.lumId+'|'+th+'|'+lm.w; if(key===halKey){gl.activeTexture(gl.TEXTURE0);return;} halKey=key;
+  const w=lm.w, h=lm.h, px=new Uint8Array(w*h), t0=th/255, k=1/Math.max(1-t0,1e-3);
+  for(let y=0;y<h;y++){const src=(h-1-y)*w, dst=y*w; for(let x=0;x<w;x++){const v=Math.max(0,(lm.d[src+x]/255-t0)*k); px[dst+x]=Math.round(v*255);}}
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,px);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0);
+}
+function updGlow(th,th2){   // red: glow bright-pass; green: the same for halation, with its own threshold
+  const key=img.lumId+'|'+th+'|'+th2; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D,texGlow); if(key===glowKey) return; glowKey=key;
+  const lm=img.lum||{w:1,h:1,d:new Uint8Array(1)}, w=lm.w, h=lm.h, px=new Uint8Array(w*h*4), t0=th/100, k=1/(1-t0), t2=(th2||0)/255, k2=1/(1-t2);   // halation threshold is in levels, 0..255, like Photoshop's Threshold
   for(let y=0;y<h;y++){const src=(h-1-y)*w, dst=y*w*4;   // rows flipped so the texture matches the photo's orientation
-    for(let x=0;x<w;x++){const v=Math.max(0,(lm.d[src+x]/255-t0)*k), o=dst+x*4; px[o]=px[o+1]=px[o+2]=Math.round(v*v*255); px[o+3]=255;}}
+    for(let x=0;x<w;x++){const v=Math.max(0,(lm.d[src+x]/255-t0)*k), o=dst+x*4; px[o]=px[o+2]=Math.round(v*v*255); const v2=Math.max(0,(lm.d[src+x]/255-t2)*k2); px[o+1]=Math.round(v2*v2*255); px[o+3]=255;}}
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
@@ -1306,17 +1491,23 @@ function lutUse(l,uAmt,uN,amt){
 }
 /* Dye transfer print. DYE_A: absorbance of the cyan, magenta and yellow dyes every 10 nm from 400 to 720 nm, read off the chart
    published by filmcolors.org for a Technicolor No. V print (multispectral measurement by G. Trumpy), minus a 0.10 floor taken
-   as the film base. DYE_W: CIE 1931 2-degree observer times D50, already in linear ProPhoto, white = 1. DYE_U: the dye amounts
-   that make a neutral of density 1 with those spectra. Transmission follows Beer-Lambert: T = 10^-(sum of absorbances). */
-const DYE_A=[[0.247,0.372,1.022],[0.247,0.354,1.043],[0.233,0.335,1.039],[0.209,0.323,1.012],[0.177,0.334,0.948],[0.147,0.351,0.887],[0.124,0.406,0.803],[0.111,0.478,0.72],[0.108,0.561,0.627],[0.112,0.675,0.509],[0.126,0.78,0.408],[0.142,0.883,0.295],[0.17,0.944,0.238],[0.204,0.993,0.185],[0.259,0.991,0.152],[0.321,0.969,0.13],[0.391,0.928,0.108],[0.481,0.853,0.082],[0.573,0.756,0.057],[0.687,0.607,0.031],[0.754,0.49,0.021],[0.812,0.372,0.006],[0.87,0.288,0.007],[0.918,0.229,0.008],[0.97,0.181,0.006],[0.948,0.156,0.008],[0.88,0.129,0.008],[0.739,0.106,0.008],[0.596,0.09,0.008],[0.457,0.074,0.007],[0.32,0.055,0.008],[0.229,0.034,0.008],[0.146,0.014,0.008]], DYE_W=[[0.00074,-0.00027,0.00387],[0.00257,-0.00095,0.01354],[0.0084,-0.00308,0.04478],[0.01698,-0.00598,0.09257],[0.02663,-0.00848,0.15105],[0.02928,-0.00742,0.17865],[0.0251,-0.0029,0.17477],[0.01513,0.00498,0.13594],[0.00468,0.01577,0.08934],[-0.00297,0.02677,0.04943],[-0.0082,0.04464,0.03009],[-0.01143,0.06958,0.01766],[-0.00928,0.09594,0.00878],[3e-05,0.11764,0.00497],[0.01401,0.12283,0.00236],[0.03203,0.12314,0.00103],[0.05198,0.11201,0.00045],[0.07284,0.09494,0.00024],[0.09526,0.07654,0.00019],[0.1058,0.05186,0.00012],[0.11804,0.03469,9e-05],[0.11546,0.02008,4e-05],[0.09932,0.0103,2e-05],[0.07267,0.00454,1e-05],[0.05256,0.00188,0.0],[0.03228,0.00064,-0.0],[0.0193,0.00021,0.0],[0.01074,7e-05,0.0],[0.00553,2e-05,0.0],[0.00237,0.0,0.0],[0.00124,0.0,0.0],[0.00064,0.0,0.0],[0.00027,0.0,0.0]], DYE_U=[0.8945,0.6697,0.7227];
+   as the film base. DYE_W: CIE 1931 2-degree observer in linear ProPhoto, with no light in it; the projector light is a blackbody
+   (Planck) at the chosen temperature, and 5000 K is the reference that shows clear film as white. DYE_U: the dye amounts
+   that make a neutral of density 1 at 5000 K. Transmission follows Beer-Lambert: T = 10^-(sum of absorbances). */
+const DYE_A=[[0.247,0.372,1.022],[0.247,0.354,1.043],[0.233,0.335,1.039],[0.209,0.323,1.012],[0.177,0.334,0.948],[0.147,0.351,0.887],[0.124,0.406,0.803],[0.111,0.478,0.72],[0.108,0.561,0.627],[0.112,0.675,0.509],[0.126,0.78,0.408],[0.142,0.883,0.295],[0.17,0.944,0.238],[0.204,0.993,0.185],[0.259,0.991,0.152],[0.321,0.969,0.13],[0.391,0.928,0.108],[0.481,0.853,0.082],[0.573,0.756,0.057],[0.687,0.607,0.031],[0.754,0.49,0.021],[0.812,0.372,0.006],[0.87,0.288,0.007],[0.918,0.229,0.008],[0.97,0.181,0.006],[0.948,0.156,0.008],[0.88,0.129,0.008],[0.739,0.106,0.008],[0.596,0.09,0.008],[0.457,0.074,0.007],[0.32,0.055,0.008],[0.229,0.034,0.008],[0.146,0.014,0.008]], DYE_W=[[0.01569,-0.0058,0.08222],[0.04765,-0.01761,0.25133],[0.14685,-0.05389,0.78235],[0.30833,-0.10866,1.67909],[0.37359,-0.11911,2.11711],[0.35222,-0.08939,2.14747],[0.29075,-0.0336,2.02276],[0.17387,0.05726,1.56038],[0.05164,0.17427,0.98514],[-0.03386,0.30585,0.56371],[-0.08987,0.49006,0.32961],[-0.12414,0.75679,0.19171],[-0.10032,1.03795,0.09482],[0.00027,1.21077,0.05109],[0.14597,1.28106,0.0246],[0.32864,1.26467,0.0106],[0.54563,1.17694,0.00473],[0.7823,1.02078,0.00254],[1.01082,0.81312,0.002],[1.18779,0.58278,0.00133],[1.26833,0.3732,0.00097],[1.22085,0.2126,0.00041],[1.05264,0.10928,0.00023],[0.7969,0.04982,6e-05],[0.55812,0.02,2e-05],[0.35422,0.00698,-0.0],[0.20635,0.00219,0.0],[0.10946,0.00066,0.0],[0.0586,0.00017,0.0],[0.02845,2e-05,0.0],[0.01424,0.0,0.0],[0.00726,0.0,0.0],[0.00363,0.0,0.0]], DYE_M=[2.2578,-1.1393,-0.1185,-1.3583,2.6289,-0.2707,0.0671,-0.9912,1.9241]   /* inverse of the dyes' own channel-density crosstalk (linear ProPhoto, half density, 5000 K light), rows scaled to sum 1 */, DYE_U=[0.8914,0.6731,0.7115];
+var dyeView=0;   // diagnostic view of the dye stage, screen only: 0 result, 1-3 records, 4-6 single dyes, 7 key
 function dyeBind(s){
-  const q=s.dye, on=q&&q.mode&&q.amt>0; gl.uniform1f(U.uDyeOn,on?1:0); gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_3D,texDye); if(!on) return;
-  const k=q.sep/100*.3; gl.uniformMatrix3fv(U.uDyeSep,false,[1+2*k,-k,-k,-k,1+2*k,-k,-k,-k,1+2*k]); gl.uniform1f(U.uDye2,q.mode===2?1:0); gl.uniform1f(U.uDyeAmt,q.amt/100);
-  const key=q.dens+'|'+q.key+'|'+WS; if(key===dyeKey) return; dyeKey=key;
+  const q=s.dye, on=q&&q.mode&&q.amt>0; gl.uniform1f(U.uDyeOn,on?1:0); gl.uniform1f(U.uDyeReg,on?q.reg/100*.004:0); { const cr=curO.crop||curCrop(); gl.uniform2f(U.uCropS,cr[2],cr[3]); } gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_3D,texDye); if(!on) return;
+  { const k=q.sep/100, M=DYE_M.map((v,i)=>(i%4===0?1:0)+k*(v-(i%4===0?1:0))); gl.uniformMatrix3fv(U.uDyeSep,false,[M[0],M[3],M[6],M[1],M[4],M[7],M[2],M[5],M[8]]); } gl.uniform1f(U.uDye2,q.mode===2?1:0); gl.uniform1f(U.uDyeAmt,q.amt/100); gl.uniform1f(U.uDyeRed,q.red/100); gl.uniform1f(U.uDyeKeyV,q.key/100); gl.uniform1f(U.uDyeSkin,q.skin/100);
+  gl.uniform3f(U.uDyePL,q.pl[0]/100,q.pl[1]/100,q.pl[2]/100); gl.uniform1i(U.uDyeView,curO.view?dyeView:0);
+  const key=q.dens+'|'+q.key+'|'+q.kel+'|'+WS; if(key===dyeKey) return; dyeKey=key;
+  const pk=T=>DYE_A.map((_,i)=>{const l=(400+10*i)*1e-9;return Math.pow(l*1e6,-5)/(Math.exp(1.4388e-2/(l*T))-1);}), Pr=pk(5000), Pt=pk(q.kel), wr=[0,0,0], wt=[0,0,0];
+  DYE_W.forEach((w,i)=>{for(let j=0;j<3;j++){wr[j]+=w[j]*Pr[i];wt[j]+=w[j]*Pt[i];}}); const wm=Math.max(wt[0]/wr[0],wt[1]/wr[1],wt[2]/wr[2]);   // clear film under this light, relative to the 5000 K white, kept within range
   const N=33, d=new Float32Array(N*N*N*3), kd=q.dens/100, kk=q.key/100, n=DYE_A.length, sp=new Float64Array(n); let o=0;
   for(let b=0;b<N;b++)for(let g=0;g<N;g++)for(let r=0;r<N;r++){
     const c=DYE_U[0]*kd*3*r/(N-1), m=DYE_U[1]*kd*3*g/(N-1), y=DYE_U[2]*kd*3*b/(N-1), nd=kk*3*g/(N-1);   // the key is a weak silver image of the green record
-    let R=0,G=0,Bq=0; for(let i=0;i<n;i++){ const a=DYE_A[i], T=Math.pow(10,-(c*a[0]+m*a[1]+y*a[2]+nd)), w=DYE_W[i]; R+=T*w[0]; G+=T*w[1]; Bq+=T*w[2]; }
+    let R=0,G=0,Bq=0; for(let i=0;i<n;i++){ const a=DYE_A[i], T=Math.pow(10,-(c*a[0]+m*a[1]+y*a[2]+nd))*Pt[i], w=DYE_W[i]; R+=T*w[0]; G+=T*w[1]; Bq+=T*w[2]; }
+    R/=wr[0]*wm; G/=wr[1]*wm; Bq/=wr[2]*wm;
     d[o++]=Math.pow(clamp(W2S[0]*R+W2S[1]*G+W2S[2]*Bq),1/2.2); d[o++]=Math.pow(clamp(W2S[3]*R+W2S[4]*G+W2S[5]*Bq),1/2.2); d[o++]=Math.pow(clamp(W2S[6]*R+W2S[7]*G+W2S[8]*Bq),1/2.2);
   }
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1); gl.texImage3D(gl.TEXTURE_3D,0,gl.RGB16F,N,N,N,0,gl.RGB,gl.FLOAT,d);
@@ -1487,9 +1678,10 @@ function setUniforms(s,bypass){
   const f=(u,v)=>gl.uniform1f(U[u],v/100);
   f('uCon',s.contrast);f('uHi',s.highlights);f('uSh',s.shadows);f('uWh',s.whites);f('uBl',s.blacks);f('uCla',s.clarity);
   f('uVib',s.vibrance);f('uSat',s.saturation);f('uVig',s.vignette);f('uGrain',s.grain);f('uBal',s.grade.balance);
-  gl.uniform1f(U.uKey,img.key||.5); f('uDehaze',s.dehaze); f('uGlow',s.glow); gl.uniform1f(U.uGlowLod,1+s.glowR/100*4.5); gl.uniform3f(U.uAir,img.air[0],img.air[1],img.air[2]);
+  gl.uniform1f(U.uKey,img.key||.5); f('uDehaze',s.dehaze); f('uGlow',s.glow); f('uHal',s.hal); gl.uniform1f(U.uHalLod,s.halR/100*6); updHal(s.halT); gl.uniform1i(U.uHalM,Math.max(0,BLENDS.indexOf(s.halM))); { const h=s.halC; gl.uniform3f(U.uHalC,Math.pow(parseInt(h.slice(1,3),16)/255,1),parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255); } gl.uniform1f(U.uGlowLod,1+s.glowR/100*4.5); gl.uniform3f(U.uAir,img.air[0],img.air[1],img.air[2]);
   const cr=curO.crop||curCrop(); gl.uniform4f(U.uCrop,cr[0],cr[1],cr[2],cr[3]);
-  gl.uniform1f(U.uBw,s.bw?1:0); gl.uniform1f(U.uBypass,bypass?1:0); gl.uniform1f(U.uAspect,(img.ow*cr[2])/(img.oh*cr[3]));
+  gl.uniform1f(U.uBw,s.bw?1:0); gl.uniform1f(U.uBwx,s.bwx?1:0); gl.uniform1fv(gl.getUniformLocation(P.main,'uBwm'),s.bwm.map(v=>v/100));
+  { const on=s.sel.r.some(q=>q.some(v=>v)); gl.uniform1f(U.uSelOn,on?1:0); if(on){ gl.uniform1f(U.uSelAbs,s.sel.abs?1:0); gl.uniform4fv(gl.getUniformLocation(P.main,'uSel'),s.sel.r.flat().map(v=>v/100)); } } gl.uniform1f(U.uBypass,bypass?1:0); gl.uniform1f(U.uAspect,(img.ow*cr[2])/(img.oh*cr[3]));
   gl.uniform1f(U.uSplitOn,curO.split?1:0); if(curO.split){const v=splitVec();gl.uniform3f(U.uSplit,v[0],v[1],v[2]);}
   gl.uniform1f(U.uGAmt,s.gmap.amt/100);
   { /* Lift, gamma, gain and offset wheels. A wheel position is a color push (its luminance removed), the master moves
@@ -1508,7 +1700,7 @@ function setUniforms(s,bypass){
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,texLut); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,buildLut(s));
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D,texGrad); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,gradLUT(s.gmap.stops));
-  updGlow(s.glowT);
+  updGlow(s.glowT,s.halT);
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D,texHsl); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,hslLUT(s));
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,texBlur);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,texImg);
@@ -1520,9 +1712,13 @@ function setMaskUniforms(m,prev,overlay,w,h){
   f('uCon',a.contrast);f('uHi',a.highlights);f('uSh',a.shadows);f('uSat',a.saturation);f('uCla',a.clarity);f('uAmt',m.amt);
   gl.uniform1i(UM.uType,MTYPES.indexOf(m.type));
   gl.uniform1f(UM.uInv,m.invert?1:0); gl.uniform1f(UM.uOverlay,overlay?1:0); gl.uniform1f(UM.uAspect,img.ow/img.oh);
-  f('uGlow',a.glow||0); gl.uniform1f(UM.uGlowLod,1+S.glowR/100*4.5); updGlow(S.glowT);
+  f('uGlow',a.glow||0); gl.uniform1f(UM.uGlowLod,1+S.glowR/100*4.5); updGlow(S.glowT,S.halT);
   const cr=curO.crop||curCrop(); gl.uniform4f(UM.uCrop,cr[0],cr[1],cr[2],cr[3]);
   { const bt=BTYPES.indexOf(m.bt||'soft'), k=(a.blur||0)/100, ang=(m.ba||0)*Math.PI/180;
+    gl.uniform1i(UM.uBlend,Math.max(0,BLENDS.indexOf(m.blend)));
+    { const h=m.hal, on=h&&h.amt>0; gl.uniform1f(UM.uHalA,on?h.amt/100:0); if(on){ gl.uniform1f(UM.uHalLodM,h.blur/100*6); gl.uniform1i(UM.uHalMm,Math.max(0,BLENDS.indexOf(h.mode))); gl.uniform3f(UM.uHalCm,parseInt(h.col.slice(1,3),16)/255,parseInt(h.col.slice(3,5),16)/255,parseInt(h.col.slice(5,7),16)/255); updHal(S.halT); } }
+    { const on=m.gm&&m.gm.amt>0; gl.uniform1f(UM.uGAmtM,on?m.gm.amt/100:0); gl.activeTexture(gl.TEXTURE13); gl.bindTexture(gl.TEXTURE_2D,texGradM); if(on){ gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,1,0,gl.RGBA,gl.UNSIGNED_BYTE,gradLUT(m.gm.stops)); } gl.activeTexture(gl.TEXTURE0); }
+    { const on=!!m.sel&&m.sel.r.some(q=>q.some(v=>v)); gl.uniform1f(UM.uSelOn,on?1:0); if(on){ gl.uniform1f(UM.uSelAbs,m.sel.abs?1:0); gl.uniform4fv(gl.getUniformLocation(P.mask,'uSel'),m.sel.r.flat().map(v=>v/100)); } }
     { const l=m.lut&&luts.get(m.lut.id); lutUse(l,UM.uLutAmt,UM.uLutN,l?m.lut.amt/100:0); gl.activeTexture(gl.TEXTURE0); }
     gl.uniform1i(UM.uBlurType,Math.max(0,bt)); gl.uniform1f(UM.uBlurR,(m.g?0:1)*k*(bt===1?.08:.05)*Math.max(w/cr[2],h/cr[3])); gl.uniform2f(UM.uPx,1/w,1/h);
     gl.uniform1f(UM.uBlurS,(m.g?0:1)*k*(bt===3?.5:.4)); gl.uniform1f(UM.uBoost,(m.bb||0)/100); gl.uniform2f(UM.uBlurDir,Math.cos(ang),Math.sin(ang));
@@ -1531,6 +1727,7 @@ function setMaskUniforms(m,prev,overlay,w,h){
   if(m.type==='linear'){gl.uniform2f(UM.uA,m.a[0],m.a[1]);gl.uniform2f(UM.uB,m.b[0],m.b[1]);}
   if(m.type==='radial'){gl.uniform2f(UM.uC,m.c[0],m.c[1]);gl.uniform2f(UM.uRad,m.rx,m.ry);f('uFeather',m.feather);}
   if(m.type==='lum'){f('uRLo',Math.min(m.lo,m.hi));f('uRHi',Math.max(m.lo,m.hi));f('uSoft',m.soft);}
+  if(m.type==='skin'){f('uTol',m.tol);f('uSoft',m.soft);}
   if(m.type==='color'){gl.uniform3f(UM.uCol,m.col[0],m.col[1],m.col[2]);f('uTol',m.tol);}
   gl.activeTexture(gl.TEXTURE4);
   if(m.type==='brush'){const br=getBrush(m); if(br.sig!==sigOf(m)) replay(m,br); gl.bindTexture(gl.TEXTURE_2D,br.tex); if(br.dirty){upload(br.tex,br.cv);br.dirty=false;}}
@@ -1555,7 +1752,7 @@ function render(){
   if(!live||liveN%8===0){ const sm=drawSmall(S,FB,pools.small), px=sm.px; scopeData=sm;
     H=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];
     for(let i=0;i<px.length;i+=4){H[0][px[i]]++;H[1][px[i+1]]++;H[2][px[i+2]]++;H[3][Math.round(.2126*px[i]+.7152*px[i+1]+.0722*px[i+2])]++;} }
-  pipeline(S,pools.main,cv.width,cv.height,true,{bypass:comparing,float:true,overlay:showOv&&!cropMode?selMask:null,split:splitOn()&&!cropMode});
+  pipeline(S,pools.main,cv.width,cv.height,true,{view:true,bypass:comparing,float:true,overlay:showOv&&!cropMode?selMask:null,split:splitOn()&&!cropMode});
   if(okShown()&&(!live||liveN%8===0)){ okCloudUpdate(); drawOk(); }
   drawHist(); drawCurve(); drawOverlay();
   slowN=performance.now()-tR>260?slowN+1:0;
@@ -1669,7 +1866,8 @@ $('#nOut').addEventListener('change',e=>{
   q[1]=clamp(num(e.target.value,q[1]*255)/255); e.target.value=Math.round(q[1]*255); requestRender(); commit();
 });
 $('#bNodeDel').onclick=()=>{ if(!removeNode(sel)) toast(t('selectPt')); };
-$('#chSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ch=b.dataset.ch;sel=-1;press('#chSeg',b);chHint();drawCurve();});
+$('#chMore').onclick=e=>{ e.stopPropagation(); const sg=$('#chSeg'), on=!sg.classList.contains('open'); sg.classList.toggle('open',on); e.currentTarget.textContent=on?'−':'+'; e.currentTarget.setAttribute('aria-expanded',String(on)); };
+$('#chSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.ch)return;ch=b.dataset.ch;sel=-1;press('#chSeg',b);chHint();drawCurve();});
 function chHint(){ const e=$('#chHint'); e.hidden=CH.includes(ch); if(!e.hidden) e.textContent=t('ch_'+ch); }
 $('#bCurveReset').onclick=()=>{S.curves[ch]=defCurve(ch);sel=-1;requestRender();commit();};
 var curveOv=false; const curveBox=$('#curveBox'), curveHost=$('#curveHost'), curveHome=curveBox.parentElement;
@@ -1745,12 +1943,63 @@ function slider(parent,{path,key,min=-100,max=100,step=1,track,def,list,oninput}
 }
 function group(parent,key,extra){const g=document.createElement('div');g.className='mx-head';g.innerHTML=`<span data-i18n="${key}">${t(key)}</span>`;if(extra)g.appendChild(extra);parent.appendChild(g);}
 const TEMP_TR='linear-gradient(90deg,#2f6fe0,#8a8a90,#f0c030)', TINT_TR='linear-gradient(90deg,#2fb85a,#8a8a90,#d04fd0)';
+/* Gradient editor: bar with draggable stops, color, location, delete, reverse, quick ramps and the user's saved gradients.
+   o.get() returns the object that holds {amt, stops}; saved gradients live in this browser and are shared by every editor. */
+const LS_GR='chromabox.grads.v1', GQUICK=[['#1b1035','#c2410c','#ffe9a8'],['#0b1a3a','#2f7f8f','#f2e2b0'],['#2a0a3d','#d6336c','#ffd43b'],['#06281f','#3fa36b','#f4f1c9'],['#000000','#808080','#ffffff'],['#1a1208','#8a5a2b','#f3e3c3']];
+var grads=[], gradSel={}, gradEds=new Set();
+const normStops=st=>{ st=Array.isArray(st)?st.filter(x=>Array.isArray(x)&&Number.isFinite(+x[0])&&/^#[0-9a-f]{6}$/i.test(x[1])).map(x=>[clamp(+x[0],0,100),x[1].toLowerCase()]).sort((a,b)=>a[0]-b[0]).slice(0,12):[]; return st.length>=2?st:null; };
+try{ grads=(JSON.parse(localStorage.getItem(LS_GR))||[]).map(normStops).filter(Boolean).slice(0,40); }catch(e){}
+const saveGrads=()=>{ try{localStorage.setItem(LS_GR,JSON.stringify(grads));}catch(e){} for(const d of gradEds) d(); };
+function gradEditor(host,o){
+  const hexOf=c=>'#'+c.map(v=>Math.round(clamp(v)*255).toString(16).padStart(2,'0')).join(''), S_=()=>o.get().stops;
+  const gw=mkEl('div','gwrap'), bar=mkEl('div','gbar'), gs=mkEl('div','gstops'), row=mkEl('div','rowx'), gq=mkEl('div','rowx gquick'); gw.append(bar,gs);
+  const lc=mkEl('label','cstop'), ci=document.createElement('input'), ls=mkEl('span','',t('color')); ci.type='color'; ls.setAttribute('data-i18n','color'); lc.append(ci,ls);
+  const ll=mkEl('label','cstop'), l1=mkEl('span','',t('location')), li=document.createElement('input'), l2=mkEl('span','','%'); l1.setAttribute('data-i18n','location'); li.type='number'; li.min=0; li.max=100; li.step=1; li.style.width='54px'; ll.append(l1,li,l2);
+  const mk=(cls,k)=>{const b=mkEl('button',cls,t(k));b.type='button';b.setAttribute('data-i18n',k);return b;}, del=mk('mx-btn warn','del'), rev=mk('mx-btn','reverse'), sv=mk('mx-btn','gSave'), rm=mk('mx-btn warn','gForget');
+  row.append(lc,ll,del,rev,sv,rm); host.append(gw,row,gq);
+  let sel=gradSel[o.key]||0; const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b), fin=()=>{o.on();draw();o.render();o.commit();};
+  function quick(){ gq.textContent='';
+    const add=(st,mine)=>{ const b=mkEl('button','gq'+(mine?' mine':'')); b.type='button'; b.style.background=gradCss(st); b.setAttribute('aria-label',st.map(q=>q[1]).join(' ')); b.onclick=()=>{o.get().stops=JSON.parse(JSON.stringify(st)); sel=0; fin();}; gq.appendChild(b); };
+    GQUICK.forEach(c=>add(c.map((h,i)=>[i*50,h]),false)); grads.forEach(st=>add(st,true)); }
+  function draw(){
+    const st=S_(); sel=clamp(sel,0,st.length-1); gradSel[o.key]=sel; bar.style.background=gradCss(st); gs.textContent='';
+    st.forEach((q,i)=>{const b=mkEl('button','gstop'+(i===sel?' sel':''));b.type='button';b.style.left=q[0]+'%';b.style.background=q[1];b.dataset.i=i;b.setAttribute('aria-label',q[1]+' '+Math.round(q[0])+'%');gs.appendChild(b);});
+    const cur=st[sel]; if(document.activeElement!==li) li.value=Math.round(cur[0]); ci.value=cur[1]; del.disabled=st.length<=2;
+    const known=grads.some(g=>same(g,st)); sv.hidden=known; rm.hidden=!known;
+  }
+  const resort=cur=>{S_().sort((a,b)=>a[0]-b[0]);sel=S_().indexOf(cur);};
+  gw.addEventListener('pointerdown',e=>{
+    if(e.button) return; e.preventDefault(); const st=S_(), r=gw.getBoundingClientRect(), pos=ev=>clamp((ev.clientX-r.left)/r.width*100,0,100);
+    const hit=e.target.closest('.gstop'); let cur;
+    if(hit) cur=st[+hit.dataset.i];
+    else{ if(st.length>=12) return; cur=[Math.round(pos(e)),hexOf(gradAt(st,pos(e)))]; st.push(cur); }
+    resort(cur); draw(); o.render(); try{gw.setPointerCapture(e.pointerId);}catch(err){}
+    const mv=ev=>{
+      if(S_().length>2&&(ev.clientY<r.top-46||ev.clientY>r.bottom+46)){S_().splice(S_().indexOf(cur),1);sel=0;end();return;}
+      cur[0]=Math.round(pos(ev)); resort(cur); draw(); o.render();
+    };
+    const end=()=>{gw.removeEventListener('pointermove',mv);gw.removeEventListener('pointerup',end);gw.removeEventListener('pointercancel',end);fin();};
+    gw.addEventListener('pointermove',mv); gw.addEventListener('pointerup',end); gw.addEventListener('pointercancel',end);
+  });
+  ci.addEventListener('input',e=>{S_()[sel][1]=e.target.value;draw();o.render();}); ci.addEventListener('change',fin);
+  li.addEventListener('change',e=>{const cur=S_()[sel];cur[0]=clamp(Math.round(num(e.target.value,cur[0])),0,100);resort(cur);e.target.value=cur[0];draw();o.render();o.commit();});
+  del.onclick=()=>{ if(S_().length<=2) return; S_().splice(sel,1); draw(); o.render(); o.commit(); };
+  rev.onclick=()=>{o.get().stops=S_().map(q=>[100-q[0],q[1]]).sort((a,b)=>a[0]-b[0]);fin();};
+  sv.onclick=()=>{ if(grads.length>=40){toast(t('gFull'));return;} grads.push(JSON.parse(JSON.stringify(S_()))); saveGrads(); toast(t('gSaved')); };
+  rm.onclick=()=>{ const st=S_(); grads=grads.filter(g=>!same(g,st)); saveGrads(); };
+  const redo=()=>{ if(!host.isConnected){gradEds.delete(redo);return;} quick(); draw(); }; gradEds.add(redo); quick(); draw();
+  return {draw};
+}
 (function buildPanels(){
   const b=$('#pBasic');
   const bw=document.createElement('div'); bw.className='pill-group'; bw.innerHTML='<button type="button" class="pill-btn" data-bw="0" data-i18n="color"></button><button type="button" class="pill-btn" data-bw="1" data-i18n="bw"></button>';
   bw.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;S.bw=x.dataset.bw==='1';syncUI();requestRender();commit();});
   syncers.push(()=>bw.querySelectorAll('button').forEach(x=>{const on=(x.dataset.bw==='1')===S.bw;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on);}));
   group(b,'treatment',bw);
+  { const box=mkEl('div','bwbox'), tg=mkEl('button','pill-btn'); tg.type='button'; tg.setAttribute('data-i18n','bwMix'); tg.textContent=t('bwMix'); tg.title=t('bwMixTip'); tg.setAttribute('data-i18n-title','bwMixTip');
+    tg.onclick=()=>{S.bwx=!S.bwx;syncUI();requestRender();commit();}; const pg=mkEl('div','pill-group'); pg.appendChild(tg); box.appendChild(pg); const sl=mkEl('div'); box.appendChild(sl); b.appendChild(box);
+    [['bwR','#e5484d'],['bwY','#e8c020'],['bwG','#3fb950'],['bwC','#22b8cf'],['bwB','#4c6ef5'],['bwM','#d04fd0']].forEach(([k,col],i)=>slider(sl,{path:'bwm.'+i,key:k,min:-200,max:300,def:[40,60,40,60,20,80][i],track:`linear-gradient(90deg,#111,${col})`}));
+    syncers.push(()=>{box.hidden=!S.bw; sl.hidden=!S.bwx; tg.classList.toggle('active',S.bwx); tg.setAttribute('aria-pressed',String(S.bwx));}); }
   group(b,'wb');
   slider(b,{path:'temp',key:'temp',track:TEMP_TR});
   slider(b,{path:'tint',key:'tint',track:TINT_TR});
@@ -1786,10 +2035,26 @@ const TEMP_TR='linear-gradient(90deg,#2f6fe0,#8a8a90,#f0c030)', TINT_TR='linear-
   group(g,'blending');
   slider(g,{path:'grade.blend',key:'gBlend',min:0,max:100});
   slider(g,{path:'grade.balance',key:'balance'});
+  { const c=$('#pSel'), pg=mkEl('div','pill-group selpills'), boxes=[], bs=[]; let cur=0; c.appendChild(pg);
+    const show=()=>{boxes.forEach((x,i)=>x.hidden=i!==cur);bs.forEach((x,i)=>{x.classList.toggle('active',i===cur);x.setAttribute('aria-pressed',String(i===cur));x.classList.toggle('used',S.sel.r[i].some(v=>v));});};
+    ['bwR','bwY','bwG','bwC','bwB','bwM','selW','selN','selK'].forEach((k,i)=>{ const x=mkEl('button','pill-btn'); x.type='button'; x.setAttribute('data-i18n',k); x.textContent=t(k); x.onclick=()=>{cur=i;show();}; pg.appendChild(x); bs.push(x);
+      const bx=mkEl('div'); boxes.push(bx); [['selC','#22b8cf'],['selM','#d04fd0'],['selY','#e8c020'],['selB','#111']].forEach(([n,col],j)=>slider(bx,{path:`sel.r.${i}.${j}`,key:n,track:`linear-gradient(90deg,#8a8a90,${col})`})); });
+    boxes.forEach(x=>c.appendChild(x));
+    const ab=mkEl('button','pill-btn'); ab.type='button'; ab.setAttribute('data-i18n','selAbs'); ab.textContent=t('selAbs'); ab.onclick=()=>{S.sel.abs=!S.sel.abs;syncUI();requestRender();commit();}; const g2=mkEl('div','pill-group'); g2.appendChild(ab); c.appendChild(g2);
+    c.appendChild(mkEl('p','sp-small')).setAttribute('data-i18n','selHint');
+    syncers.push(()=>{show();ab.classList.toggle('active',S.sel.abs);ab.setAttribute('aria-pressed',String(S.sel.abs));}); }
   { const c=$('#pDye'), pg=mkEl('div','pill-group'), bs=[]; c.appendChild(pg);
     for(const [m,k] of [[0,'dyeOff'],[2,'dye2'],[3,'dye3']]){ const b=mkEl('button','pill-btn'); b.type='button'; b.setAttribute('data-i18n',k); b.textContent=t(k); b.onclick=()=>{S.dye.mode=m;syncUI();requestRender();commit();}; pg.appendChild(b); bs.push([m,b]); }
     syncers.push(()=>bs.forEach(([m,b])=>{b.classList.toggle('active',S.dye.mode===m);b.setAttribute('aria-pressed',String(S.dye.mode===m));}));
-    slider(c,{path:'dye.dens',key:'dyeDens',min:50,max:200,def:100}); slider(c,{path:'dye.sep',key:'dyeSep',min:0,max:100,def:0}); slider(c,{path:'dye.key',key:'dyeKey',min:0,max:50,def:0}); slider(c,{path:'dye.amt',key:'amount',min:0,max:100,def:100});
+    slider(c,{path:'dye.dens',key:'dyeDens',min:50,max:200,def:100}); slider(c,{path:'dye.sep',key:'dyeSep',min:0,max:150,def:100}); slider(c,{path:'dye.key',key:'dyeKey',min:0,max:50,def:0}); slider(c,{path:'dye.red',key:'dyeRed',min:0,max:100,def:0}); slider(c,{path:'dye.skin',key:'dyeSkin',min:0,max:100,def:0}); slider(c,{path:'dye.amt',key:'amount',min:0,max:100,def:100});
+    c.appendChild(mkEl('div','mx-head')).innerHTML='<span data-i18n="dyePrint"></span>';
+    slider(c,{path:'dye.kel',key:'dyeKel',min:2800,max:7500,step:50,def:5000,track:'linear-gradient(90deg,#f0a040,#fff,#9fc0ff)'});
+    [['selC','#22b8cf'],['selM','#d04fd0'],['selY','#e8c020']].forEach(([k,col],i)=>slider(c,{path:'dye.pl.'+i,key:k,min:50,max:150,def:100,track:`linear-gradient(90deg,#8a8a90,${col})`}));
+    slider(c,{path:'dye.reg',key:'dyeReg',min:0,max:100,def:0});
+    c.appendChild(mkEl('div','mx-head')).innerHTML='<span data-i18n="dyeView"></span>';
+    { const vg=mkEl('div','pill-group selpills'), vb=[]; c.appendChild(vg);
+      ['dv0','dvR','dvG','dvB','selC','selM','selY','dvK'].forEach((k,i)=>{ const x=mkEl('button','pill-btn'); x.type='button'; x.setAttribute('data-i18n',k); x.textContent=t(k); x.onclick=()=>{dyeView=i;syncUI();requestRender();}; vg.appendChild(x); vb.push(x); });
+      syncers.push(()=>{ if(!S.dye.mode) dyeView=0; vb.forEach((x,i)=>{x.classList.toggle('active',i===dyeView);x.setAttribute('aria-pressed',String(i===dyeView));}); }); }
     c.appendChild(mkEl('p','sp-small')).setAttribute('data-i18n','dyeHint'); }
   { const c=$('#pCal'), H={r:'linear-gradient(90deg,#d6337a,#ff4d42,#ff9a2e)',g:'linear-gradient(90deg,#c8d42a,#3dff6e,#22c7b8)',b:'linear-gradient(90deg,#22b8c7,#4c7dff,#8a4dff)'}, SA={r:'linear-gradient(90deg,#77777c,#ff4d42)',g:'linear-gradient(90deg,#77777c,#3dff6e)',b:'linear-gradient(90deg,#77777c,#4c7dff)'};
     slider(c,{path:'cal.sh',key:'calSh',track:'linear-gradient(90deg,#3dff6e,#77777c,#e04dff)'});
@@ -1833,41 +2098,15 @@ const TEMP_TR='linear-gradient(90deg,#2f6fe0,#8a8a90,#f0c030)', TINT_TR='linear-
   slider(f,{path:'grain',key:'grain',min:0,max:100});
   slider(f,{path:'glow',key:'glow',min:0,max:100});
   slider(f,{path:'glowR',key:'glowR',min:0,max:100});
+  slider(f,{path:'hal',key:'hal',min:0,max:100});
+  slider(f,{path:'halT',key:'halT',min:0,max:250,def:200}); slider(f,{path:'halR',key:'halR',min:0,max:100,def:50});
+  { const r=mkEl('div','rowx'), lb=mkEl('label','cstop'), ci=document.createElement('input'), sp=mkEl('span'); ci.type='color'; sp.setAttribute('data-i18n','halColor'); sp.textContent=t('halColor'); lb.append(ci,sp);
+    ci.oninput=()=>{S.halC=ci.value;requestRender();}; ci.onchange=()=>commit(); const q=blendSelect(S.halM,k=>{S.halM=k;syncUI();requestRender();commit();}); q.title=t('halMode');
+    r.append(lb,q); f.appendChild(r); f.appendChild(mkEl('p','sp-small')).setAttribute('data-i18n','halHint');
+    syncers.push(()=>{ci.value=S.halC; q.value=S.halM;}); }
   slider(f,{path:'glowT',key:'glowT',min:0,max:95});
-  // gradient map: three stops, quick ramps, amount
-  const gq=$('#gmQuick'), gw=$('#gmWrap'), gs=$('#gmStops'); let gmSel=0;
-  const hexOf=c=>'#'+c.map(v=>Math.round(clamp(v)*255).toString(16).padStart(2,'0')).join('');
-  const ensureOn=()=>{ if(!S.gmap.amt){S.gmap.amt=70;syncers.forEach(f=>f());} };
-  function drawStops(){
-    const st=S.gmap.stops; gmSel=clamp(gmSel,0,st.length-1);
-    $('#gmBar').style.background=gradCss(st); gs.textContent='';
-    st.forEach((q,i)=>{const b=mkEl('button','gstop'+(i===gmSel?' sel':''));b.type='button';b.style.left=q[0]+'%';b.style.background=q[1];b.dataset.i=i;b.setAttribute('aria-label',q[1]+' '+Math.round(q[0])+'%');gs.appendChild(b);});
-    const cur=st[gmSel]; if(document.activeElement!==$('#gmLoc')) $('#gmLoc').value=Math.round(cur[0]); $('#gmCol').value=cur[1]; $('#gmDel').disabled=st.length<=2;
-  }
-  const resort=cur=>{S.gmap.stops.sort((a,b)=>a[0]-b[0]);gmSel=S.gmap.stops.indexOf(cur);};
-  gw.addEventListener('pointerdown',e=>{
-    if(e.button) return; e.preventDefault(); const st=S.gmap.stops, r=gw.getBoundingClientRect(), pos=ev=>clamp((ev.clientX-r.left)/r.width*100,0,100);
-    const hit=e.target.closest('.gstop'); let cur;
-    if(hit) cur=st[+hit.dataset.i];
-    else{ if(st.length>=12) return; cur=[Math.round(pos(e)),hexOf(gradAt(st,pos(e)))]; st.push(cur); }
-    resort(cur); drawStops(); requestRender(); try{gw.setPointerCapture(e.pointerId);}catch(err){}
-    const mv=ev=>{
-      if(S.gmap.stops.length>2&&(ev.clientY<r.top-46||ev.clientY>r.bottom+46)){S.gmap.stops.splice(S.gmap.stops.indexOf(cur),1);gmSel=0;end();return;}
-      cur[0]=Math.round(pos(ev)); resort(cur); drawStops(); requestRender();
-    };
-    const end=()=>{gw.removeEventListener('pointermove',mv);gw.removeEventListener('pointerup',end);gw.removeEventListener('pointercancel',end);ensureOn();drawStops();requestRender();commit();};
-    gw.addEventListener('pointermove',mv); gw.addEventListener('pointerup',end); gw.addEventListener('pointercancel',end);
-  });
-  $('#gmCol').addEventListener('input',e=>{S.gmap.stops[gmSel][1]=e.target.value;drawStops();requestRender();});
-  $('#gmCol').addEventListener('change',()=>{ensureOn();commit();});
-  $('#gmLoc').addEventListener('change',e=>{const cur=S.gmap.stops[gmSel];cur[0]=clamp(Math.round(num(e.target.value,cur[0])),0,100);resort(cur);e.target.value=cur[0];drawStops();requestRender();commit();});
-  $('#gmDel').onclick=()=>{ if(S.gmap.stops.length<=2) return; S.gmap.stops.splice(gmSel,1); drawStops(); requestRender(); commit(); };
-  $('#gmRev').onclick=()=>{S.gmap.stops=S.gmap.stops.map(q=>[100-q[0],q[1]]).sort((a,b)=>a[0]-b[0]);ensureOn();drawStops();requestRender();commit();};
-  for(const c of [['#1b1035','#c2410c','#ffe9a8'],['#0b1a3a','#2f7f8f','#f2e2b0'],['#2a0a3d','#d6336c','#ffd43b'],['#06281f','#3fa36b','#f4f1c9'],['#000000','#808080','#ffffff'],['#1a1208','#8a5a2b','#f3e3c3']]){
-    const b=mkEl('button','gq'); b.type='button'; b.style.background=`linear-gradient(90deg,${c.join(',')})`; b.setAttribute('aria-label',c.join(' '));
-    b.onclick=()=>{S.gmap.stops=c.map((h,i)=>[i*50,h]); gmSel=0; ensureOn(); syncUI(); requestRender(); commit();}; gq.appendChild(b);
-  }
-  syncers.push(drawStops);
+  // gradient map: the same editor serves the panel and each mask
+  { const ed=gradEditor($('#gmHost'),{key:'panel',get:()=>S.gmap,on:()=>{ if(!S.gmap.amt){S.gmap.amt=70;} },draw:()=>{},render:requestRender,commit:()=>{syncers.forEach(f=>f());commit();}}); syncers.push(ed.draw); }
   slider($('#pGmap'),{path:'gmap.amt',key:'amount',min:0,max:100});
 })();
 function syncUI(){syncers.forEach(f=>f());renderMasks();renderNodes();syncCrop();}
@@ -1907,14 +2146,21 @@ function replay(m,b){
   for(const st of m.strokes){const p=st.p; stampSeg(b,st,p[0],p[1],p[0],p[1]); for(let i=2;i<p.length;i+=2) stampSeg(b,st,p[i-2],p[i-1],p[i],p[i+1]);}
   b.sig=sigOf(m); b.dirty=true;
 }
+function blendSelect(cur,pick){   // one native list instead of 26 buttons: it stays usable on a phone
+  const q=document.createElement('select'); q.className='blendsel'; q.setAttribute('aria-label',t('blendMode'));
+  BLENDS.forEach((k,i)=>{ if(BLEND_BREAK.includes(i)){const d=document.createElement('option');d.disabled=true;d.textContent='────────';q.appendChild(d);} const o=document.createElement('option'); o.value=k; o.textContent=t('bl_'+k); q.appendChild(o); });
+  q.value=cur; q.onchange=()=>pick(q.value); return q;
+}
+var mSelCur=0;
 function newMask(type){
   const n=S.masks.filter(m=>m.type===type).length+1, ar=img.ow/img.oh;
-  const m={id:uid(),name:t('t_'+type)+' '+n,group:'',type,on:true,invert:false,amt:100,adj:MADJ(),lut:{id:'',name:'',amt:100},bt:'soft',ba:0,bx:50,by:50,bb:40};
+  const m={id:uid(),name:t('t_'+type)+' '+n,group:'',type,on:true,invert:false,amt:100,adj:MADJ(),blend:'normal',sel:SEL0(),gm:{amt:0,stops:GM0()},hal:{amt:0,blur:50,col:'#ff4a14',mode:'normal'},lut:{id:'',name:'',amt:100},bt:'soft',ba:0,bx:50,by:50,bb:40};
   if(type==='linear'){m.a=[.5,.15];m.b=[.5,.55];}
   if(type==='radial'){m.c=[.5,.5];m.rx=ar>=1?.25/ar:.25;m.ry=ar>=1?.25:.25*ar;m.feather=50;}
   if(type==='brush'){m.size=12;m.hard=30;m.flow=60;m.strokes=[];}
   if(type==='lum'){m.lo=60;m.hi=100;m.soft=15;}
   if(type==='color'){m.col=[.25,.5,.9];m.tol=30;}
+  if(type==='skin'){m.tol=50;m.soft=10;}
   return m;
 }
 $('#nodeBadge').onclick=()=>editNode(null);
@@ -1981,6 +2227,7 @@ function renderMasks(){
   if(m.type==='brush'){sl({path:'size',key:'size',min:1,max:60,def:12,oninput:drawOverlay});sl({path:'hard',key:'hardness',min:0,max:95,def:30});sl({path:'flow',key:'flow',min:1,max:100,def:60});}
   if(m.type==='lum'){sl({path:'lo',key:'from',min:0,max:100,def:60});sl({path:'hi',key:'to',min:0,max:100,def:100});sl({path:'soft',key:'softness',min:0,max:100,def:15});}
   if(m.type==='color') sl({path:'tol',key:'tolerance',min:1,max:100,def:30});
+  if(m.type==='skin'){sl({path:'tol',key:'skRange',min:1,max:100,def:50});sl({path:'soft',key:'softness',min:0,max:100,def:10});ed.appendChild(el('p','sp-small',t('skHint')));}
   sl({path:'amt',key:'amount',min:0,max:100,def:100});
   { const r=el('div','rowx'), inp=el('input','pillin'), dl=el('datalist'); inp.type='text'; inp.maxLength=24; inp.autocomplete='off'; inp.value=m.group||''; inp.placeholder=t('maskGroupPh'); inp.setAttribute('aria-label',t('maskGroup'));
     dl.id='mgList'; inp.setAttribute('list','mgList'); [...new Set(S.masks.map(x=>x.group).filter(Boolean))].forEach(g=>{const o=el('option');o.value=g;dl.appendChild(o);});
@@ -2008,6 +2255,18 @@ function renderMasks(){
   sl({path:'adj.exposure',key:'exposure',min:-4,max:4,step:.05,def:0,oninput:hide});
   for(const [k,tr] of [['contrast'],['highlights'],['shadows'],['temp',TEMP_TR],['tint',TINT_TR],['saturation'],['clarity']]) sl({path:'adj.'+k,key:k,track:tr,def:0,oninput:hide});
   sl({path:'adj.glow',key:'glow',min:0,max:100,def:0,oninput:hide});
+  { group(ed,'p_gmap'); const h=el('div'); ed.appendChild(h);
+    gradEditor(h,{key:m.id,get:()=>m.gm,on:()=>{ if(!m.gm.amt){m.gm.amt=100;mSync.forEach(f=>f());} },render:()=>{hide();requestRender();},commit});
+    sl({path:'gm.amt',key:'amount',min:0,max:100,def:0,oninput:hide}); }
+  { group(ed,'hal'); sl({path:'hal.amt',key:'amount',min:0,max:100,def:0,oninput:hide}); sl({path:'hal.blur',key:'halR',min:0,max:100,def:50,oninput:hide});
+    const r=el('div','rowx'), lb=el('label','cstop'), ci=document.createElement('input'); ci.type='color'; ci.value=m.hal.col; lb.append(ci,el('span','',t('halColor')));
+    ci.oninput=()=>{m.hal.col=ci.value;if(!m.hal.amt){m.hal.amt=60;mSync.forEach(f=>f());}hide();requestRender();}; ci.onchange=()=>commit();
+    r.append(lb,blendSelect(m.hal.mode,k=>{m.hal.mode=k;hide();requestRender();commit();})); ed.appendChild(r); ed.appendChild(el('p','sp-small',t('halMaskHint'))); }
+  { group(ed,'blendMode'); ed.appendChild(blendSelect(m.blend,k=>{m.blend=k;hide();requestRender();commit();})); }
+  { group(ed,'p_selcol'); const g=el('div','pill-group selpills'); ed.appendChild(g); if(!(mSelCur>=0&&mSelCur<9)) mSelCur=0;
+    ['bwR','bwY','bwG','bwC','bwB','bwM','selW','selN','selK'].forEach((k,i)=>{const b=el('button','pill-btn'+(i===mSelCur?' active':'')+(m.sel.r[i].some(v=>v)?' used':''),t(k));b.type='button';b.setAttribute('aria-pressed',i===mSelCur);b.onclick=()=>{mSelCur=i;renderMasks();};g.appendChild(b);});
+    [['selC','#22b8cf'],['selM','#d04fd0'],['selY','#e8c020'],['selB','#111']].forEach(([n,col],j)=>sl({path:`sel.r.${mSelCur}.${j}`,key:n,def:0,track:`linear-gradient(90deg,#8a8a90,${col})`,oninput:hide}));
+    const g2=el('div','pill-group'), ab=el('button','pill-btn'+(m.sel.abs?' active':''),t('selAbs')); ab.type='button'; ab.setAttribute('aria-pressed',m.sel.abs); ab.onclick=()=>{m.sel.abs=!m.sel.abs;renderMasks();requestRender();commit();}; g2.appendChild(ab); ed.appendChild(g2); }
   mSync.forEach(f=>f());
   drawOverlay();
 }
@@ -2181,7 +2440,7 @@ function apply(s){const loc=normLocal(S);S=Object.assign(normalize(JSON.parse(JS
 $('#bUndo').onclick=()=>jump(-1); $('#bRedo').onclick=()=>jump(1); $('#bReset').onclick=()=>{S.edit=null;S.masks=[];S.crop=[0,0,1,1];S.off={};selMask=null;apply(DEF());};
 const RESET={
   basic(){const d=DEF();for(const k of BASIC_KEYS)S[k]=d[k];},
-  curve(){S.curves=DEF().curves;sel=-1;}, mix(){S.hsl=DEF().hsl;}, chmix(){S.cm=DEF().cm;}, calib(){S.cal=DEF().cal;}, prim(){S.wh=DEF().wh;}, grade(){S.grade=DEF().grade;}, fx(){S.vignette=0;S.grain=0;S.glow=0;S.glowR=50;S.glowT=0;}, masks(){editNode(null,true);S.masks=[];selMask=null;}, gmap(){S.gmap=DEF().gmap;}, dye(){S.dye=DEF().dye;}, lut(){S.lut=DEF().lut;}, okgrid(){S.ok=DEF().ok;}, crop(){S.crop=[0,0,1,1];S.edge=0;cropAR=null;}, nodes(){S.off={};}
+  curve(){S.curves=DEF().curves;sel=-1;}, mix(){S.hsl=DEF().hsl;}, chmix(){S.cm=DEF().cm;}, calib(){S.cal=DEF().cal;}, prim(){S.wh=DEF().wh;}, grade(){S.grade=DEF().grade;}, fx(){S.vignette=0;S.grain=0;S.glow=0;S.glowR=50;S.glowT=0;}, masks(){editNode(null,true);S.masks=[];selMask=null;}, gmap(){S.gmap=DEF().gmap;}, dye(){S.dye=DEF().dye;}, selcol(){S.sel=DEF().sel;}, lut(){S.lut=DEF().lut;}, okgrid(){S.ok=DEF().ok;}, crop(){S.crop=[0,0,1,1];S.edge=0;cropAR=null;}, nodes(){S.off={};}
 };
 
 /* ---------- presets ---------- */
@@ -2265,16 +2524,69 @@ $('#saveForm').addEventListener('submit',e=>{
   inp.value=''; savePresets(); renderPresets();
 });
 function download(name,data,type){const blob=data instanceof Blob?data:new Blob([data],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
-$('#bExpJson').onclick=()=>{ if(!presets.length){toast(t('noOwn'));return;}
-  download('chromabox-presets.json',JSON.stringify({app:'ChromaBox',version:1,groups:G,presets:presets.map(({name,group,s})=>({name,group:group||'',s}))},null,1),'application/json'); };
+const presetsJson=all=>JSON.stringify({app:'ChromaBox',version:1,groups:G,gradients:grads,presets:[...presets.map(({name,group,s})=>({name,group:group||'',s})),...(all?FACTORY.map(p=>({name:pname(p),group:'Built-in',s:p.s})):[])]},null,1);
+$('#bExpJson').onclick=()=>{ if(!presets.length&&!grads.length){toast(t('noOwn'));return;} download('chromabox-presets.json',presetsJson(false),'application/json'); };
+$('#bExpAll').onclick=()=>download('chromabox-presets-all.json',presetsJson(true),'application/json');
 $('#fJson').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{ const d=JSON.parse(await f.text()), list=Array.isArray(d)?d:Array.isArray(d.presets)?d.presets:null; if(!list) throw 0;
+    if(Array.isArray(d.gradients)){ for(const g of d.gradients.map(normStops).filter(Boolean)) if(grads.length<40&&!grads.some(x=>JSON.stringify(x)===JSON.stringify(g))) grads.push(g); saveGrads(); }
     let n=0; for(const p of list){ if(!p||!p.name) continue; const name=String(p.name).slice(0,40), ex=presets.find(x=>x.name===name);
       const group=String(p.group||'').slice(0,30); if(ex){ex.s=normalize(p.s);if(group)ex.group=group;} else presets.push({id:uid(),name,group,s:normalize(p.s)}); n++; }
     if(d.groups&&typeof d.groups==='object') for(const k in d.groups){const tg=d.groups[k]&&d.groups[k].tags; if(Array.isArray(tg)) gmeta(k).tags=[...new Set([...gmeta(k).tags,...tg.map(String)])].slice(0,12);} saveGroups();
     savePresets(); renderPresets(); toast(t('nImported',n));
   }catch(err){toast(t('badJson'));}
+});
+/* Lightroom settings from a preset DNG or an .xmp. The DNG stores them as a plain XMP packet, so the raw image is never decoded.
+   Same control names as Lightroom, but Adobe's engine does not use these formulas: sliders land on the same numbers, not the same pixels. */
+function xmpPackets(buf){
+  const u=new Uint8Array(buf), find=(pat,from)=>{ outer: for(let i=from;i<=u.length-pat.length;i++){ if(u[i]!==pat[0]) continue; for(let j=1;j<pat.length;j++) if(u[i+j]!==pat[j]) continue outer; return i; } return -1; };
+  const A=[...'<x:xmpmeta'].map(c=>c.charCodeAt(0)), B=[...'</x:xmpmeta>'].map(c=>c.charCodeAt(0)), out=[]; let i=0;
+  while(out.length<8){ const a=find(A,i); if(a<0) break; const b=find(B,a); if(b<0) break; out.push(new TextDecoder('utf-8').decode(u.subarray(a,b+B.length))); i=b+B.length; }
+  return out;
+}
+function fromXmp(txt){
+  const raw={}; for(const m of txt.matchAll(/crs:([A-Za-z0-9]+)="([^"]*)"/g)) raw[m[1]]=m[2];
+  for(const m of txt.matchAll(/<crs:([A-Za-z0-9]+)>([^<]*)<\/crs:\1>/g)) if(m[2].trim()!=='') raw[m[1]]=m[2].trim();
+  const has=k=>k in raw&&isFinite(parseFloat(raw[k])), v=k=>parseFloat(raw[k]), o={}, grade={}, hsl={hue:{},sat:{},lum:{}}, cal={}, curves={}; let n=0; const skip=[];
+  const put=(k,src,sc=1)=>{ if(has(src)){ o[k]=v(src)*sc; if(v(src)) n++; } };
+  put('exposure','Exposure2012'); put('contrast','Contrast2012'); put('highlights','Highlights2012'); put('shadows','Shadows2012'); put('whites','Whites2012'); put('blacks','Blacks2012');
+  put('clarity','Clarity2012'); put('dehaze','Dehaze'); put('vibrance','Vibrance'); put('saturation','Saturation'); put('vignette','PostCropVignetteAmount'); put('grain','GrainAmount');
+  put('temp','IncrementalTemperature'); put('tint','IncrementalTint');
+  if(!has('IncrementalTemperature')&&has('Temperature')&&raw.WhiteBalance!=='As Shot') skip.push('Temperature '+raw.Temperature+' K');   // an absolute raw white balance has no meaning on a developed photo
+  if(raw.ConvertToGrayscale==='True'||/Black/.test(raw.Treatment||'')){ o.bw=true; n++; }
+  ['Red','Orange','Yellow','Green','Aqua','Blue','Purple','Magenta'].forEach((c,i)=>{ for(const [k,tag] of [['hue','HueAdjustment'],['sat','SaturationAdjustment'],['lum','LuminanceAdjustment']]) if(has(tag+c)){ hsl[k][i]=v(tag+c); if(v(tag+c)) n++; } });
+  const hs=(k,H,Sn,Ln)=>{ if(has(H)||has(Sn)||(Ln&&has(Ln))){ grade[k]=[has(H)?v(H):40,has(Sn)?v(Sn):0,Ln&&has(Ln)?v(Ln):0]; if(grade[k][1]||grade[k][2]) n++; } };
+  hs('sh','SplitToningShadowHue','SplitToningShadowSaturation','ColorGradeShadowLum'); hs('hi','SplitToningHighlightHue','SplitToningHighlightSaturation','ColorGradeHighlightLum');
+  hs('mid','ColorGradeMidtoneHue','ColorGradeMidtoneSat','ColorGradeMidtoneLum'); hs('gl','ColorGradeGlobalHue','ColorGradeGlobalSat','ColorGradeGlobalLum');
+  if(has('SplitToningBalance')) grade.balance=v('SplitToningBalance'); if(has('ColorGradeBlending')) grade.blend=v('ColorGradeBlending');
+  if(has('ShadowTint')){ cal.sh=v('ShadowTint'); if(cal.sh) n++; }
+  for(const [k,c] of [['r','Red'],['g','Green'],['b','Blue']]) if(has(c+'Hue')||has(c+'Saturation')){ cal[k]=[has(c+'Hue')?v(c+'Hue'):0,has(c+'Saturation')?v(c+'Saturation'):0]; if(cal[k][0]||cal[k][1]) n++; }
+  for(const [c,tag] of [['rgb','ToneCurvePV2012'],['r','ToneCurvePV2012Red'],['g','ToneCurvePV2012Green'],['b','ToneCurvePV2012Blue']]){
+    const m=txt.match(new RegExp('<crs:'+tag+'>([\\s\\S]*?)</crs:'+tag+'>')); if(!m) continue;
+    let pts=[...m[1].matchAll(/<rdf:li>\s*([\d.]+)\s*,\s*([\d.]+)\s*<\/rdf:li>/g)].map(a=>[a[1]/255,a[2]/255]); if(pts.length<2) continue;
+    if(pts.length>16) pts=lutToPts(pts.map(q=>q[0]),pts.map(q=>q[1]));
+    if(pts.some(q=>Math.abs(q[0]-q[1])>.002)){ curves[c]=pts; n++; }
+  }
+  for(const k of ['ParametricShadows','ParametricDarks','ParametricLights','ParametricHighlights','Texture','Sharpness','LuminanceSmoothing','ColorNoiseReduction','GrainSize','GrainFrequency']) if(has(k)&&v(k)&&!(k==='Sharpness'&&v(k)<=40)&&!(k==='ColorNoiseReduction'&&v(k)<=25)&&!(k==='GrainSize'&&v(k)===25)&&!(k==='GrainFrequency'&&v(k)===50)) skip.push(k.replace('Parametric','Parametric ')+' '+raw[k]);
+  if(/MaskGroupBasedCorrections|GradientBasedCorrections|CircularGradientBasedCorrections|PaintBasedCorrections/.test(txt)) skip.push('masks');
+  if(/<crs:Look>|crs:LookName=|<crs:Look /.test(txt)&&!/crs:Name=""/.test(txt)) skip.push('profile / look');
+  if(Object.keys(grade).length) o.grade=grade; if(Object.keys(cal).length) o.cal=cal; if(Object.keys(curves).length) o.curves=curves; o.hsl=hsl;
+  const nm=txt.match(/<crs:Name>[\s\S]*?<rdf:li[^>]*>([^<]*)<\/rdf:li>/);
+  return {n,skip,name:nm&&nm[1].trim()||'',s:normalize(o),found:Object.keys(raw).length>3};
+}
+$('#fLr').addEventListener('change',async e=>{
+  const files=[...e.target.files]; e.target.value=''; let last=null;
+  for(const f of files){
+    try{
+      const buf=await f.arrayBuffer(), packs=xmpPackets(buf), res=packs.map(fromXmp).filter(r=>r.found).sort((a,b)=>b.n-a.n)[0];
+      if(!res){ toast(t('lrNone',f.name),6000); continue; }
+      let name=(res.name||f.name.replace(/\.[^.]+$/,'')).slice(0,40); const ex=presets.find(x=>x.name===name);
+      if(ex) ex.s=res.s; else presets.push({id:uid(),name,group:'Lightroom',s:res.s});
+      last={name,res};
+    }catch(err){ console.error(err); toast(t('lrNone',f.name),6000); }
+  }
+  if(last){ savePresets(); renderPresets(); apply(last.res.s); toast(t('lrDone',last.name,last.res.n)+(last.res.skip.length?'. '+t('lrSkip',last.res.skip.join(', ')):''),last.res.skip.length?10000:4500); }
 });
 /* Lightroom XMP: same control names, but Adobe's engine does not use these formulas. Only the curve maps point by point. */
 function toXmp(s,name){
@@ -2404,8 +2716,22 @@ $('#fCam').addEventListener('change',e=>{const f=e.target.files&&e.target.files[
      framing. The shot is a video frame (or a still from the camera where the browser offers one), saved
      without the edit burned in; the edit stays applied on top and remains adjustable. */
 var live=false, liveN=0, camStream=null, camFacing='environment', liveBack=null, liveCan=null;
+/* How the phone is physically held, from the motion sensor. Used only when the page did not rotate with the phone (rotation lock),
+   which is when a landscape shot arrives sideways. iOS reports gravity with the opposite sign to Android. */
+var grav=null, gravAsk=false;
+function gravOn(){
+  if(gravAsk||!window.DeviceMotionEvent) return; gravAsk=true;
+  const add=()=>window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity; if(a&&a.x!=null&&a.y!=null) grav=[a.x,a.y];});
+  if(typeof DeviceMotionEvent.requestPermission==='function') DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')add();}).catch(()=>{}); else add();
+}
+function heldQuarter(){   // 0 upright, 1 turned a quarter counter-clockwise, 2 upside down, 3 a quarter clockwise; null if flat or unknown
+  if(!grav||Math.hypot(grav[0],grav[1])<4.5) return null;
+  const k=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)?-1:1, a=Math.atan2(k*grav[0],k*grav[1])*180/Math.PI;
+  return ((Math.round(a/90)%4)+4)%4;
+}
+const pageQuarter=()=>{ const a=(screen.orientation&&typeof screen.orientation.angle==='number')?screen.orientation.angle:(typeof window.orientation==='number'?window.orientation:0); return ((Math.round(a/90)%4)+4)%4; };
 async function liveStart(){
-  if(opening) return;
+  if(opening) return; gravOn();
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){ toast(t('camFail','getUserMedia')); return; }
   try{
     if(!glOK){toast(t('gfxPrep'),120000);await glReady;}
@@ -2445,9 +2771,10 @@ function liveStop(quiet){   // quiet: something else is about to take over the p
   else { img.prev=null; img.file=null; cv.hidden=true; $('#empty').hidden=false; photoSub(); render(); }
 }
 async function liveShot(){
-  if(!live) return; const v=$('#camVid'); let blob=null;
-  try{ const tr=camStream.getVideoTracks()[0]; if(window.ImageCapture&&TOUCH) blob=await withTimeout(new ImageCapture(tr).takePhoto(),5000,'timeout'); }catch(e){ blob=null; }   // a real still where the browser offers it
+  if(!live) return; const v=$('#camVid'); let blob=null, viaCapture=false;
+  try{ const tr=camStream.getVideoTracks()[0]; if(window.ImageCapture&&TOUCH) blob=await withTimeout(new ImageCapture(tr).takePhoto(),5000,'timeout'); viaCapture=!!blob; }catch(e){ blob=null; }   // a real still where the browser offers it
   if(!blob){ const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.95)); }
+  if(!viaCapture){ const h=heldQuarter(); if(h!==null){ const q=(h-pageQuarter()+4)%4; if(q){ S.rot=((S.rot||0)+4-q)%4; toast(t('camAuto')); } } }   // the grabbed frame follows the page, not the phone
   keepRotNext=true; liveStop(true); if(blob) openFile(new File([blob],'camera-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.jpg',{type:blob.type||'image/jpeg'}));
 }
 function camMenu(btn){ const m=$('#camMenu'), r=btn.getBoundingClientRect(); m.hidden=false; m.style.left=clamp(r.left,8,innerWidth-m.offsetWidth-8)+'px'; m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px'; }
@@ -2476,8 +2803,13 @@ $('#bPanNone').onclick=()=>{ for(const id of IDS) L.p[id].h=!LOCKED.includes(id)
   document.addEventListener('focusout',e=>{ if(!isText(e)) return; clearTimeout(ty); ty=setTimeout(()=>{ app.classList.remove('typing'); requestAnimationFrame(()=>{drawOverlay();}); },220); }); }
 $('#bRotL').onclick=()=>rotateOp('ccw'); $('#bRotR').onclick=()=>rotateOp('cw'); $('#bFlipH').onclick=()=>rotateOp('flip'); $('#bFlipV').onclick=()=>{rotateOp('cw');rotateOp('flip');rotateOp('ccw');};
 $('#bMax').onclick=()=>setMax(!document.body.classList.contains('maxed'));
+/* Full screen is for the whole app, tools included; maximizing the photo stays a separate choice. iPhone has no page full screen, so the button hides there. */
+{ const de=document.documentElement, rq=de.requestFullscreen||de.webkitRequestFullscreen, fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement, bf=$('#bFull');
+  if(!rq) bf.hidden=true;
+  bf.onclick=()=>{ if(fsEl()){ try{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}catch(e){} } else { try{ const r=rq.call(de); if(r&&r.catch) r.catch(()=>{}); }catch(e){} } };
+  for(const ev of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(ev,()=>{ const on=!!fsEl(); bf.classList.toggle('active',on); bf.setAttribute('aria-pressed',String(on)); requestAnimationFrame(()=>{drawOverlay();requestRender();}); }); }
 addEventListener('focus',()=>setTimeout(pickDone,400));   // dialog closed without a file, where the cancel event is missing
-for(const id of ['bOpen','bImpJson']) $('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById(e.currentTarget.htmlFor).click();}});
+for(const id of ['bOpen','bImpJson','bImpLr']) $('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();document.getElementById(e.currentTarget.htmlFor).click();}});
 addEventListener('dragover',e=>{ if(![...(e.dataTransfer?e.dataTransfer.types:[])].includes('Files')) return; e.preventDefault();view.classList.add('over');});
 addEventListener('dragleave',e=>{if(!e.relatedTarget)view.classList.remove('over');});
 addEventListener('drop',e=>{e.preventDefault();view.classList.remove('over');const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)openFile(f);});
@@ -2541,6 +2873,7 @@ const PANELS=[
   {id:'calib',icon:'M12 4l8 14H4zM12 4v14M8 11l8 0',reset:1},
   {id:'grade',icon:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 3v18M12 7l6 3M12 12l8 2M12 17l5 1',reset:1},
   {id:'gmap',icon:'M4 6h16v12H4zM9 6v12M14 6v12',reset:1},
+  {id:'selcol',icon:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 4v16M4 12h16',reset:1},
   {id:'dye',icon:'M5 5h14v4H5zM5 10h14v4H5zM5 15h14v4H5z',reset:1},
   {id:'okgrid',icon:'M12 3l8 5v8l-8 5-8-5V8zM12 3v18M4 8l16 8M20 8L4 16',reset:1},
   {id:'lut',icon:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5',reset:1},
@@ -2556,7 +2889,7 @@ const app=$('#app'), work=$('#work'), dockS=$('#dockSide'), dockB=$('#dockBottom
 const cardOf=id=>document.querySelector(`.card[data-id="${id}"]`);
 const LOCKED=['basic'];   // panels that cannot be turned off
 const LDEF=()=>({f:.667,side:'right',bh:260,cs:false,cb:false,q:'auto',wg:'auto',sc:'hist',order:IDS.slice(),
-  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['save','mine','factory'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','dye','fx','crop','nodes'].includes(id),x:90+i*26,y:110+i*18}]))});
+  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['save','mine','factory'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','selcol','dye','fx','crop','nodes'].includes(id),x:90+i*26,y:110+i*18}]))});
 var L=LDEF(), flyOpen=null;
 try{
   const o=JSON.parse(localStorage.getItem(LS_L));
@@ -2699,6 +3032,7 @@ function openMenu(btn){
   if(st.z!=='bottom') item('mBottom',()=>moveTo(id,'bottom'));
   if(st.z!=='float') item('mFloat',()=>moveTo(id,'float'));
   if(st.z!=='bar') item('mBar',()=>moveTo(id,'bar'));
+  if(!LOCKED.includes(id)){ menu.appendChild(document.createElement('hr')); item('mHide',()=>{L.p[id].h=true;applyLayout();toast(t('hidDone'),5000);}); }
   menu.hidden=false; const r=btn.getBoundingClientRect(), mw=menu.offsetWidth, mh=menu.offsetHeight;
   menu.style.left=clamp(r.right-mw,8,innerWidth-mw-8)+'px'; menu.style.top=clamp(r.bottom-4,8,innerHeight-mh-8)+'px';
 }
