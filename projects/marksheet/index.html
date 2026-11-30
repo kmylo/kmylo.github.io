@@ -77,15 +77,33 @@ input[type="range"],input[type="checkbox"]{accent-color:var(--accent)}
 .brand b{display:block;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
 .brand small{display:block;font-size:10.5px;letter-spacing:.18em;color:var(--ink-3);text-transform:uppercase;margin-top:3px}
 .topbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0;position:relative;justify-content:flex-end}
-#status{font-size:11px;letter-spacing:.06em;color:var(--ink-2);border:1px solid var(--hair);padding:8px 12px;max-width:380px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.util{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.strip{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin:0 -16px;padding:10px 16px;border-bottom:1px solid var(--hair);background:var(--bar);flex:none}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:relative}
+.grp+.grp{padding-left:16px;border-left:1px solid var(--line)}
+.grp.ai{--accent:var(--yellow);--accent-t:var(--yellow-t)}
+.eng{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card-2);padding:0 2px 0 11px;height:35px}
+.eng i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+.eng.warn i{background:var(--orange)}
+.eng span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.eng select{border:0;background:transparent;color:var(--ink);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 4px;outline:none;max-width:150px}
+.eng:focus-within{border-color:var(--accent-t)}
+.dtags .srcl{margin-left:auto}
+#status{flex:1 1 240px;min-width:0;font-size:11px;letter-spacing:.06em;color:var(--ink-2);border:1px solid var(--hair);padding:8px 12px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #status::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 8px var(--green);vertical-align:1px}
 #status i{font-style:normal;color:var(--ink-3)}
 
 /* tarjetas con pestana */
-main{flex:1;min-height:0;display:grid;grid-template-columns:264px minmax(0,1fr);gap:22px;padding-top:18px}
-main.has-doc{grid-template-columns:264px minmax(0,.85fr) minmax(0,1.25fr)}
+main{--c1:264px;--c4:372px;flex:1;min-height:0;display:grid;grid-template-columns:var(--c1) minmax(0,1fr);gap:22px;padding-top:18px}
+main.ask-on{grid-template-columns:var(--c1) minmax(0,1fr) var(--c4)}
+main.has-doc{grid-template-columns:var(--c1) minmax(0,.85fr) minmax(0,1.25fr)}
+main.has-doc.ask-on{grid-template-columns:var(--c1) minmax(0,1fr) var(--c4)}
+main.has-doc.ask-on #cardMain{display:none}
+#ask{display:none}
+main.ask-on #ask{display:flex}
+@media (min-width:1700px){ main.has-doc.ask-on:not(.doc-max){grid-template-columns:var(--c1) minmax(0,.7fr) minmax(0,1.2fr) var(--c4)} main.has-doc.ask-on:not(.doc-max) #cardMain{display:flex} }
 main.has-doc.doc-max{grid-template-columns:minmax(0,1fr)}
-main.has-doc.doc-max #cardFolders,main.has-doc.doc-max #cardMain{display:none}
+main.has-doc.doc-max #cardFolders,main.has-doc.doc-max #cardMain,main.has-doc.doc-max #ask{display:none}
 .card{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
 .card.yellow{--accent:var(--yellow);--accent-t:var(--yellow-t)}
 .card.pink{--accent:var(--pink);--accent-t:var(--pink-t)}
@@ -119,6 +137,19 @@ main.has-doc.doc-max #cardFolders,main.has-doc.doc-max #cardMain{display:none}
 #q{width:100%;flex:none;font-size:13.5px;padding:10px 12px;margin-bottom:10px}
 #size{width:110px}
 .rng{display:inline-flex;align-items:center;gap:8px}
+.win{display:flex;gap:9px;align-items:center;padding:0 8px 12px 0;flex:none;position:relative}
+.wb{width:24px;height:24px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--c);color:var(--on);flex:none}
+.wb svg{width:11px;height:11px;opacity:.72}
+.wb:hover svg{opacity:1}
+.wb.more{background:none;width:auto;height:24px;padding:0 4px;display:inline-flex;gap:4px;border-radius:0}
+.wb.more i{width:6px;height:6px;border-radius:50%;background:var(--accent-t)}
+.wb.more:hover i,.wb.more[aria-expanded="true"] i{background:var(--ink)}
+.menu{position:absolute;right:0;top:calc(100% - 6px);z-index:60;min-width:236px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;display:grid;box-shadow:0 18px 44px rgba(0,0,0,.38)}
+.menu button{display:flex;justify-content:space-between;align-items:baseline;gap:18px;border:0;background:none;text-align:left;padding:9px 12px;font-size:12px;border-radius:9px;color:var(--ink);white-space:nowrap}
+.menu button:hover,.menu button:focus-visible{background:var(--card-3)}
+.menu kbd{font:inherit;font-size:10.5px;color:var(--ink-3)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px;width:auto}
+#doc .card-tab{max-width:calc(100% - 150px)}
 .dbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:none;margin-bottom:14px}
 .notice{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 10px;background:var(--card-2);border:1px dashed var(--line);font-size:11.5px;color:var(--ink-2);margin-bottom:10px;flex:none}
 .notice b{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-t)}
@@ -171,9 +202,26 @@ main.has-doc.doc-max #cardFolders,main.has-doc.doc-max #cardMain{display:none}
 .grl{display:grid;gap:4px}
 .grl>div{display:flex;gap:8px;align-items:center;background:var(--card-2);padding:5px 8px;flex-wrap:wrap}
 .grl .q{flex:1 1 140px;min-width:0;padding:5px 8px}
+.ta{width:100%;min-height:190px;background:var(--card-3);border:1px solid var(--line);padding:10px;font:11.5px/1.5 var(--mono);color:var(--ink);resize:vertical;outline:none;border-radius:0}
+.ta:focus{border-color:var(--accent-t)}
+.brg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.brg>div{display:grid;gap:8px;align-content:start;justify-items:start}
+.prog{height:4px;background:var(--card-3)}
+.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.tgm .perr{max-width:78ch;overflow-wrap:anywhere}
+.tgm label.btn{cursor:pointer}
 .xb{border:0;background:none;padding:2px 6px;color:var(--ink-3);font-size:15px;line-height:1}
 .xb:hover{color:var(--pink-t)}
 mark{background:var(--green);color:var(--on)}
+mark.cur{outline:2px solid var(--pink-t);outline-offset:1px}
+.hit{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-t);white-space:nowrap}
+.sn{font-size:11px;color:var(--ink-2);min-width:0}
+.row.q{grid-template-columns:118px minmax(0,1fr) auto;row-gap:3px}
+.row .sn{grid-column:1/-1;order:3;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tb .sn{display:block;margin-top:3px;max-width:70ch}
+.find{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums;border:1px solid var(--accent-t);padding:2px 4px 2px 9px}
+.find button{border:0;background:none;padding:2px 7px;font-size:13px;line-height:1;color:var(--ink)}
+.find button:hover{color:var(--accent-t)}
 .rows{display:flex;flex-direction:column;gap:4px}
 .row{display:grid;grid-template-columns:118px minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--card-2);border:0;border-radius:0;padding:7px 10px;min-width:0}
 .row .ti{font-size:16.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -253,22 +301,84 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
 .drop{position:fixed;inset:10px;z-index:150;border:1px dashed var(--green-t);background:color-mix(in srgb,var(--page) 88%,transparent);display:grid;place-items:center;font-family:var(--tek);font-weight:800;font-size:26px;text-transform:uppercase;color:var(--green-t);pointer-events:none}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:160;background:var(--card-3);color:var(--ink);border:1px solid var(--accent-t);padding:9px 14px;font-size:12px;max-width:min(580px,92vw)}
 
-@media (max-width:1180px){ main,main.has-doc{grid-template-columns:230px minmax(0,1fr)} main.has-doc{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)} main.has-doc #cardFolders{display:none} }
+@media (max-width:1180px){ main{--c1:230px;--c4:330px} main.has-doc{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)} main.has-doc #cardFolders,main.ask-on #cardFolders{display:none}
+  main.ask-on,main.has-doc.ask-on{grid-template-columns:minmax(0,1fr) var(--c4)} }
+.alog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 4px 10px 2px}
+.am{font-size:12.5px;line-height:1.6;max-width:100%;min-width:0}
+.am.u{align-self:flex-end;max-width:90%;background:var(--accent);color:var(--on);padding:7px 11px;overflow-wrap:anywhere}
+.am.a{background:var(--card-2);border:1px solid var(--hair);padding:10px 12px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.am p{margin:0}
+.am .an{font-size:11px;color:var(--ink-2)}
+.am.err{border-color:var(--orange-t)}
+.am.wait{color:var(--ink-2);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.am .md{font-size:12.5px;line-height:1.65;max-width:none}
+.am .md>:first-child{margin-top:0}.am .md>:last-child{margin-bottom:0}
+.am pre{margin:0;overflow-x:auto;background:var(--card-3);padding:8px 10px;font-size:11px;max-height:190px}
+.am h4{margin:0;font-family:var(--tek);font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+.aq{display:flex;gap:6px;flex-wrap:wrap}
+.afr{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.frag{display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card-3);padding:7px 9px;font-size:11px;min-width:0;border-radius:0}
+.frag:hover{border-color:var(--accent-t)}
+.frag b{font-weight:700;overflow-wrap:anywhere}
+.frag i{font-style:normal;color:var(--accent-t);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;overflow-wrap:anywhere}
+.frag span{color:var(--ink-2);overflow-wrap:anywhere}
+.asrc summary{cursor:pointer;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.asrc[open] summary{margin-bottom:6px}
+.cite{border:1px solid var(--accent-t);background:none;color:var(--accent-t);font-family:var(--mono);font-size:10.5px;padding:0 5px;margin:0 2px;border-radius:0;overflow-wrap:anywhere}
+.cite:hover{background:var(--accent);color:var(--on)}
+.aform{flex:none;display:grid;gap:8px;border-top:1px solid var(--hair);padding-top:10px}
+.aform textarea{width:100%;resize:vertical;min-height:56px;max-height:180px;background:var(--card-2);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:12.5px;padding:8px 10px;border-radius:0}
+.aform textarea:focus{outline:none;border-color:var(--accent-t)}
+.arow{display:flex;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.selbar{position:fixed;z-index:140;display:flex;gap:4px;background:var(--card);border:1px solid var(--line);padding:4px;box-shadow:0 10px 28px rgba(0,0,0,.35);--accent:var(--yellow);--accent-t:var(--yellow-t)}
+.flash{animation:flash 1.8s ease-out}
+@keyframes flash{from{background:color-mix(in srgb,var(--yellow) 50%,transparent)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.flash{animation:none;outline:2px solid var(--yellow-t)}}
+.tdh{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--ink-2);margin-bottom:4px}
+.tdh label{display:inline-flex;gap:6px;align-items:center}
+.td{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:baseline;text-align:left;background:var(--card-2);border:0;border-radius:0;padding:7px 10px;font-size:12px;min-width:0}
+.td:hover{background:var(--card-3)}
+.td i{width:11px;height:11px;border:1.5px solid var(--ink-2);display:inline-block;transform:translateY(1px)}
+.td.done i{background:var(--green);border-color:var(--green)}
+.td.done span{color:var(--ink-3);text-decoration:line-through}
+.td span{overflow-wrap:anywhere}
+.td small{color:var(--ink-3);font-size:10px}
+.lk{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;text-transform:none;color:var(--ink);text-align:left;overflow-wrap:anywhere}
+.lk:hover{text-decoration:underline}
+.rel button small{color:var(--ink-3);margin-left:6px;font-size:10px}
+#sideRail{display:none}
+@media (min-width:821px){
+  main.side-off{--c1:46px}
+  main.side-off #cardFolders>.card-head,main.side-off #cardFolders>.card-body{display:none}
+  main.side-off #sideRail{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;gap:14px;padding:14px 0;border:0;background:var(--card);border-radius:var(--rad);color:var(--ink-2)}
+  main.side-off #sideRail:hover{color:var(--ink)}
+  #sideRail .wb{pointer-events:none}
+  #sideRail b{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--tek);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+  #sideRail .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+}
 @media (max-width:820px){
+  main.side-off #cardFolders>.card-body{display:none}
+  main.side-off #sideBtn svg{transform:rotate(-90deg)}
+  #sideBtn svg{transform:rotate(90deg)}
   html,body{height:auto}
   body{overflow:auto;display:block}
   main,main.has-doc,main.has-doc.doc-max{display:flex;flex-direction:column}
   main.has-doc #cardFolders,main.has-doc.doc-max #cardFolders,main.has-doc.doc-max #cardMain{display:flex}
   #cardFolders>.card-body{max-height:260px}
   #cardMain{height:78vh}
+  main.ask-on #ask{position:fixed;inset:0;z-index:99;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));background-color:var(--page);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:30px 30px}
+  main.has-doc.ask-on #cardMain{display:flex}
   #doc{position:fixed;inset:0;z-index:100;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px));background-color:var(--page);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:30px 30px}
   .db.split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
   .row{grid-template-columns:minmax(0,1fr) auto}
   .row .ty,.row .pa{display:none!important}
-  #maxBtn{display:none}
+  #maxBtn,.menu [data-do="maxBtn"]{display:none}
+  .row.q{grid-template-columns:minmax(0,1fr) auto}
+  .brg{grid-template-columns:minmax(0,1fr)}
   .gleg{display:none}
-  #status{max-width:100%;flex:1 1 100%}
-  .topbar{justify-content:flex-start}
+  #status{flex:1 1 100%}
+  .grp+.grp{padding-left:0;border-left:0}
+  .bar{min-height:0}
   .pop{right:auto;left:0}
   
   .foot .lbl{display:none}
@@ -281,14 +391,18 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
 
 <header class="bar">
   <div class="brand"><span class="logo">&lt;{<i>C</i>}&gt;</span><div><b>Marksheet</b><small>MKSH-01 / <span data-t="brandSub"></span></small></div></div>
-  <div class="topbar acts">
-    <span id="status" aria-live="polite"></span>
+  <div class="util">
+    <div class="seg lang" id="themeSeg" role="group" data-ta="theme"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light" data-t="light"></button><button type="button" data-th="dark" data-t="dark"></button></div>
+    <div class="seg lang" id="langSeg" role="group" data-ta="language"><button type="button" data-lg="es">ES</button><button type="button" data-lg="en">EN</button></div>
+  </div>
+</header>
+<div class="strip">
+  <span id="status" aria-live="polite"></span>
+  <div class="grp acts">
     <button class="btn pri" id="openBtn" type="button" data-t="open"></button>
     <button class="btn" id="urlBtn" type="button" data-t="openUrl"></button>
     <button class="btn" id="newBtn" type="button" data-t="newmd"></button>
     <button class="btn" id="clearBtn" type="button" data-t="clearAll"></button>
-    <div class="seg lang" id="themeSeg" role="group" data-ta="theme"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light" data-t="light"></button><button type="button" data-th="dark" data-t="dark"></button></div>
-    <div class="seg lang" id="langSeg" role="group" data-ta="language"><button type="button" data-lg="es">ES</button><button type="button" data-lg="en">EN</button></div>
     <form class="pop" id="urlPop" hidden>
       <label for="urlIn" data-t="urlLbl"></label>
       <input id="urlIn" type="text" inputmode="url" autocomplete="off" placeholder="https://github.com/owner/repo/tree/main/skills">
@@ -303,11 +417,18 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
       <div class="acts"><button class="btn sm" type="button" id="newCancel" data-t="cancel"></button><button class="btn sm pri" type="submit" data-t="create"></button></div>
     </form>
   </div>
-</header>
+  <div class="grp ai">
+    <label class="eng" id="engBox"><i></i><span data-t="aiEngLbl"></span><select id="aiEngSel" data-ta="aiTitle"><option value="local">Local</option><option value="chrome">Chrome AI</option><option value="api:gemini">Gemini API</option><option value="api:openai">OpenAI API</option><option value="api:ollama">Ollama</option></select></label>
+    <button class="btn pri" id="aiCta" type="button"></button>
+    <button class="btn" id="brgBtn" type="button">Prompt + JSON</button>
+    <button class="btn" id="askBtn" type="button" aria-pressed="false" data-t="askT" data-ta="askShow"></button>
+  </div>
+</div>
 
 <main id="app">
   <section class="card fill yellow" id="cardFolders">
-    <header class="card-head"><div class="card-tab"><span class="dot"></span><div><h2 data-t="folders"></h2><small id="folderInfo"></small></div></div></header>
+    <header class="card-head"><div class="card-tab"><span class="dot"></span><div><h2 data-t="folders"></h2><small id="folderInfo"></small></div></div><div class="win"><button type="button" class="wb" id="sideBtn" style="--c:var(--yellow)" data-ta="sideHide" aria-expanded="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 2 3.5 6l4 4"/></svg></button></div></header>
+    <button type="button" id="sideRail" data-ta="sideShow"><span class="wb" style="--c:var(--yellow)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2l4 4-4 4"/></svg></span><span class="dot"></span><b data-t="folders"></b></button>
     <div class="card-body"><nav class="side" id="side" data-ta="sideAria"></nav></div>
   </section>
 
@@ -319,7 +440,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
       <input class="q" id="q" type="search" autocomplete="off" data-tp="searchPh" data-ta="search">
       <div class="tools">
         <div class="seg" id="views" role="group" data-ta="view">
-          <button type="button" data-v="cards" data-t="v_cards"></button><button type="button" data-v="rows" data-t="v_rows"></button><button type="button" data-v="table" data-t="v_table"></button><button type="button" data-v="graph" data-t="v_graph"></button><button type="button" data-v="tags" data-t="tags"></button>
+          <button type="button" data-v="cards" data-t="v_cards"></button><button type="button" data-v="rows" data-t="v_rows"></button><button type="button" data-v="table" data-t="v_table"></button><button type="button" data-v="todos" data-t="v_todos"></button><button type="button" data-v="graph" data-t="v_graph"></button><button type="button" data-v="tags" data-t="tags"></button>
         </div>
         <span class="lbl" data-t="group"></span>
         <select class="sel" id="group" data-ta="group"><option value="folder" data-t="g_folder"></option><option value="type" data-t="g_type"></option><option value="none" data-t="g_none"></option></select>
@@ -348,7 +469,19 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
   </section>
 
   <section class="card fill pink" id="doc" hidden data-ta="document"></section>
+
+  <section class="card fill yellow" id="ask" data-ta="askT">
+    <header class="card-head"><div class="card-tab"><span class="dot"></span><div><h2 data-t="askT"></h2><small id="askEng"></small></div></div>
+      <div class="win"><button type="button" class="wb more" id="askMore" aria-haspopup="true" aria-expanded="false" data-ta="more"><i></i><i></i><i></i></button><button type="button" class="wb" id="askClose" style="--c:var(--pink)" data-ta="askHide"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+        <div class="menu" id="askMenu" hidden><button type="button" data-am="todos" data-t="v_todos"></button><button type="button" data-am="mcp" data-t="askMcp"></button><hr><button type="button" data-am="clear" data-t="askClear"></button></div></div></header>
+    <div class="card-body">
+      <div class="alog" id="askLog" aria-live="polite"></div>
+      <form class="aform" id="askForm"><textarea id="askIn" rows="2" data-tp="askPh" data-ta="askT"></textarea>
+        <div class="arow"><button class="btn sm" type="button" id="askCopy" data-t="askCopy"></button><button class="btn sm pri" type="submit" data-t="askSend"></button></div></form>
+    </div>
+  </section>
 </main>
+<div class="selbar" id="selBar" hidden><button class="btn sm" type="button" data-sel="expl" data-t="expl"></button><button class="btn sm" type="button" data-sel="sumsel" data-t="sum"></button></div>
 <input type="file" id="dirIn" webkitdirectory multiple hidden>
 <div class="drop" id="drop" hidden data-t="dropHere"></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -677,6 +810,176 @@ Loose ideas in [notes/ideas.md](notes/ideas.md).
 - Document the release flow.
 </script>
 
+<script type="text/plain" id="mcpSrc">
+#!/usr/bin/env node
+/*
+ * marksheet-mcp: MCP server (stdio, JSON-RPC 2.0, no npm dependencies).
+ * Usage: node marksheet-mcp.mjs /path/to/markdown-folder
+ * Markdown files are read only. Tags are written to marksheet-tags.json in that folder,
+ * the same sidecar file Marksheet reads.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import readline from 'node:readline';
+
+const ROOT = path.resolve(process.argv[2] || process.cwd());
+const SIDECAR = path.join(ROOT, 'marksheet-tags.json');
+const MD = /\.(md|mdx|markdown)$/i;
+const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.next', 'target', '.venv', '__pycache__', 'vendor']);
+const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const MAX_FILES = 5000, MAX_BYTES = 2 * 1024 * 1024;
+
+const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const toks = s => fold(s).split(/[^a-z0-9_]+/).filter(w => w.length > 1);
+
+/* ---- files, cached by modification time ---- */
+const cache = new Map();
+function walk(dir, out) {
+  let list; try { list = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+  for (const e of list) {
+    if (out.length >= MAX_FILES) return;
+    if (SKIP.has(e.name)) continue;
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walk(full, out);
+    else if (e.isFile() && MD.test(e.name)) out.push(full);
+  }
+}
+function chunksOf(content) {
+  const out = []; let title = '', buf = [], fence = false, line0 = 1;
+  const push = () => { const text = buf.join('\n').trim(); if (text) out.push({ section: title, line: line0, text }); };
+  content.split('\n').forEach((ln, i) => {
+    if (/^\s*(```|~~~)/.test(ln)) fence = !fence;
+    const m = !fence && /^(#{1,3})\s+(.+)$/.exec(ln);
+    if (m) { push(); title = m[2].trim(); buf = [ln]; line0 = i + 1; } else buf.push(ln);
+  });
+  push(); return out;
+}
+function docs() {
+  const files = []; walk(ROOT, files);
+  const seen = new Set();
+  const out = files.map(full => {
+    const rel = path.relative(ROOT, full).split(path.sep).join('/'); seen.add(rel);
+    let st; try { st = fs.statSync(full); } catch (e) { return null; }
+    const c = cache.get(rel);
+    if (c && c.mtime === st.mtimeMs && c.size === st.size) return c;
+    if (st.size > MAX_BYTES) return null;
+    let content; try { content = fs.readFileSync(full, 'utf8'); } catch (e) { return null; }
+    const h = /^#\s+(.+)$/m.exec(content);
+    const d = { path: rel, mtime: st.mtimeMs, size: st.size, content, hash: fnv(content), title: h ? h[1].trim() : path.basename(rel).replace(MD, ''), chunks: chunksOf(content).map(k => Object.assign(k, { tk: toks(k.text) })) };
+    cache.set(rel, d); return d;
+  }).filter(Boolean);
+  for (const k of cache.keys()) if (!seen.has(k)) cache.delete(k);
+  return out;
+}
+function sidecar() {
+  try {
+    const v = JSON.parse(fs.readFileSync(SIDECAR, 'utf8'));
+    const entries = v && typeof v.entries === 'object' && v.entries ? v.entries : (v && typeof v === 'object' ? v : {});
+    return { schema: 'marksheet-sidecar-v1', root: (v && v.root) || path.basename(ROOT), entries };
+  } catch (e) { return { schema: 'marksheet-sidecar-v1', root: path.basename(ROOT), entries: {} }; }
+}
+const tagsOf = (sc, d) => { const e = sc.entries[d.path]; return e && Array.isArray(e.tags) ? e.tags : []; };
+function findDoc(all, p) {
+  const want = String(p || '').replace(/\\/g, '/').replace(/^\.?\//, '');
+  if (!want || want.split('/').includes('..')) throw new Error('Invalid path: ' + p);
+  const d = all.find(x => x.path === want) || all.find(x => x.path.toLowerCase() === want.toLowerCase());
+  if (!d) throw new Error('Note not found: ' + p + '. Use list_notes to see the available paths.');
+  return d;
+}
+const cleanTag = x => typeof x === 'string' ? x.toLowerCase().trim().replace(/^#+/, '').replace(/[\s_]+/g, '-').replace(/[^a-z0-9áéíóúñü-]/g, '').replace(/^-+|-+$/g, '').slice(0, 28) : '';
+
+/* ---- tools ---- */
+const TOOLS = [
+  { name: 'search_notes', description: 'Full-text search over the Markdown folder, ranked by section (BM25). Several words are matched independently. Returns path, section, line and an excerpt.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'number', description: 'Maximum results, default 6' } }, required: ['query'] } },
+  { name: 'get_note', description: 'Read one Markdown file by its path relative to the folder, with its tags.',
+    inputSchema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } },
+  { name: 'list_notes', description: 'List the Markdown files, optionally filtered by folder prefix or by tag.',
+    inputSchema: { type: 'object', properties: { folder: { type: 'string' }, tag: { type: 'string' } } } },
+  { name: 'list_tags', description: 'List the tags stored in marksheet-tags.json with how many files use each.',
+    inputSchema: { type: 'object', properties: {} } },
+  { name: 'extract_todos', description: 'List Markdown checkboxes (- [ ] and - [x]) with file and line. Code blocks are skipped.',
+    inputSchema: { type: 'object', properties: { include_done: { type: 'boolean' }, folder: { type: 'string' } } } },
+  { name: 'add_tags', description: 'Add tags to a file in marksheet-tags.json. The Markdown file itself is never modified.',
+    inputSchema: { type: 'object', properties: { path: { type: 'string' }, tags: { type: 'array', items: { type: 'string' } } }, required: ['path', 'tags'] } }
+];
+function search(all, sc, query, limit) {
+  const q = [...new Set(toks(query))]; if (!q.length) throw new Error('Empty query.');
+  const chunks = []; all.forEach(d => d.chunks.forEach(c => chunks.push({ d, c })));
+  const N = chunks.length || 1, avg = chunks.reduce((a, x) => a + x.c.tk.length, 0) / N || 1;
+  const hit = (t, w) => t === w ? 1 : (w.length > 3 && t.startsWith(w) ? .6 : 0);
+  const df = q.map(w => chunks.filter(x => x.c.tk.some(t => hit(t, w))).length);
+  const scored = chunks.map(x => {
+    let s = 0, matched = 0; const meta = fold(x.d.path + ' ' + x.d.title + ' ' + tagsOf(sc, x.d).join(' '));
+    q.forEach((w, i) => {
+      let tf = 0; for (const t of x.c.tk) tf += hit(t, w);
+      if (tf) { matched++; const idf = Math.log(1 + (N - df[i] + .5) / (df[i] + .5)); s += idf * (tf * 2.5) / (tf + 1.5 * (.25 + .75 * x.c.tk.length / avg)); }
+      if (meta.includes(w)) s += tf ? 1.2 : .4;
+    });
+    return { x, s: s * (matched === q.length ? 1.5 : 1) };
+  }).filter(r => r.s > 0).sort((a, b) => b.s - a.s).slice(0, Math.max(1, Math.min(20, limit || 6)));
+  return scored.map(r => ({ path: r.x.d.path, section: r.x.c.section, line: r.x.c.line, score: +r.s.toFixed(2), tags: tagsOf(sc, r.x.d), excerpt: r.x.c.text.slice(0, 700) }));
+}
+function callTool(name, a) {
+  const all = docs(), sc = sidecar();
+  const inFolder = d => !a.folder || d.path.startsWith(String(a.folder).replace(/^\.?\//, '').replace(/\/?$/, '/'));
+  if (name === 'search_notes') return search(all, sc, a.query, a.limit);
+  if (name === 'get_note') { const d = findDoc(all, a.path); return { path: d.path, title: d.title, hash: d.hash, tags: tagsOf(sc, d), content: d.content }; }
+  if (name === 'list_notes') { const tag = cleanTag(a.tag); return all.filter(d => inFolder(d) && (!tag || tagsOf(sc, d).includes(tag))).map(d => ({ path: d.path, title: d.title, tags: tagsOf(sc, d) })); }
+  if (name === 'list_tags') { const m = {}; all.forEach(d => tagsOf(sc, d).forEach(g => { m[g] = (m[g] || 0) + 1; })); return Object.entries(m).sort((x, y) => y[1] - x[1]).map(([tag, files]) => ({ tag, files })); }
+  if (name === 'extract_todos') {
+    const out = [];
+    all.filter(inFolder).forEach(d => { let fence = false; d.content.split('\n').forEach((ln, i) => {
+      if (/^\s*(```|~~~)/.test(ln)) { fence = !fence; return; } if (fence) return;
+      const m = /^\s*(?:[-*+]|\d+\.)\s+\[( |x|X)\]\s+(.+)$/.exec(ln); if (!m) return;
+      const done = m[1] !== ' '; if (done && !a.include_done) return;
+      out.push({ path: d.path, line: i + 1, done, task: m[2].trim() }); }); });
+    return out;
+  }
+  if (name === 'add_tags') {
+    const d = findDoc(all, a.path), add = (Array.isArray(a.tags) ? a.tags : []).map(cleanTag).filter(g => g.length > 1);
+    if (!add.length) throw new Error('No valid tags.');
+    const prev = sc.entries[d.path] || {}, tags = [...new Set([...(prev.tags || []), ...add])].slice(0, 12);
+    sc.entries[d.path] = { path: d.path, hash: d.hash, tags, manual: prev.manual || [], source: 'MCP', updatedAt: new Date().toISOString() };
+    const tmp = SIDECAR + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify({ schema: sc.schema, generatedAt: new Date().toISOString(), root: sc.root, note: 'External tag index. The .md files are not modified.', entries: sc.entries }, null, 2));
+    fs.renameSync(tmp, SIDECAR);
+    return sc.entries[d.path];
+  }
+  const err = new Error('Unknown tool: ' + name); err.code = -32602; throw err;
+}
+
+/* ---- JSON-RPC over stdio, one message per line ---- */
+const send = o => process.stdout.write(JSON.stringify(o) + '\n');
+function handle(msg) {
+  const { id, method, params } = msg;
+  if (method === 'initialize') {
+    const v = params && params.protocolVersion;
+    return { protocolVersion: VERSIONS.includes(v) ? v : VERSIONS[0], capabilities: { tools: {} }, serverInfo: { name: 'marksheet-mcp', version: '1.0.0' },
+      instructions: 'Read-only access to the Markdown files in ' + ROOT + '. Tags live in marksheet-tags.json.' };
+  }
+  if (method === 'ping') return {};
+  if (method === 'tools/list') return { tools: TOOLS };
+  if (method === 'tools/call') {
+    const name = params && params.name, args = (params && params.arguments) || {};
+    if (!TOOLS.some(t => t.name === name)) { const e = new Error('Unknown tool: ' + name); e.code = -32602; throw e; }
+    try { return { content: [{ type: 'text', text: JSON.stringify(callTool(name, args), null, 2) }] }; }
+    catch (e) { if (e.code) throw e; return { content: [{ type: 'text', text: 'Error: ' + e.message }], isError: true }; }
+  }
+  const e = new Error('Method not found: ' + method); e.code = -32601; throw e;
+}
+readline.createInterface({ input: process.stdin, terminal: false }).on('line', line => {
+  if (!line.trim()) return;
+  let msg; try { msg = JSON.parse(line); } catch (e) { send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }); return; }
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) { send({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid request' } }); return; }
+  if (msg.id === undefined || msg.id === null) return;            // notification: no reply
+  if (typeof msg.method !== 'string') return;                     // a response from the client: ignore
+  try { send({ jsonrpc: '2.0', id: msg.id, result: handle(msg) }); }
+  catch (e) { send({ jsonrpc: '2.0', id: msg.id, error: { code: e.code || -32603, message: e.message } }); }
+});
+if (!fs.existsSync(ROOT)) process.stderr.write('marksheet-mcp: folder not found: ' + ROOT + '\n');
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
 <script>
@@ -690,7 +993,7 @@ const TYPES={skill:1,agente:1,comando:1,instrucciones:1,readme:1,referencia:1,no
 const S={files:[],assets:new Map(),dirs:new Map(),rootName:'',sample:false,writable:false,
   view:'cards',group:'folder',sort:'path',dir:1,q:'',folder:null,type:'',tags:[],fav:false,dirtyOnly:false,
   open:null,mode:'read',max:false,collapsed:new Set(),favs:new Set()};
-let byPath=new Map(), byBase=new Map();
+let byPath=new Map(), byBase=new Map(), IDX=null;
 
 /* ---------- storage (per viewer conveniences only) ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('mksh:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('mksh:'+k,JSON.stringify(v));}catch(e){}}};
@@ -699,8 +1002,8 @@ const favKey=p=>S.rootName+'|'+p;
 /* ---------- i18n ---------- */
 const L={
 es:{brandSub:'Explorador de Markdown',open:'Abrir carpeta',newmd:'Nuevo .md',folders:'Carpetas',light:'Claro',dark:'Oscuro',theme:'Tema',language:'Idioma',
- fileName:'Nombre del archivo',newPh:'notas-de-hoy.md',cancel:'Cancelar',create:'Crear',sideAria:'Carpetas, tipos y etiquetas',
- searchPh:'Buscar en títulos, rutas y contenido ( / )',search:'Buscar',view:'Vista',v_cards:'Tarjetas',v_rows:'Lista',v_table:'Tabla',v_graph:'Grafo',
+ fileName:'Nombre del archivo',newPh:'notas-de-hoy.md',cancel:'Cancelar',create:'Crear',sideHide:'Ocultar panel ( [ )',sideShow:'Mostrar panel ( [ )',sideAria:'Carpetas, tipos y etiquetas',
+ searchPh:'Buscar en títulos, rutas y contenido. "frase exacta" entre comillas ( / )',search:'Buscar',view:'Vista',v_cards:'Tarjetas',v_rows:'Lista',v_table:'Tabla',v_graph:'Grafo',
  group:'Agrupar',g_folder:'Carpeta',g_type:'Tipo',g_none:'Nada',order:'Orden',s_path:'Ruta',s_title:'Título',s_mtime:'Modificado',s_words:'Palabras',size:'Tamaño',
  sample:'Ejemplo',sampleMsg:'Estos archivos son de muestra. Abrí o soltá tu carpeta: todo se lee en esta computadora, no se sube nada.',
  graphAria:'Grafo de archivos y carpetas',links:'Enlaces',tags:'Etiquetas',fit:'Encajar',relayout:'Reordenar',
@@ -714,15 +1017,20 @@ es:{brandSub:'Explorador de Markdown',open:'Abrir carpeta',newmd:'Nuevo .md',fol
  linksTo:'Enlaza a',linkedBy:'Lo enlazan',imgOut:'[imagen fuera de la carpeta: {0}]',dead:'Ese enlace apunta fuera de la carpeta abierta.',
  read:'Leer',split:'Dividir',edit:'Editar',copy:'Copiar',save:'Guardar',max:'Maximizar',restore:'Restaurar',close:'Cerrar',prev:'Anterior',next:'Siguiente',
  bold:'Negrita',italic:'Cursiva',code:'Código',heading:'Título',list:'Lista',task:'Tarea',link:'Enlace',discard:'Descartar',discardT:'Volver a la versión guardada',srcAria:'Fuente Markdown',
- favOn:'En favoritos',favOff:'Favorito',inText:'Escrita en el texto',addTag:'+ etiqueta',rmTag:'Quitar etiqueta {0}',
+ favOn:'Quitar de favoritos',favOff:'Agregar a favoritos',more:'Más acciones',copyMd:'Copiar Markdown',inText:'Escrita en el texto',addTag:'+ etiqueta',rmTag:'Quitar etiqueta {0}',
  reverted:'Volví a la versión guardada.',copied:'Markdown copiado.',copyFail:'No pude copiar solo: el texto quedó seleccionado, copialo con Ctrl+C.',
  noChanges:'No hay cambios para guardar.',saved:'Guardado en disco: {0}',saveFail:'No pude escribir en disco. Revisá el permiso de la carpeta e intentá de nuevo.',
  dlSample:'El ejemplo no está en tu disco: se descarga una copia de {0}. Si no aparece, usá Copiar.',dlRO:'Carpeta en solo lectura: se descarga una copia de {0}. Con Abrir carpeta en Chrome o Edge se guarda directo.',
  inWhere:'en {0}',memory:'memoria',exists:'Ya existe {0}',newDisk:'Archivo nuevo. Se escribe en disco cuando lo guardes.',newMem:'Archivo nuevo en memoria. Al guardar se descarga.',folder:'Carpeta',
- unread:'{0} archivos no se pudieron leer.',openUrl:'Abrir URL',urlLbl:'Carpeta o archivo de GitHub, o URL de un .md',urlNote:'Repos públicos, en solo lectura. Si ya hay una carpeta abierta, se suma al lado.',add:'Agregar',urlRate:'GitHub limita los pedidos sin sesión (60 por hora). Probá de nuevo en un rato.',url404:'No encontré ese repo o esa ruta. Si es privado, no se puede leer desde acá.',urlNet:'El navegador bloqueó el pedido a esa URL. Pasa dentro de la vista previa de Claude, que no deja salir a la red. Abrí marksheet.html directo en Chrome o subilo a GitHub Pages y va a funcionar.',urlAdded:'{0} archivos agregados desde {1}.',groups:'Grupos',gBy:'Agrupar el grafo por',organize:'organizar',smartOn:'Etiquetas inteligentes',smartNote:'Suma etiquetas por reglas de palabras clave y por términos distintivos del título, la descripción y los encabezados. No tocan tus archivos hasta que las fijes.',newTag:'nueva etiqueta',kwPh:'palabras clave, separadas por coma',noGroup:'Sin grupo',colColor:'Color',colTag:'Etiqueta',colGroup:'Grupo',colSrc:'Origen',colKw:'Palabras clave (regla)',colFiles:'Archivos',o_m:'archivo',o_i:'texto',o_r:'regla',o_a:'auto',o_c:'catálogo',see:'Ver',del:'Borrar',newGroup:'nuevo grupo',parent:'Dentro de',topLevel:'Nivel superior',createGroup:'Crear grupo',deleted:'Borradas',restore2:'Restaurar',tagCreated:'Etiqueta #{0} creada.',tagDeleted:'#{0} borrada.',tagDeletedN:'#{0} borrada. {1} archivos quedaron sin guardar.',tagExists:'#{0} ya existe.',sugTitle:'Sugerida ({0}). Clic para fijarla en el archivo.',tagsIntro:'Cada etiqueta puede tener color, grupo y una regla. Los grupos pueden ir dentro de otros grupos y heredan el color.',clearAll:'Limpiar',clearConfirm:'Hay {0} sin guardar. Tocá Limpiar de nuevo para descartarlos.',cleared:'Carpeta cerrada y filtros quitados.'},
+ unread:'{0} archivos no se pudieron leer.',openUrl:'Abrir URL',urlLbl:'Carpeta o archivo de GitHub, o URL de un .md',urlNote:'Repos públicos, en solo lectura. Si ya hay una carpeta abierta, se suma al lado.',add:'Agregar',urlRate:'GitHub limita los pedidos sin sesión (60 por hora). Probá de nuevo en un rato.',url404:'No encontré ese repo o esa ruta. Si es privado, no se puede leer desde acá.',urlNet:'El navegador bloqueó el pedido a esa URL. Pasa dentro de la vista previa de Claude, que no deja salir a la red. Abrí marksheet.html directo en Chrome o subilo a GitHub Pages y va a funcionar.',urlAdded:'{0} archivos agregados desde {1}.',groups:'Grupos',gBy:'Agrupar el grafo por',organize:'organizar',smartOn:'Etiquetas inteligentes',smartNote:'Suma etiquetas por reglas de palabras clave y por términos distintivos del título, la descripción y los encabezados. No tocan tus archivos hasta que las fijes.',newTag:'nueva etiqueta',kwPh:'palabras clave, separadas por coma',noGroup:'Sin grupo',colColor:'Color',colTag:'Etiqueta',colGroup:'Grupo',colSrc:'Origen',colKw:'Palabras clave (regla)',colFiles:'Archivos',o_m:'archivo',o_i:'texto',o_r:'regla',o_a:'auto',o_c:'catálogo',see:'Ver',del:'Borrar',newGroup:'nuevo grupo',parent:'Dentro de',topLevel:'Nivel superior',createGroup:'Crear grupo',deleted:'Borradas',restore2:'Restaurar',tagCreated:'Etiqueta #{0} creada.',tagDeleted:'#{0} borrada.',tagDeletedN:'#{0} borrada. {1} archivos quedaron sin guardar.',tagExists:'#{0} ya existe.',sugTitle:'Sugerida ({0}). Clic para fijarla en el archivo.',tagsIntro:'Cada etiqueta puede tener color, grupo y una regla. Los grupos pueden ir dentro de otros grupos y heredan el color.',hits:'{0} en el texto',prevHit:'Coincidencia anterior',nextHit:'Coincidencia siguiente',findIn:'Coincidencias de la búsqueda en este documento',aiCta:'Auto-etiquetar',aiCtaT:'Etiqueta con IA los {0} archivos visibles. Los .md no se tocan.',aiEngLbl:'IA',srcLbl:'Fuente: {0}',aiTitle:'Etiquetado con IA',aiIntro:'Genera etiquetas con un modelo y las guarda en un índice aparte. Tus archivos .md no se tocan.',aiChromeState:'Chrome AI',aiOff:'no disponible',aiChromeOk:'Gemini Nano integrado en Chrome: {0}. Gratis y local.',aiChromeNo:'Este navegador no expone la IA integrada de Chrome (Gemini Nano). En Chrome de escritorio se activa en chrome://flags con Prompt API for Gemini Nano y optimization-guide-on-device-model.',aiLocalNote:'Sin modelo: puntúa la carpeta, los lenguajes de los bloques de código, los encabezados, las negritas y la frecuencia de palabras. Instantáneo y funciona en cualquier navegador.',aiKeyNote:'La clave se guarda solo en este navegador y viaja únicamente al proveedor que elijas. Ollama necesita arrancar con OLLAMA_ORIGINS="*".',aiProvider:'Proveedor',aiModel:'modelo',aiAll:'Etiquetar {0} archivos',aiStop:'Detener',aiSkip:'Saltar los ya etiquetados con este motor que no cambiaron',aiNothing:'Nada para etiquetar: los archivos visibles ya tienen etiquetas al día.',aiDone:'{0} de {1} archivos etiquetados.',aiOne:'Etiquetar con IA',aiOneDone:'Etiquetas: {0}',aiNoKey:'Falta la API key. Cargala en la vista Etiquetas.',aiNoChrome:'La IA integrada de Chrome no está disponible en este navegador.',aiNet:'El navegador bloqueó el pedido. En la vista previa de Claude no hay red: abrí el archivo local. Con Ollama, revisá que esté corriendo y OLLAMA_ORIGINS.',aiHttp:'El proveedor respondió {0}. {1}',aiBad:'El modelo no devolvió una lista de etiquetas válida.',brg1:'Copiá este prompt con el resumen de {0} archivos (unos {1} tokens) y pegalo en cualquier chat de IA.',brgCopy:'Copiar prompt',brg2:'Pegá acá el JSON que te devuelva.',brgApply:'Aplicar etiquetas',brgNone:'El JSON es válido pero ninguna ruta coincide con los archivos abiertos.',sideTitle:'Índice aparte (sidecar)',sideIntro:'{0} archivos con etiquetas en el índice. Se guarda en este navegador, ligado a la ruta y a una huella del contenido. Para compartirlo o versionarlo, guardalo como marksheet-tags.json en la raíz de la carpeta: se carga solo al abrirla.',sideSave:'Guardar marksheet-tags.json',sideCopy:'Copiar JSON',sideLoad:'Cargar .json',sideClear:'Vaciar índice',sideClearAsk:'Tocá Vaciar índice de nuevo para borrar las etiquetas del índice de esta carpeta.',sideCleared:'Índice vaciado. Los .md no cambiaron.',sideSaved:'marksheet-tags.json guardado en {0}.',sideDl:'Se descarga marksheet-tags.json. Ponelo en la raíz de la carpeta.',sideLoaded:'Etiquetas aplicadas a {0} archivos.',sideAuto:'marksheet-tags.json encontrado: etiquetas cargadas para {0} archivos.',sideBad:'Ese JSON no tiene el formato esperado.',sideChip:'En el índice aparte ({0})',destLbl:'Las etiquetas que agregás a mano van a',destSide:'Índice aparte',destFile:'Frontmatter del archivo',catTitle:'Catálogo y reglas',o_s:'índice',copiedG:'Copiado.',clearAll:'Limpiar',clearConfirm:'Hay {0} sin guardar. Tocá Limpiar de nuevo para descartarlos.',cleared:'Carpeta cerrada y filtros quitados.',
+ v_todos:'Pendientes',tdNone:'Sin pendientes',tdNoneP:'No hay casillas "- [ ]" en los archivos visibles.',tdSum:'{0} abiertos en {1} archivos / {2} hechos',tdShow:'Mostrar hechos',related:'Relacionadas',relTxt:'texto parecido',
+ askT:'Preguntar',askShow:'Preguntar a la carpeta ( ] )',askHide:'Cerrar panel ( ] )',askPh:'Preguntale a la carpeta. Enter envía, Shift+Enter salta de línea.',askSend:'Preguntar',askCopy:'Copiar pregunta + contexto',askFragOnly:'solo fragmentos',
+ askIntro:'Busca por secciones en todos los archivos y cita la fuente. Con Chrome AI o una API redacta la respuesta. Con el motor Local no redacta: muestra los fragmentos más relevantes.',askLocal:'El motor Local no redacta respuestas. Estos son los fragmentos más relevantes:',askNone:'No encontré fragmentos para esa pregunta.',askSrc:'Fuentes ({0})',askWait:'Buscando y redactando…',askClear:'Vaciar conversación',askMcp:'Servidor MCP',askOpenDoc:'Resumir el documento abierto',askErr:'Falló el motor: {0}',askEmptyQ:'Escribí una pregunta primero.',
+ sum:'Resumir',expl:'Explicar',sumQ:'Resumir {0}',explQ:'Explicar un fragmento de {0}',sumSelQ:'Resumir un fragmento de {0}',needEng:'Para esto hace falta un modelo. Elegí Chrome AI o una API en el selector IA, o copiá el prompt y pegalo en cualquier asistente.',copyPrompt:'Copiar prompt',
+ mcpT:'Servidor MCP local',mcpP:'Un script de Node sin dependencias para que Claude Code, Claude Desktop o Cursor busquen en esta carpeta, lean notas, listen pendientes y agreguen etiquetas a marksheet-tags.json. No modifica los .md.',mcpNote:'Cambiá las dos rutas por las tuyas. En Claude Code también sirve:',mcpDl:'Descargar marksheet-mcp.mjs',mcpCopy:'Copiar script',mcpCfg:'Copiar configuración',mcpDlOk:'Se descargó marksheet-mcp.mjs.'},
 en:{brandSub:'Markdown explorer',open:'Open folder',newmd:'New .md',folders:'Folders',light:'Light',dark:'Dark',theme:'Theme',language:'Language',
- fileName:'File name',newPh:'todays-notes.md',cancel:'Cancel',create:'Create',sideAria:'Folders, types and tags',
- searchPh:'Search titles, paths and content ( / )',search:'Search',view:'View',v_cards:'Cards',v_rows:'List',v_table:'Table',v_graph:'Graph',
+ fileName:'File name',newPh:'todays-notes.md',cancel:'Cancel',create:'Create',sideHide:'Hide panel ( [ )',sideShow:'Show panel ( [ )',sideAria:'Folders, types and tags',
+ searchPh:'Search titles, paths and content. "exact phrase" in quotes ( / )',search:'Search',view:'View',v_cards:'Cards',v_rows:'List',v_table:'Table',v_graph:'Graph',
  group:'Group',g_folder:'Folder',g_type:'Type',g_none:'None',order:'Sort',s_path:'Path',s_title:'Title',s_mtime:'Modified',s_words:'Words',size:'Size',
  sample:'Sample',sampleMsg:'These are sample files. Open or drop your folder: everything is read on this computer, nothing is uploaded.',
  graphAria:'Graph of files and folders',links:'Links',tags:'Tags',fit:'Fit',relayout:'Re-layout',
@@ -736,12 +1044,17 @@ en:{brandSub:'Markdown explorer',open:'Open folder',newmd:'New .md',folders:'Fol
  linksTo:'Links to',linkedBy:'Linked from',imgOut:'[image outside the folder: {0}]',dead:'That link points outside the open folder.',
  read:'Read',split:'Split',edit:'Edit',copy:'Copy',save:'Save',max:'Maximize',restore:'Restore',close:'Close',prev:'Previous',next:'Next',
  bold:'Bold',italic:'Italic',code:'Code',heading:'Heading',list:'List',task:'Task',link:'Link',discard:'Discard',discardT:'Go back to the saved version',srcAria:'Markdown source',
- favOn:'In favorites',favOff:'Favorite',inText:'Written in the text',addTag:'+ tag',rmTag:'Remove tag {0}',
+ favOn:'Remove from favorites',favOff:'Add to favorites',more:'More actions',copyMd:'Copy Markdown',inText:'Written in the text',addTag:'+ tag',rmTag:'Remove tag {0}',
  reverted:'Back to the saved version.',copied:'Markdown copied.',copyFail:'Could not copy automatically: the text is selected, copy it with Ctrl+C.',
  noChanges:'No changes to save.',saved:'Saved to disk: {0}',saveFail:'Could not write to disk. Check the folder permission and try again.',
  dlSample:'The sample is not on your disk: a copy of {0} is downloaded. If it does not show up, use Copy.',dlRO:'Read-only folder: a copy of {0} is downloaded. Open folder in Chrome or Edge saves in place.',
  inWhere:'in {0}',memory:'memory',exists:'{0} already exists',newDisk:'New file. It is written to disk when you save it.',newMem:'New file in memory. Saving downloads it.',folder:'Folder',
- unread:'{0} files could not be read.',openUrl:'Open URL',urlLbl:'GitHub folder or file, or a .md URL',urlNote:'Public repos, read only. If a folder is already open, it is added next to it.',add:'Add',urlRate:'GitHub limits requests without a session (60 per hour). Try again in a while.',url404:'Repo or path not found. If it is private, it cannot be read from here.',urlNet:'The browser blocked the request to that URL. This happens inside the Claude preview, which has no network access. Open marksheet.html directly in Chrome or host it on GitHub Pages and it will work.',urlAdded:'{0} files added from {1}.',groups:'Groups',gBy:'Group the graph by',organize:'organize',smartOn:'Smart tags',smartNote:'Adds tags from keyword rules and from distinctive terms in the title, description and headings. They do not touch your files until you pin them.',newTag:'new tag',kwPh:'keywords, comma separated',noGroup:'No group',colColor:'Color',colTag:'Tag',colGroup:'Group',colSrc:'Source',colKw:'Keywords (rule)',colFiles:'Files',o_m:'file',o_i:'text',o_r:'rule',o_a:'auto',o_c:'catalog',see:'View',del:'Delete',newGroup:'new group',parent:'Inside',topLevel:'Top level',createGroup:'Create group',deleted:'Deleted',restore2:'Restore',tagCreated:'Tag #{0} created.',tagDeleted:'#{0} deleted.',tagDeletedN:'#{0} deleted. {1} files are now unsaved.',tagExists:'#{0} already exists.',sugTitle:'Suggested ({0}). Click to pin it in the file.',tagsIntro:'Each tag can have a color, a group and a rule. Groups can live inside other groups and inherit the color.',clearAll:'Clear',clearConfirm:'{0} unsaved. Press Clear again to discard them.',cleared:'Folder closed and filters removed.'}};
+ unread:'{0} files could not be read.',openUrl:'Open URL',urlLbl:'GitHub folder or file, or a .md URL',urlNote:'Public repos, read only. If a folder is already open, it is added next to it.',add:'Add',urlRate:'GitHub limits requests without a session (60 per hour). Try again in a while.',url404:'Repo or path not found. If it is private, it cannot be read from here.',urlNet:'The browser blocked the request to that URL. This happens inside the Claude preview, which has no network access. Open marksheet.html directly in Chrome or host it on GitHub Pages and it will work.',urlAdded:'{0} files added from {1}.',groups:'Groups',gBy:'Group the graph by',organize:'organize',smartOn:'Smart tags',smartNote:'Adds tags from keyword rules and from distinctive terms in the title, description and headings. They do not touch your files until you pin them.',newTag:'new tag',kwPh:'keywords, comma separated',noGroup:'No group',colColor:'Color',colTag:'Tag',colGroup:'Group',colSrc:'Source',colKw:'Keywords (rule)',colFiles:'Files',o_m:'file',o_i:'text',o_r:'rule',o_a:'auto',o_c:'catalog',see:'View',del:'Delete',newGroup:'new group',parent:'Inside',topLevel:'Top level',createGroup:'Create group',deleted:'Deleted',restore2:'Restore',tagCreated:'Tag #{0} created.',tagDeleted:'#{0} deleted.',tagDeletedN:'#{0} deleted. {1} files are now unsaved.',tagExists:'#{0} already exists.',sugTitle:'Suggested ({0}). Click to pin it in the file.',tagsIntro:'Each tag can have a color, a group and a rule. Groups can live inside other groups and inherit the color.',hits:'{0} in text',prevHit:'Previous match',nextHit:'Next match',findIn:'Search matches in this document',aiCta:'Auto-tag',aiCtaT:'Tags the {0} visible files with AI. The .md files are not touched.',aiEngLbl:'AI',srcLbl:'Source: {0}',aiTitle:'AI tagging',aiIntro:'Generates tags with a model and stores them in a separate index. Your .md files are not touched.',aiChromeState:'Chrome AI',aiOff:'unavailable',aiChromeOk:'Gemini Nano built into Chrome: {0}. Free and local.',aiChromeNo:'This browser does not expose Chrome built-in AI (Gemini Nano). On desktop Chrome it is enabled in chrome://flags with Prompt API for Gemini Nano and optimization-guide-on-device-model.',aiLocalNote:'No model: scores the folder, code block languages, headings, bold text and word frequency. Instant and works in any browser.',aiKeyNote:'The key is stored only in this browser and is sent only to the provider you choose. Ollama must be started with OLLAMA_ORIGINS="*".',aiProvider:'Provider',aiModel:'model',aiAll:'Tag {0} files',aiStop:'Stop',aiSkip:'Skip files already tagged by this engine and unchanged',aiNothing:'Nothing to tag: the visible files already have up-to-date tags.',aiDone:'{0} of {1} files tagged.',aiOne:'Tag with AI',aiOneDone:'Tags: {0}',aiNoKey:'The API key is missing. Set it in the Tags view.',aiNoChrome:'Chrome built-in AI is not available in this browser.',aiNet:'The browser blocked the request. The Claude preview has no network: open the local file. With Ollama, check that it is running and OLLAMA_ORIGINS.',aiHttp:'The provider answered {0}. {1}',aiBad:'The model did not return a valid list of tags.',brg1:'Copy this prompt with the summary of {0} files (about {1} tokens) and paste it into any AI chat.',brgCopy:'Copy prompt',brg2:'Paste the JSON it returns here.',brgApply:'Apply tags',brgNone:'The JSON is valid but no path matches the open files.',sideTitle:'Separate index (sidecar)',sideIntro:'{0} files with tags in the index. It is stored in this browser, tied to the path and a content fingerprint. To share or version it, save it as marksheet-tags.json in the folder root: it loads by itself when you open the folder.',sideSave:'Save marksheet-tags.json',sideCopy:'Copy JSON',sideLoad:'Load .json',sideClear:'Empty index',sideClearAsk:'Press Empty index again to delete the index tags for this folder.',sideCleared:'Index emptied. The .md files did not change.',sideSaved:'marksheet-tags.json saved in {0}.',sideDl:'marksheet-tags.json is downloaded. Put it in the folder root.',sideLoaded:'Tags applied to {0} files.',sideAuto:'marksheet-tags.json found: tags loaded for {0} files.',sideBad:'That JSON is not in the expected format.',sideChip:'In the separate index ({0})',destLbl:'Tags you add by hand go to',destSide:'Separate index',destFile:'File frontmatter',catTitle:'Catalog and rules',o_s:'index',copiedG:'Copied.',clearAll:'Clear',clearConfirm:'{0} unsaved. Press Clear again to discard them.',cleared:'Folder closed and filters removed.',
+ v_todos:'To-dos',tdNone:'No to-dos',tdNoneP:'There are no "- [ ]" checkboxes in the visible files.',tdSum:'{0} open in {1} files / {2} done',tdShow:'Show done',related:'Related',relTxt:'similar text',
+ askT:'Ask',askShow:'Ask the folder ( ] )',askHide:'Close panel ( ] )',askPh:'Ask the folder. Enter sends, Shift+Enter adds a line.',askSend:'Ask',askCopy:'Copy question + context',askFragOnly:'excerpts only',
+ askIntro:'Searches every file by section and cites the source. With Chrome AI or an API it writes the answer. The Local engine does not write: it shows the most relevant excerpts.',askLocal:'The Local engine does not write answers. These are the most relevant excerpts:',askNone:'No excerpts found for that question.',askSrc:'Sources ({0})',askWait:'Searching and writing…',askClear:'Clear conversation',askMcp:'MCP server',askOpenDoc:'Summarize the open document',askErr:'The engine failed: {0}',askEmptyQ:'Type a question first.',
+ sum:'Summarize',expl:'Explain',sumQ:'Summarize {0}',explQ:'Explain an excerpt of {0}',sumSelQ:'Summarize an excerpt of {0}',needEng:'This needs a model. Pick Chrome AI or an API in the AI selector, or copy the prompt and paste it into any assistant.',copyPrompt:'Copy prompt',
+ mcpT:'Local MCP server',mcpP:'A Node script with no dependencies so Claude Code, Claude Desktop or Cursor can search this folder, read notes, list to-dos and add tags to marksheet-tags.json. It never modifies the .md files.',mcpNote:'Replace both paths with yours. In Claude Code this also works:',mcpDl:'Download marksheet-mcp.mjs',mcpCopy:'Copy script',mcpCfg:'Copy config',mcpDlOk:'marksheet-mcp.mjs downloaded.'}};
 let LANG='es';
 const t=(k,...a)=>String((L[LANG][k]!=null?L[LANG][k]:L.es[k])||k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 const ty=x=>t('ty_'+x);
@@ -752,6 +1065,13 @@ function applyLang(){
   document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
   document.querySelectorAll('#langSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===LANG?'true':'false'));
 }
+
+/* ---------- search helpers: accent-insensitive, quoted phrases ---------- */
+const fold=x=>String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const qtoks=()=>(S.q.match(/"[^"]+"|\S+/g)||[]).map(x=>fold(x.replace(/"/g,'')).trim()).filter(Boolean);
+const ACC={a:'[aáàäâã]',e:'[eéèëê]',i:'[iíìïî]',o:'[oóòöôõ]',u:'[uúùüû]',n:'[nñ]',c:'[cç]'};
+function tokRe(toks,html){ const ps=toks.filter(x=>x.length>1).sort((a,b)=>b.length-a.length).map(x=>(html?esc(x):x).replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[aeiounc]/g,ch=>ACC[ch]).replace(/ +/g,'\\s+')); return ps.length?new RegExp('('+ps.join('|')+')','gi'):null; }
+function hitCount(f,toks){ let n=0; toks.forEach(k=>{ let i=-1; while((i=f._fb.indexOf(k,i+1))>=0&&n<999) n++; }); return n; }
 
 /* ---------- parsing ---------- */
 function parseFM(text){
@@ -772,14 +1092,15 @@ function parseFM(text){
   });
   return {fm,body:text.slice(m[0].length)};
 }
-function typeOf(path){
-  const p=path.toLowerCase(), name=p.split('/').pop();
-  if(name==='skill.md') return 'skill';
-  if(/(^|\/)agents?\//.test(p)) return 'agente';
-  if(/(^|\/)commands?\//.test(p)) return 'comando';
-  if(/^(claude|agents|gemini)(\.local)?\.md$/.test(name)||/(^|\/)rules\//.test(p)) return 'instrucciones';
-  if(/^readme/.test(name)) return 'readme';
-  if(/(^|\/)(references?|docs?|documentation)\//.test(p)) return 'referencia';
+function typeOf(path,fm){
+  const p=path.toLowerCase(), name=p.split('/').pop(); fm=fm||{};
+  const inSkill=/(^|\/)skills?\/[^/]+\//.test(p), card=fm.name&&fm.description;
+  if(name==='skill.md'||(card&&inSkill&&!/\/(references?|docs?|examples?|templates?|assets)\//.test(p))) return 'skill';
+  if(/(^|\/)(sub)?agents?\//.test(p)||/\.agent\.md$/.test(name)||(card&&(fm.tools||fm.model)&&!inSkill)) return 'agente';
+  if(/(^|\/)(commands?|prompts?|workflows?)\//.test(p)||/\.prompt\.md$/.test(name)) return 'comando';
+  if(/^(claude|agents|gemini|copilot-instructions|memory)(\.local)?\.md$/.test(name)||/\.instructions\.md$/.test(name)||/(^|\/)(rules|instructions)\//.test(p)) return 'instrucciones';
+  if(/^(readme|changelog|contributing|license|security|code_of_conduct)/.test(name)) return 'readme';
+  if(inSkill||/(^|\/)(references?|docs?|documentation|guides?|examples?|templates?|recipes?|specs?|wiki|patterns?)\//.test(p)) return 'referencia';
   return 'nota';
 }
 function analyze(f){
@@ -797,12 +1118,12 @@ function analyze(f){
   while((m=re.exec(noLinks))){ const t=m[2].toLowerCase(); if(!/^[0-9a-f]{3,8}$/.test(t)) inl.add(t); }
   f.inTags=[...inl].filter(t=>!f.fmTags.includes(t));
   f.tags=[...f.fmTags,...f.inTags];
-  f.type=typeOf(f.path);
+  f.type=typeOf(f.path,fm);
   f.words=body.split(/\s+/).filter(Boolean).length;
   f.rawLinks=[];
   const lr=/\[[^\]]*\]\(([^)\s]+)[^)]*\)/g; while((m=lr.exec(plain))) if(!/^([a-z][a-z0-9+.-]*:|#)/i.test(m[1])) f.rawLinks.push({href:m[1]});
   const wr=/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g; while((m=wr.exec(plain))) f.rawLinks.push({wiki:m[1].trim()});
-  f.hay0=(f.title+' '+f.path+' '+f.content).toLowerCase(); f.hay=f.hay0; f.heads=(plain.match(/^#{1,4}\s+.+$/gm)||[]).join(' ').replace(/#/g,''); f.tagSrc={}; f.plain=plain;
+  f.hay0=fold(f.title+' '+f.path+' '+f.content); f.hay=f.hay0; f._fb=fold(body); f.hash=fnv(f.content); f.heads=(plain.match(/^#{1,4}\s+.+$/gm)||[]).join(' ').replace(/#/g,''); f.tagSrc={}; f.plain=plain;
   f.dirty=f.content!==f.orig;
 }
 function resolve(dir,href){
@@ -817,9 +1138,12 @@ function findByName(n){
   return byBase.get(k)||S.files.find(f=>f.title.toLowerCase()===k)||null;
 }
 function buildIndex(){
+  IDX=null;
   byPath=new Map(S.files.map(f=>[f.path,f])); byBase=new Map();
   S.files.forEach(f=>{ const b=f.name.toLowerCase().replace(MD,''); if(!byBase.has(b)) byBase.set(b,f); });
   S.files.forEach(f=>{ const b=f.dir.split('/').pop().toLowerCase(); if(f.type==='skill'&&b) byBase.set(b,f); });
+  const skd=new Set(S.files.filter(f=>f.name.toLowerCase()==='skill.md').map(f=>f.dir));
+  if(skd.size) S.files.forEach(f=>{ if(f.type!=='nota') return; let d=f.dir; for(;;){ if(skd.has(d)){ f.type='referencia'; break; } const i=d.lastIndexOf('/'); if(i<0) break; d=d.slice(0,i); } });
   S.files.forEach(f=>{ f.out=new Set(); f.inn=new Set(); });
   S.files.forEach(f=>f.rawLinks.forEach(l=>{
     let t=null;
@@ -838,12 +1162,13 @@ function mkFile(path,content,extra){
 function reset(name,sample,writable){
   S.files=[]; S.assets=new Map(); S.dirs=new Map(); S.rootName=name; S.sample=sample; S.writable=writable;
   S.folder=null; S.type=''; S.tags=[]; S.fav=false; S.dirtyOnly=false; S.q=''; $('#q').value=''; S.open=null; S.collapsed=new Set();
-  S.favs=new Set(store.get('fav',[])); S.errs=0;
+  S.favs=new Set(store.get('fav',[])); S.errs=0; S.sideSrc=null; ASK.msgs=[]; ASK.busy=false; renderAsk();
 }
 function finish(){
   S.files.sort((a,b)=>a.path.localeCompare(b.path));
   buildIndex(); G.nodes=[]; renderDoc(); render();
   if(!S.files.length) toast(t('noMd')); else if(S.errs) toast(t('unread',S.errs));
+  readSide();
 }
 function loadSample(){
   reset('ejemplo-claude',true,false);
@@ -857,6 +1182,7 @@ async function walk(h,path){
     if(c.kind==='directory'){ if(!SKIP.has(name)) await walk(c,p); }
     else if(MD.test(name)){ try{ const file=await c.getFile(); S.files.push(mkFile(p,await file.text(),{handle:c,mtime:file.lastModified})); }catch(e){ S.errs++; } }
     else if(IMG.test(name)) S.assets.set(p,c);
+    else if(!path&&name==='marksheet-tags.json') S.sideSrc=c;
   }
 }
 async function openFolder(){
@@ -877,11 +1203,13 @@ $('#dirIn').addEventListener('change',async e=>{
     if(seg.some(s=>SKIP.has(s))) continue; const p=seg.join('/');
     if(MD.test(file.name)) S.files.push(mkFile(p,await file.text(),{mtime:file.lastModified}));
     else if(IMG.test(file.name)) S.assets.set(p,file);
+    else if(seg.length===1&&file.name==='marksheet-tags.json') S.sideSrc=file;
   }
   e.target.value=''; finish();
 });
 async function readEntry(en,path){
   if(en.isFile){
+    if(path==='marksheet-tags.json'){ S.sideSrc=await new Promise((res,rej)=>en.file(res,rej)); return; }
     if(!MD.test(en.name)&&!IMG.test(en.name)) return;
     const file=await new Promise((res,rej)=>en.file(res,rej));
     if(MD.test(en.name)) S.files.push(mkFile(path,await file.text(),{mtime:file.lastModified})); else S.assets.set(path,file);
@@ -945,7 +1273,7 @@ async function openURL(u){
   if(!/^https?:\/\//i.test(u)) u='https://'+u;
   const gh=parseGH(u), enc=x=>x.split('/').map(encodeURIComponent).join('/');
   status(esc(t('reading',gh?gh.owner+'/'+gh.repo:u)));
-  const got=[], imgs=[]; let name, errs=0;
+  const got=[], imgs=[]; let name, errs=0, sideUrl=null;
   try{
     if(gh){
       let paths, base=gh.path;
@@ -954,6 +1282,7 @@ async function openURL(u){
       const raw='https://raw.githubusercontent.com/'+gh.owner+'/'+gh.repo+'/'+encodeURIComponent(gh.ref)+'/';
       const rel=x=>base?x.slice(base.length+1):x;
       paths.filter(x=>IMG.test(x)).forEach(x=>imgs.push([rel(x),raw+enc(x)]));
+      const sp=(base?base+'/':'')+'marksheet-tags.json'; if(gh.kind!=='blob'&&paths.includes(sp)) sideUrl=raw+enc(sp);
       const mds=paths.filter(x=>MD.test(x)).slice(0,400); if(!mds.length) throw 'nomd';
       let done=0;
       await pool(mds,8,async x=>{ try{ const r=await fetch(raw+enc(x)); if(!r.ok) throw 0; got.push([rel(x),await r.text()]); }catch(e){ errs++; } status(esc(t('reading',gh.repo+' '+(++done)+'/'+mds.length))); });
@@ -968,6 +1297,7 @@ async function openURL(u){
   if(!S.files.length||S.sample) reset(name,false,false); else pre=(gh?gh.repo:name)+'/';
   let n=0; got.forEach(([pth,txt])=>{ if(byPathHas(pre+pth)) return; S.files.push(mkFile(pre+pth,txt)); n++; });
   imgs.forEach(([pth,url])=>S.assets.set(pre+pth,url));
+  if(!pre&&sideUrl) S.sideSrc=sideUrl;
   S.errs=errs; finish(); toast(t('urlAdded',n,name)); return null;
 }
 const byPathHas=x=>S.files.some(f=>f.path===x);
@@ -982,7 +1312,7 @@ $('#urlPop').addEventListener('submit',async e=>{
 });
 
 /* ---------- tag catalog: groups, colors, rules, smart tags ---------- */
-const TC={groups:[],tags:{},smart:true};
+const TC={groups:[],tags:{},smart:true,dest:'side'};
 function seedTC(){
   const es=LANG==='es';
   TC.groups=[{id:'g-prac',name:es?'Prácticas':'Practices',color:'#C6F432',parent:''},{id:'g-flow',name:es?'Flujo':'Workflow',color:'#ff5a1f',parent:''},{id:'g-stack',name:'Stack',color:'#7f8cff',parent:''},{id:'g-front',name:'Frontend',color:'',parent:'g-stack'},{id:'g-ai',name:es?'IA':'AI',color:'#A99BFF',parent:''},{id:'g-doc',name:es?'Documentación':'Docs',color:'#4FD6C4',parent:''}];
@@ -993,7 +1323,7 @@ function seedTC(){
     prompts:R('g-ai',['prompt','prompts','prompting']),agents:R('g-ai',['agent','agents','subagent','subagente','agente']),
     docs:R('g-doc',['docs','documentation','documentación','glossary','glosario']),writing:R('g-doc',['writing','escritura','redacción'])};
 }
-function loadTC(){ const v=store.get('tagcfg',null); if(v&&Array.isArray(v.groups)&&v.tags){ TC.groups=v.groups; TC.tags=v.tags; TC.smart=v.smart!==false; } else seedTC(); }
+function loadTC(){ const v=store.get('tagcfg',null); if(v&&Array.isArray(v.groups)&&v.tags){ TC.groups=v.groups; TC.tags=v.tags; TC.smart=v.smart!==false; TC.dest=v.dest==='file'?'file':'side'; } else seedTC(); }
 function saveTC(){ store.set('tagcfg',TC); }
 const grp=id=>TC.groups.find(x=>x.id===id);
 function gpath(id){ const out=[]; let g=grp(id), k=0; while(g&&k++<12){ out.unshift(g.name); g=grp(g.parent); } return out.join(' / '); }
@@ -1013,6 +1343,7 @@ function computeTags(){
   const N=S.files.length, hid=g=>TC.tags[g]&&TC.tags[g].hidden, reEsc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const rules=[], kwSet=new Set();
   Object.entries(TC.tags).forEach(([g,v])=>{ if(v.hidden) return; const ks=(v.kw||[]).map(k=>k.trim().toLowerCase()).filter(Boolean); kwSet.add(stem(g)); ks.forEach(k=>kwSet.add(stem(k))); if(ks.length) rules.push([g,new RegExp('(?:^|[^a-záéíóúñü])(?:'+ks.map(reEsc).join('|')+')(?![a-záéíóúñü])','g')]); });
+  const byHash=new Map(); Object.values(SIDE).forEach(e=>{ if(e&&e.hash&&e.tags&&e.tags.length&&!byHash.has(e.hash)) byHash.set(e.hash,e); });
   const df=new Map(), per=[], cnt=(re,x)=>{ const m=x.match(re); return m?m.length:0; };
   S.files.forEach(f=>{
     f._a=(f.title+' '+f.name.replace(MD,'')+' '+f.dir.split('/').pop()).toLowerCase().replace(/[-_]/g,' '); f._b=(f.desc+' '+f.heads).toLowerCase(); f._c=f.plain.toLowerCase();
@@ -1023,13 +1354,14 @@ function computeTags(){
   });
   S.files.forEach((f,i)=>{
     const src={}; f.fmTags.forEach(g=>src[g]='m'); f.inTags.forEach(g=>{ if(!src[g]) src[g]='i'; });
+    f.side=SIDE[sideKey(f.path)]||byHash.get(f.hash)||null; if(f.side) (f.side.tags||[]).forEach(g=>{ if(!src[g]) src[g]='s'; });
     const rs=[]; rules.forEach(([g,re])=>{ if(src[g]) return; const sc=6*cnt(re,f._a)+2*cnt(re,f._b)+cnt(re,f._c)/3; if(sc>=4) rs.push([g,sc]); });
     rs.sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(([g])=>src[g]='r');
     if(TC.smart&&N>=4){
       const sc=[]; per[i].forEach((v,k)=>{ const d=df.get(k); if(d<2||d>Math.max(2,N*.4)||src[k]||kwSet.has(k)) return; sc.push([k,v*Math.log(N/d)]); });
       sc.sort((a,b)=>b[1]-a[1]); sc.slice(0,2).forEach(([k,v])=>{ if(v>=4) src[k]='a'; });
     }
-    f.tagSrc=src; f.tags=Object.keys(src).filter(g=>!hid(g)); f.hay=f.hay0+' '+f.tags.join(' ');
+    f.tagSrc=src; f.tags=Object.keys(src).filter(g=>!hid(g)); f.hay=f.hay0+' '+fold(f.tags.join(' '));
   });
 }
 function tcChanged(){ saveTC(); computeTags(); render(); if(S.open) docFlags(); }
@@ -1043,7 +1375,7 @@ function renderTags(){
   const gcount=id=>Object.values(TC.tags).filter(v=>!v.hidden&&v.group===id).length;
   const groups=gtree().map(o=>`<div style="margin-left:${o.d*22}px"><input type="color" data-gr="${o.g.id}" data-f="color" value="${o.g.color||gcolor(o.g.id)||'#8A8D86'}" aria-label="${t('colColor')}"><input class="q" data-gr="${o.g.id}" data-f="name" value="${esc(o.g.name)}" aria-label="${t('colGroup')}"><span class="lbl">${t('parent')}</span><select class="sel" data-gr="${o.g.id}" data-f="parent"><option value="">${t('topLevel')}</option>${gopts(o.g.parent,gdesc(o.g.id))}</select><span class="src">${gcount(o.g.id)} #</span><button type="button" class="xb" data-grdel="${o.g.id}" aria-label="${t('del')} ${esc(o.g.name)}">×</button></div>`).join('');
   const gone=Object.keys(TC.tags).filter(g=>TC.tags[g].hidden);
-  $('#list').innerHTML=`<div class="tgm">
+  $('#list').innerHTML=`<div class="tgm">${aiBlock()}
     <p>${t('tagsIntro')}</p>
     <label class="chk"><input type="checkbox" id="tgSmart"${TC.smart?' checked':''}> <b>${t('smartOn')}</b></label><p>${t('smartNote')}</p>
     <form class="tgf" id="tgNew"><input class="q" name="n" autocomplete="off" placeholder="${t('newTag')}" aria-label="${t('newTag')}"><select class="sel" name="g" aria-label="${t('colGroup')}"><option value="">${t('noGroup')}</option>${gopts('')}</select><input type="color" name="c" value="#C6F432" aria-label="${t('colColor')}"><input class="q" name="k" autocomplete="off" placeholder="${t('kwPh')}" aria-label="${t('colKw')}"><button class="btn sm pri" type="submit">${t('create')}</button></form>
@@ -1056,6 +1388,11 @@ function renderTags(){
 }
 $('#list').addEventListener('change',e=>{
   const el=e.target, f=el.dataset.f;
+  if(el.dataset.ai){ const k=el.dataset.ai;
+    if(k==='sidefile'){ const file=el.files[0]; if(!file) return; file.text().then(tx=>{ const n=sideImport(JSON.parse(tx),'JSON'); AI.err=''; AI.msg=t('sideLoaded',n); tagsRefresh(); }).catch(()=>{ AI.err=t('sideBad'); AI.msg=''; renderList(); }); return; }
+    if(k==='skip') AI.skip=el.checked; else AI[k]=el.value.trim();
+    if(k==='provider'){ AI.model=AIDEF[AI.provider][0]; AI.endpoint=''; saveAI(); renderList(); syncAI(); return; }
+    saveAI(); syncAI(); return; }
   if(el.id==='tgSmart'){ TC.smart=el.checked; tcChanged(); return; }
   if(el.dataset.tg){ const v=TC.tags[el.dataset.tg]||(TC.tags[el.dataset.tg]={}); if(f==='color') v.color=el.value; else if(f==='group'){ v.group=el.value; if(el.value) delete v.color; } else if(f==='kw') v.kw=el.value.split(',').map(x=>x.trim()).filter(Boolean); tcChanged(); }
   else if(el.dataset.gr){ const g=grp(el.dataset.gr); if(!g) return; if(f==='name') g.name=el.value.trim()||g.name; else if(f==='color') g.color=el.value; else if(f==='parent'&&!gdesc(g.id).has(el.value)) g.parent=el.value; tcChanged(); }
@@ -1067,7 +1404,8 @@ $('#list').addEventListener('submit',e=>{
   else if(fm.id==='grNew'){ const n=String(d.get('n')).trim(); if(!n) return; TC.groups.push({id:'g'+Date.now().toString(36),name:n,color:String(d.get('c')),parent:String(d.get('p'))}); tcChanged(); }
 });
 function tagClick(e){
-  const b=e.target.closest('[data-tgsee],[data-tgdel],[data-tgres],[data-grdel]'); if(!b) return false;
+  const b=e.target.closest('[data-tgsee],[data-tgdel],[data-tgres],[data-grdel],[data-aido]'); if(!b) return false;
+  if(b.dataset.aido){ aiDo(b.dataset.aido); return true; }
   if(b.dataset.tgsee){ S.tags=[b.dataset.tgsee]; S.view='cards'; render(); }
   else if(b.dataset.tgdel){ const g=b.dataset.tgdel; let n=0;
     S.files.forEach(f=>{ if(f.fmTags.includes(g)){ f.content=setFMTags(f.content,f.fmTags.filter(x=>x!==g)); analyze(f); n++; } });
@@ -1077,9 +1415,173 @@ function tagClick(e){
   return true;
 }
 
+/* ---------- sidecar index + AI tagging (the .md files are never modified by this) ---------- */
+let SIDE={};
+const AI={eng:'local',provider:'gemini',model:'gemini-2.5-flash',key:'',endpoint:'',skip:true,bridge:false,imp:'',run:false,stop:false,err:'',msg:'',chrome:{ok:false,state:'unavailable',variant:''}};
+const AIDEF={gemini:['gemini-2.5-flash',''],openai:['gpt-4o-mini','https://api.openai.com/v1/chat/completions'],ollama:['llama3.2','http://localhost:11434/api/generate']};
+function loadAI(){ SIDE=store.get('sidecar',{})||{}; const v=store.get('ai',null); if(v) ['eng','provider','model','key','endpoint','skip'].forEach(k=>{ if(v[k]!=null) AI[k]=v[k]; }); }
+const saveAI=()=>store.set('ai',{eng:AI.eng,provider:AI.provider,model:AI.model,key:AI.key,endpoint:AI.endpoint,skip:AI.skip});
+const saveSide=()=>store.set('sidecar',SIDE);
+const fnv=x=>{ let h=0x811c9dc5; for(let i=0;i<x.length;i++){ h^=x.charCodeAt(i); h=Math.imul(h,0x01000193); } return (h>>>0).toString(16).padStart(8,'0'); };
+const sideKey=p=>S.rootName+'|'+p;
+function cleanTags(raw,max){ const out=[]; (Array.isArray(raw)?raw:[]).forEach(x=>{ if(typeof x!=='string') return; const g=x.toLowerCase().trim().replace(/^#+/,'').replace(/[\s_]+/g,'-').replace(/[^a-z0-9áéíóúñü-]/gi,'').replace(/^-+|-+$/g,'').slice(0,28); if(g.length>=2&&!out.includes(g)&&out.length<(max||6)) out.push(g); }); return out; }
+function sideSet(f,tags,source){ const man=(f.side&&f.side.manual)||[]; SIDE[sideKey(f.path)]={path:f.path,hash:f.hash,tags:cleanTags([...tags,...man],12),manual:man,source,updatedAt:new Date().toISOString()}; saveSide(); }
+function sideManual(f,g,add){
+  g=add?cleanTags([g])[0]:g; if(!g) return; const o=f.side||{}, e={path:f.path,hash:o.hash||f.hash,tags:[...(o.tags||[])],manual:[...(o.manual||[])],source:o.source||'Manual',updatedAt:new Date().toISOString()};
+  if(add){ if(!e.tags.includes(g)) e.tags.push(g); if(!e.manual.includes(g)) e.manual.push(g); } else { e.tags=e.tags.filter(x=>x!==g); e.manual=e.manual.filter(x=>x!==g); }
+  SIDE[sideKey(f.path)]=e; saveSide();
+}
+function tagsRefresh(){ computeTags(); render(); if(S.open) docFlags(); }
+function sideImport(obj,source){
+  const map=obj&&obj.entries?obj.entries:obj; if(!map||typeof map!=='object') throw new Error('json');
+  const items=Array.isArray(map)?map.map(x=>[x&&x.path,x]):Object.entries(map); let n=0;
+  items.forEach(([pth,v])=>{ const tags=Array.isArray(v)?v:(v&&v.tags); if(!pth||!Array.isArray(tags)) return;
+    const f=byPath.get(pth)||S.files.find(x=>x.name===pth||x.path.endsWith('/'+pth));
+    SIDE[sideKey(f?f.path:pth)]={path:f?f.path:pth,hash:(v&&v.hash)||(f?f.hash:''),tags:cleanTags(tags,12),manual:cleanTags(v&&v.manual,12),source:(v&&v.source)||source,updatedAt:(v&&v.updatedAt)||new Date().toISOString()}; if(f) n++; });
+  saveSide(); return n;
+}
+async function readSide(){
+  const src=S.sideSrc; S.sideSrc=null; if(!src) return;
+  try{ const txt=typeof src==='string'?await (await fetch(src)).text():await (src.getFile?await src.getFile():src).text();
+    const n=sideImport(JSON.parse(txt),'JSON'); tagsRefresh(); toast(t('sideAuto',n)); }catch(e){}
+}
+function sideJSON(){ const entries={}; S.files.forEach(f=>{ const e=f.side; if(e&&e.tags.length) entries[f.path]={path:f.path,hash:e.hash,tags:e.tags,manual:e.manual||[],source:e.source,updatedAt:e.updatedAt}; });
+  return JSON.stringify({schema:'marksheet-sidecar-v1',generatedAt:new Date().toISOString(),root:S.rootName,note:'External tag index. The .md files are not modified.',entries},null,2); }
+async function sideSave(){
+  const txt=sideJSON(), dir=S.dirs.get('');
+  if(S.writable&&dir&&dir.getFileHandle){ try{
+    if(dir.queryPermission&&await dir.queryPermission({mode:'readwrite'})!=='granted'&&await dir.requestPermission({mode:'readwrite'})!=='granted') throw 0;
+    const h=await dir.getFileHandle('marksheet-tags.json',{create:true}), w=await h.createWritable(); await w.write(txt); await w.close(); toast(t('sideSaved',S.rootName)); return; }catch(e){} }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download='marksheet-tags.json'; document.body.appendChild(a); a.click(); a.remove(); toast(t('sideDl'));
+}
+async function copyText(txt,el){ try{ await navigator.clipboard.writeText(txt); toast(t('copiedG')); }catch(e){ if(el){ el.focus(); el.select(); } toast(t('copyFail')); } }
+
+const aiLangOpts=()=>({expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]});
+async function chromeDetect(){
+  const c={ok:false,state:'unavailable',variant:''};
+  try{
+    if('LanguageModel' in self&&typeof self.LanguageModel.availability==='function'){ c.variant='LanguageModel'; let a; try{ a=await self.LanguageModel.availability(aiLangOpts()); }catch(e){ a=await self.LanguageModel.availability(); } c.state=a; c.ok=a!=='unavailable'; }
+    else if(window.ai&&window.ai.languageModel&&typeof window.ai.languageModel.capabilities==='function'){ c.variant='window.ai'; const caps=await window.ai.languageModel.capabilities(); c.state=caps.available||'unavailable'; c.ok=caps.available==='readily'||caps.available==='after-download'; }
+  }catch(e){}
+  const changed=c.ok!==AI.chrome.ok||c.state!==AI.chrome.state; AI.chrome=c; syncAI(); if(changed&&S.view==='tags'&&!AI.run) renderList();
+}
+function aiVocab(){ const v=new Set(Object.keys(TC.tags).filter(g=>!TC.tags[g].hidden)); S.files.forEach(f=>f.tags.forEach(g=>{ const k=f.tagSrc[g]; if(k==='m'||k==='i'||(k==='s'&&f.side&&f.side.source!=='Local')) v.add(g); })); return [...v].slice(0,90); }
+const AIRULE='Write 3 to 5 short topic tags: lowercase, one or two words, hyphen for compounds, no # sign.';
+function aiPrompt(f){ return {sys:'You classify Markdown documents for a tag index. '+AIRULE+' Prefer tags from this existing vocabulary when they fit: '+aiVocab().join(', ')+'. If none fit, write new tags in the language of the document. Return ONLY a JSON array of strings.',
+  user:'Path: '+f.path+'\nTitle: '+f.title+'\n\nContent:\n'+f.body.slice(0,2400)}; }
+function parseTags(raw){ const x=String(raw).replace(/```(?:json)?/gi,'').trim(); let v; try{ v=JSON.parse(x); }catch(e){ const m=x.match(/\[[\s\S]*?\]/); if(!m) throw new Error(t('aiBad')); try{ v=JSON.parse(m[0]); }catch(e2){ throw new Error(t('aiBad')); } }
+  if(Array.isArray(v)) return v; if(v&&Array.isArray(v.tags)) return v.tags; return Object.values(v||{}).find(Array.isArray)||[]; }
+async function aiChrome(f){
+  const pr=aiPrompt(f), text=pr.sys+'\n\n'+pr.user, schema={type:'array',items:{type:'string'},maxItems:5};
+  if('LanguageModel' in self){ let ses; try{ ses=await self.LanguageModel.create(aiLangOpts()); }catch(e){ ses=await self.LanguageModel.create(); }
+    try{ return parseTags(await ses.prompt(text,{responseConstraint:schema})); } finally{ if(ses.destroy) ses.destroy(); } }
+  if(window.ai&&window.ai.languageModel){ const ses=await window.ai.languageModel.create(); try{ return parseTags(await ses.prompt(text)); } finally{ if(ses.destroy) ses.destroy(); } }
+  throw new Error(t('aiNoChrome'));
+}
+const ckey=w=>{ let k=w; if(k.length>6&&/ing$/.test(k)) k=k.slice(0,-3); else if(k.length>5&&/ed$/.test(k)) k=k.slice(0,-2); else if(k.length>5&&/ies$/.test(k)) k=k.slice(0,-3)+'y'; else if(k.length>5&&/(ss|x|ch|sh)es$/.test(k)) k=k.slice(0,-2); else if(k.length>4&&/[^su]s$/.test(k)) k=k.slice(0,-1); if(/([b-df-hj-np-tv-z])\1$/.test(k)&&k.length>4&&!/(ll|ss|ff)$/.test(k)) k=k.slice(0,-1); return k; };
+const STOP2=new Set('generic earlier later above below previous default common basic main important please ensure note notes todo fixme done want wants needed able make sure every within says said bad body question questions answer answers phase session stuff'.split(' '));
+const lwords=x=>(fold(x).match(/[a-z][a-z0-9-]{2,22}/g)||[]).map(w=>w.replace(/^-+|-+$/g,'')).filter(w=>w.length>2&&!STOP.has(w)&&!STOP2.has(w)&&!/^\d+$/.test(w));
+function lexicon(){
+  const ix=idx(); if(ix.lex) return ix.lex;
+  const df=new Map(), forms=new Map();
+  S.files.forEach(f=>{ const seen=new Set(); lwords(f.title+' '+f.path.replace(/[\/._]/g,' ')+' '+f.plain.slice(0,20000)).forEach(w=>{ const k=ckey(w); seen.add(k); let m=forms.get(k); if(!m){ m=new Map(); forms.set(k,m); } m.set(w,(m.get(w)||0)+1); }); seen.forEach(k=>df.set(k,(df.get(k)||0)+1)); });
+  const rep=new Map(); forms.forEach((m,k)=>{ let best='',bn=-1; m.forEach((n,w)=>{ if(n>bn||(n===bn&&w.length<best.length)){ best=w; bn=n; } }); rep.set(k,best); });
+  return ix.lex={df,rep};
+}
+function aiLocal(f){
+  const lx=lexicon(), N=S.files.length, sc=new Map(), add=(txt,pts)=>lwords(String(txt)).forEach(w=>{ const k=ckey(w); if(STOP.has(k)||STOP2.has(k)) return; sc.set(k,(sc.get(k)||0)+pts); });
+  const seg=f.dir.split('/').filter(Boolean); if(seg.length) add(seg[seg.length-1],6); if(seg.length>1) add(seg[0],3);
+  let m; const fence=/```([a-zA-Z0-9_-]+)/g; while((m=fence.exec(f.body))) add(m[1],5);
+  const head=/^#{1,3}\s+(.+)$/gm; while((m=head.exec(f.plain))) add(m[1],4);
+  add(f.fm.name||'',5); add(f.fm.description||'',2); add(f.name.replace(MD,''),4);
+  const bold=/\*\*([^*]{3,35})\*\*/g; while((m=bold.exec(f.plain))) add(m[1],2);
+  const body=new Map(); lwords(f.plain.slice(0,20000)).forEach(w=>{ const k=ckey(w); body.set(k,(body.get(k)||0)+1); }); body.forEach((n,k)=>{ if(!STOP.has(k)&&!STOP2.has(k)) sc.set(k,(sc.get(k)||0)+Math.min(6,n)); });
+  const out=[]; sc.forEach((v,k)=>{ const d=lx.df.get(k)||1; if(N>=8&&d>Math.max(3,N*.3)) return; out.push([lx.rep.get(k)||k,v*(N>=4?Math.log(1+N/d):1)]); });
+  return out.sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+}
+async function aiApi(f){
+  const pr=aiPrompt(f), g=(o,...ks)=>ks.reduce((a,k)=>a==null?a:a[k],o);
+  const post=async(url,headers,body)=>{ let r; try{ r=await fetch(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},headers),body:JSON.stringify(body)}); }catch(e){ throw new Error(t('aiNet')); }
+    if(!r.ok){ let d=''; try{ d=(await r.text()).replace(/\s+/g,' ').slice(0,160); }catch(e){} throw new Error(t('aiHttp',r.status,d)); } return r.json(); };
+  if(AI.provider==='gemini'){ if(!AI.key) throw new Error(t('aiNoKey'));
+    const d=await post('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(AI.model||AIDEF.gemini[0])+':generateContent',{'x-goog-api-key':AI.key},{contents:[{parts:[{text:pr.sys+'\n\n'+pr.user}]}],generationConfig:{responseMimeType:'application/json',temperature:.2}});
+    return parseTags(g(d,'candidates',0,'content','parts',0,'text')||'[]'); }
+  if(AI.provider==='openai'){ if(!AI.key) throw new Error(t('aiNoKey'));
+    const d=await post(AI.endpoint||AIDEF.openai[1],{Authorization:'Bearer '+AI.key},{model:AI.model||AIDEF.openai[0],temperature:.2,messages:[{role:'system',content:pr.sys},{role:'user',content:pr.user}]});
+    return parseTags(g(d,'choices',0,'message','content')||'[]'); }
+  const d=await post(AI.endpoint||AIDEF.ollama[1],{},{model:AI.model||AIDEF.ollama[0],prompt:pr.sys+'\nAnswer with a JSON object of the form {"tags": ["tag-1", "tag-2"]}.\n\n'+pr.user,format:'json',stream:false});
+  return parseTags(d.response||'[]');
+}
+const aiLabel=()=>AI.eng==='chrome'?'Chrome AI':AI.eng==='api'?({gemini:'Gemini',openai:'OpenAI',ollama:'Ollama'})[AI.provider]:'Local';
+async function aiTagFile(f){ const raw=AI.eng==='chrome'?await aiChrome(f):AI.eng==='api'?await aiApi(f):aiLocal(f); const c=cleanTags(raw); if(!c.length) throw new Error(t('aiBad')); sideSet(f,c,aiLabel()); return c; }
+async function aiRunAll(){
+  if(AI.run){ AI.stop=true; return; }
+  const todo=filtered().filter(f=>!(AI.skip&&f.side&&f.side.tags.length&&f.side.hash===f.hash&&(f.side.source==='JSON'||(f.side.source===aiLabel()&&AI.eng!=='local'))));
+  AI.err=''; AI.msg=''; if(!todo.length){ AI.msg=t('aiNothing'); renderList(); toast(AI.msg); return; }
+  AI.run=true; AI.stop=false; renderList(); syncAI(); let ok=0;
+  for(let i=0;i<todo.length&&!AI.stop;i++){
+    const f=todo[i], bar=$('#aiBar'), lab=$('#aiProg');
+    $('#aiCta').textContent=t('aiStop')+' '+(i+1)+'/'+todo.length; status('<i>'+esc(t('aiEngLbl')+' '+(i+1)+'/'+todo.length)+'</i> '+esc(f.path));
+    if(lab) lab.textContent=(i+1)+' / '+todo.length+'  '+f.path; if(bar) bar.style.width=Math.round(100*(i+1)/todo.length)+'%';
+    try{ await aiTagFile(f); ok++; }catch(e){ AI.err=f.path+': '+e.message; break; }
+    if(AI.eng==='local'&&i%10===9) await new Promise(r=>setTimeout(r,0));
+  }
+  AI.run=false; AI.msg=t('aiDone',ok,todo.length); if(AI.err&&S.view!=='tags'){ S.view='tags'; } tagsRefresh(); toast(AI.err||AI.msg);
+}
+function bridgePrompt(){ const docs=filtered().map(f=>({path:f.path,title:f.title,excerpt:f.body.replace(/\s+/g,' ').trim().slice(0,600)}));
+  return ['You are a document classification system.','For each Markdown file in the JSON list below: '+AIRULE,'Prefer tags from this existing vocabulary when they fit: '+aiVocab().join(', ')+'. If none fit, write new tags in the language of the document.','Answer ONLY with a valid JSON object where each key is exactly the "path" of a document and the value is its array of tags. No text outside the JSON.','','Expected format:','{','  "folder/example.md": ["tag-1", "tag-2", "tag-3"]','}','','Documents:',JSON.stringify(docs,null,2)].join('\n'); }
+let sideArm=0;
+function aiDo(a){
+  if(a.startsWith('eng:')){ AI.eng=a.slice(4); AI.err=''; AI.msg=''; saveAI(); renderList(); syncAI(); if(AI.eng==='chrome') chromeDetect(); }
+  else if(a.startsWith('dest:')){ TC.dest=a.slice(5); saveTC(); renderList(); }
+  else if(a==='all') aiRunAll();
+  else if(a==='bridge'){ AI.bridge=!AI.bridge; renderList(); }
+  else if(a==='copyP') copyText($('#brgOut').value,$('#brgOut'));
+  else if(a==='apply'){ AI.msg='';
+    try{ const x=AI.imp.replace(/```(?:json)?/gi,'').trim(); let obj; try{ obj=JSON.parse(x); }catch(e){ obj=JSON.parse(x.slice(x.indexOf('{'),x.lastIndexOf('}')+1)); }
+      const n=sideImport(obj,'JSON'); AI.err=n?'':t('brgNone'); if(n){ AI.msg=t('sideLoaded',n); AI.imp=''; } }catch(e){ AI.err=t('sideBad'); }
+    tagsRefresh(); }
+  else if(a==='saveSide') sideSave();
+  else if(a==='copySide') copyText(sideJSON());
+  else if(a==='clearSide'){ if(Date.now()-sideArm>5000){ sideArm=Date.now(); toast(t('sideClearAsk')); return; } sideArm=0;
+    const hs=new Set(S.files.map(f=>f.hash)); Object.keys(SIDE).forEach(k=>{ if(k.startsWith(S.rootName+'|')||hs.has(SIDE[k].hash)) delete SIDE[k]; }); saveSide(); AI.msg=''; AI.err=''; tagsRefresh(); toast(t('sideCleared')); }
+}
+function syncAI(){
+  const sel=$('#aiEngSel'), cta=$('#aiCta'); if(!sel||!cta) return;
+  sel.value=AI.eng==='api'?'api:'+AI.provider:AI.eng; sel.disabled=AI.run;
+  const ready=AI.eng==='local'||(AI.eng==='chrome'&&AI.chrome.ok)||(AI.eng==='api'&&(AI.provider==='ollama'||!!AI.key));
+  $('#engBox').classList.toggle('warn',!ready);
+  if(!AI.run){ cta.textContent='✦ '+t('aiCta'); cta.title=t('aiCtaT',S.files.length?filtered().length:0); }
+  cta.disabled=!S.files.length; $('#brgBtn').disabled=!S.files.length; if(ASK.on&&$('#askEng')) $('#askEng').textContent=aiLabel()+(AI.eng==='local'?' / '+t('askFragOnly'):'');
+}
+$('#aiEngSel').addEventListener('change',e=>{
+  const v=e.target.value;
+  if(v.startsWith('api:')){ const pv=v.slice(4); if(pv!==AI.provider){ AI.provider=pv; AI.model=AIDEF[pv][0]; AI.endpoint=''; } AI.eng='api'; } else AI.eng=v;
+  AI.err=''; AI.msg=''; saveAI(); if(AI.eng==='chrome') chromeDetect(); syncAI(); if(S.view==='tags') renderList(); if(S.open) docFlags();
+});
+$('#aiCta').addEventListener('click',()=>aiRunAll());
+$('#brgBtn').addEventListener('click',()=>{ S.view='tags'; AI.bridge=true; render(); const el=document.querySelector('.brg'); if(el){ const sc=$('#list'); sc.scrollTop+=el.getBoundingClientRect().top-sc.getBoundingClientRect().top-70; } });
+function aiBlock(){
+  const c=AI.chrome, nside=S.files.filter(f=>f.side&&f.side.tags.length).length, nf=filtered().length;
+  const eb=(k,n)=>`<button type="button" data-aido="eng:${k}" aria-pressed="${AI.eng===k}">${n}</button>`;
+  const cfg=AI.eng==='api'?`<div class="tgf"><select class="sel" data-ai="provider" aria-label="${t('aiProvider')}">${[['gemini','Google Gemini'],['openai','OpenAI / compatible'],['ollama','Ollama local']].map(([k,n])=>`<option value="${k}"${AI.provider===k?' selected':''}>${n}</option>`).join('')}</select><input class="q" data-ai="model" value="${esc(AI.model)}" placeholder="${t('aiModel')}" aria-label="${t('aiModel')}">${AI.provider!=='ollama'?`<input class="q" type="password" data-ai="key" value="${esc(AI.key)}" placeholder="API key" aria-label="API key" autocomplete="off">`:''}${AI.provider!=='gemini'?`<input class="q" data-ai="endpoint" value="${esc(AI.endpoint)}" placeholder="${esc(AIDEF[AI.provider][1])}" aria-label="Endpoint">`:''}</div><p>${t('aiKeyNote')}</p>`
+    :AI.eng==='chrome'?`<p>${c.ok?t('aiChromeOk',esc(c.state)):t('aiChromeNo')}</p>`:`<p>${t('aiLocalNote')}</p>`;
+  let brg=''; if(AI.bridge){ const pr=bridgePrompt(); brg=`<div class="brg"><div><p><b>1.</b> ${t('brg1',nf,Math.ceil(pr.length/4).toLocaleString(LANG))}</p><textarea class="ta" id="brgOut" readonly aria-label="Prompt">${esc(pr)}</textarea><button type="button" class="btn sm" data-aido="copyP">${t('brgCopy')}</button></div><div><p><b>2.</b> ${t('brg2')}</p><textarea class="ta" id="brgIn" aria-label="JSON" placeholder='{ "folder/file.md": ["tag-1", "tag-2"] }'>${esc(AI.imp)}</textarea><button type="button" class="btn sm pri" data-aido="apply">${t('brgApply')}</button></div></div>`; }
+  return `<h3 style="margin-top:0">${t('aiTitle')}</h3><p>${t('aiIntro')}</p>
+    <div class="tgf"><div class="seg" role="group" aria-label="${t('aiTitle')}">${eb('local','Local')}${eb('chrome','Chrome AI')}${eb('api','API')}</div><span class="src">${t('aiChromeState')}: ${esc(c.ok?c.state:t('aiOff'))}</span></div>
+    ${cfg}
+    <div class="tgf"><button type="button" class="btn sm pri" data-aido="all">${AI.run?t('aiStop'):t('aiAll',nf)}</button><label class="chk"><input type="checkbox" data-ai="skip"${AI.skip?' checked':''}> ${t('aiSkip')}</label><button type="button" class="btn sm" data-aido="bridge" aria-pressed="${AI.bridge}">Prompt + JSON</button></div>
+    ${AI.run?`<div class="prog"><i id="aiBar"></i></div><p id="aiProg"></p>`:''}${AI.err?`<div class="perr">${esc(AI.err)}</div>`:''}${AI.msg?`<p><b>${esc(AI.msg)}</b></p>`:''}${brg}
+    <h3>${t('sideTitle')}</h3><p>${t('sideIntro',nside)}</p>
+    <div class="tgf"><button type="button" class="btn sm" data-aido="saveSide">${t('sideSave')}</button><button type="button" class="btn sm" data-aido="copySide">${t('sideCopy')}</button><label class="btn sm">${t('sideLoad')}<input type="file" accept=".json,application/json" data-ai="sidefile" hidden></label><button type="button" class="btn sm" data-aido="clearSide">${t('sideClear')}</button></div>
+    <div class="tgf"><span class="lbl">${t('destLbl')}</span><div class="seg" role="group" aria-label="${t('destLbl')}"><button type="button" data-aido="dest:side" aria-pressed="${TC.dest!=='file'}">${t('destSide')}</button><button type="button" data-aido="dest:file" aria-pressed="${TC.dest==='file'}">${t('destFile')}</button></div></div>
+    <h3>${t('catTitle')}</h3>`;
+}
+$('#list').addEventListener('input',e=>{ if(e.target.id==='brgIn') AI.imp=e.target.value; });
+
 /* ---------- filter + sort ---------- */
 function filtered(){
-  const toks=S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const toks=qtoks();
   let r=S.files.filter(f=>{
     if(S.folder!=null&&!(f.dir===S.folder||(S.folder===''?false:f.dir.startsWith(S.folder+'/')))) return false;
     if(S.type&&f.type!==S.type) return false;
@@ -1100,13 +1602,14 @@ function filtered(){
   });
   return r;
 }
-const hl=(s,toks)=>{ let h=esc(s); toks.forEach(t=>{ if(t.length<2) return; h=h.replace(new RegExp('('+esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![^<]*>)','gi'),'<mark>$1</mark>'); }); return h; };
-function snippet(f,toks){
+const hl=(s,toks)=>{ const re=tokRe(toks,true), h=esc(s); return re?h.replace(new RegExp('&[a-z#0-9]+;|'+re.source,'gi'),(m,g)=>g?'<mark>'+g+'</mark>':m):h; };
+function snippet(f,toks,before){
   if(!toks.length) return esc(f.desc);
-  const low=f.body.toLowerCase(), i=low.indexOf(toks[0]);
+  let i=-1; toks.forEach(k=>{ const j=f._fb.indexOf(k); if(j>=0&&(i<0||j<i)) i=j; });
   if(i<0) return hl(f.desc,toks);
-  const a=Math.max(0,i-50); return (a?'…':'')+hl(f.body.slice(a,i+130).replace(/\s+/g,' '),toks)+'…';
+  const a=Math.max(0,i-(before==null?50:before)); return (a?'…':'')+hl(f.body.slice(a,i+150).replace(/\s+/g,' '),toks)+'…';
 }
+const hitTag=(f,toks)=>{ if(!toks.length) return ''; const n=hitCount(f,toks); return n?`<span class="hit">${t('hits',n)}</span>`:''; };
 const fdate=x=>x?new Date(x).toLocaleDateString(LANG,{day:'2-digit',month:'short',year:'2-digit'}):'';
 
 /* ---------- render: sidebar ---------- */
@@ -1152,19 +1655,20 @@ function closeSide(){}
 /* ---------- render: list ---------- */
 function cardH(f,toks){
   const flags=(S.favs.has(favKey(f.path))?'<span class="st">'+t('fav')+'</span> ':'')+(f.dirty?t('unsaved').toLowerCase():'');
-  return `<button type="button" class="cell${S.open===f.path?' cur':''}" data-p="${esc(f.path)}"><span class="r1"><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span><span class="fl">${flags}</span></span><span class="ti">${hl(f.title,toks)}</span><span class="de">${snippet(f,toks)}</span><span class="pa">${esc(f.path)}</span>${f.tags.length?`<span class="tg">${f.tags.slice(0,6).map(g=>tagChip(g,f)).join('')}</span>`:''}</button>`;
+  return `<button type="button" class="cell${S.open===f.path?' cur':''}" data-p="${esc(f.path)}"><span class="r1"><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span><span class="fl">${hitTag(f,toks)} ${flags}</span></span><span class="ti">${hl(f.title,toks)}</span><span class="de">${snippet(f,toks)}</span><span class="pa">${esc(f.path)}</span>${f.tags.length?`<span class="tg">${f.tags.slice(0,6).map(g=>tagChip(g,f)).join('')}</span>`:''}</button>`;
 }
 function rowH(f,toks){
-  return `<button type="button" class="row${S.open===f.path?' cur':''}" data-p="${esc(f.path)}"><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span><span class="ti">${hl(f.title,toks)}${f.dirty?' <span class="fl">'+t('unsaved').toLowerCase()+'</span>':''}</span><span class="pa">${esc(f.path)}</span><span class="w">${f.words} ${t('w')}</span></button>`;
+  return `<button type="button" class="row${toks.length?' q':''}${S.open===f.path?' cur':''}" data-p="${esc(f.path)}"><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span><span class="ti">${hl(f.title,toks)}${f.dirty?' <span class="fl">'+t('unsaved').toLowerCase()+'</span>':''}</span>${toks.length?`<span class="sn">${snippet(f,toks,40)}</span>`:`<span class="pa">${esc(f.path)}</span>`}<span class="w">${hitTag(f,toks)||f.words+' '+t('w')}</span></button>`;
 }
 function renderList(){
-  const el=$('#list'), fs=filtered(), toks=S.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const el=$('#list'), fs=filtered(), toks=qtoks();
   if(!S.files.length){ el.innerHTML=`<div class="empty"><h2>${t('emptyT')}</h2><p>${t('emptyP')}</p><div class="acts"><button class="btn pri" type="button" data-act="open">${t('open')}</button><button class="btn" type="button" data-act="sample">${t('trySample')}</button></div></div>`; return; }
   if(S.view==='tags'){ renderTags(); return; }
   if(!fs.length){ el.innerHTML=`<div class="empty"><h2>${t('nomatchT')}</h2><p>${t('nomatchP')}</p><div class="acts"><button class="btn" type="button" data-act="clear">${t('clear')}</button></div></div>`; return; }
+  if(S.view==='todos'){ renderTodos(fs,toks); return; }
   if(S.view==='table'){
     const th=(k,n)=>`<th data-sort="${k}">${n}${S.sort===k?(S.dir>0?' ↑':' ↓'):''}</th>`;
-    el.innerHTML=`<div class="tw-x"><table class="tb"><thead><tr>${th('title',t('s_title'))}${th('type',t('g_type'))}${th('path',t('s_path'))}<th>${t('tags')}</th>${th('words',t('s_words'))}${th('mtime',t('s_mtime'))}</tr></thead><tbody>${fs.map(f=>`<tr data-p="${esc(f.path)}" class="${S.open===f.path?'cur':''}"><td><b>${hl(f.title,toks)}</b>${f.dirty?' <span class="fl">'+t('unsaved').toLowerCase()+'</span>':''}</td><td><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span></td><td class="num">${esc(f.path)}</td><td>${f.tags.map(g=>tagChip(g,f)).join(' ')}</td><td class="num">${f.words}</td><td class="num">${fdate(f.mtime)}</td></tr>`).join('')}</tbody></table></div>`;
+    el.innerHTML=`<div class="tw-x"><table class="tb"><thead><tr>${th('title',t('s_title'))}${th('type',t('g_type'))}${th('path',t('s_path'))}<th>${t('tags')}</th>${th('words',t('s_words'))}${th('mtime',t('s_mtime'))}</tr></thead><tbody>${fs.map(f=>`<tr data-p="${esc(f.path)}" class="${S.open===f.path?'cur':''}"><td><b>${hl(f.title,toks)}</b>${f.dirty?' <span class="fl">'+t('unsaved').toLowerCase()+'</span>':''} ${hitTag(f,toks)}${toks.length?`<span class="sn">${snippet(f,toks,40)}</span>`:''}</td><td><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span></td><td class="num">${esc(f.path)}</td><td>${f.tags.map(g=>tagChip(g,f)).join(' ')}</td><td class="num">${f.words}</td><td class="num">${fdate(f.mtime)}</td></tr>`).join('')}</tbody></table></div>`;
     return;
   }
   const groups=new Map();
@@ -1175,9 +1679,11 @@ function renderList(){
 $('#list').addEventListener('click',e=>{
   if(tagClick(e)) return;
   const a=e.target.closest('[data-act]');
-  if(a){ if(a.dataset.act==='open') openFolder(); else if(a.dataset.act==='sample') loadSample(); else { S.q='';$('#q').value='';S.folder=null;S.type='';S.tags=[];S.fav=false;S.dirtyOnly=false; render(); } return; }
+  if(a){ if(a.dataset.act==='open') openFolder(); else if(a.dataset.act==='sample') loadSample(); else { S.q='';$('#q').value='';S.folder=null;S.type='';S.tags=[];S.fav=false;S.dirtyOnly=false; render(); if(S.open) markHits(false); } return; }
   const th=e.target.closest('th[data-sort]');
   if(th){ const k=th.dataset.sort; if(S.sort===k) S.dir*=-1; else { S.sort=k; S.dir=(k==='mtime'||k==='words')?-1:1; } syncTools(); renderList(); return; }
+  if(e.target.id==='tdDone'){ S.tdDone=e.target.checked; renderList(); return; }
+  const td=e.target.closest('.td'); if(td){ openFile(td.dataset.p,S.mode==='edit'?'read':undefined); pvJump(td.dataset.tx); return; }
   const p=e.target.closest('[data-p]'); if(p) openFile(p.dataset.p);
 });
 function renderChips(){
@@ -1198,7 +1704,7 @@ function status(h){ $('#status').innerHTML=h; }
 function syncTools(){
   document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view?'true':'false'));
   $('#group').value=S.group; $('#sort').value=['path','title','mtime','words'].includes(S.sort)?S.sort:'path';
-  $('#group').disabled=S.view==='table'||S.view==='graph'||S.view==='tags'; $('#sort').disabled=S.view==='graph'||S.view==='tags'; $('#sizeWrap').hidden=S.view!=='cards'; $('#size').value=S.size; $('#list').style.setProperty('--cw',S.size+'px');
+  $('#group').disabled=S.view==='table'||S.view==='graph'||S.view==='tags'||S.view==='todos'; $('#sort').disabled=S.view==='graph'||S.view==='tags'; $('#sizeWrap').hidden=S.view!=='cards'; $('#size').value=S.size; $('#list').style.setProperty('--cw',S.size+'px');
 }
 function render(){
   renderSide(); renderChips(); syncTools();
@@ -1209,11 +1715,42 @@ function render(){
   $('#count').textContent=S.files.length?(n===S.files.length?t('nFiles',n):t('nOf',n,S.files.length)):'.md / .mdx / .markdown';
   status(S.files.length?`${esc(S.rootName)} <i>/</i> ${t('nFiles',S.files.length)} <i>/</i> ${S.sample?t('sample').toLowerCase():S.writable?t('rw'):t('ro')}`:t('start'));
   store.set('prefs',{view:S.view,group:S.group,size:S.size,lang:LANG,theme:S.theme,gmode:S.gmode});
+  syncAI();
 }
 $('#views').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.view=b.dataset.v; render(); });
 $('#group').addEventListener('change',e=>{ S.group=e.target.value; render(); });
 $('#sort').addEventListener('change',e=>{ S.sort=e.target.value; S.dir=(S.sort==='mtime'||S.sort==='words')?-1:1; render(); });
-let qT; $('#q').addEventListener('input',e=>{ clearTimeout(qT); qT=setTimeout(()=>{ S.q=e.target.value; render(); },120); });
+let qT; $('#q').addEventListener('input',e=>{ clearTimeout(qT); qT=setTimeout(()=>{ S.q=e.target.value; if(S.view==='tags'&&S.q.trim()) S.view='cards'; render(); if(S.open) markHits(true); },120); });
+$('#q').addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return; e.preventDefault(); clearTimeout(qT); S.q=e.target.value; if(S.view==='tags'&&S.q.trim()) S.view='cards'; render();
+  const fs=filtered(); if(!fs.length) return;
+  if(!S.open||!fs.some(f=>f.path===S.open)) openFile(fs[0].path); else if(HITS.n) jumpHit(e.shiftKey?-1:1); else markHits(true);
+});
+/* matches inside the open document */
+const HITS={n:0,i:0,list:[]};
+function markHits(scroll){
+  const f=byPath.get(S.open), box=$('#dFind'); if(!f||!box) return;
+  const pv=$('#pv'), ta=$('#src'), toks=qtoks(), re=tokRe(toks,false); HITS.list=[]; HITS.i=0;
+  if(pv){
+    pv.querySelectorAll('mark[data-h]').forEach(m=>{ const p=m.parentNode; p.replaceChild(document.createTextNode(m.textContent),m); p.normalize(); });
+    if(re){
+      const w=document.createTreeWalker(pv,NodeFilter.SHOW_TEXT), nodes=[]; let nd; while((nd=w.nextNode())) nodes.push(nd);
+      nodes.forEach(node=>{ const tx=node.nodeValue; re.lastIndex=0; if(!re.test(tx)) return; re.lastIndex=0;
+        const fr=document.createDocumentFragment(); let last=0, m;
+        while((m=re.exec(tx))){ if(!m[0]){ re.lastIndex++; continue; } fr.appendChild(document.createTextNode(tx.slice(last,m.index))); const mk=document.createElement('mark'); mk.dataset.h='1'; mk.textContent=m[0]; fr.appendChild(mk); last=m.index+m[0].length; }
+        fr.appendChild(document.createTextNode(tx.slice(last))); node.parentNode.replaceChild(fr,node); });
+      HITS.list=[...pv.querySelectorAll('mark[data-h]')];
+    }
+  } else if(ta&&re){ let m; re.lastIndex=0; while((m=re.exec(ta.value))&&HITS.list.length<999){ if(!m[0]){ re.lastIndex++; continue; } HITS.list.push([m.index,m.index+m[0].length]); } }
+  HITS.n=HITS.list.length; box.hidden=!HITS.n;
+  if(HITS.n){ box.innerHTML=`<span id="dFindN"></span><button type="button" data-hit="-1" title="${t('prevHit')}" aria-label="${t('prevHit')}">↑</button><button type="button" data-hit="1" title="${t('nextHit')}" aria-label="${t('nextHit')}">↓</button>`; showHit(scroll); }
+}
+function showHit(scroll){
+  const h=HITS.list[HITS.i]; $('#dFindN').textContent=(HITS.i+1)+' / '+HITS.n; if(!h) return;
+  if(Array.isArray(h)){ if(scroll){ const ta=$('#src'); ta.focus(); ta.setSelectionRange(h[0],h[1]); const lh=parseFloat(getComputedStyle(ta).lineHeight)||20; ta.scrollTop=Math.max(0,ta.value.slice(0,h[0]).split('\n').length*lh-ta.clientHeight/2); } }
+  else { HITS.list.forEach(m=>m.classList.remove('cur')); h.classList.add('cur'); if(scroll){ const pv=$('#pv'); pv.scrollTop+=h.getBoundingClientRect().top-pv.getBoundingClientRect().top-pv.clientHeight/3; } }
+}
+function jumpHit(d){ if(!HITS.n) return; HITS.i=(HITS.i+d+HITS.n)%HITS.n; showHit(true); }
 
 /* ---------- markdown ---------- */
 function miniMD(src){
@@ -1248,7 +1785,7 @@ function renderPreview(){
   const keys=Object.keys(f.fm);
   const fm=keys.length?`<dl class="fm">${keys.map(k=>`<dt>${esc(k)}</dt><dd>${esc(Array.isArray(f.fm[k])?f.fm[k].join(', '):f.fm[k])}</dd>`).join('')}</dl>`:'';
   const rel=(tt,set)=>set.size?`<h4>${tt}</h4><div>${[...set].map(p=>{ const x=byPath.get(p); return x?`<button type="button" data-p="${esc(p)}" title="${esc(p)}">${esc(x.title)}</button>`:''; }).join('')}</div>`:'';
-  const r=rel(t('linksTo'),f.out)+rel(t('linkedBy'),f.inn);
+  const rl=related(f), r=rel(t('linksTo'),f.out)+rel(t('linkedBy'),f.inn)+(rl.length?`<h4>${t('related')}</h4><div>${rl.map(x=>`<button type="button" data-p="${esc(x.f.path)}" title="${esc(x.f.path)}">${esc(x.f.title)}<small>${esc(x.why)}</small></button>`).join('')}</div>`:'');
   el.innerHTML=fm+`<article class="md">${mdHTML(f.body)}</article>`+(r?`<div class="rel">${r}</div>`:'');
   el.querySelectorAll('.md a[href]').forEach(a=>{
     const h=a.getAttribute('href');
@@ -1284,32 +1821,46 @@ function renderDoc(){
   const m=S.mode, pb=(k,n)=>`<button type="button" data-mode="${k}" aria-pressed="${m===k}">${n}</button>`;
   el.innerHTML=`<header class="card-head">
     <div class="card-tab"><span class="dot"></span><div><h2>${t('document')}</h2><small><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span> <span class="dirty" id="dDirty"></span></small></div></div>
+    <div class="win">
+      <button type="button" class="wb more" id="moreBtn" aria-haspopup="true" aria-expanded="false" title="${t('more')}" aria-label="${t('more')}"><i></i><i></i><i></i></button>
+      <button type="button" class="wb" id="maxBtn" style="--c:var(--green)" title="${S.max?t('restore'):t('max')}" aria-label="${S.max?t('restore'):t('max')}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${S.max?'<path d="M5 1v4H1M7 11V7h4"/>':'<path d="M7 1h4v4M5 11H1V7"/>'}</svg></button>
+      <button type="button" class="wb" id="closeBtn" style="--c:var(--pink)" title="${t('close')}" aria-label="${t('close')}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+      <div class="menu" id="docMenu" hidden>
+        <button type="button" data-do="copyBtn">${t('copyMd')}</button>
+        <button type="button" data-do="saveBtn">${t('save')}<kbd>Ctrl+S</kbd></button>
+        <button type="button" id="favBtn"></button>
+        <button type="button" data-do="aiTag">${t('aiOne')}<kbd>${esc(aiLabel())}</kbd></button>
+        <button type="button" data-do="sum">${t('sum')}<kbd>${esc(aiLabel())}</kbd></button>
+        <hr>
+        <button type="button" data-do="maxBtn">${S.max?t('restore'):t('max')}<kbd>Enter</kbd></button>
+        <button type="button" data-do="closeBtn">${t('close')}<kbd>Esc</kbd></button>
+      </div>
+    </div>
   </header>
   <div class="card-body">
     <div class="dbar">
       <div class="seg" id="modes">${pb('read',t('read'))}${pb('split',t('split'))}${pb('edit',t('edit'))}</div>
-      <button class="btn sm" type="button" id="prevBtn">${t('prev')}</button><button class="btn sm" type="button" id="nextBtn">${t('next')}</button>
-      <button class="btn sm" type="button" id="favBtn"></button>
-      <button class="btn sm" type="button" id="copyBtn">${t('copy')}</button>
-      <button class="btn sm pri" type="button" id="saveBtn">${t('save')}</button>
-      <button class="btn sm" type="button" id="maxBtn">${S.max?t('restore'):t('max')}</button>
-      <button class="btn sm" type="button" id="closeBtn">${t('close')}</button>
+      <button class="btn sm" type="button" id="prevBtn" title="${t('prev')}" aria-label="${t('prev')}">←</button><button class="btn sm" type="button" id="nextBtn" title="${t('next')}" aria-label="${t('next')}">→</button>
+      <button class="btn sm pri" type="button" data-do="saveBtn" id="saveNow" hidden>${t('save')}</button>
+      <span class="find" id="dFind" hidden aria-label="${t('findIn')}"></span>
     </div>
-  <div class="dh"><h3 class="dtitle" id="dTitle"></h3><div class="dpath">${esc(f.path)}</div><div class="dtags" id="dTags"></div></div>
+  <div class="dh"><h3 class="dtitle" id="dTitle"></h3><div class="dpath">${esc(f.path)} <span class="src" id="dHash"></span></div><div class="dtags" id="dTags"></div></div>
   <div class="db${m==='split'?' split':''}">
     ${m!=='read'?`<div class="ed"><div class="edbar" id="edbar"><button type="button" data-w="**" title="${t('bold')}">B</button><button type="button" data-w="*" title="${t('italic')}">I</button><button type="button" data-w="\`" title="${t('code')}">&lt;&gt;</button><button type="button" data-l="## " title="${t('heading')}">H2</button><button type="button" data-l="- ">${t('list')}</button><button type="button" data-l="- [ ] ">${t('task')}</button><button type="button" data-k="link">${t('link')}</button><button type="button" id="undoBtn" title="${t('discardT')}">${t('discard')}</button></div><textarea id="src" spellcheck="false" aria-label="${t('srcAria')}"></textarea></div>`:''}
     ${m!=='edit'?`<div class="pv" id="pv"></div>`:''}
   </div></div>`;
   const ta=$('#src'); if(ta) ta.value=f.content;
-  docFlags(); renderPreview();
+  docFlags(); renderPreview(); markHits(true);
+  if(ASK.on&&!ASK.msgs.length) renderAsk();
 }
 function docFlags(){
   const f=byPath.get(S.open); if(!f) return;
   $('#dTitle').textContent=f.title;
-  $('#dDirty').textContent=f.dirty?t('unsaved'):'';
-  const fav=S.favs.has(favKey(f.path)); const fb=$('#favBtn'); fb.textContent=fav?t('favOn'):t('favOff'); fb.setAttribute('aria-pressed',fav?'true':'false');
+  $('#dDirty').textContent=f.dirty?t('unsaved'):''; $('#saveNow').hidden=!f.dirty;
+  const fav=S.favs.has(favKey(f.path)); const fb=$('#favBtn'); fb.textContent=fav?t('favOn'):t('favOff'); 
   $('#dTags').innerHTML=f.tags.map(g=>{ const k=f.tagSrc[g], c=tagMeta(g).color;
-    return k==='m'?`<span class="chip" style="--c:${c}">#${esc(g)}<button type="button" data-untag="${esc(g)}" aria-label="${esc(t('rmTag',g))}">×</button></span>`:k==='i'?`<span class="chip" style="--c:${c}" title="${t('inText')}">#${esc(g)}</span>`:`<button type="button" class="chip sug" style="--c:${c}" data-pin="${esc(g)}" title="${esc(t('sugTitle',t('o_'+k)))}">+ #${esc(g)}</button>`; }).join('')+`<input id="tagIn" autocomplete="off" placeholder="${t('addTag')}" aria-label="${t('addTag')}">`;
+    return k==='m'?`<span class="chip" style="--c:${c}">#${esc(g)}<button type="button" data-untag="${esc(g)}" aria-label="${esc(t('rmTag',g))}">×</button></span>`:k==='s'?`<span class="chip" style="--c:${c}" title="${esc(t('sideChip',f.side?f.side.source:''))}">#${esc(g)}<button type="button" data-unside="${esc(g)}" aria-label="${esc(t('rmTag',g))}">×</button></span>`:k==='i'?`<span class="chip" style="--c:${c}" title="${t('inText')}">#${esc(g)}</span>`:`<button type="button" class="chip sug" style="--c:${c}" data-pin="${esc(g)}" title="${esc(t('sugTitle',t('o_'+k)))}">+ #${esc(g)}</button>`; }).join('')+`<input id="tagIn" autocomplete="off" placeholder="${t('addTag')}" aria-label="${t('addTag')}"><button type="button" class="chip sug" data-do="aiTag" title="${esc(aiLabel())}">✦ ${t('aiOne')}</button>${f.side&&f.side.tags.length?`<span class="src srcl">${esc(t('srcLbl',f.side.source))}</span>`:''}`;
+  $('#dHash').textContent='fnv1a:'+f.hash;
 }
 function setFMTags(c,tags){
   const line=tags.length?'tags: ['+tags.join(', ')+']':'';
@@ -1321,18 +1872,18 @@ function setFMTags(c,tags){
   return (out.length?'---\n'+out.join('\n')+'\n---\n':'')+c.slice(m[0].length);
 }
 function changed(f,full){
-  analyze(f); buildIndex(); docFlags(); renderPreview();
+  analyze(f); buildIndex(); docFlags(); renderPreview(); if($('#pv')) markHits(false);
   if(full){ const ta=$('#src'); if(ta&&ta.value!==f.content) ta.value=f.content; }
   renderSide(); if(S.view!=='graph') renderList();
 }
 let edT;
 $('#doc').addEventListener('input',e=>{
   if(e.target.id!=='src') return; const f=byPath.get(S.open); f.content=e.target.value;
-  const d=f.content!==f.orig; if(d!==f.dirty){ f.dirty=d; $('#dDirty').textContent=d?t('unsaved'):''; }
+  const d=f.content!==f.orig; if(d!==f.dirty){ f.dirty=d; $('#dDirty').textContent=d?t('unsaved'):''; $('#saveNow').hidden=!d; }
   clearTimeout(edT); edT=setTimeout(()=>changed(f),350);
 });
 $('#doc').addEventListener('keydown',e=>{
-  if(e.target.id==='tagIn'&&e.key==='Enter'){ e.preventDefault(); const f=byPath.get(S.open), g=e.target.value.trim().toLowerCase().replace(/^#/,'').replace(/[\s,]+/g,'-'); if(!g||f.fmTags.includes(g)) return; f.content=setFMTags(f.content,[...f.fmTags,g]); changed(f,true); const i=$('#tagIn'); if(i) i.focus(); }
+  if(e.target.id==='tagIn'&&e.key==='Enter'){ e.preventDefault(); const f=byPath.get(S.open), g=e.target.value.trim().toLowerCase().replace(/^#/,'').replace(/[\s,]+/g,'-'); if(!g) return; if(TC.dest==='file'){ if(f.fmTags.includes(g)) return; f.content=setFMTags(f.content,[...f.fmTags,g]); changed(f,true); } else { if('mis'.includes(f.tagSrc[g]||'x')) return; sideManual(f,g,true); tagsRefresh(); } const i=$('#tagIn'); if(i) i.focus(); }
   if(e.target.id==='src'&&e.key==='Tab'){ e.preventDefault(); wrapSel('  ','',true); }
 });
 function wrapSel(a,b,insert){
@@ -1345,20 +1896,27 @@ $('#doc').addEventListener('click',e=>{
   const f=byPath.get(S.open); if(!f) return;
   const b=e.target.closest('button');
   if(b){
+    const id=b.dataset.do||b.id, menu=$('#docMenu'), mb=$('#moreBtn');
+    if(id==='moreBtn'){ menu.hidden=!menu.hidden; mb.setAttribute('aria-expanded',String(!menu.hidden)); return; }
+    if(!menu.hidden){ menu.hidden=true; mb.setAttribute('aria-expanded','false'); }
+    if(b.dataset.hit){ jumpHit(+b.dataset.hit); return; }
     if(b.dataset.mode){ S.mode=b.dataset.mode; renderDoc(); return; }
-    if(b.dataset.pin){ f.content=setFMTags(f.content,[...f.fmTags,b.dataset.pin]); changed(f,true); return; }
+    if(b.dataset.pin){ if(TC.dest==='file'){ f.content=setFMTags(f.content,[...f.fmTags,b.dataset.pin]); changed(f,true); } else { sideManual(f,b.dataset.pin,true); tagsRefresh(); } return; }
+    if(b.dataset.unside){ sideManual(f,b.dataset.unside,false); tagsRefresh(); return; }
+    if(id==='sum'){ docTask(f,'sum'); return; }
+    if(id==='aiTag'){ b.disabled=true; aiTagFile(f).then(c=>{ tagsRefresh(); toast(t('aiOneDone',c.map(x=>'#'+x).join(' '))); }).catch(err=>{ toast(err.message); if(S.open) docFlags(); }); return; }
     if(b.dataset.untag){ f.content=setFMTags(f.content,f.fmTags.filter(x=>x!==b.dataset.untag)); changed(f,true); return; }
     if(b.dataset.w){ wrapSel(b.dataset.w,b.dataset.w); return; }
     if(b.dataset.l){ const ta=$('#src'), ls=ta.value.lastIndexOf('\n',ta.selectionStart-1)+1; ta.selectionStart=ta.selectionEnd=ls; wrapSel(b.dataset.l,'',true); return; }
     if(b.dataset.k==='link'){ wrapSel('[','](file.md)'); return; }
-    if(b.id==='undoBtn'){ f.content=f.orig; changed(f,true); toast(t('reverted')); return; }
-    if(b.id==='prevBtn'){ nav(-1); return; }
-    if(b.id==='nextBtn'){ nav(1); return; }
-    if(b.id==='favBtn'){ const k=favKey(f.path); S.favs.has(k)?S.favs.delete(k):S.favs.add(k); store.set('fav',[...S.favs]); docFlags(); renderSide(); if(S.view!=='graph') renderList(); return; }
-    if(b.id==='copyBtn'){ copy(f.content); return; }
-    if(b.id==='saveBtn'){ save(f); return; }
-    if(b.id==='maxBtn'){ S.max=!S.max; renderDoc(); return; }
-    if(b.id==='closeBtn'){ closeDoc(); return; }
+    if(id==='undoBtn'){ f.content=f.orig; changed(f,true); toast(t('reverted')); return; }
+    if(id==='prevBtn'){ nav(-1); return; }
+    if(id==='nextBtn'){ nav(1); return; }
+    if(id==='favBtn'){ const k=favKey(f.path); S.favs.has(k)?S.favs.delete(k):S.favs.add(k); store.set('fav',[...S.favs]); docFlags(); renderSide(); if(S.view!=='graph') renderList(); return; }
+    if(id==='copyBtn'){ copy(f.content); return; }
+    if(id==='saveBtn'){ save(f); return; }
+    if(id==='maxBtn'){ S.max=!S.max; renderDoc(); return; }
+    if(id==='closeBtn'){ closeDoc(); return; }
   }
   docClick(e);
 });
@@ -1491,6 +2049,7 @@ new ResizeObserver(()=>{ if(S.view==='graph'&&!$('#gwrap').hidden){ sizeCv(); ki
 /* ---------- misc ---------- */
 let tT; function toast(m){ const el=$('#toast'); el.textContent=m; el.hidden=false; clearTimeout(tT); tT=setTimeout(()=>{ el.hidden=true; },3600); }
 $('#openBtn').addEventListener('click',openFolder);
+document.addEventListener('pointerdown',e=>{ const dm=$('#docMenu'); if(dm&&!dm.hidden&&!e.target.closest('#docMenu,#moreBtn')){ dm.hidden=true; $('#moreBtn').setAttribute('aria-expanded','false'); } });
 let clrArmed=0;
 $('#clearBtn').addEventListener('click',()=>{
   const nd=S.files.filter(f=>f.dirty).length;
@@ -1518,20 +2077,190 @@ function nav(d){
   openFile(ids[i]); const el=document.querySelector('#list .cur'); if(el) el.scrollIntoView({block:'nearest'});
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ readCols(); kick(); });
+/* ---------- section index: search by excerpt, related notes, to-dos ---------- */
+const ixTok=x=>(fold(x).match(/[a-z0-9_]{2,}/g)||[]);
+function fileChunks(f){
+  if(f._ix&&f._ix.hash===f.hash) return f._ix.chunks;
+  const out=[]; let sec='', buf=[], fence=false;
+  const push=()=>{ const text=buf.join('\n').trim(); if(!text) return; const parts=[]; if(text.length>2600){ let cur=''; text.split(/\n\s*\n/).forEach(pg=>{ if(cur&&cur.length+pg.length>2000){ parts.push(cur); cur=''; } cur+=(cur?'\n\n':'')+pg; }); if(cur) parts.push(cur); } else parts.push(text);
+    parts.forEach(tx=>{ const tf=new Map(); let len=0; ixTok(tx).forEach(w=>{ if(STOP.has(w)) return; tf.set(w,(tf.get(w)||0)+1); len++; }); if(len) out.push({f,sec,text:tx,tf,len}); }); };
+  f.body.split('\n').forEach(ln=>{ if(/^\s*(```|~~~)/.test(ln)) fence=!fence; const m=!fence&&/^(#{1,3})\s+(.+)$/.exec(ln); if(m){ push(); sec=m[2].replace(/[*_`]/g,'').trim(); buf=[ln]; } else buf.push(ln); });
+  push(); f._ix={hash:f.hash,chunks:out}; return out;
+}
+function idx(){
+  if(IDX) return IDX;
+  const chunks=[], df=new Map(), fdf=new Map(), ftf=new Map(); let tot=0;
+  S.files.forEach(f=>{ const tf=new Map(); fileChunks(f).forEach(c=>{ c.f=f; chunks.push(c); tot+=c.len; c.tf.forEach((n,w)=>{ df.set(w,(df.get(w)||0)+1); tf.set(w,(tf.get(w)||0)+n); }); }); ftf.set(f.path,tf); tf.forEach((n,w)=>fdf.set(w,(fdf.get(w)||0)+1)); });
+  const N=S.files.length, top=new Map();
+  ftf.forEach((tf,p)=>{ const a=[]; tf.forEach((n,w)=>{ const d=fdf.get(w); if(w.length<3||d<2||d>N*.5) return; a.push([w,(1+Math.log(n))*Math.log(N/d)]); }); a.sort((x,y)=>y[1]-x[1]); const v=new Map(a.slice(0,40)); let nn=0; v.forEach(x=>nn+=x*x); top.set(p,{v,n:Math.sqrt(nn)||1}); });
+  const tdf=new Map(); S.files.forEach(f=>f.tags.forEach(g=>tdf.set(g,(tdf.get(g)||0)+1)));
+  return IDX={chunks,df,avg:tot/(chunks.length||1),vocab:[...df.keys()],top,tdf,lex:null};
+}
+function retrieve(q,k){
+  const ix=idx(), all=[...new Set(ixTok(q))], qt=all.filter(w=>!STOP.has(w)); const terms=qt.length?qt:all; if(!terms.length||!ix.chunks.length) return {chunks:[],toks:terms};
+  const N=ix.chunks.length, groups=terms.map(w=>{ const m=new Map([[w,1]]); if(w.length>3) ix.vocab.forEach(v=>{ if(v!==w&&v.startsWith(w)) m.set(v,.6); }); return m; });
+  const gdf=groups.map(m=>{ let n=0; ix.chunks.forEach(c=>{ for(const v of m.keys()) if(c.tf.has(v)){ n++; break; } }); return n; });
+  const meta=new Map(); S.files.forEach(f=>meta.set(f.path,fold(f.path+' '+f.title+' '+f.tags.join(' '))));
+  const sc=[]; ix.chunks.forEach(c=>{ let s=0, hit=0; const mt=meta.get(c.f.path);
+    groups.forEach((m,i)=>{ let tf=0; m.forEach((wt,v)=>{ const n=c.tf.get(v); if(n) tf+=n*wt; }); if(tf){ hit++; s+=Math.log(1+(N-gdf[i]+.5)/(gdf[i]+.5))*(tf*2.5)/(tf+1.5*(.25+.75*c.len/ix.avg)); } if(mt.includes(terms[i])) s+=tf?1.2:.35; });
+    if(s>0) sc.push({c,s:s*(hit===terms.length&&terms.length>1?1.5:1)}); });
+  sc.sort((a,b)=>b.s-a.s); const out=[], per=new Map();
+  for(const r of sc){ const n=per.get(r.c.f.path)||0; if(n>=2) continue; per.set(r.c.f.path,n+1); out.push(Object.assign({score:r.s},r.c)); if(out.length>=k) break; }
+  return {chunks:out,toks:terms};
+}
+function related(f){
+  const N=S.files.length; if(N<3) return []; const ix=idx(), a=ix.top.get(f.path); if(!a) return [];
+  const out=[]; S.files.forEach(o=>{ if(o===f) return; const b=ix.top.get(o.path); let dot=0; if(b) a.v.forEach((x,w)=>{ const y=b.v.get(w); if(y) dot+=x*y; }); const cos=b?dot/(a.n*b.n):0;
+    const sh=o.tags.filter(g=>f.tags.includes(g)&&(ix.tdf.get(g)||0)<=Math.max(2,N*.5)); let ts=0; sh.forEach(g=>ts+=Math.log(1+N/(ix.tdf.get(g)||1)));
+    const s=cos*10+ts*.8; if(cos>.12||sh.length) out.push({f:o,s,why:sh.length?sh.slice(0,3).map(g=>'#'+g).join(' '):t('relTxt')}); });
+  return out.sort((x,y)=>y.s-x.s).slice(0,4);
+}
+function todosOf(f){
+  if(f._td&&f._td.hash===f.hash) return f._td.items;
+  const items=[]; let fence=false;
+  f.body.split('\n').forEach(ln=>{ if(/^\s*(```|~~~)/.test(ln)){ fence=!fence; return; } if(fence) return; const m=/^\s*(?:[-*+]|\d+\.)\s+\[( |x|X)\]\s+(.+)$/.exec(ln); if(m) items.push({done:m[1]!==' ',text:m[2].replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[*_`]/g,'').trim()}); });
+  f._td={hash:f.hash,items}; return items;
+}
+function renderTodos(fs,toks){
+  const el=$('#list'); let open=0, done=0, nf=0; const rows=[];
+  fs.forEach(f=>{ const all=todosOf(f); if(!all.length) return; const o=all.filter(x=>!x.done).length; open+=o; done+=all.length-o; const show=all.filter(x=>S.tdDone||!x.done); if(!show.length) return; if(o) nf++;
+    rows.push(`<div class="gh"><button type="button" class="lk" data-p="${esc(f.path)}">${esc(f.path)}</button><span>${o}/${all.length}</span></div><div class="rows">${show.map(x=>`<button type="button" class="td${x.done?' done':''}" data-p="${esc(f.path)}" data-tx="${esc(x.text)}"><i></i><span>${hl(x.text,toks)}</span></button>`).join('')}</div>`); });
+  const head=`<div class="tdh"><b>${t('tdSum',open,nf,done)}</b>${done?`<label><input type="checkbox" id="tdDone"${S.tdDone?' checked':''}> ${t('tdShow')}</label>`:''}</div>`;
+  el.innerHTML=rows.length?head+rows.join(''):(open+done?head:'')+`<div class="empty"><h2>${t('tdNone')}</h2><p>${t('tdNoneP')}</p></div>`;
+}
+function pvJump(txt){
+  const pv=$('#pv'); if(!pv||!txt) return; const k=fold(txt).replace(/\s+/g,' ').trim().slice(0,48); if(!k) return;
+  const el=[...pv.querySelectorAll('.md h1,.md h2,.md h3,.md h4,.md li,.md p')].find(x=>fold(x.textContent).replace(/\s+/g,' ').includes(k));
+  if(el){ el.scrollIntoView({block:'center'}); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+}
+
+/* ---------- ask panel ---------- */
+const ASK={on:false,msgs:[],busy:false};
+const aiPost=async(url,headers,body)=>{ let r; try{ r=await fetch(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},headers),body:JSON.stringify(body)}); }catch(e){ throw new Error(t('aiNet')); }
+  if(!r.ok){ let d=''; try{ d=(await r.text()).replace(/\s+/g,' ').slice(0,160); }catch(e){} throw new Error(t('aiHttp',r.status,d)); } return r.json(); };
+async function aiGen(sys,user){
+  const g=(o,...ks)=>ks.reduce((a,k)=>a==null?a:a[k],o);
+  if(AI.eng==='chrome'){ const text=sys+'\n\n'+user;
+    if('LanguageModel' in self){ let ses; try{ ses=await self.LanguageModel.create({expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:[LANG]}]}); }catch(e){ ses=await self.LanguageModel.create(); } try{ return await ses.prompt(text); } finally{ if(ses.destroy) ses.destroy(); } }
+    if(window.ai&&window.ai.languageModel){ const ses=await window.ai.languageModel.create(); try{ return await ses.prompt(text); } finally{ if(ses.destroy) ses.destroy(); } }
+    throw new Error(t('aiNoChrome')); }
+  if(AI.provider==='gemini'){ if(!AI.key) throw new Error(t('aiNoKey'));
+    return g(await aiPost('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(AI.model||AIDEF.gemini[0])+':generateContent',{'x-goog-api-key':AI.key},{systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{temperature:.2}}),'candidates',0,'content','parts',0,'text')||''; }
+  if(AI.provider==='openai'){ if(!AI.key) throw new Error(t('aiNoKey'));
+    return g(await aiPost(AI.endpoint||AIDEF.openai[1],{Authorization:'Bearer '+AI.key},{model:AI.model||AIDEF.openai[0],temperature:.2,messages:[{role:'system',content:sys},{role:'user',content:user}]}),'choices',0,'message','content')||''; }
+  return (await aiPost(AI.endpoint||AIDEF.ollama[1],{},{model:AI.model||AIDEF.ollama[0],system:sys,prompt:user,stream:false})).response||'';
+}
+const aLang=()=>LANG==='es'?'Spanish':'English';
+function askPrompt(q){
+  const small=AI.eng==='chrome', r=retrieve(q,small?3:6), cap=small?1200:2000;
+  return {chunks:r.chunks,toks:r.toks,
+    sys:'You answer questions about a folder of Markdown files (skills, agents, commands and docs of a code project). Use only the excerpts provided. If they do not contain the answer, say so plainly instead of guessing. Cite every file you rely on by writing its exact path in square brackets, like [docs/setup.md]. Answer in '+aLang()+', concisely, in Markdown.',
+    user:'Question: '+q+'\n\nExcerpts:\n'+r.chunks.map(c=>'--- ['+c.f.path+']'+(c.sec?' section: '+c.sec:'')+' ---\n'+c.text.slice(0,cap)).join('\n\n')};
+}
+function setAsk(on,focus){
+  ASK.on=!!on; $('#app').classList.toggle('ask-on',ASK.on); $('#askBtn').setAttribute('aria-pressed',String(ASK.on));
+  if(ASK.on){ renderAsk(); if(focus) $('#askIn').focus(); } else if(focus) $('#askBtn').focus();
+}
+const snip=(text,toks)=>{ const body=text.replace(/^#{1,6}\s+.*\n?/,'').replace(/```/g,' ').replace(/\s+/g,' ').trim(), fb=fold(body); let i=-1; toks.forEach(k=>{ const j=fb.indexOf(k); if(j>=0&&(i<0||j<i)) i=j; }); const a=Math.max(0,(i<0?0:i)-60); return (a?'…':'')+body.slice(a,a+230)+(body.length>a+230?'…':''); };
+const fragH=(c,toks)=>`<button type="button" class="frag" data-p="${esc(c.f.path)}" data-sec="${esc(c.sec)}"><b>${esc(c.f.path)}</b>${c.sec?`<i>${esc(c.sec)}</i>`:''}<span>${hl(snip(c.text,toks),toks)}</span></button>`;
+function msgH(m,i){
+  if(m.role==='u') return `<div class="am u">${esc(m.text)}</div>`;
+  const frs=m.chunks&&m.chunks.length?m.chunks.map(c=>fragH(c,m.toks||[])).join(''):'', cp=m.prompt?`<div class="aq"><button type="button" class="btn sm" data-cp="${i}">${t('copyPrompt')}</button></div>`:'';
+  if(m.kind==='ans') return `<div class="am a"><div class="md">${mdHTML(m.text).replace(/<img\b[^>]*>/gi,'')}</div>${frs?`<details class="asrc"><summary>${t('askSrc',m.chunks.length)}</summary><div class="afr">${frs}</div></details>`:''}</div>`;
+  if(m.kind==='frag') return `<div class="am a"><p class="an">${frs?t('askLocal'):t('askNone')}</p>${frs?`<div class="afr">${frs}</div>`:''}${frs?cp:''}</div>`;
+  if(m.kind==='mcp'){ const dir=(S.rootName.split('/').pop()||'docs').replace(/[^\w.-]/g,'-'); return `<div class="am a"><h4>${t('mcpT')}</h4><p>${t('mcpP')}</p><pre id="mcpCfg">${esc(JSON.stringify({mcpServers:{marksheet:{command:'node',args:['/path/to/marksheet-mcp.mjs','/path/to/'+dir]}}},null,2))}</pre><p class="an">${t('mcpNote')}</p><pre>claude mcp add marksheet -- node /path/to/marksheet-mcp.mjs /path/to/${esc(dir)}</pre><div class="aq"><button type="button" class="btn sm pri" data-mcp="dl">${t('mcpDl')}</button><button type="button" class="btn sm" data-mcp="src">${t('mcpCopy')}</button><button type="button" class="btn sm" data-mcp="cfg">${t('mcpCfg')}</button></div></div>`; }
+  return `<div class="am a${m.kind==='err'?' err':''}"><p>${esc(m.text)}</p>${frs?`<div class="afr">${frs}</div>`:''}${cp}</div>`;
+}
+function pathOf(x){ x=String(x).trim().replace(/^\.?\//,''); if(byPath.has(x)) return x; const c=S.files.filter(f=>f.path.endsWith('/'+x)); return c.length===1?c[0].path:null; }
+function citeify(root){
+  const mk=p=>{ const b=document.createElement('button'); b.type='button'; b.className='cite'; b.dataset.p=p; b.textContent=p; return b; };
+  root.querySelectorAll('img').forEach(x=>x.remove());
+  root.querySelectorAll('a[href]').forEach(a=>{ const h=a.getAttribute('href'), p=pathOf(h)||pathOf(a.textContent); if(p) a.replaceWith(mk(p)); else if(/^https?:/i.test(h)){ a.target='_blank'; a.rel='noopener noreferrer'; } else a.removeAttribute('href'); });
+  root.querySelectorAll('code').forEach(c=>{ if(c.closest('pre')) return; const p=pathOf(c.textContent.replace(/^\[|\]$/g,'')); if(p) c.replaceWith(mk(p)); });
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), nodes=[]; while(w.nextNode()) if(!w.currentNode.parentElement.closest('pre,button,a')) nodes.push(w.currentNode);
+  const re=/\[([^\[\]\n]{1,200}\.(?:md|mdx|markdown))\]/gi;
+  nodes.forEach(n=>{ const str=n.nodeValue; re.lastIndex=0; let m, last=0, frag=null; while((m=re.exec(str))){ const p=pathOf(m[1]); if(!p) continue; frag=frag||document.createDocumentFragment(); frag.append(str.slice(last,m.index),mk(p)); last=m.index+m[0].length; } if(frag){ frag.append(str.slice(last)); n.replaceWith(frag); } });
+}
+function renderAsk(){
+  const el=$('#askLog'); if(!el) return; $('#askEng').textContent=aiLabel()+(AI.eng==='local'?' / '+t('askFragOnly'):'');
+  if(!ASK.msgs.length){ el.innerHTML=`<div class="am a"><p>${t('askIntro')}</p><div class="aq">${S.open?`<button type="button" class="chip sug" data-ask="sum">${t('askOpenDoc')}</button>`:''}<button type="button" class="chip sug" data-ask="todos">${t('v_todos')}</button><button type="button" class="chip sug" data-ask="mcp">${t('askMcp')}</button></div></div>`; return; }
+  el.innerHTML=ASK.msgs.map(msgH).join('')+(ASK.busy?`<div class="am a wait">${t('askWait')}</div>`:'');
+  el.querySelectorAll('.am .md').forEach(citeify);
+  const last=el.lastElementChild; if(last) el.scrollTop=Math.max(0,last.offsetTop-el.offsetTop-8);
+}
+async function runGen(sys,user,extra){
+  ASK.busy=true; renderAsk();
+  try{ const txt=String(await aiGen(sys,user)||'').trim(); if(!txt) throw new Error(t('aiBad')); ASK.msgs.push(Object.assign({kind:'ans',text:txt},extra)); }
+  catch(e){ ASK.msgs.push(Object.assign({kind:'err',text:t('askErr',e.message),prompt:sys+'\n\n'+user},extra)); }
+  ASK.busy=false; renderAsk();
+}
+function ask(q){
+  q=String(q||'').trim(); if(!q||ASK.busy) return; if(!S.files.length){ toast(t('start')); return; }
+  setAsk(true); ASK.msgs.push({role:'u',text:q}); const pr=askPrompt(q), extra={chunks:pr.chunks,toks:pr.toks};
+  if(!pr.chunks.length||AI.eng==='local'){ ASK.msgs.push(Object.assign({kind:'frag',prompt:pr.sys+'\n\n'+pr.user},extra)); renderAsk(); return; }
+  runGen(pr.sys,pr.user,extra);
+}
+function docTask(f,kind,sel){
+  if(ASK.busy) return; const lim=AI.eng==='chrome'?6000:24000, short=x=>'"'+x.replace(/\s+/g,' ').slice(0,90)+(x.length>90?'…':'')+'"'; let sys, user, label;
+  if(kind==='sum'){ sys='Summarize this Markdown document for someone auditing a project. Give its purpose in one sentence, then the key points as short bullets, then anything that looks missing, inconsistent or risky. Do not invent content that is not in the document. Answer in '+aLang()+', in Markdown.'; user='Path: '+f.path+'\n\n'+f.body.slice(0,lim); label=t('sumQ',f.path); }
+  else { sys=(kind==='expl'?'Explain the selected fragment in plain terms: what it means and why it is there.':'Summarize the selected fragment in a few short bullets.')+' Use the rest of the document only as context and do not invent content. Answer in '+aLang()+', in Markdown.'; user='Path: '+f.path+'\n\nSelected fragment:\n'+sel+'\n\nDocument, for context:\n'+f.body.slice(0,lim/2); label=t(kind==='expl'?'explQ':'sumSelQ',f.path)+': '+short(sel); }
+  setAsk(true); ASK.msgs.push({role:'u',text:label});
+  if(AI.eng==='local'){ ASK.msgs.push({kind:'need',text:t('needEng'),prompt:sys+'\n\n'+user}); renderAsk(); return; }
+  runGen(sys,user,{});
+}
+function dl(name,txt,type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+const mcpSrc=()=>$('#mcpSrc').textContent.replace(/^\n/,'');
+function askAct(k){
+  if(k==='sum'){ const f=byPath.get(S.open); if(f) docTask(f,'sum'); }
+  else if(k==='todos'){ S.view='todos'; render(); if(matchMedia('(max-width:820px)').matches||$('#app').classList.contains('has-doc')) setAsk(false); }
+  else if(k==='mcp'){ ASK.msgs.push({kind:'mcp'}); renderAsk(); }
+  else if(k==='clear'){ ASK.msgs=[]; ASK.busy=false; renderAsk(); }
+}
+$('#askBtn').addEventListener('click',()=>setAsk(!ASK.on,true));
+$('#askClose').addEventListener('click',()=>setAsk(false,true));
+$('#askMore').addEventListener('click',()=>{ const m=$('#askMenu'); m.hidden=!m.hidden; $('#askMore').setAttribute('aria-expanded',String(!m.hidden)); });
+$('#askMenu').addEventListener('click',e=>{ const b=e.target.closest('[data-am]'); if(!b) return; $('#askMenu').hidden=true; $('#askMore').setAttribute('aria-expanded','false'); askAct(b.dataset.am); });
+document.addEventListener('click',e=>{ const m=$('#askMenu'); if(!m.hidden&&!e.target.closest('#askMenu,#askMore')){ m.hidden=true; $('#askMore').setAttribute('aria-expanded','false'); } });
+$('#askForm').addEventListener('submit',e=>{ e.preventDefault(); const i=$('#askIn'), q=i.value; if(!q.trim()||ASK.busy) return; i.value=''; ask(q); });
+$('#askIn').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); $('#askForm').requestSubmit(); } });
+$('#askCopy').addEventListener('click',()=>{ const last=[...ASK.msgs].reverse().find(m=>m.role==='u'&&!m.task), q=$('#askIn').value.trim()||(last&&last.text)||''; if(!q){ toast(t('askEmptyQ')); return; } const pr=askPrompt(q); copyText(pr.sys+'\n\n'+pr.user,$('#askIn')); });
+$('#askLog').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.p){ openFile(b.dataset.p,S.mode==='edit'?'read':undefined); if(b.dataset.sec) pvJump(b.dataset.sec); if(matchMedia('(max-width:820px)').matches) setAsk(false); return; }
+  if(b.dataset.cp){ const m=ASK.msgs[+b.dataset.cp]; if(m&&m.prompt) copyText(m.prompt); return; }
+  if(b.dataset.ask){ askAct(b.dataset.ask); return; }
+  if(b.dataset.mcp==='dl'){ dl('marksheet-mcp.mjs',mcpSrc(),'text/javascript'); toast(t('mcpDlOk')); }
+  else if(b.dataset.mcp==='src') copyText(mcpSrc());
+  else if(b.dataset.mcp==='cfg') copyText($('#mcpCfg').textContent);
+});
+/* selection toolbar inside the rendered document */
+let selT, SEL='';
+document.addEventListener('selectionchange',()=>{ clearTimeout(selT); selT=setTimeout(()=>{ const sel=getSelection(), bar=$('#selBar'), pv=$('#pv'), txt=sel&&!sel.isCollapsed?sel.toString().trim():'';
+  if(!pv||txt.length<20||!pv.contains(sel.anchorNode)||!pv.contains(sel.focusNode)){ bar.hidden=true; return; }
+  SEL=txt.slice(0,4000); const r=sel.getRangeAt(0).getBoundingClientRect(); bar.hidden=false; bar.style.top=Math.max(8,r.top-44)+'px'; bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8,r.left))+'px'; },280); });
+$('#selBar').addEventListener('mousedown',e=>e.preventDefault());
+$('#selBar').addEventListener('click',e=>{ const b=e.target.closest('[data-sel]'), f=byPath.get(S.open); if(!b||!f) return; $('#selBar').hidden=true; docTask(f,b.dataset.sel,SEL); getSelection().removeAllRanges(); });
+document.addEventListener('scroll',()=>{ const b=$('#selBar'); if(b&&!b.hidden) b.hidden=true; },true);
+
+function setSide(off){ S.sideOff=!!off; $('#app').classList.toggle('side-off',S.sideOff); $('#sideBtn').setAttribute('aria-expanded',String(!S.sideOff)); store.set('side',S.sideOff); if(S.view==='graph') requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); }
+$('#sideBtn').addEventListener('click',()=>{ setSide(!S.sideOff); if(S.sideOff&&getComputedStyle($('#sideRail')).display!=='none') $('#sideRail').focus(); });
+$('#sideRail').addEventListener('click',()=>{ setSide(false); $('#sideBtn').focus(); });
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); const f=byPath.get(S.open); if(f) save(f); return; }
   const typing=e.target.closest&&e.target.closest('input,textarea,select');
-  if(e.key==='Escape'){ if(!$('#newPop').hidden||!$('#urlPop').hidden){ $('#newPop').hidden=true; $('#urlPop').hidden=true; return; } if(typing){ e.target.blur(); return; } if(S.open) closeDoc(); return; }
+  if(e.key==='Escape'){ if(!$('#askMenu').hidden){ $('#askMenu').hidden=true; $('#askMore').setAttribute('aria-expanded','false'); return; } const dm=$('#docMenu'); if(dm&&!dm.hidden){ dm.hidden=true; $('#moreBtn').setAttribute('aria-expanded','false'); $('#moreBtn').focus(); return; } if(!$('#newPop').hidden||!$('#urlPop').hidden){ $('#newPop').hidden=true; $('#urlPop').hidden=true; return; } if(typing){ e.target.blur(); return; } if(S.open) closeDoc(); return; }
   if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key==='/'){ e.preventDefault(); $('#q').focus(); }
+  else if(e.key===']'){ e.preventDefault(); setAsk(!ASK.on,true); }
+  else if(e.key==='['){ e.preventDefault(); setSide(!S.sideOff); }
   else if(e.key==='ArrowDown'||e.key==='ArrowRight'){ e.preventDefault(); nav(1); }
   else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){ e.preventDefault(); nav(-1); }
   else if(e.key==='Enter'&&S.open&&!(e.target.closest&&e.target.closest('button,a'))){ e.preventDefault(); S.max=!S.max; renderDoc(); }
   else if(e.key.toLowerCase()==='e'&&S.open){ e.preventDefault(); S.mode=S.mode==='read'?'split':'read'; renderDoc(); const ta=$('#src'); if(ta) ta.focus(); }
 });
 S.size=210; S.theme='auto'; S.gmode='tags'; LANG=/^es/i.test(navigator.language||'')?'es':'en';
-const pr=store.get('prefs',null); if(pr){ if(['cards','rows','table','graph'].includes(pr.view)) S.view=pr.view; if(['tags','types','folders'].includes(pr.gmode)) S.gmode=pr.gmode; if(['folder','type','none'].includes(pr.group)) S.group=pr.group; if(pr.size>=160&&pr.size<=360) S.size=pr.size; if(pr.lang==='es'||pr.lang==='en') LANG=pr.lang; if(['auto','light','dark'].includes(pr.theme)) S.theme=pr.theme; }
-applyLang(); applyTheme(); loadTC();
+const pr=store.get('prefs',null); if(pr){ if(['cards','rows','table','graph','todos'].includes(pr.view)) S.view=pr.view; if(['tags','types','folders'].includes(pr.gmode)) S.gmode=pr.gmode; if(['folder','type','none'].includes(pr.group)) S.group=pr.group; if(pr.size>=160&&pr.size<=360) S.size=pr.size; if(pr.lang==='es'||pr.lang==='en') LANG=pr.lang; if(['auto','light','dark'].includes(pr.theme)) S.theme=pr.theme; }
+applyLang(); applyTheme(); loadTC(); loadAI(); chromeDetect(); setSide(store.get('side',false)); renderAsk();
 loadSample();
 })();
 </script>
