@@ -1,0 +1,2672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memoria — Second Brain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400..900&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script>
+// tema e idioma antes de pintar, para que no parpadee
+(function(){var t,l;try{t=localStorage.getItem('memoria-theme');l=localStorage.getItem('memoria-lang');}catch(e){}
+  if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  if(l!=='es'&&l!=='en')l=/^es/i.test(navigator.language||'es')?'es':'en';
+  document.documentElement.dataset.theme=t;document.documentElement.lang=l;})();
+</script>
+<script src="https://unpkg.com/dexie@3.2.4/dist/dexie.js"></script>
+<style>
+:root {
+  --cream:#f5f0e8;--cream2:#ede7da;--cream3:#e0d8cc;--white:#fdfcfa;
+  --stone:#c8bfb2;--stone2:#b0a496;
+  --ink:#1a1714;--ink2:#3d3830;--ink3:#6b6358;--ink4:#9c9088;
+  --orange:#e8622a;--orange2:#f07840;
+  --black:#111010;
+  --font-d:'Cormorant Garamond',serif;
+  --font-s:'Syne',sans-serif;
+  --font-m:'DM Mono',monospace;
+  --r:14px;--r-lg:20px;--r-xl:28px;
+  --sb:230px;--pd:340px;
+  --sh:0 2px 20px rgba(26,23,20,.07),0 1px 3px rgba(26,23,20,.04);
+  --sh2:0 6px 40px rgba(26,23,20,.11),0 2px 8px rgba(26,23,20,.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-s);background:var(--cream);color:var(--ink);height:100vh;overflow:hidden;display:flex;font-size:13px;line-height:1.6;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");pointer-events:none;z-index:999;opacity:.35;}
+
+/* ── SIDEBAR ── */
+.sb{width:var(--sb);min-width:var(--sb);background:var(--white);border-right:1px solid var(--cream3);display:flex;flex-direction:column;z-index:10;}
+.sb-logo{padding:24px 18px 18px;border-bottom:1px solid var(--cream2);}
+.logo-row{display:flex;align-items:center;gap:10px;margin-bottom:2px;}
+.orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 32%,var(--orange2),var(--orange));box-shadow:0 2px 8px color-mix(in srgb,var(--accent-ink) 56%,transparent);flex-shrink:0;}
+.logo-n{font-family:var(--font-d);font-size:19px;font-weight:500;color:var(--ink);}
+.logo-v{font-family:var(--font-m);font-size:9px;color:var(--ink4);letter-spacing:.12em;text-transform:uppercase;padding-left:36px;}
+.nav-sec{font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink4);padding:14px 18px 5px;}
+.nav-sec.cl{cursor:pointer;user-select:none;}
+.nav-sec.cl:hover{color:var(--ink3);}
+.ni{display:flex;align-items:center;gap:9px;padding:6px 12px;margin:1px 6px;border-radius:var(--r);cursor:pointer;color:var(--ink3);font-size:13px;font-weight:500;transition:all .13s;user-select:none;}
+.ni:hover{background:var(--cream);color:var(--ink);}
+.ni.act{background:var(--ink);color:var(--white);}
+.ni.act .nc{background:rgba(255,255,255,.15);color:rgba(255,255,255,.7);}
+.ni-ic{width:17px;height:17px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;background:var(--cream2);flex-shrink:0;}
+.ni.act .ni-ic{background:rgba(255,255,255,.12);}
+.nc{margin-left:auto;font-family:var(--font-m);font-size:10px;color:var(--ink4);background:var(--cream);padding:1px 7px;border-radius:20px;}
+.sb-tags{flex:1;overflow-y:auto;padding-bottom:12px;}
+.sb-tags::-webkit-scrollbar{width:0;}
+.ti{display:flex;align-items:center;gap:7px;padding:5px 12px;margin:1px 6px;border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--ink3);transition:all .12s;user-select:none;}
+.ti:hover{background:var(--cream);color:var(--ink);}
+.ti.act{background:var(--cream2);color:var(--ink);}
+.ti .tn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ti .tx{font-family:var(--font-m);font-size:9px;color:var(--ink4);}
+.ti .tdel{opacity:0;font-size:9px;color:var(--ink4);padding:0 2px;}
+.ti:hover .tdel{opacity:1;}
+.td{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.sb-foot{padding:10px;border-top:1px solid var(--cream2);display:flex;gap:5px;flex-wrap:wrap;}
+.btn-g{flex:1;padding:7px 8px;font-family:var(--font-m);font-size:10px;background:var(--cream);border:1px solid var(--cream3);color:var(--ink3);border-radius:var(--r);cursor:pointer;transition:all .12s;text-align:center;letter-spacing:.03em;min-width:50px;}
+.btn-g:hover{background:var(--cream2);color:var(--ink);}
+.btn-p{padding:7px 10px;font-family:var(--font-m);font-size:10px;background:var(--ink);border:none;color:var(--white);border-radius:var(--r);cursor:pointer;transition:all .12s;letter-spacing:.03em;}
+.btn-p:hover{background:var(--orange);}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+.tb{display:flex;align-items:center;gap:8px;padding:12px 18px;background:var(--white);border-bottom:1px solid var(--cream2);flex-shrink:0;}
+.sw{flex:1;position:relative;max-width:420px;}
+.si{width:100%;background:var(--cream);border:1.5px solid var(--cream3);color:var(--ink);padding:8px 12px 8px 33px;border-radius:var(--r);font-family:var(--font-s);font-size:13px;outline:none;transition:all .15s;}
+.si:focus{border-color:var(--stone2);background:var(--white);box-shadow:0 0 0 3px rgba(184,173,158,.15);}
+.si::placeholder{color:var(--ink4);}
+.sic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink4);font-size:13px;pointer-events:none;}
+.cmd{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);box-shadow:var(--sh2);z-index:50;padding:5px;display:none;max-height:320px;overflow-y:auto;}
+.cmd.sh{display:block;}
+.cmd-i{padding:7px 10px;border-radius:10px;font-size:12px;color:var(--ink2);cursor:pointer;}
+.cmd-i.act,.cmd-i:hover{background:var(--cream2);color:var(--ink);}
+.df{display:flex;align-items:center;gap:5px;padding:7px 11px;background:var(--cream);border:1.5px solid var(--cream3);border-radius:var(--r);font-family:var(--font-m);font-size:10px;color:var(--ink3);cursor:pointer;white-space:nowrap;}
+.vt{display:flex;background:var(--cream);border:1.5px solid var(--cream3);border-radius:var(--r);overflow:hidden;}
+.vb{padding:6px 10px;background:transparent;border:none;color:var(--ink4);cursor:pointer;font-size:12px;transition:all .12s;border-right:1px solid var(--cream3);}
+.vb:last-child{border-right:none;}
+.vb.act{background:var(--ink);color:var(--white);}
+.vb:hover:not(.act){background:var(--cream2);}
+
+/* tag bar / bulk bar */
+.tag-bar{padding:0 18px;height:0;overflow:hidden;background:var(--cream);border-bottom:1px solid transparent;display:flex;align-items:center;gap:7px;transition:all .2s;flex-shrink:0;white-space:nowrap;}
+.tag-bar.vis{height:42px;border-bottom-color:var(--cream2);overflow-x:auto;}
+.tag-bar::-webkit-scrollbar{height:0;}
+#bulk-bar.vis{background:var(--ink);border-bottom-color:var(--ink);}
+#bulk-bar .bl{font-family:var(--font-m);font-size:10px;color:var(--white);margin-right:4px;}
+#bulk-bar .mb{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);color:var(--white);}
+#bulk-bar .mb:hover{background:var(--orange);border-color:var(--orange);}
+.atc{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-family:var(--font-m);font-size:10px;cursor:pointer;user-select:none;white-space:nowrap;border:1.5px solid;}
+.atc.pl{background:var(--white);border-color:var(--cream3);color:var(--ink3);}
+.mb{font-family:var(--font-m);font-size:9px;padding:3px 9px;border-radius:20px;background:var(--cream2);border:1px solid var(--cream3);color:var(--ink3);cursor:pointer;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;}
+.mb:hover{color:var(--ink);}
+.cb{font-family:var(--font-m);font-size:9px;color:var(--ink4);background:none;border:none;cursor:pointer;padding:3px 5px;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;}
+.cb:hover{color:var(--ink);}
+
+/* visualizaciones */
+.vz-nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+.vz-nav .mb{padding:5px 12px;font-size:10px;}
+.mb.on{background:var(--ink);border-color:var(--ink);color:var(--white);}
+.vz-c{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r-lg);padding:18px 20px;margin-bottom:12px;box-shadow:var(--sh);}
+.vz-t{font-family:var(--font-d);font-size:22px;line-height:1.2;margin-bottom:4px;}
+.vz-s{font-size:11.5px;color:var(--ink3);line-height:1.6;max-width:820px;margin-bottom:14px;}
+.vz-m{font-size:12px;color:var(--ink4);padding:14px 0 4px;}
+.vz-x{overflow-x:auto;}
+.vz-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-bottom:12px;font-family:var(--font-m);font-size:10px;color:var(--ink3);}
+.vz-leg i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-left:6px;}
+.vz-leg i:first-of-type{margin-left:0;}
+.vtip{position:fixed;z-index:400;pointer-events:none;display:none;background:var(--ink);color:var(--white);font-family:var(--font-m);font-size:10px;padding:6px 9px;border-radius:8px;max-width:320px;box-shadow:var(--sh2);}
+.tl-y{font-family:var(--font-m);font-size:9px;color:var(--ink4);margin-bottom:2px;}
+.tl-bars{display:flex;align-items:flex-end;gap:2px;height:170px;cursor:crosshair;border-bottom:1px solid var(--cream3);user-select:none;}
+.tl-m{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;}
+.tl-m i{display:block;width:100%;background:var(--cream3);border-radius:4px 4px 0 0;}
+.tl-m.in i{background:var(--orange);}
+.tl-m:hover i{background:var(--ink);}
+.tl-ax{display:flex;gap:2px;height:16px;padding-top:3px;font-family:var(--font-m);font-size:9px;color:var(--ink4);}
+.tl-ax span{flex:1;min-width:0;white-space:nowrap;overflow:visible;}
+.lm{font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink4);padding:16px 13px 5px;display:flex;gap:8px;}
+.lm:first-child{padding-top:2px;}
+.lm span{color:var(--stone2);}
+.mm-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:12px;font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);}
+.mm-ctl span{margin-left:12px;}
+.mm-ctl span:first-child{margin-left:0;}
+.mm{display:block;}
+.mm-b{fill:rgba(224,216,204,.3);}
+.mm-g{stroke:var(--cream3);stroke-width:1;stroke-dasharray:2 4;}
+.mm-y{font-family:var(--font-m);font-size:11px;fill:var(--ink3);}
+.mm-mo{font-family:var(--font-m);font-size:9px;fill:var(--ink4);}
+.mm-h{font-family:var(--font-s);font-weight:600;font-size:12px;fill:var(--ink);}
+.mm-c{font-family:var(--font-m);font-weight:400;font-size:10px;fill:var(--ink4);}
+.mm-n{cursor:pointer;}
+.mm-n:hover circle:first-of-type{stroke:var(--ink);stroke-width:2;}
+.mm-t{font-family:var(--font-s);font-size:10.5px;fill:var(--ink2);cursor:pointer;paint-order:stroke;stroke:var(--cream);stroke-width:3px;stroke-linejoin:round;}
+.mm-t.f{font-weight:600;fill:var(--ink);}
+.mm-t:hover{fill:var(--orange);}
+.cal{display:flex;flex-direction:column;gap:14px;overflow-x:auto;}
+.cal-h{font-family:var(--font-m);font-size:10px;color:var(--ink4);margin-bottom:4px;}
+.cal-h b{font-family:var(--font-s);font-size:13px;color:var(--ink);margin-right:8px;}
+.cal-w{display:flex;gap:6px;}
+.cal-d{display:grid;grid-template-rows:repeat(7,11px);gap:2px;margin-top:15px;font-family:var(--font-m);font-size:8px;color:var(--ink4);line-height:11px;}
+.cal-m{position:relative;height:13px;font-family:var(--font-m);font-size:9px;color:var(--ink4);}
+.cal-m span{position:absolute;top:0;}
+.cal-g{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:2px;}
+.cal-g i{border-radius:2px;display:block;}
+.cal-g i.bl{background:none;}
+.cal-g i[onclick]{cursor:pointer;}
+.cal-g i[onclick]:hover,.cal-g i.sel{outline:1.5px solid var(--ink);outline-offset:0;}
+.bp-a{font-family:var(--font-m);font-size:10px;fill:var(--ink4);}
+.bp-g{stroke:var(--cream2);stroke-width:1;}
+.bp-l{font-family:var(--font-s);font-size:11.5px;fill:var(--ink);paint-order:stroke;stroke:var(--cream);stroke-width:4px;stroke-linejoin:round;}
+.bp-s{cursor:pointer;transition:opacity .12s;}
+.bump:hover .bp-s{opacity:.2;}
+.bump .bp-s:hover{opacity:1;}
+.us{display:inline-block;min-width:100%;}
+.us-r{display:flex;align-items:center;padding:3px 0;cursor:pointer;border-radius:8px;}
+.us-r:not(.us-h):hover{background:var(--cream);}
+.us-h{align-items:flex-end;cursor:default;height:104px;}
+.us-c{width:24px;flex-shrink:0;display:flex;justify-content:center;}
+.us-c i{width:11px;height:11px;border-radius:50%;background:var(--cream3);}
+.us-c i.on{background:var(--ink);}
+.us-c b{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--font-m);font-weight:400;font-size:10px;color:var(--ink2);white-space:nowrap;max-height:100px;overflow:hidden;text-overflow:ellipsis;}
+.us-b{flex:1;min-width:260px;display:flex;align-items:center;gap:8px;padding-left:14px;}
+.us-b i{height:10px;background:var(--orange);border-radius:0 4px 4px 0;display:block;}
+.us-b em{font-style:normal;font-family:var(--font-m);font-size:10px;color:var(--ink2);}
+.sb-w{display:flex;flex-wrap:wrap;gap:28px;align-items:center;}
+.sb-a{cursor:pointer;}
+.sb-a:hover{fill-opacity:1;stroke:var(--ink);stroke-width:1.5;}
+.sb-l{font-family:var(--font-m);font-size:9px;fill:var(--ink);pointer-events:none;paint-order:stroke;stroke:var(--cream);stroke-width:3px;stroke-linejoin:round;}
+.sb-n{font-family:var(--font-d);font-size:30px;fill:var(--ink);}
+.swc{width:10px;height:10px;border-radius:3px;display:inline-block;}
+.sk-l{fill-opacity:.38;transition:fill-opacity .1s;}
+.sk-l:hover{fill-opacity:.8;}
+.sk-v{font-family:var(--font-m);font-size:10px;fill:var(--ink4);}
+.hb-r{display:grid;grid-template-columns:minmax(120px,300px) 1fr 46px minmax(60px,110px);gap:10px;align-items:center;padding:4px 6px;border-radius:8px;font-size:12px;}
+.hb-r:hover{background:var(--cream);}
+.hb-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2);}
+.hb-b{height:10px;display:block;}
+.hb-b i{display:block;height:100%;background:var(--orange);border-radius:0 4px 4px 0;}
+.hb-v{font-family:var(--font-m);font-size:10px;color:var(--ink2);text-align:right;}
+.hb-x{font-family:var(--font-m);font-size:9px;color:var(--ink4);white-space:nowrap;}
+.hm{display:grid;grid-template-columns:34px repeat(24,minmax(20px,1fr));gap:2px;min-width:620px;max-width:900px;}
+.hm i{height:24px;border-radius:3px;display:block;}
+.hm-a,.hm-d{font-family:var(--font-m);font-size:9px;color:var(--ink4);}
+.hm-d{line-height:24px;}
+
+/* checkbox */
+.ck{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--stone);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--white);font-size:9px;line-height:1;color:transparent;user-select:none;}
+.ck::after{content:'✓';}
+.ck.on{background:var(--ink);border-color:var(--ink);color:var(--white);}
+#view-scroll .ck{opacity:0;transition:opacity .1s;}
+#view-scroll .li:hover .ck,#view-scroll .card:hover .ck,#view-scroll tr:hover .ck,#view-scroll th .ck,#view-scroll .ck.on,#view-scroll.has-pick .ck{opacity:1;}
+
+/* ── CONTENT ── */
+.ca{flex:1;overflow:hidden;background:var(--cream);position:relative;}
+#view-scroll{height:100%;overflow-y:auto;padding:16px 18px;}
+#view-scroll::-webkit-scrollbar{width:4px;}
+#view-scroll::-webkit-scrollbar-thumb{background:var(--stone);border-radius:2px;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.card{background:var(--white);border-radius:var(--r-lg);padding:16px 16px 14px;cursor:pointer;transition:all .18s cubic-bezier(.23,1,.32,1);box-shadow:var(--sh);border:1.5px solid transparent;position:relative;overflow:hidden;}
+.card::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent-ink) 8%,transparent) 0%,transparent 55%);opacity:0;transition:opacity .3s;pointer-events:none;}
+.card:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:var(--cream3);}
+.card:hover::after{opacity:1;}
+.card.sel{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange),var(--sh2);}
+.card.pk{border-color:var(--ink);}
+.c-ey{display:flex;align-items:center;gap:7px;margin-bottom:9px;}
+.sp{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:20px;font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.1em;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.c-dt{font-family:var(--font-m);font-size:9px;color:var(--ink4);margin-left:auto;}
+.c-ti{font-family:var(--font-d);font-size:16px;font-weight:500;line-height:1.3;color:var(--ink);margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.c-su{font-size:11px;color:var(--ink3);line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;}
+.c-tg{display:flex;flex-wrap:wrap;gap:4px;}
+.mt{font-family:var(--font-m);font-size:9px;padding:2px 6px;border-radius:4px;cursor:pointer;transition:opacity .1s;letter-spacing:.01em;white-space:nowrap;}
+.mt:hover{opacity:.65;}
+.fv{color:var(--orange);font-size:11px;flex-shrink:0;}
+.rd{opacity:.5;}
+
+/* LIST */
+.list{display:flex;flex-direction:column;gap:1px;}
+.li{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:var(--r);cursor:pointer;transition:all .12s;background:transparent;border:1.5px solid transparent;}
+.li:hover{background:var(--white);box-shadow:var(--sh);}
+.li.sel{background:var(--white);border-color:var(--orange);}
+.li.pk{background:var(--cream2);}
+.ld{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.lt{flex:1;min-width:0;font-family:var(--font-d);font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lh{font-family:var(--font-m);font-size:9px;color:var(--ink4);flex-shrink:0;width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;}
+.lh:hover{color:var(--ink);}
+.ltg{display:flex;gap:4px;flex-shrink:0;}
+.ldt{font-family:var(--font-m);font-size:9px;color:var(--ink4);flex-shrink:0;min-width:58px;text-align:right;}
+
+/* TABLE */
+.tbl-wrap{height:100%;overflow:auto;}
+.tbl-wrap::-webkit-scrollbar{width:4px;height:4px;}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--stone);border-radius:2px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{position:sticky;top:0;background:var(--white);border-bottom:1.5px solid var(--cream3);padding:10px 14px;text-align:left;font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink4);cursor:pointer;user-select:none;white-space:nowrap;z-index:2;}
+thead th:hover{color:var(--ink3);}
+thead th.sort-asc::after{content:' ↑';}
+thead th.sort-desc::after{content:' ↓';}
+tbody tr{border-bottom:1px solid var(--cream2);cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:var(--white);}
+tbody tr.sel{background:color-mix(in srgb,var(--accent-ink) 8%,transparent);}
+tbody tr.pk{background:var(--cream2);}
+tbody td{padding:8px 14px;vertical-align:middle;}
+.tbl-title{font-family:var(--font-d);font-size:14px;color:var(--ink);}
+.tbl-url{font-family:var(--font-m);font-size:9px;color:var(--ink4);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tbl-tags{display:flex;flex-wrap:wrap;gap:3px;max-width:240px;}
+.tbl-date{font-family:var(--font-m);font-size:9px;color:var(--ink4);white-space:nowrap;}
+
+/* GRAPH */
+#graph-canvas{position:absolute;top:0;left:0;cursor:grab;}
+#graph-canvas.grabbing{cursor:grabbing;}
+.graph-overlay{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:var(--white);border:1px solid var(--cream3);border-radius:var(--r-lg);padding:6px 10px;box-shadow:var(--sh);white-space:nowrap;}
+.graph-btn{padding:5px 12px;font-family:var(--font-m);font-size:10px;background:transparent;border:none;color:var(--ink3);cursor:pointer;border-radius:var(--r);transition:all .12s;}
+.graph-btn:hover{background:var(--cream);color:var(--ink);}
+.graph-legend{position:absolute;top:14px;right:14px;background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:10px 14px;box-shadow:var(--sh);font-family:var(--font-m);font-size:9px;color:var(--ink3);}
+.graph-legend-row{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.graph-legend-row:last-child{margin-bottom:0;}
+.graph-legend-note{margin-top:6px;padding-top:6px;border-top:1px solid var(--cream2);color:var(--ink4);}
+.graph-tooltip{position:absolute;background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:10px 14px;box-shadow:var(--sh2);pointer-events:none;font-size:11px;max-width:220px;z-index:20;display:none;}
+.graph-tooltip .gt-title{font-family:var(--font-d);font-size:14px;color:var(--ink);margin-bottom:5px;line-height:1.3;}
+.graph-tooltip .gt-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;}
+
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px;padding:60px 40px;text-align:center;}
+.e-orb{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--orange2),var(--orange),#c44d10);box-shadow:0 6px 28px color-mix(in srgb,var(--accent-ink) 48%,transparent);margin-bottom:6px;}
+.e-ti{font-family:var(--font-d);font-size:30px;color:var(--ink);line-height:1.2;}
+.e-su{font-size:12px;color:var(--ink3);max-width:260px;line-height:1.7;}
+.btn-cta{display:inline-flex;align-items:center;gap:7px;padding:11px 22px;background:var(--ink);color:var(--white);border:none;border-radius:var(--r-lg);font-family:var(--font-s);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;margin-top:6px;}
+.btn-cta:hover{background:var(--orange);box-shadow:0 4px 16px color-mix(in srgb,var(--accent-ink) 56%,transparent);transform:translateY(-1px);}
+
+/* STATUS */
+.stat{display:flex;align-items:center;justify-content:space-between;padding:5px 18px;background:var(--white);border-top:1px solid var(--cream2);flex-shrink:0;}
+.st{font-family:var(--font-m);font-size:10px;color:var(--ink4);}
+.sa{display:flex;gap:12px;}
+.sab{font-family:var(--font-m);font-size:10px;color:var(--ink4);background:none;border:none;cursor:pointer;padding:0;transition:color .12s;}
+.sab:hover{color:var(--ink);}
+
+/* DETAIL PANEL */
+.dp{width:var(--pd);min-width:var(--pd);background:var(--white);border-left:1px solid var(--cream2);display:flex;flex-direction:column;overflow:hidden;box-shadow:-3px 0 20px rgba(26,23,20,.05);transition:width .2s cubic-bezier(.23,1,.32,1),min-width .2s;}
+.dp.hid{width:0;min-width:0;}
+.dh{padding:22px 18px 16px;border-bottom:1px solid var(--cream2);flex-shrink:0;background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent-ink) 11%,transparent),transparent 55%);}
+.dc{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:50%;background:var(--cream);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);transition:all .12s;}
+.dc:hover{background:var(--cream2);color:var(--ink);}
+.dsr{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:relative;}
+.d-ti{font-family:var(--font-d);font-size:21px;font-weight:500;line-height:1.25;color:var(--ink);margin-bottom:7px;}
+.d-url{font-family:var(--font-m);font-size:9px;color:var(--ink4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.db{flex:1;overflow-y:auto;padding:18px;}
+.db::-webkit-scrollbar{width:3px;}
+.db::-webkit-scrollbar-thumb{background:var(--stone);border-radius:2px;}
+.dl{font-family:var(--font-m);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink4);margin-bottom:7px;margin-top:18px;}
+.dl:first-child{margin-top:0;}
+.d-su{font-size:13px;color:var(--ink2);line-height:1.8;}
+.dtw{display:flex;flex-wrap:wrap;gap:5px;}
+.dtb{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:var(--r);font-family:var(--font-m);font-size:10px;cursor:pointer;border:1.5px solid;transition:all .12s;}
+.dtb.au{border-style:dashed;}
+.dtb .x{opacity:.4;font-size:9px;}
+.dtb .x:hover{opacity:1;}
+.atb{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--r);font-family:var(--font-m);font-size:10px;cursor:pointer;background:var(--cream);border:1.5px dashed var(--stone);color:var(--ink4);transition:all .12s;}
+.atb:hover{border-color:var(--stone2);color:var(--ink3);}
+.stb{display:inline-flex;padding:4px 10px;border-radius:var(--r);font-family:var(--font-m);font-size:10px;cursor:pointer;background:var(--cream);border:1.5px solid var(--cream3);color:var(--ink3);}
+.stb:hover{color:var(--ink);border-color:var(--stone);}
+.stb.on{background:var(--ink);border-color:var(--ink);color:var(--white);}
+.nt{width:100%;min-height:70px;resize:vertical;background:var(--cream);border:1.5px solid var(--cream3);border-radius:var(--r);padding:8px 10px;font-family:var(--font-s);font-size:12px;color:var(--ink);outline:none;line-height:1.6;}
+.nt:focus{border-color:var(--stone2);background:var(--white);}
+.rc{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:var(--r);cursor:pointer;border:1.5px solid transparent;margin-bottom:5px;transition:all .12s;background:var(--cream);}
+.rc:hover{border-color:var(--stone);background:var(--cream2);}
+.rt{font-family:var(--font-d);font-size:14px;color:var(--ink);line-height:1.35;}
+.rm{font-family:var(--font-m);font-size:9px;color:var(--ink4);margin-top:2px;}
+.mg{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:11px;font-family:var(--font-m);}
+.mk{color:var(--ink4);}
+.mv{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;}
+.mv.lk{cursor:pointer;text-decoration:underline;text-decoration-color:var(--stone);}
+
+/* MODAL */
+.ov{position:fixed;inset:0;background:rgba(26,23,20,.5);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s;}
+.ov.open{opacity:1;pointer-events:all;}
+.modal{background:var(--white);border-radius:var(--r-xl);padding:30px;width:450px;max-width:94vw;box-shadow:var(--sh2);transform:translateY(8px);transition:transform .2s cubic-bezier(.23,1,.32,1);}
+.ov.open .modal{transform:translateY(0);}
+.m-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:var(--cream);border-radius:20px;font-family:var(--font-m);font-size:9px;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;}
+.m-ti{font-family:var(--font-d);font-size:24px;margin-bottom:5px;}
+.m-su{font-size:12px;color:var(--ink3);line-height:1.7;margin-bottom:20px;}
+.dz{border:2px dashed var(--cream3);border-radius:var(--r-lg);padding:32px 20px;text-align:center;cursor:pointer;transition:all .15s;background:var(--cream);margin-bottom:12px;}
+.dz:hover,.dz.on{border-color:var(--orange);background:color-mix(in srgb,var(--accent-ink) 6%,transparent);}
+.dz-orb{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 32%,var(--orange2),var(--orange));margin:0 auto 10px;box-shadow:0 3px 12px color-mix(in srgb,var(--accent-ink) 48%,transparent);transition:transform .2s;}
+.dz:hover .dz-orb{transform:scale(1.1);}
+.dz-t{font-size:13px;color:var(--ink2);font-weight:500;}
+.dz-s{font-family:var(--font-m);font-size:10px;color:var(--ink4);margin-top:3px;}
+.pvb{background:var(--cream);border:1px solid var(--cream3);border-radius:var(--r);padding:9px 11px;font-family:var(--font-m);font-size:10px;color:var(--ink3);max-height:110px;overflow-y:auto;display:none;margin-bottom:12px;line-height:1.7;white-space:pre-line;}
+.pvb.sh{display:block;}
+.prog{height:3px;background:var(--cream2);border-radius:2px;overflow:hidden;display:none;margin-bottom:12px;}
+.pf{height:100%;background:var(--orange);border-radius:2px;width:0%;transition:width .3s;}
+.mf{display:flex;justify-content:flex-end;gap:7px;}
+.btn-c{padding:9px 18px;background:var(--cream);border:1.5px solid var(--cream3);color:var(--ink3);border-radius:var(--r-lg);font-family:var(--font-s);font-size:12px;font-weight:500;cursor:pointer;transition:all .12s;}
+.btn-c:hover{background:var(--cream2);color:var(--ink);}
+.btn-ok{padding:9px 18px;background:var(--ink);border:none;color:var(--white);border-radius:var(--r-lg);font-family:var(--font-s);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;}
+.btn-ok:hover{background:var(--orange);box-shadow:0 4px 12px color-mix(in srgb,var(--accent-ink) 48%,transparent);}
+.btn-ok:disabled{opacity:.4;pointer-events:none;}
+
+/* TOOLS (reglas, tags, duplicados, datos) */
+.modal.wide{width:1060px;max-width:96vw;height:86vh;padding:0;display:flex;flex-direction:column;overflow:hidden;}
+.tl-h{display:flex;align-items:flex-end;gap:2px;padding:16px 20px 0;border-bottom:1px solid var(--cream2);flex-shrink:0;}
+.tl-t{font-family:var(--font-d);font-size:22px;margin-right:18px;padding-bottom:8px;}
+.tab{padding:8px 12px 12px;font-family:var(--font-m);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;margin-bottom:-1px;}
+.tab:hover{color:var(--ink3);}
+.tab.act{color:var(--ink);border-bottom-color:var(--orange);}
+.tl-x{margin-left:auto;margin-bottom:10px;width:26px;height:26px;border-radius:50%;background:var(--cream);border:none;cursor:pointer;font-size:11px;color:var(--ink3);}
+.tl-b{flex:1;overflow-y:auto;padding:16px 20px;background:var(--cream);}
+.tl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;}
+.tl-bar .btn-g{flex:none;}
+.tl-note{font-size:11px;color:var(--ink3);margin-bottom:14px;line-height:1.6;max-width:760px;}
+.tl-lbl{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-m);font-size:10px;color:var(--ink3);cursor:pointer;}
+.rg{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);margin-bottom:10px;overflow:hidden;}
+.rg.off .rr{opacity:.45;}
+.rg-h{display:flex;align-items:center;gap:8px;padding:9px 12px;}
+.rg-c{cursor:pointer;color:var(--ink4);font-size:10px;width:10px;user-select:none;}
+.rg-n{flex:1;min-width:0;font-family:var(--font-s);font-weight:600;font-size:13px;border:1.5px solid transparent;background:transparent;border-radius:8px;padding:3px 6px;color:var(--ink);outline:none;}
+.rg-n:hover,.rg-n:focus{border-color:var(--cream3);background:var(--cream);}
+.rg-m{font-family:var(--font-m);font-size:9px;color:var(--ink4);white-space:nowrap;}
+.rr{display:grid;grid-template-columns:16px 96px 150px minmax(90px,1fr) 12px minmax(110px,1.2fr) 48px 130px 22px;gap:6px;align-items:center;padding:5px 12px;border-top:1px solid var(--cream2);}
+.rr.off{opacity:.45;}
+.ri,.rs{width:100%;min-width:0;background:var(--cream);border:1.5px solid var(--cream3);border-radius:8px;padding:5px 7px;font-family:var(--font-m);font-size:10px;color:var(--ink);outline:none;}
+.ri:focus,.rs:focus{border-color:var(--stone2);background:var(--white);}
+.rr-a{color:var(--ink4);font-size:11px;text-align:center;}
+.rr-n{font-family:var(--font-m);font-size:10px;color:var(--ink3);text-align:right;}
+.tg-r{display:grid;grid-template-columns:10px minmax(120px,280px) 80px 1fr 60px;gap:10px;align-items:center;padding:5px 12px;border-top:1px solid var(--cream2);}
+.tg-r:first-child{border-top:none;}
+.dg{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);margin-bottom:8px;padding:10px 12px;}
+.dg-r{display:flex;gap:10px;align-items:baseline;padding:2px 0;}
+.dg-t{font-family:var(--font-d);font-size:14px;flex-shrink:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dg-u{font-family:var(--font-m);font-size:9px;color:var(--ink4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:16px;}
+.kp div{background:var(--white);border:1px solid var(--cream3);border-radius:var(--r);padding:10px 12px;}
+.kp b{display:block;font-family:var(--font-d);font-weight:500;font-size:24px;line-height:1.1;}
+.kp span{font-family:var(--font-m);font-size:9px;color:var(--ink4);text-transform:uppercase;letter-spacing:.08em;}
+
+/* TRIAGE */
+.tri{background:var(--white);border-radius:var(--r-xl);padding:28px 30px 22px;width:640px;max-width:94vw;box-shadow:var(--sh2);}
+.tri-c{font-family:var(--font-m);font-size:10px;color:var(--ink4);margin-bottom:10px;display:flex;justify-content:space-between;}
+.tri-t{font-family:var(--font-d);font-size:28px;line-height:1.2;margin-bottom:8px;}
+.tri-u{font-family:var(--font-m);font-size:10px;color:var(--ink4);word-break:break-all;margin-bottom:14px;}
+.tri-u a{color:var(--ink3);}
+.tri-k{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;padding-top:14px;border-top:1px solid var(--cream2);}
+.kb{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r);background:var(--cream);border:1.5px solid var(--cream3);font-family:var(--font-m);font-size:10px;color:var(--ink3);cursor:pointer;}
+.kb:hover{border-color:var(--stone);color:var(--ink);}
+.kb.on{background:var(--ink);border-color:var(--ink);color:var(--white);}
+.kb kbd{font-family:var(--font-m);font-size:9px;background:var(--white);border:1px solid var(--cream3);border-radius:4px;padding:0 4px;color:var(--ink4);}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:var(--white);border-radius:var(--r-lg);padding:11px 18px;font-family:var(--font-m);font-size:11px;z-index:300;transform:translateY(10px);opacity:0;pointer-events:none;transition:all .22s cubic-bezier(.23,1,.32,1);box-shadow:var(--sh2);display:flex;align-items:center;gap:7px;}
+.toast.sh{transform:translateY(0);opacity:1;}
+.t-dot{width:6px;height:6px;border-radius:50%;background:var(--orange);}
+mark{background:color-mix(in srgb,var(--accent-ink) 22%,transparent);color:var(--orange);border-radius:2px;padding:0 1px;}
+@keyframes fuUp{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+
+/* ══════════════════════════════════════════════════════════════════════
+   TEMA · misma familia visual que Lutsheet: tarjetas con pestaña sobre fondo
+   punteado, Tektur / Barlow Condensed / Space Mono, botones con esquinas
+   cortadas y un color de acento por tarjeta. Oscuro y claro.
+   ══════════════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#000;--dots:rgba(255,255,255,.14);--barbg:rgba(18,19,18,.85);
+  --white:#0b0c0b;--cream:#161716;--cream2:#1f201f;--cream3:#2c2e2b;--stone:#3d403a;--stone2:#5c5f57;
+  --ink:#E9EBE6;--ink2:#cdd0c8;--ink3:#A9ADA5;--ink4:#7d8079;--hair:rgba(233,235,230,.08);
+  --green:#C6F432;--yellow:#A99BFF;--pink:#ff2e63;--amber:#ff5a1f;
+  --green-ink:#C6F432;--yellow-ink:#A99BFF;--pink-ink:#ff5c85;--amber-ink:#ff7a45;
+  --accent:var(--green);--accent-ink:var(--green-ink);--on-accent:#0b0b0b;
+  --rad:28px;--cut:9px;--r:0px;--r-lg:0px;--r-xl:var(--rad);
+  --font-d:'Barlow Condensed','Arial Narrow',sans-serif;
+  --font-s:'Space Mono',ui-monospace,Consolas,Menlo,monospace;--font-m:var(--font-s);
+  --tek:'Tektur','Barlow Condensed','Arial Narrow',sans-serif;
+  --sh:none;--sh2:0 10px 40px rgba(0,0,0,.55);--glow:0 0 28px rgba(198,244,50,.35);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#e6e6de;--dots:rgba(18,19,18,.17);--barbg:rgba(238,238,231,.9);
+  --white:#fbfbf7;--cream:#f0f0e9;--cream2:#e6e6dd;--cream3:#d0d1c6;--stone:#b7b9ad;--stone2:#8d9084;
+  --ink:#121312;--ink2:#2f312d;--ink3:#565951;--ink4:#74776e;--hair:rgba(18,19,18,.1);
+  --green-ink:#4f7000;--yellow-ink:#5a47d8;--pink-ink:#d1184a;--amber-ink:#c9440d;
+  --sh2:0 10px 40px rgba(18,19,18,.2);--glow:none;
+  color-scheme:light;
+}
+.pn.yellow{--accent:var(--yellow);--accent-ink:var(--yellow-ink);}
+.pn.pink{--accent:var(--pink);--accent-ink:var(--pink-ink);}
+.pn.amber{--accent:var(--amber);--accent-ink:var(--amber-ink);}
+:root,.pn,.ov{--orange:var(--accent-ink);--orange2:var(--accent-ink);}
+*{scrollbar-width:thin;scrollbar-color:var(--cream3) transparent;}
+html,body{margin:0;height:100%;}
+body{background-color:var(--bg);background-image:radial-gradient(var(--dots) 1px,transparent 1px);background-size:30px 30px;color:var(--ink);font:13px/1.55 var(--font-s);padding:0 16px 16px;display:flex;flex-direction:column;overflow:hidden;height:100vh;}
+body::before{display:none;}
+:focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px;}
+button{font-family:var(--font-s);}
+.lbl{color:var(--ink3);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;}
+
+/* barra superior */
+.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;border-bottom:1px solid var(--hair);margin:0 -16px;padding:8px 16px;background:var(--barbg);min-height:64px;flex:none;}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand .logo{font-family:var(--tek);font-weight:800;font-size:26px;letter-spacing:-.02em;}
+.brand .logo i{font-style:normal;color:var(--green-ink);}
+.brand b{display:block;font-family:var(--font-d);font-weight:800;font-size:22px;letter-spacing:.02em;text-transform:uppercase;line-height:1;}
+.brand small{display:block;font-size:10.5px;letter-spacing:.18em;color:var(--ink4);text-transform:uppercase;margin-top:3px;}
+.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-width:0;}
+#st-txt{font-family:var(--font-s);font-size:11px;letter-spacing:.06em;color:var(--ink3);border:1px solid var(--hair);padding:8px 12px;max-width:340px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#st-txt::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 8px var(--green);vertical-align:1px;}
+
+/* tarjetas con pestaña */
+.lay{flex:1;min-height:0;display:flex;gap:22px;padding-top:18px;}
+.pn{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;}
+.pn-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex:none;}
+.pn-tab{position:relative;display:inline-flex;align-items:center;gap:10px;background:var(--white);border-radius:var(--rad) var(--rad) 0 0;padding:14px 22px 6px 18px;min-width:0;flex:none;}
+.pn-tab::after{content:'';position:absolute;right:-28px;bottom:0;width:28px;height:28px;background:radial-gradient(circle at 100% 0,transparent 27.5px,var(--white) 28px);}
+.pn-tab .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);flex:none;}
+.pn-tab h2{margin:0;font-family:var(--tek);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;line-height:1;}
+.pn-tab small{display:block;color:var(--ink3);font-size:11px;min-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+.pn-side{display:flex;gap:8px;align-items:center;padding:0 0 8px 34px;flex-wrap:wrap;justify-content:flex-end;min-width:0;}
+.pn-body{background:var(--white);border-radius:0 var(--rad) var(--rad) var(--rad);flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;}
+.sb{width:240px;min-width:240px;background:none;border:0;z-index:auto;}
+.sb .pn-body{padding:12px 0;}
+.main{flex:1;overflow:visible;}
+.dp{width:380px;min-width:380px;background:none;border:0;box-shadow:none;transition:none;overflow:visible;}
+.dp.hid{display:none;}
+.tb{background:none;border:0;}
+.sw{flex:1 1 150px;max-width:300px;min-width:120px;}
+.tb{flex-wrap:nowrap;flex:1;}
+.ca{background:transparent;}
+.stat{background:none;border-top:1px solid var(--hair);padding:9px 18px;gap:12px;flex-wrap:wrap;}
+.sab{font-family:var(--font-s);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);}
+.sab:hover{color:var(--accent-ink);}
+.dh{background:none;border-bottom:1px solid var(--hair);padding:16px 18px 14px;}
+@media (max-width:1100px){.sb{display:none;}}
+
+/* botones */
+.btn-p,.btn-g,.btn-c,.btn-ok,.btn-cta,.graph-btn,.df{font:700 11px/1.2 var(--font-s);letter-spacing:.12em;text-transform:uppercase;background:var(--cream2);color:var(--ink);border:1px solid var(--cream3);border-radius:0;padding:9px 14px;cursor:pointer;white-space:nowrap;box-shadow:none;flex:none;min-width:0;margin:0;gap:6px;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));transition:border-color .15s,background .15s,color .15s;}
+.btn-p:hover,.btn-g:hover,.btn-c:hover,.btn-ok:hover,.btn-cta:hover,.graph-btn:hover,.df:hover{border-color:var(--accent-ink);background:var(--cream2);color:var(--ink);box-shadow:none;transform:none;}
+.btn-p,.btn-ok,.btn-cta,.btn-p:hover,.btn-ok:hover,.btn-cta:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+.btn-p:hover,.btn-ok:hover,.btn-cta:hover{filter:brightness(1.08);}
+.mb,.kb,.stb,.atb{--cut:6px;font:700 9.5px/1.2 var(--font-s);letter-spacing:.1em;text-transform:uppercase;background:var(--cream2);color:var(--ink3);border:1px solid var(--cream3);border-radius:0;padding:5px 10px;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));}
+.mb:hover,.kb:hover,.stb:hover,.atb:hover{border-color:var(--accent-ink);color:var(--ink);}
+.mb.on,.kb.on,.stb.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);}
+.atb{border-style:dashed;}
+.cb{font-family:var(--font-s);letter-spacing:.08em;color:var(--ink4);}
+.cb:hover{color:var(--accent-ink);}
+.vz-nav .mb{padding:7px 12px;font-size:10px;}
+.vt{background:var(--cream);border:1px solid var(--cream3);border-radius:0;padding:3px;gap:2px;}
+.vb{border:0;padding:6px 10px;color:var(--ink3);border-radius:0;font-family:var(--font-s);}
+.vb:hover:not(.act){background:var(--cream2);color:var(--ink);}
+.vb.act{background:var(--accent);color:var(--on-accent);}
+.kb kbd{background:var(--white);border-color:var(--cream3);border-radius:4px;color:var(--ink3);}
+.kb.on kbd{background:rgba(0,0,0,.15);border-color:transparent;color:var(--on-accent);}
+#bulk-bar.vis{background:var(--cream2);border-bottom-color:var(--cream3);box-shadow:inset 3px 0 0 var(--accent);}
+#bulk-bar .bl{color:var(--ink);text-transform:uppercase;letter-spacing:.08em;}
+#bulk-bar .mb{background:var(--white);border-color:var(--cream3);color:var(--ink3);}
+#bulk-bar .mb:hover{background:var(--white);border-color:var(--accent-ink);color:var(--ink);}
+.tag-bar{background:transparent;}
+
+/* navegación lateral */
+.nav-sec{padding:14px 16px 5px;font-size:10px;letter-spacing:.14em;color:var(--ink4);}
+.ni{border-radius:0;margin:0;padding:6px 16px;font-size:12px;font-weight:400;color:var(--ink3);gap:8px;}
+.ni:hover{background:none;color:var(--ink);}
+.ni.act{background:var(--accent);color:var(--on-accent);font-weight:700;}
+.ni-ic,.ni.act .ni-ic{background:none;width:14px;}
+.nc{background:none;border-radius:0;padding:0;color:var(--ink4);}
+.ni.act .nc{background:none;color:var(--on-accent);}
+.ti{margin:0;padding:4px 16px;border-radius:0;font-size:12px;color:var(--ink3);}
+.ti:hover{background:none;color:var(--ink);}
+.ti.act{background:var(--cream2);color:var(--ink);box-shadow:inset 3px 0 0 var(--accent);}
+.td{border-radius:50%;}
+
+/* campos */
+.si,.ri,.rs,.nt{background:var(--cream2);border:1px solid var(--cream3);border-radius:0;color:var(--ink);font-family:var(--font-s);}
+.si{font-size:12px;padding:7px 10px 7px 30px;}
+.si:focus,.ri:focus,.rs:focus,.nt:focus{border-color:var(--accent-ink);background:var(--cream2);box-shadow:none;}
+.si::placeholder,.ri::placeholder,.nt::placeholder{color:var(--ink4);}
+.rg-n{font-family:var(--tek);font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:0;}
+.rg-n:hover,.rg-n:focus{background:var(--cream2);border-color:var(--cream3);}
+.ck{border-radius:0;background:transparent;border:1px solid var(--stone2);}
+.ck.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+.cmd{border-radius:0;background:var(--white);border-color:var(--cream3);}
+.cmd-i{border-radius:0;}
+.cmd-i.act,.cmd-i:hover{background:var(--accent);color:var(--on-accent);}
+mark{background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--ink);border-radius:0;}
+
+/* documentos */
+.mt,.dtb,.atc,.sp{border-radius:0;font-family:var(--font-s);}
+.atc.pl{background:var(--cream2);border-color:var(--cream3);color:var(--ink3);}
+.lt,.c-ti,.tbl-title,.rt,.d-ti,.dg-t,.gt-title,.tri-t{font-family:var(--font-d);font-style:normal;font-weight:500;letter-spacing:.01em;}
+.lt{font-size:16.5px;line-height:1.1;}
+.c-ti{font-size:19px;line-height:1.1;}
+.tbl-title{font-size:15.5px;}
+.rt{font-size:15.5px;line-height:1.15;}
+.d-ti{font-size:26px;font-weight:600;line-height:1.05;overflow-wrap:anywhere;}
+.tri-t{font-size:36px;font-weight:600;line-height:1.02;}
+.li{border-radius:0;border:0;border-left:2px solid transparent;padding:8px 13px;}
+.li:hover{background:var(--cream);box-shadow:none;}
+.li.sel{background:var(--cream);border-color:var(--accent-ink);}
+.li.pk{background:var(--cream2);}
+.card{background:var(--cream);border-radius:0;box-shadow:none;border:1px solid transparent;}
+.card::after{display:none;}
+.card:hover{transform:none;box-shadow:none;border-color:var(--cream3);}
+.card.sel{border-color:var(--accent-ink);box-shadow:none;}
+.card.pk{border-color:var(--ink3);}
+.fv{color:var(--accent-ink);}
+thead th{background:var(--white);border-bottom-color:var(--cream3);}
+tbody tr:hover{background:var(--cream);}
+tbody tr.sel{background:var(--cream);box-shadow:inset 2px 0 0 var(--accent-ink);}
+.lm{color:var(--ink4);}
+.empty{align-items:flex-start;text-align:left;justify-content:center;padding:4vw;gap:16px;}
+.e-ti{font-family:var(--tek);font-style:normal;font-weight:900;font-size:clamp(42px,6vw,96px);line-height:.86;margin:0;color:var(--accent-ink);text-transform:uppercase;text-shadow:var(--glow);}
+.e-su{max-width:56ch;font-size:12px;color:var(--ink3);}
+.rc{background:var(--cream);border-radius:0;border:1px solid transparent;}
+.rc:hover{background:var(--cream);border-color:var(--cream3);}
+.d-su{color:var(--ink2);font-size:12.5px;line-height:1.7;}
+.dl{color:var(--ink3);letter-spacing:.1em;}
+
+/* grafo */
+.graph-overlay,.graph-legend,.graph-tooltip{border-radius:0;background:var(--white);border-color:var(--cream3);box-shadow:none;}
+.graph-overlay{align-items:center;padding:6px 12px 6px 6px;}
+.graph-legend,.graph-tooltip{font-family:var(--font-s);}
+
+/* visualizaciones */
+.vz-c{background:var(--cream);border:0;border-radius:18px;box-shadow:none;}
+.vz-t,.m-ti,.tl-t{font-family:var(--tek);font-style:normal;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+.vz-t{font-size:19px;line-height:1.15;margin-bottom:6px;}
+.vz-s{font-size:11.5px;color:var(--ink3);}
+.kp div{background:var(--cream);border:0;border-radius:0;}
+.kp b{font-family:var(--font-d);font-style:normal;font-weight:300;font-size:32px;}
+.vtip{background:var(--ink);color:var(--white);border-radius:0;font-family:var(--font-s);}
+.tl-bars{border-bottom-color:var(--cream3);}
+.tl-m i{background:var(--cream3);border-radius:0;}
+.tl-m.in i{background:var(--accent-ink);}
+.hb-r{border-radius:0;}
+.hb-r:hover{background:var(--cream2);}
+.hb-b i,.us-b i{background:var(--accent-ink);border-radius:0;}
+.us-r{border-radius:0;}
+.us-r:not(.us-h):hover{background:var(--cream2);}
+.us-c i{background:var(--cream3);}
+.cal-g i,.hm i,.vz-leg i,.swc{border-radius:0;}
+.bp-l,.mm-t{stroke:var(--cream);}
+.sb-l{stroke:var(--cream);font-family:var(--font-s);}
+.sb-n{font-family:var(--font-d);font-style:normal;font-weight:300;font-size:34px;}
+.bp-g{stroke:var(--cream3);}
+.mm-b{fill:var(--cream2);opacity:.55;}
+.mm-h,.bp-l,.mm-t{font-family:var(--font-d);}
+.mm-h{font-size:15px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;}
+.bp-l{font-size:14px;font-weight:500;}
+.mm-t{font-size:12.5px;font-weight:500;}
+.mm-t:hover{fill:var(--accent-ink);}
+.mm-n:hover circle:first-of-type{stroke:var(--ink);}
+
+/* modales */
+.ov{background:rgba(0,0,0,.72);backdrop-filter:none;}
+.modal,.tri{background:var(--white);border:1px solid var(--cream3);border-radius:var(--rad);box-shadow:var(--sh2);color:var(--ink);}
+.m-ti{font-size:20px;margin-bottom:8px;}
+.m-su{color:var(--ink3);}
+.dz{border-radius:0;border:1px dashed var(--stone);background:var(--cream);}
+.dz:hover,.dz.on{border-color:var(--accent-ink);background:var(--cream);}
+.dz-t{font-family:var(--tek);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;color:var(--ink);}
+.pvb{background:var(--cream);border-color:var(--cream3);border-radius:0;}
+.prog{background:var(--cream2);border-radius:0;}
+.pf{background:var(--accent);border-radius:0;}
+.tl-h{align-items:center;gap:4px;padding:14px 20px 0;border-bottom-color:var(--hair);}
+.tl-t{font-size:20px;padding-bottom:12px;}
+.tab{font-family:var(--font-s);font-weight:700;letter-spacing:.12em;color:var(--ink4);padding:8px 12px 14px;}
+.tab.act{color:var(--ink);border-bottom-color:var(--accent);}
+.tl-x{margin:0 0 12px auto;width:auto;height:auto;border-radius:0;}
+.tl-b{background:var(--white);}
+.rg,.dg{background:var(--cream);border:0;border-radius:0;}
+.rr,.tg-r{border-top-color:var(--hair);}
+.tri-u a{color:var(--ink3);}
+.tri-k{border-top-color:var(--hair);}
+.toast{background:var(--cream2);color:var(--ink);border:1px solid var(--cream3);border-radius:0;text-transform:uppercase;letter-spacing:.06em;box-shadow:var(--sh2);}
+.t-dot{background:var(--green);box-shadow:0 0 8px var(--green);}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><span class="logo">&lt;{<i>C</i>}&gt;</span><div><b>Memoria</b><small>MMRA-01 / <span data-en="Bookmark explorer">Explorador de bookmarks</span></small></div></div>
+  <div class="topbar">
+    <span id="st-txt">0 documentos</span>
+    <button class="btn-p" onclick="openModal()" data-en="Import">Importar</button>
+    <button class="btn-g" onclick="openTools('rules')" data-en="Rules">Reglas</button>
+    <button class="btn-g" onclick="openTriage()">Triage</button>
+    <button class="btn-g" onclick="openTools('tags')" title="Reglas, tags, duplicados y datos" data-en-title="Rules, tags, duplicates and data" data-en="Tools">Herramientas</button>
+    <button class="btn-g" id="lang-b" onclick="togLang()" title="English / Español">EN</button>
+    <button class="btn-g" id="th-b" onclick="togTheme()" title="Tema claro / oscuro" data-en-title="Light / dark theme">◐</button>
+  </div>
+</header>
+
+<main class="lay">
+  <section class="pn yellow sb">
+    <header class="pn-head"><div class="pn-tab"><span class="dot"></span><div><h2 data-en="Views">Vistas</h2><small id="sb-info">&nbsp;</small></div></div></header>
+    <div class="pn-body">
+      <nav id="nav">
+        <div class="ni act" data-v="all" onclick="setView('all')"><span class="ni-ic">◈</span><span data-en="All">Todos</span><span class="nc" id="c-all">0</span></div>
+        <div class="ni" data-v="toread" onclick="setView('toread')"><span class="ni-ic">◷</span><span data-en="To read">Por leer</span><span class="nc" id="c-tr">0</span></div>
+        <div class="ni" data-v="fav" onclick="setView('fav')"><span class="ni-ic">★</span><span data-en="Favorites">Favoritos</span><span class="nc" id="c-fv">0</span></div>
+        <div class="ni" data-v="untagged" onclick="setView('untagged')"><span class="ni-ic">○</span><span data-en="Untagged">Sin etiquetar</span><span class="nc" id="c-ut">0</span></div>
+        <div class="ni" data-v="archived" onclick="setView('archived')"><span class="ni-ic">▣</span><span data-en="Archived">Archivados</span><span class="nc" id="c-ar">0</span></div>
+      </nav>
+      <div class="sb-tags" id="side"></div>
+    </div>
+  </section>
+
+  <section class="pn main">
+    <header class="pn-head">
+      <div class="pn-tab"><span class="dot"></span><div><h2 data-en="Documents">Documentos</h2><small id="main-info">&nbsp;</small></div></div>
+      <div class="pn-side tb">
+        <div class="sw"><span class="sic">⌕</span><input class="si" id="q" type="text" placeholder="Buscar… (⌘K) · > comandos" data-en-ph="Search… (⌘K) · > commands" oninput="onQ(this.value)" onkeydown="qKey(event)" autocomplete="off"><div class="cmd" id="cmd"></div></div>
+        <div class="df" id="df-btn" onclick="toggleDateUI()"><span id="dlbl">Fecha</span></div>
+        <span id="d-clear" style="display:none;font-size:10px;color:var(--orange);cursor:pointer;" onclick="clrDates()" data-en="✕ date">✕ fecha</span>
+        <input type="date" id="df" style="display:none" onchange="filter();updDL()">
+        <input type="date" id="dt" style="display:none" onchange="filter();updDL()">
+        <div class="vt">
+          <button class="vb" id="vg" onclick="setMode('grid')" title="Grid">⊞</button>
+          <button class="vb act" id="vl" onclick="setMode('list')" title="Lista" data-en-title="List">☰</button>
+          <button class="vb" id="vtb" onclick="setMode('table')" title="Tabla" data-en-title="Table">⊟</button>
+          <button class="vb" id="vgr" onclick="setMode('graph')" title="Grafo" data-en-title="Graph">◎</button>
+          <button class="vb" id="vvz" onclick="setMode('viz')" title="Visualizaciones: línea de tiempo, calendario, ranking y más" data-en-title="Visualizations: timeline, calendar, ranking and more" style="letter-spacing:-.5px;font-weight:700;">ılı</button>
+        </div>
+      </div>
+    </header>
+    <div class="pn-body">
+      <div class="tag-bar" id="tag-bar"></div>
+      <div class="tag-bar" id="bulk-bar"></div>
+      <div class="ca" id="ca">
+        <div id="view-scroll">
+          <div class="empty" id="empty">
+            <h1 class="e-ti" data-en="Drop your bookmarks here">Soltá tus bookmarks acá</h1>
+            <div class="e-su" data-en="Import the HTML that Chrome exports, or load sample data to look around. Everything stays on this computer: nothing is uploaded.">Importá el HTML que exporta Chrome o cargá datos de muestra para probar. Todo queda en esta computadora: no se sube nada.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-p" onclick="openModal()" data-en="Import bookmarks">Importar bookmarks</button>
+              <button class="btn-g" onclick="loadSeed()" data-en="Load sample data">Cargar datos de muestra</button>
+            </div>
+          </div>
+          <div id="cards" style="display:none;"></div>
+          <div id="viz" style="display:none;"></div>
+        </div>
+        <canvas id="graph-canvas" style="display:none;"></canvas>
+        <div class="graph-overlay" id="graph-overlay" style="display:none;">
+          <button class="graph-btn" onclick="gFit()" data-en="Fit">Encuadrar</button>
+          <button class="graph-btn" onclick="gReset()" data-en="Reset">Reiniciar</button>
+          <span class="lbl" data-en="scroll = zoom · drag = move · click a tag = filter · click a doc = detail">scroll = zoom · arrastrar = mover · click en tag = filtrar · click en doc = detalle</span>
+        </div>
+        <div class="graph-legend" id="graph-legend" style="display:none;"></div>
+        <div class="graph-tooltip" id="gtip"></div>
+      </div>
+      <div class="stat">
+        <span class="lbl" data-en="Shift + click: range / Esc: clear / > in search: commands">Shift + click: rango / Esc: limpiar / > en el buscador: comandos</span>
+        <div class="sa">
+          <button class="sab" id="clr-f" style="display:none;color:var(--orange);" onclick="clearFilters()" data-en="✕ clear filters">✕ limpiar filtros</button>
+          <button class="sab" onclick="loadSeed()" data-en="load sample">cargar muestra</button>
+          <button class="sab" onclick="expJSON()" data-en="export backup">exportar backup</button>
+          <button class="sab" onclick="clearAll()" data-en="delete all">borrar todo</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pn pink dp hid" id="dp">
+    <header class="pn-head">
+      <div class="pn-tab"><span class="dot"></span><div><h2 data-en="Detail">Detalle</h2><small id="d-src">&nbsp;</small></div></div>
+      <div class="pn-side"><button class="btn-g" onclick="closeDP()" data-en="Close">Cerrar</button></div>
+    </header>
+    <div class="pn-body">
+      <div class="dh">
+        <div class="d-ti" id="d-ti"></div>
+        <div class="d-url" id="d-url"></div>
+      </div>
+      <div class="db" id="d-body"></div>
+    </div>
+  </section>
+</main>
+
+<!-- import -->
+<div class="ov" id="ov" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="m-ti" data-en="Your bookmarks">Tus bookmarks</div>
+    <div class="m-su" data-en="Export from Chrome → Bookmarks Manager → ⋮ → Export bookmarks and drag the HTML here. A Memoria JSON backup works too. Chrome folders are kept, and bookmarks that already exist are updated instead of duplicated.">Exportá desde Chrome → Bookmarks Manager → ⋮ → Exportar bookmarks y arrastrá el HTML acá. También acepta un backup JSON de Memoria. Las carpetas de Chrome se conservan y los bookmarks que ya existen se actualizan en vez de duplicarse.</div>
+    <div class="dz" id="dz" ondragover="dzO(event)" ondragleave="dzL()" ondrop="dzD(event)" onclick="document.getElementById('fi').click()">
+      <div class="dz-t" data-en="Drag the HTML or the JSON">Arrastrá el HTML o el JSON</div>
+      <div class="dz-s" data-en="or click to choose a file">o hacé click para elegir un archivo</div>
+    </div>
+    <input type="file" id="fi" accept=".html,.htm,.json" style="display:none" onchange="onFi(event)">
+    <div class="pvb" id="pv"></div>
+    <div class="prog" id="prog"><div class="pf" id="pf"></div></div>
+    <div class="mf">
+      <button class="btn-c" onclick="closeModal()" data-en="Cancel">Cancelar</button>
+      <button class="btn-ok" id="ib" disabled onclick="doImport()"><span id="il">Importar</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- herramientas -->
+<div class="ov" id="tools" onclick="if(event.target===this)closeTools()">
+  <div class="modal wide">
+    <div class="tl-h">
+      <span class="tl-t" data-en="Tools">Herramientas</span>
+      <button class="tab" data-t="rules" onclick="openTools('rules')" data-en="Rules">Reglas</button>
+      <button class="tab" data-t="tags" onclick="openTools('tags')">Tags</button>
+      <button class="tab" data-t="dupes" onclick="openTools('dupes')" data-en="Duplicates">Duplicados</button>
+      <button class="tab" data-t="data" onclick="openTools('data')" data-en="Data">Datos</button>
+      <button class="btn-g tl-x" onclick="closeTools()" data-en="Close">Cerrar</button>
+    </div>
+    <div class="tl-b" id="tl-b"></div>
+  </div>
+</div>
+
+<!-- triage -->
+<div class="ov" id="tri" onclick="if(event.target===this)closeTriage()">
+  <div class="tri" id="tri-b"></div>
+</div>
+
+<!-- diálogo propio: confirm() y prompt() del navegador no funcionan dentro de una vista previa embebida -->
+<div class="ov" id="dlg" style="z-index:500;">
+  <div class="modal" style="width:440px;">
+    <div class="d-su" id="dlg-m" style="white-space:pre-line;margin-bottom:16px;"></div>
+    <input class="si" id="dlg-i" style="padding-left:12px;margin-bottom:16px;display:none;" list="tag-dl" autocomplete="off">
+    <div class="mf"><button class="btn-c" onclick="dlgEnd(false)" data-en="Cancel">Cancelar</button><button class="btn-ok" id="dlg-ok" onclick="dlgEnd(true)" data-en="OK">Aceptar</button></div>
+  </div>
+</div>
+<datalist id="tag-dl"></datalist>
+<div class="vtip" id="vtip"></div>
+<div class="toast" id="toast"><span class="t-dot"></span><span id="t-msg"></span></div>
+
+<script>
+const $=id=>document.getElementById(id);
+// ══════ TEMA E IDIOMA ══════
+// Colores que el CSS no alcanza (canvas del grafo y SVG de las visualizaciones), por tema.
+// Las ocho series son la paleta categórica validada para daltonismo en su variante clara y oscura.
+const THEMES={
+  dark:{card:'#0b0c0b',surf:'#161716',ink:'#E9EBE6',ink3:'#A9ADA5',ink4:'#7d8079',fg:'233,235,230',bgc:'11,12,11',acc:'#C6F432',sel:'#ff2e63',
+    ser:['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'],oth:'#7d8079',
+    seq:['#34401a','#55701c','#7da31f','#a8d629','#dcff6b'],seq0:'#1f201f'},
+  light:{card:'#fbfbf7',surf:'#f0f0e9',ink:'#121312',ink3:'#565951',ink4:'#74776e',fg:'18,19,18',bgc:'251,251,247',acc:'#4f7000',sel:'#d1184a',
+    ser:['#257de0','#f47230','#00b894','#f2a600','#ee7fac','#008a17','#6a4ce2','#ec4647'],oth:'#8d9084',
+    seq:['#dcebb0','#b9d66a','#8fb52a','#628a00','#3d5700'],seq0:'#e6e6dd'}};
+let THEME=document.documentElement.dataset.theme==='light'?'light':'dark',LANG=document.documentElement.lang==='en'?'en':'es';
+const TH=()=>THEMES[THEME];
+let SER,SER_O,SEQ,SEQ0;
+const VC=new Map(),CC={};   // color asignado a cada tag en gráficos y en chips
+function setPal(){const t=TH();SER=t.ser;SER_O=t.oth;SEQ=t.seq;SEQ0=t.seq0;VC.clear();for(const k in CC)delete CC[k];}
+function hexMix(a,b,f){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*f).toString(16).padStart(2,'0')).join('');}
+function hexA(h,a){return `rgba(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(',')},${a})`;}
+function rerender(){
+  if(typeof S==='undefined'||!S.byId) return;
+  G.nodes=[];filter();
+  if($('tools').classList.contains('open')) renderTools();
+  if($('tri').classList.contains('open')) triRender();
+  if(S.sel!=null&&S.byId.has(S.sel)) showDoc(S.sel);
+}
+function setTheme(t){THEME=t;document.documentElement.dataset.theme=t;try{localStorage.setItem('memoria-theme',t);}catch(e){}setPal();rerender();}
+function togTheme(){setTheme(THEME==='dark'?'light':'dark');}
+const L=(es,en)=>LANG==='en'?en:es;
+const uniq=a=>[...new Set(a)];
+
+// ══════ STORE ══════
+const db = new Dexie('MemoriaBrainV3');
+db.version(1).stores({ docs: '++id, url, source, createdAt, *tags' });
+db.version(2).stores({ docs: '++id, url, source, createdAt, *tags, host, status', rules: '++id, group', kv: 'key' });
+const Store = {
+  bulk: a=>db.docs.bulkPut(a),
+  all: ()=>db.docs.orderBy('createdAt').reverse().toArray(),
+  del: ids=>db.docs.bulkDelete(ids),
+  clear: ()=>db.docs.clear(),
+};
+const KV={get:async(k,d)=>{const r=await db.kv.get(k);return r?r.v:d;},set:(k,v)=>db.kv.put({key:k,v})};
+
+// ══════ TAG COLORS ══════
+const NC={javascript:['#FEF3C7','#D97706'],typescript:['#DBEAFE','#1D4ED8'],rust:['#FEE2E2','#B91C1C'],python:['#D1FAE5','#065F46'],css:['#EDE9FE','#5B21B6'],filosofía:['#F3E8FF','#7C3AED'],matemáticas:['#DBEAFE','#1E40AF'],física:['#E0F2FE','#0369A1'],diseño:['#FCE7F3','#BE185D'],tipografía:['#F5F3FF','#6D28D9'],ux:['#FDF4FF','#A21CAF'],ia:['#ECFDF5','#059669'],ml:['#D1FAE5','#047857'],llm:['#ECFDF5','#065F46'],historia:['#FEF9C3','#854D0E'],literatura:['#FFF7ED','#C2410C'],fractales:['#EFF6FF','#1E40AF'],geometría:['#EEF2FF','#3730A3'],cuántica:['#F0FDF4','#166534'],chrome:['#FEF2F2','#DC2626'],tiempo:['#FFF7ED','#B45309'],'base-de-datos':['#F0FDF4','#166534'],sistemas:['#FEF3C7','#92400E'],metafísica:['#F5F3FF','#4C1D95'],'open-source':['#D1FAE5','#065F46'],programación:['#DBEAFE','#1E3A8A'],video:['#FEE2E2','#7F1D1D'],referencia:['#F1F5F9','#475569'],social:['#EFF6FF','#1D4ED8'],artículo:['#FFF7ED','#7C2D12'],'q&a':['#F0FDF4','#14532D'],papers:['#EDE9FE','#4C1D95'],investigación:['#EDE9FE','#5B21B6'],productividad:['#FEF3C7','#78350F']};
+const FB=[['#FEF3C7','#92400E'],['#DBEAFE','#1E3A8A'],['#FCE7F3','#831843'],['#D1FAE5','#064E3B'],['#EDE9FE','#4C1D95'],['#FFF7ED','#7C2D12'],['#E0F2FE','#0C4A6E'],['#F3E8FF','#581C87']];
+// En claro se usan los pares pastel; en oscuro el mismo tono aclarado sobre un fondo translúcido.
+function tc(tag){
+  const k=tag.toLowerCase().trim();
+  if(CC[k]) return CC[k];
+  let pair=NC[k];
+  if(!pair){let h=0; for(const c of k) h=(h*31+c.charCodeAt(0))&0xffffffff; pair=FB[Math.abs(h)%FB.length];}
+  const [bg,txt]=pair;
+  if(THEME==='light') return CC[k]={bg,txt,dot:txt};
+  const lite=hexMix(txt,'#ffffff',.5);
+  return CC[k]={bg:hexA(lite,.2),txt:hexMix(txt,'#ffffff',.72),dot:lite};
+}
+setPal();
+// Argumento JS seguro dentro de un atributo onclick (soporta comillas y apóstrofes)
+function ja(s){return xe(JSON.stringify(String(s)));}
+function mt(tag,ocall=''){
+  const c=tc(tag);
+  return `<span class="mt" style="background:${c.bg};color:${c.txt};" onclick="${ocall||`addTF(${ja(tag)});event.stopPropagation();`}">${xe(tag)}</span>`;
+}
+
+// ══════ STATE ══════
+const S={docs:[],byId:new Map(),fil:[],sel:null,view:'all',mode:'list',q:'',df:'',dt:'',at:[],tm:'OR',host:'',folder:'',
+  tags:{},hosts:{},folders:{},picked:new Set(),lastPick:null,rules:[],saved:[],
+  cfg:{groups:[],groupsOff:{},folderTags:true},ui:{tab:'rules',col:{},sec:{}},viz:'time',pre:[]};
+const ST={toread:'por leer',read:'leído',archived:'archivado'};
+
+// ══════ DOC MODEL ══════
+// tags  = lo que se ve y se filtra (derivado)
+// mtags = puestos a mano · atags = puestos por reglas o carpetas · xtags = automáticos que quitaste a mano
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'').toLowerCase();}catch{return '';}}
+function setTags(d){d.tags=uniq([...d.mtags,...d.atags]).filter(t=>!d.xtags.includes(t));}
+function norm(d){
+  let ch=false;
+  if(!Array.isArray(d.tags)){d.tags=[];ch=true;}
+  if(d.host===undefined){d.host=hostOf(d.url);ch=true;}
+  if(d.folder===undefined){d.folder='';ch=true;}
+  if(!Array.isArray(d.mtags)){
+    // documentos de versiones anteriores: los del seed (con resumen) se tratan como manuales,
+    // los importados como automáticos
+    if(d.summary){d.mtags=[...d.tags];d.atags=[];}else{d.mtags=[];d.atags=[...d.tags];}
+    d.xtags=[];ch=true;
+  }
+  if(!Array.isArray(d.atags)){d.atags=[];ch=true;}
+  if(!Array.isArray(d.xtags)){d.xtags=[];ch=true;}
+  if(d.status===undefined){d.status='';ch=true;}
+  if(d.fav===undefined){d.fav=false;ch=true;}
+  if(d.note===undefined){d.note='';ch=true;}
+  if(typeof d.createdAt!=='number'){d.createdAt=Date.now();ch=true;}
+  return ch;
+}
+function cleanTag(t){return String(t||'').trim().toLowerCase();}
+function parseTags(v){return uniq(String(v||'').split(',').map(cleanTag).filter(Boolean));}
+function docAddTags(d,tags){for(const t of tags){d.xtags=d.xtags.filter(x=>x!==t);if(!d.mtags.includes(t))d.mtags.push(t);}setTags(d);}
+function docRmTag(d,t){d.mtags=d.mtags.filter(x=>x!==t);if(d.atags.includes(t)&&!d.xtags.includes(t))d.xtags.push(t);setTags(d);}
+
+// ══════ RULES ══════
+const FIELDS=[['title','título'],['host','dominio'],['url','url'],['folder','carpeta'],['any','cualquiera']];
+const OPS=[['contains','contiene'],['word','palabra exacta'],['domain','es o subdominio de'],['starts','empieza con'],['equals','es igual a'],['regex','regex']];
+const DEF_RULES=[
+  ['Dominios','host','domain','github.com','código, open-source'],
+  ['Dominios','host','domain','medium.com','artículo'],
+  ['Dominios','host','domain','dev.to','programación, artículo'],
+  ['Dominios','host','domain','arxiv.org','investigación, papers'],
+  ['Dominios','host','domain','youtube.com','video'],
+  ['Dominios','host','domain','youtu.be','video'],
+  ['Dominios','host','domain','twitter.com','social'],
+  ['Dominios','host','domain','x.com','social'],
+  ['Dominios','host','domain','wikipedia.org','referencia'],
+  ['Dominios','host','domain','stackoverflow.com','programación'],
+  ['Dominios','host','domain','figma.com','diseño'],
+  ['Dominios','host','domain','dribbble.com','diseño'],
+  ['Lenguajes y web','title','contains','javascript','javascript'],
+  ['Lenguajes y web','title','contains','typescript','typescript'],
+  ['Lenguajes y web','title','word','react','javascript'],
+  ['Lenguajes y web','title','word','rust','rust'],
+  ['Lenguajes y web','title','contains','python','python'],
+  ['Lenguajes y web','title','word','css','css'],
+  ['Diseño','title','contains','design','diseño'],
+  ['Diseño','title','contains','diseño','diseño'],
+  ['Diseño','title','contains','typography','tipografía'],
+  ['Diseño','title','contains','tipografía','tipografía'],
+  ['Diseño','title','word','ux','ux'],
+  ['IA','title','word','ai','ia'],
+  ['IA','title','word','ia','ia'],
+  ['IA','title','contains','machine learning','ml'],
+  ['IA','title','word','llm','llm'],
+  ['IA','title','word','gpt','llm, ia'],
+  ['Ciencias y humanidades','title','contains','philosophy','filosofía'],
+  ['Ciencias y humanidades','title','contains','filosofía','filosofía'],
+  ['Ciencias y humanidades','title','word','math','matemáticas'],
+  ['Ciencias y humanidades','title','word','maths','matemáticas'],
+  ['Ciencias y humanidades','title','contains','mathematics','matemáticas'],
+  ['Ciencias y humanidades','title','contains','matemática','matemáticas'],
+  ['Ciencias y humanidades','title','contains','physics','física'],
+  ['Ciencias y humanidades','title','contains','física','física'],
+  ['Ciencias y humanidades','title','contains','history','historia'],
+  ['Ciencias y humanidades','title','contains','historia','historia'],
+];
+const defRule=([group,field,op,value,tags])=>({group,field,op,value,tags:parseTags(tags),on:true,def:true});
+const WRE={};
+function wordRe(v){
+  if(!WRE[v]){const L='a-z0-9áéíóúüñ';WRE[v]=new RegExp(`(^|[^${L}])${v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}($|[^${L}])`);}
+  return WRE[v];
+}
+function ruleHit(r,d){
+  const v=(r.value||'').trim().toLowerCase(); if(!v) return false;
+  const src=r.field==='host'?d.host:r.field==='url'?d.url:r.field==='title'?d.title:r.field==='folder'?d.folder:[d.title,d.url,d.folder].join('\n');
+  const s=(src||'').toLowerCase();
+  switch(r.op){
+    case 'domain': return s===v||s.endsWith('.'+v);
+    case 'equals': return s===v;
+    case 'starts': return s.startsWith(v);
+    case 'word': return wordRe(v).test(s);
+    case 'regex': try{return new RegExp(r.value,'i').test(src||'');}catch{return false;}
+    default: return s.includes(v);
+  }
+}
+const ruleOn=r=>r.on&&!S.cfg.groupsOff[r.group]&&r.tags.length;
+function folderTagsOf(d){return d.folder?d.folder.split(' / ').map(cleanTag).filter(Boolean):[];}
+function autoTags(d){
+  const out=[];
+  for(const r of S.rules) if(ruleOn(r)&&ruleHit(r,d)) out.push(...r.tags);
+  if(S.cfg.folderTags) out.push(...folderTagsOf(d));
+  return uniq(out);
+}
+function ensureGroups(){for(const r of S.rules) if(!S.cfg.groups.includes(r.group)) S.cfg.groups.push(r.group);}
+const saveCfg=()=>KV.set('cfg',S.cfg);
+async function seedRules(){
+  await db.rules.bulkAdd(DEF_RULES.map(defRule));
+  S.rules=await db.rules.toArray(); ensureGroups(); await saveCfg();
+}
+async function applyRules(mode){
+  if(mode==='recalc'&&!await ask('Recalcular reemplaza los tags automáticos de todos los documentos por lo que digan las reglas actuales. Los tags puestos a mano se conservan.\n\n¿Continuar?')) return;
+  const ch=[];
+  for(const d of S.docs){
+    const a=autoTags(d), na=mode==='add'?uniq([...d.atags,...a]):a;
+    if(na.join('|')===d.atags.join('|')) continue;
+    d.atags=na; setTags(d); ch.push(d);
+  }
+  if(ch.length) await Store.bulk(ch);
+  refresh(); if($('tools').classList.contains('open')) renderTools();
+  toast(ch.length?`${ch.length} documento${ch.length!==1?'s':''} actualizado${ch.length!==1?'s':''}`:'Nada que cambiar');
+}
+
+// ══════ BOOT ══════
+async function boot(){
+  S.cfg=Object.assign({groups:[],groupsOff:{},folderTags:true},await KV.get('cfg',{}));
+  S.saved=await KV.get('saved',[]);
+  S.rules=await db.rules.toArray();
+  if(!S.rules.length&&!(await KV.get('seeded',false))){await seedRules();await KV.set('seeded',true);}
+  ensureGroups();
+  await reload();
+}
+async function reload(){
+  S.docs=await Store.all();
+  const ch=S.docs.filter(norm);
+  if(ch.length) await Store.bulk(ch);
+  refresh();
+}
+function refresh(){
+  S.byId=new Map(S.docs.map(d=>[d.id,d]));
+  for(const id of [...S.picked]) if(!S.byId.has(id)) S.picked.delete(id);
+  ridx(); filter();
+  if(S.sel!=null){if(S.byId.has(S.sel)) showDoc(S.sel); else closeDP();}
+}
+async function saveDocs(ds){if(ds.length) await Store.bulk(ds); refresh();}
+boot();
+
+// ══════ INDEX ══════
+function ridx(){
+  S.tags={};S.hosts={};S.folders={};
+  for(const d of S.docs){
+    for(const t of d.tags) S.tags[t]=(S.tags[t]||0)+1;
+    if(d.host) S.hosts[d.host]=(S.hosts[d.host]||0)+1;
+    if(d.folder){const p=d.folder.split(' / ');for(let i=1;i<=p.length;i++){const k=p.slice(0,i).join(' / ');S.folders[k]=(S.folders[k]||0)+1;}}
+  }
+  $('tag-dl').innerHTML=Object.keys(S.tags).sort().map(t=>`<option value="${xe(t)}">`).join('');
+}
+function togSec(k){S.ui.sec[k]=S.ui.sec[k]===false;renderSide();}
+function renderSide(){
+  const sec=(k,label,inner)=>{const open=S.ui.sec[k]!==false;return `<div class="nav-sec cl" onclick="togSec('${k}')">${open?'▾':'▸'} ${label}</div>`+(open?inner:'');};
+  const none=`<div style="padding:4px 18px;font-family:var(--font-m);font-size:9px;color:var(--ink4);">— vacío —</div>`;
+  let h='';
+  if(S.saved.length) h+=sec('saved','Búsquedas',S.saved.map((s,i)=>
+    `<div class="ti" onclick="applySaved(${i})"><span style="color:var(--orange);font-size:10px;">☆</span><span class="tn">${xe(s.name)}</span><span class="tdel" onclick="delSaved(${i});event.stopPropagation();">✕</span></div>`).join(''));
+  const tg=Object.entries(S.tags).sort((a,b)=>b[1]-a[1]);
+  h+=sec('tags','Tags',tg.length?tg.map(([t,n])=>{const c=tc(t);
+    return `<div class="ti ${S.at.includes(t)?'act':''}" onclick="togTF(${ja(t)})"><span class="td" style="background:${c.dot};"></span><span class="tn">${xe(t)}</span><span class="tx">${n}</span></div>`;}).join(''):none);
+  const hs=Object.entries(S.hosts).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  if(hs.length) h+=sec('hosts','Dominios',hs.map(([k,n])=>
+    `<div class="ti ${S.host===k?'act':''}" onclick="setHost(${ja(k)})"><span class="tn">${xe(k)}</span><span class="tx">${n}</span></div>`).join(''));
+  const fs=Object.entries(S.folders).sort((a,b)=>a[0].localeCompare(b[0]));
+  if(fs.length) h+=sec('folders','Carpetas',fs.map(([k,n])=>{const p=k.split(' / ');
+    return `<div class="ti ${S.folder===k?'act':''}" style="padding-left:${12+(p.length-1)*12}px" onclick="setFolder(${ja(k)})"><span class="tn">${xe(p[p.length-1])}</span><span class="tx">${n}</span></div>`;}).join(''));
+  $('side').innerHTML=h;
+  $('sb-info').textContent=`${Object.keys(S.tags).length} tags`;
+}
+
+// ══════ FILTER ══════
+function setView(v){
+  S.view=v;
+  document.querySelectorAll('#nav .ni').forEach(n=>n.classList.toggle('act',n.dataset.v===v));
+  filter();
+}
+function inView(d){
+  switch(S.view){
+    case 'toread': return d.status==='toread';
+    case 'fav': return d.fav;
+    case 'untagged': return !d.tags.length&&d.status!=='archived';
+    case 'archived': return d.status==='archived';
+    default: return d.status!=='archived';
+  }
+}
+function filter(){
+  S.df=$('df').value; S.dt=$('dt').value;
+  let r=S.docs.filter(inView);
+  if(S.host) r=r.filter(d=>d.host===S.host);
+  if(S.folder) r=r.filter(d=>d.folder===S.folder||(d.folder||'').startsWith(S.folder+' / '));
+  if(S.at.length) r=S.tm==='AND'?r.filter(d=>S.at.every(t=>d.tags.includes(t))):r.filter(d=>S.at.some(t=>d.tags.includes(t)));
+  if(S.q.trim()){
+    const q=S.q.trim().toLowerCase(),inc=s=>(s||'').toLowerCase().includes(q);
+    r=r.filter(d=>inc(d.title)||inc(d.summary)||inc(d.url)||inc(d.note)||inc(d.folder)||d.tags.some(t=>t.includes(q)));
+  }
+  S.pre=r; // todo menos el filtro de fecha: es lo que dibuja la línea de tiempo
+  if(S.df){const f=new Date(S.df+'T00:00:00').getTime();r=r.filter(d=>d.createdAt>=f);}
+  if(S.dt){const t=new Date(S.dt+'T23:59:59').getTime();r=r.filter(d=>d.createdAt<=t);}
+  S.fil=r; draw(); cnts(); tBar(); bulkBar(); renderSide();
+  if(S.mode==='graph') initGraph();
+}
+function addTF(t){if(!S.at.includes(t)){S.at.push(t);filter();}}
+function rmTF(t){S.at=S.at.filter(x=>x!==t);filter();}
+function togTF(t){if(S.at.includes(t))rmTF(t);else addTF(t);}
+function togTM(){S.tm=S.tm==='AND'?'OR':'AND';filter();}
+function setHost(h){S.host=S.host===h?'':h;filter();}
+function setFolder(f){S.folder=S.folder===f?'':f;filter();}
+function clearFilters(){
+  S.at=[];S.host='';S.folder='';S.q='';$('q').value='';$('df').value='';$('dt').value='';hideCmd();updDL();filter();
+}
+function hasFilter(){return S.at.length||S.host||S.folder||S.q.trim()||S.df||S.dt;}
+function tBar(){
+  const b=$('tag-bar');
+  if(!hasFilter()){b.classList.remove('vis');return;}
+  b.classList.add('vis');
+  const pl=(label,off)=>`<span class="atc pl">${xe(label)}<span onclick="${off}" style="opacity:.45;cursor:pointer;font-size:9px;">✕</span></span>`;
+  b.innerHTML=(S.at.length>1?`<button class="mb" onclick="togTM()">modo:${S.tm}</button>`:'')+
+    S.at.map(t=>{const c=tc(t);return `<span class="atc" style="background:${c.bg};border-color:${c.txt}33;color:${c.txt};">`+
+      `<span style="width:5px;height:5px;border-radius:50%;background:${c.dot};"></span>${xe(t)}`+
+      `<span onclick="rmTF(${ja(t)});event.stopPropagation();" style="opacity:.45;cursor:pointer;font-size:9px;">✕</span></span>`;}).join('')+
+    (S.host?pl('dominio: '+S.host,"setHost('')"):'')+
+    (S.folder?pl('carpeta: '+S.folder,"setFolder('')"):'')+
+    `<button class="cb" onclick="saveSearch()">☆ guardar búsqueda</button>`+
+    `<button class="cb" onclick="clearFilters()">limpiar</button>`;
+}
+
+// saved searches
+async function saveSearch(){
+  if(!hasFilter()&&S.view==='all'){toast('No hay ningún filtro activo que guardar');return;}
+  const name=await askText('Nombre de la búsqueda:'); if(!name||!name.trim()) return;
+  S.saved.push({name:name.trim(),view:S.view,q:S.q,at:[...S.at],tm:S.tm,host:S.host,folder:S.folder,df:S.df,dt:S.dt});
+  await KV.set('saved',S.saved); renderSide(); toast('Búsqueda guardada');
+}
+function applySaved(i){
+  const s=S.saved[i]; if(!s) return;
+  Object.assign(S,{q:s.q||'',at:[...(s.at||[])],tm:s.tm||'OR',host:s.host||'',folder:s.folder||''});
+  $('q').value=S.q;$('df').value=s.df||'';$('dt').value=s.dt||'';updDL();
+  setView(s.view||'all');
+}
+async function delSaved(i){S.saved.splice(i,1);await KV.set('saved',S.saved);renderSide();}
+
+// command palette (">" en el buscador)
+const CMDS=[
+  ['Reglas de tags',()=>openTools('rules')],
+  ['Gestionar tags (renombrar, fusionar)',()=>openTools('tags')],
+  ['Buscar duplicados',()=>openTools('dupes')],
+  ['Datos y backup',()=>openTools('data')],
+  ['Iniciar triage',()=>openTriage()],
+  ['Aplicar reglas (solo añadir)',()=>applyRules('add')],
+  ['Recalcular tags automáticos',()=>applyRules('recalc')],
+  ['Importar',()=>openModal()],
+  ['Exportar backup',()=>expJSON()],
+  ['Guardar búsqueda actual',()=>saveSearch()],
+  ['Limpiar filtros',()=>clearFilters()],
+  ['Seleccionar todos los filtrados',()=>pickAll()],
+  ['Vista: grid',()=>setMode('grid')],
+  ['Vista: lista',()=>setMode('list')],
+  ['Vista: tabla',()=>setMode('table')],
+  ['Vista: grafo',()=>setMode('graph')],
+  ['Ver: línea de tiempo',()=>{S.viz='time';setMode('viz');}],
+  ['Ver: calendario de actividad',()=>{S.viz='cal';setMode('viz');}],
+  ['Ver: ranking de tags por año',()=>{S.viz='rank';setMode('viz');}],
+  ['Ver: intersecciones de tags',()=>{S.viz='sets';setMode('viz');}],
+  ['Ver: mapa de carpetas',()=>{S.viz='folders';setMode('viz');}],
+  ['Ver: flujo carpeta, tag, estado',()=>{S.viz='flow';setMode('viz');}],
+  ['Ver: cola larga de dominios',()=>{S.viz='hosts';setMode('viz');}],
+  ['Ver: día y hora',()=>{S.viz='hours';setMode('viz');}],
+  ['Ver: cobertura de reglas',()=>{S.viz='rules';setMode('viz');}],
+  ['Ver: sin etiquetar',()=>setView('untagged')],
+  ['Ver: por leer',()=>setView('toread')],
+  ['Ver: todos',()=>setView('all')],
+];
+let cmdL=[],cmdI=0;
+function onQ(v){
+  if(v.startsWith('>')){
+    const f=v.slice(1).trim().toLowerCase();
+    cmdL=CMDS.filter(c=>c[0].toLowerCase().includes(f)); cmdI=0; drawCmd();
+    if(S.q){S.q='';filter();}
+    return;
+  }
+  hideCmd(); S.q=v; filter();
+}
+function drawCmd(){
+  const el=$('cmd'); el.classList.add('sh');
+  el.innerHTML=cmdL.length?cmdL.map((c,i)=>`<div class="cmd-i ${i===cmdI?'act':''}" onmousedown="event.preventDefault();runCmd(${i})">${xe(c[0])}</div>`).join(''):`<div class="cmd-i" style="color:var(--ink4);">Sin comandos</div>`;
+}
+function hideCmd(){$('cmd').classList.remove('sh');cmdL=[];}
+function runCmd(i){const c=cmdL[i];hideCmd();$('q').value='';$('q').blur();if(c)c[1]();}
+function qKey(e){
+  if(!$('cmd').classList.contains('sh')) return;
+  if(e.key==='ArrowDown'){e.preventDefault();cmdI=Math.min(cmdI+1,cmdL.length-1);drawCmd();}
+  else if(e.key==='ArrowUp'){e.preventDefault();cmdI=Math.max(cmdI-1,0);drawCmd();}
+  else if(e.key==='Enter'){e.preventDefault();runCmd(cmdI);}
+  else if(e.key==='Escape'){e.stopPropagation();hideCmd();$('q').value='';}
+}
+
+// ══════ DRAW ══════
+function draw(){
+  const empty=$('empty'),cards=$('cards'),scroll=$('view-scroll'),cv=$('graph-canvas'),go=$('graph-overlay'),gl=$('graph-legend');
+  const isGraph=S.mode==='graph';
+  scroll.style.display=isGraph?'none':'block';
+  cv.style.display=isGraph?'block':'none';
+  go.style.display=isGraph?'flex':'none';
+  gl.style.display=isGraph?'block':'none';
+  if(isGraph) return;
+  stopGraph();
+  const viz=$('viz');
+  scroll.classList.toggle('has-pick',S.picked.size>0);
+  if(S.mode==='viz'){empty.style.display='none';cards.style.display='none';viz.style.display='block';renderViz();return;}
+  viz.style.display='none';
+  if(!S.docs.length){empty.style.display='flex';cards.style.display='none';return;}
+  empty.style.display='none';cards.style.display='block';
+  const q=S.q.trim();
+  if(S.mode==='grid'){
+    cards.className='grid';
+    cards.innerHTML=!S.fil.length?`<div style="grid-column:1/-1;padding:60px;text-align:center;color:var(--ink4);">Sin resultados</div>`:S.fil.map((d,i)=>cardH(d,q,i)).join('');
+    cards.querySelectorAll('.card').forEach(c=>{
+      c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');});
+    });
+  } else if(S.mode==='list'){
+    cards.className='list';
+    cards.innerHTML=listBlock(S.fil,q);
+  } else if(S.mode==='table'){
+    cards.className='';
+    cards.innerHTML=tblH(q);
+    sortState={col:null,dir:1};
+  }
+}
+
+function hl(t,q){
+  if(!q||!t) return xe(t||'');
+  return xe(t).replace(new RegExp(xe(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`);
+}
+function srcS(s){const m={twitter:{bg:'rgba(29,161,242,.14)',txt:'#1A91DA',dot:'#1DA1F2'},whatsapp:{bg:'rgba(37,211,102,.14)',txt:'#25D366',dot:'#25D366'},instagram:{bg:'rgba(193,53,132,.14)',txt:'#C13584',dot:'#C13584'}};return m[s]||{bg:hexA(TH().acc,.14),txt:TH().acc,dot:TH().acc};}
+function rDate(ts){const d=Date.now()-ts,day=86400000;if(d<day)return'hoy';if(d<2*day)return'ayer';if(d<7*day)return`hace ${Math.floor(d/day)}d`;if(d<30*day)return`hace ${Math.floor(d/(7*day))}sem`;return new Date(ts).toLocaleDateString(LANG,{day:'numeric',month:'short',year:'2-digit'});}
+const ckH=d=>`<span class="ck ${S.picked.has(d.id)?'on':''}" onclick="pick(${d.id},event)"></span>`;
+const stDot=d=>d.status==='toread'?'var(--orange)':d.status==='read'?'var(--stone)':srcS(d.source).dot;
+
+function cardH(d,q,i){
+  const c=srcS(d.source),tags=d.tags.slice(0,4);
+  return `<div class="card ${S.sel===d.id?'sel':''} ${S.picked.has(d.id)?'pk':''}" data-id="${d.id}" onclick="selDoc(${d.id})" style="animation:fuUp .22s ${Math.min(i,24)*.025}s both">`+
+    `<div class="c-ey">${ckH(d)}<span class="sp" style="background:${c.bg};color:${c.txt};">${xe(d.host||d.source||'bookmark')}</span>${d.fav?'<span class="fv">★</span>':''}${d.status?`<span class="c-dt" style="margin-left:0;">${ST[d.status]}</span>`:''}<span class="c-dt">${rDate(d.createdAt)}</span></div>`+
+    `<div class="c-ti ${d.status==='read'?'rd':''}">${hl(d.title,q)}</div>`+
+    `<div class="c-su">${hl(d.summary||d.note||'',q)}</div>`+
+    `<div class="c-tg">${tags.map(t=>mt(t)).join('')}${d.tags.length>4?`<span style="font-family:var(--font-m);font-size:9px;color:var(--ink4);padding:2px 4px;">+${d.tags.length-4}</span>`:''}</div>`+
+    `</div>`;
+}
+function listH(d,q){
+  const tags=d.tags.slice(0,4);
+  return `<div class="li ${S.sel===d.id?'sel':''} ${S.picked.has(d.id)?'pk':''}" data-id="${d.id}" onclick="selDoc(${d.id})">`+
+    ckH(d)+`<span class="ld" style="background:${stDot(d)};" title="${ST[d.status]||'sin estado'}"></span>`+
+    (d.fav?'<span class="fv">★</span>':'')+
+    `<span class="lt ${d.status==='read'?'rd':''}">${hl(d.title,q)}</span>`+
+    `<div class="ltg">${tags.map(t=>mt(t)).join('')}</div>`+
+    `<span class="lh" onclick="setHost(${ja(d.host)});event.stopPropagation();">${xe(d.host)}</span>`+
+    `<span class="ldt">${rDate(d.createdAt)}</span>`+
+    `</div>`;
+}
+
+// ══════ TABLE ══════
+let sortState={col:null,dir:1};
+function tblH(q=''){
+  return `<div class="tbl-wrap"><table id="tbl"><thead><tr>`+
+    `<th style="width:30px;padding-right:0;" onclick="pickAll(true)" title="Seleccionar todos"><span class="ck ${S.fil.length&&S.fil.every(d=>S.picked.has(d.id))?'on':''}"></span></th>`+
+    `<th data-c="title" onclick="sortTable('title')">Título</th>`+
+    `<th data-c="tags" onclick="sortTable('tags')">Tags</th>`+
+    `<th data-c="host" onclick="sortTable('host')">Dominio</th>`+
+    `<th data-c="folder" onclick="sortTable('folder')">Carpeta</th>`+
+    `<th data-c="status" onclick="sortTable('status')">Estado</th>`+
+    `<th data-c="createdAt" onclick="sortTable('createdAt')">Fecha</th>`+
+    `</tr></thead>`+
+    `<tbody>${S.fil.length?S.fil.map(d=>tblRow(d,q)).join(''):`<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--ink4);">Sin resultados</td></tr>`}</tbody>`+
+    `</table></div>`;
+}
+function tblRow(d,q=''){
+  const tags=d.tags.slice(0,5);
+  return `<tr class="${S.sel===d.id?'sel':''} ${S.picked.has(d.id)?'pk':''}" data-id="${d.id}" onclick="selDoc(${d.id})">`+
+    `<td style="padding-right:0;">${ckH(d)}</td>`+
+    `<td><div class="tbl-title ${d.status==='read'?'rd':''}">${d.fav?'<span class="fv">★</span> ':''}${hl(d.title,q)}</div></td>`+
+    `<td><div class="tbl-tags">${tags.map(t=>mt(t)).join('')}${d.tags.length>5?`<span style="font-family:var(--font-m);font-size:9px;color:var(--ink4);">+${d.tags.length-5}</span>`:''}</div></td>`+
+    `<td><div class="tbl-url">${xe(d.host)}</div></td>`+
+    `<td><div class="tbl-url">${xe(d.folder)}</div></td>`+
+    `<td class="tbl-date">${ST[d.status]||''}</td>`+
+    `<td class="tbl-date">${new Date(d.createdAt).toLocaleDateString(LANG,{day:'2-digit',month:'short',year:'2-digit'})}</td>`+
+    `</tr>`;
+}
+function sortTable(col){
+  if(sortState.col===col) sortState.dir*=-1; else{sortState.col=col;sortState.dir=1;}
+  S.fil.sort((a,b)=>{
+    let av=a[col],bv=b[col];
+    if(col==='tags'){av=(av||[]).join(',');bv=(bv||[]).join(',');}
+    if(typeof av==='number') return (av-bv)*sortState.dir;
+    return String(av||'').localeCompare(String(bv||''))*sortState.dir;
+  });
+  $('cards').innerHTML=tblH(S.q.trim());
+  const th=document.querySelector(`#tbl th[data-c="${col}"]`);
+  if(th) th.classList.add(sortState.dir===1?'sort-asc':'sort-desc');
+}
+
+// ══════ SELECCIÓN Y EDICIÓN EN LOTE ══════
+function pick(id,e){
+  if(e) e.stopPropagation();
+  if(e&&e.shiftKey&&S.lastPick!=null){
+    const ids=S.fil.map(d=>d.id),a=ids.indexOf(S.lastPick),b=ids.indexOf(id);
+    if(a>=0&&b>=0) for(let i=Math.min(a,b);i<=Math.max(a,b);i++) S.picked.add(ids[i]);
+  } else if(S.picked.has(id)) S.picked.delete(id); else S.picked.add(id);
+  S.lastPick=id; syncPicks();
+}
+function syncPicks(){
+  const cards=$('view-scroll');
+  cards.classList.toggle('has-pick',S.picked.size>0);
+  cards.querySelectorAll('[data-id]').forEach(el=>{
+    const on=S.picked.has(+el.dataset.id);
+    el.classList.toggle('pk',on);
+    const ck=el.querySelector('.ck'); if(ck) ck.classList.toggle('on',on);
+  });
+  const hk=cards.querySelector('th .ck'); if(hk) hk.classList.toggle('on',S.fil.length>0&&S.fil.every(d=>S.picked.has(d.id)));
+  bulkBar();
+}
+function pickAll(toggle){
+  const all=S.fil.length&&S.fil.every(d=>S.picked.has(d.id));
+  if(toggle&&all) S.fil.forEach(d=>S.picked.delete(d.id)); else S.fil.forEach(d=>S.picked.add(d.id));
+  syncPicks();
+}
+function pickNone(){S.picked.clear();syncPicks();}
+const pickedDocs=()=>[...S.picked].map(id=>S.byId.get(id)).filter(Boolean);
+function bulkBar(){
+  const b=$('bulk-bar'),n=S.picked.size;
+  if(!n){b.classList.remove('vis');return;}
+  b.classList.add('vis');
+  b.innerHTML=`<span class="bl">${n} seleccionado${n!==1?'s':''}</span>`+
+    `<button class="mb" onclick="pickAll()">todos los filtrados (${S.fil.length})</button>`+
+    `<button class="mb" onclick="bulkTag(1)">+ tag</button>`+
+    `<button class="mb" onclick="bulkTag(0)">− tag</button>`+
+    `<button class="mb" onclick="bulkStatus('toread')">por leer</button>`+
+    `<button class="mb" onclick="bulkStatus('read')">leído</button>`+
+    `<button class="mb" onclick="bulkStatus('archived')">archivar</button>`+
+    `<button class="mb" onclick="bulkStatus('')">sin estado</button>`+
+    `<button class="mb" onclick="bulkFav()">★</button>`+
+    `<button class="mb" onclick="openTriage()">triage</button>`+
+    `<button class="mb" onclick="bulkDel()">borrar</button>`+
+    `<button class="mb" onclick="pickNone()">✕</button>`;
+}
+async function bulkTag(add){
+  const v=await askText(add?'Tags a añadir (separados por coma):':'Tags a quitar (separados por coma):'); if(!v) return;
+  const tags=parseTags(v); if(!tags.length) return;
+  const ds=pickedDocs();
+  ds.forEach(d=>{if(add) docAddTags(d,tags); else tags.forEach(t=>docRmTag(d,t));});
+  await saveDocs(ds); toast(`${ds.length} documento${ds.length!==1?'s':''} actualizado${ds.length!==1?'s':''}`);
+}
+async function bulkStatus(st){const ds=pickedDocs();ds.forEach(d=>d.status=st);await saveDocs(ds);toast(st?`Marcados como ${ST[st]}`:'Estado quitado');}
+async function bulkFav(){const ds=pickedDocs(),on=!ds.every(d=>d.fav);ds.forEach(d=>d.fav=on);await saveDocs(ds);}
+async function bulkDel(){
+  const ids=[...S.picked]; if(!await ask(`¿Borrar ${ids.length} documento${ids.length!==1?'s':''}? No se puede deshacer.`)) return;
+  await delDocs(ids); toast(`${ids.length} borrado${ids.length!==1?'s':''}`);
+}
+async function delDocs(ids){
+  await Store.del(ids); const s=new Set(ids);
+  S.docs=S.docs.filter(d=>!s.has(d.id)); refresh();
+}
+
+// ══════ GRAPH ENGINE ══════
+// Grafo bipartito tag <-> documento en Canvas, sin librerías.
+const G_MAX_DOCS=500, G_AMIN=0.002;
+const G={nodes:[],edges:[],adj:new Map(),alpha:0,alphaTarget:0,raf:null,W:0,H:0,dpr:1,hidden:0,capped:0,nDocs:0,nTags:0,userView:false,hover:null,down:null,ready:false};
+let gT={x:0,y:0,s:1};
+
+function buildGraph(docs,W,H,prev){
+  const tagged=docs.filter(d=>d.tags&&d.tags.length);
+  const use=tagged.slice(0,G_MAX_DOCS);
+  const cnt={};
+  for(const d of use) for(const t of new Set(d.tags)) cnt[t]=(cnt[t]||0)+1;
+  const tags=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  const nodes=[],edges=[],byKey=new Map(),adj=new Map();
+  const R=Math.max(120,Math.min(W,H)*0.32);
+  tags.forEach((t,i)=>{
+    const a=(i/tags.length)*Math.PI*2,key='t:'+t,p=prev&&prev.get(key);
+    const n={key,kind:'tag',tag:t,count:cnt[t],color:tc(t).dot,r:Math.min(26,7+Math.sqrt(cnt[t])*1.8),q:260,
+      x:p?p.x:W/2+Math.cos(a)*R,y:p?p.y:H/2+Math.sin(a)*R,vx:0,vy:0,deg:0,fx:null,fy:null};
+    nodes.push(n);byKey.set(key,n);adj.set(n,new Set());
+  });
+  use.forEach(d=>{
+    const key='d:'+d.id,p=prev&&prev.get(key),ts=[...new Set(d.tags)];
+    let x=0,y=0;
+    ts.forEach(t=>{const tn=byKey.get('t:'+t);x+=tn.x;y+=tn.y;});
+    const main=ts.slice().sort((a,b)=>cnt[a]-cnt[b])[0];
+    const n={key,kind:'doc',id:d.id,doc:d,color:tc(main).dot,r:4.5,q:30,
+      x:p?p.x:x/ts.length+(Math.random()-.5)*80,y:p?p.y:y/ts.length+(Math.random()-.5)*80,vx:0,vy:0,deg:0,fx:null,fy:null};
+    nodes.push(n);byKey.set(key,n);adj.set(n,new Set());
+    ts.forEach(t=>{
+      const tn=byKey.get('t:'+t);
+      edges.push({a:n,b:tn,len:34+tn.r+Math.sqrt(tn.count)*9});
+      n.deg++;tn.deg++;adj.get(n).add(tn);adj.get(tn).add(n);
+    });
+  });
+  return{nodes,edges,adj,hidden:docs.length-tagged.length,capped:tagged.length-use.length,nDocs:use.length,nTags:tags.length};
+}
+function simulate(){
+  const N=G.nodes,E=G.edges,a=G.alpha,cx=G.W/2,cy=G.H/2,n=N.length;
+  for(let i=0;i<n;i++){
+    const p=N[i];
+    for(let j=i+1;j<n;j++){
+      const o=N[j];
+      let dx=o.x-p.x,dy=o.y-p.y,d2=dx*dx+dy*dy;
+      if(d2>810000) continue;
+      if(d2<0.01){dx=Math.random()-.5;dy=Math.random()-.5;d2=dx*dx+dy*dy+0.01;}
+      const f=a/Math.max(d2,100);
+      p.vx-=dx*o.q*f;p.vy-=dy*o.q*f;
+      o.vx+=dx*p.q*f;o.vy+=dy*p.q*f;
+      const minD=p.r+o.r+3;
+      if(d2<minD*minD){
+        const d=Math.sqrt(d2),k=(minD-d)/d*0.3;
+        p.vx-=dx*k;p.vy-=dy*k;o.vx+=dx*k;o.vy+=dy*k;
+      }
+    }
+  }
+  for(let i=0;i<E.length;i++){
+    const e=E[i],s=e.a,t=e.b;
+    const dx=t.x+t.vx-s.x-s.vx,dy=t.y+t.vy-s.y-s.vy;
+    const d=Math.sqrt(dx*dx+dy*dy)||0.01;
+    const k=(d-e.len)/d*a*(0.7/Math.min(s.deg,t.deg));
+    const bias=s.deg/(s.deg+t.deg);
+    t.vx-=dx*k*bias;t.vy-=dy*k*bias;
+    s.vx+=dx*k*(1-bias);s.vy+=dy*k*(1-bias);
+  }
+  for(let i=0;i<n;i++){
+    const p=N[i];
+    if(p.fx!==null){p.x=p.fx;p.y=p.fy;p.vx=0;p.vy=0;continue;}
+    p.vx+=(cx-p.x)*0.06*a;p.vy+=(cy-p.y)*0.06*a;
+    p.vx*=0.6;p.vy*=0.6;
+    const sp=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
+    if(sp>50){p.vx*=50/sp;p.vy*=50/sp;}
+    p.x+=p.vx;p.y+=p.vy;
+  }
+  G.alpha+=(G.alphaTarget-G.alpha)*0.02;
+}
+function sizeCanvas(){
+  const cv=$('graph-canvas'),par=cv.parentElement;
+  G.W=par.clientWidth;G.H=par.clientHeight;G.dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(G.W*G.dpr);cv.height=Math.round(G.H*G.dpr);
+  cv.style.width=G.W+'px';cv.style.height=G.H+'px';
+}
+function initGraph(){
+  const cv=$('graph-canvas');
+  sizeCanvas();
+  const prev=new Map(G.nodes.map(n=>[n.key,n]));
+  const fresh=!prev.size;
+  Object.assign(G,buildGraph(S.fil,G.W,G.H,prev));
+  G.hover=null;G.down=null;G.alpha=1;G.alphaTarget=0;G.userView=false;
+  hideGTip();updLegend();setupGraphEvents(cv);
+  if(fresh&&G.nodes.length){for(let i=0;i<40;i++)simulate();fitView(1);}
+  if(!G.raf) G.raf=requestAnimationFrame(gLoop);
+}
+function gLoop(){
+  if(S.mode!=='graph'){G.raf=null;return;}
+  if(G.nodes.length&&(G.alpha>G_AMIN||G.alphaTarget>0)){
+    simulate();
+    if(!G.userView) fitView(0.12);
+  }
+  renderGraph();
+  G.raf=requestAnimationFrame(gLoop);
+}
+function stopGraph(){
+  if(G.raf){cancelAnimationFrame(G.raf);G.raf=null;}
+  hideGTip();
+}
+function fitView(k){
+  if(!G.nodes.length) return;
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const n of G.nodes){
+    if(n.x-n.r<x0)x0=n.x-n.r; if(n.x+n.r>x1)x1=n.x+n.r;
+    if(n.y-n.r<y0)y0=n.y-n.r; if(n.y+n.r>y1)y1=n.y+n.r;
+  }
+  const pad=70;
+  const s=Math.max(0.15,Math.min(Math.max(G.W-pad*2,60)/Math.max(x1-x0,1),Math.max(G.H-pad*2,60)/Math.max(y1-y0,1),1.5));
+  const tx=G.W/2-(x0+x1)/2*s,ty=G.H/2-(y0+y1)/2*s;
+  gT.s+=(s-gT.s)*k;gT.x+=(tx-gT.x)*k;gT.y+=(ty-gT.y)*k;
+}
+function updLegend(){
+  let h=`<div class="graph-legend-row"><span style="width:12px;height:12px;border-radius:50%;background:var(--ink3);display:inline-block;"></span>tag · tamaño = nº de docs</div>`+
+    `<div class="graph-legend-row"><span style="width:7px;height:7px;border-radius:50%;background:var(--orange);display:inline-block;margin:0 2.5px;"></span>bookmark · color = su tag</div>`+
+    `<div class="graph-legend-note">${G.nDocs} docs · ${G.nTags} tags</div>`;
+  if(G.hidden) h+=`<div style="color:var(--ink4);">${G.hidden} sin tags no se muestran</div>`;
+  if(G.capped) h+=`<div style="color:var(--ink4);">+${G.capped} fuera del límite de ${G_MAX_DOCS}</div>`;
+  $('graph-legend').innerHTML=h;
+}
+function renderGraph(){
+  const cv=$('graph-canvas');
+  const ctx=cv.getContext('2d'); if(!ctx) return;
+  const W=G.W,H=G.H,s=gT.s;
+  ctx.setTransform(G.dpr,0,0,G.dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  let gs=24*s; while(gs<14)gs*=2; while(gs>56)gs/=2;
+  ctx.strokeStyle=`rgba(${TH().fg},.07)`;ctx.lineWidth=0.5;
+  const ox=((gT.x%gs)+gs)%gs,oy=((gT.y%gs)+gs)%gs;
+  ctx.beginPath();
+  for(let x=ox;x<W;x+=gs){ctx.moveTo(x,0);ctx.lineTo(x,H);}
+  for(let y=oy;y<H;y+=gs){ctx.moveTo(0,y);ctx.lineTo(W,y);}
+  ctx.stroke();
+  if(!G.nodes.length){
+    ctx.textAlign='center';
+    ctx.fillStyle=TH().ink3;ctx.font="700 24px Tektur,'Barlow Condensed',sans-serif";
+    ctx.fillText(L('NADA QUE CONECTAR','NOTHING TO CONNECT'),W/2,H/2-8);
+    ctx.fillStyle=TH().ink4;ctx.font="11px 'Space Mono',monospace";
+    ctx.fillText(S.fil.length?L('Los documentos de este filtro no tienen tags.','The documents in this filter have no tags.'):L('No hay documentos en este filtro.','No documents in this filter.'),W/2,H/2+18);
+    return;
+  }
+  ctx.save();
+  ctx.translate(gT.x,gT.y);ctx.scale(s,s);
+  const hov=G.hover,nb=hov?G.adj.get(hov):null;
+  const lit=n=>!hov||n===hov||nb.has(n);
+  ctx.beginPath();
+  for(const e of G.edges){ctx.moveTo(e.a.x,e.a.y);ctx.lineTo(e.b.x,e.b.y);}
+  ctx.strokeStyle=`rgba(${TH().fg},${hov?0.06:0.2})`;ctx.lineWidth=1/s;ctx.stroke();
+  if(hov){
+    ctx.beginPath();
+    for(const e of G.edges) if(e.a===hov||e.b===hov){ctx.moveTo(e.a.x,e.a.y);ctx.lineTo(e.b.x,e.b.y);}
+    ctx.strokeStyle=`rgba(${TH().fg},.6)`;ctx.lineWidth=1.4/s;ctx.stroke();
+  }
+  for(const n of G.nodes){
+    if(n.kind!=='doc') continue;
+    const sel=S.sel===n.id;
+    ctx.globalAlpha=lit(n)||sel?1:0.16;
+    if(sel||n===hov){
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r+5,0,Math.PI*2);
+      ctx.fillStyle=sel?hexA(TH().sel,.3):`rgba(${TH().fg},.16)`;ctx.fill();
+    }
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.fillStyle=sel?TH().sel:n.color;ctx.fill();
+    ctx.strokeStyle=TH().card;ctx.lineWidth=1/s;ctx.stroke();
+  }
+  for(const n of G.nodes){
+    if(n.kind!=='tag') continue;
+    ctx.globalAlpha=lit(n)?1:0.2;
+    if(n===hov||S.at.includes(n.tag)){
+      ctx.beginPath();ctx.arc(n.x,n.y,n.r+5,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${TH().fg},.16)`;ctx.fill();
+    }
+    ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    ctx.fillStyle=n.color;ctx.fill();
+    ctx.strokeStyle=TH().card;ctx.lineWidth=2/s;ctx.stroke();
+  }
+  ctx.textAlign='center';ctx.lineJoin='round';
+  const halo=()=>{ctx.strokeStyle=`rgba(${TH().bgc},.92)`;ctx.lineWidth=3/s;};
+  ctx.font=`700 ${14/s}px 'Barlow Condensed','Arial Narrow',sans-serif`;
+  for(const n of G.nodes){
+    if(n.kind!=='tag') continue;
+    ctx.globalAlpha=lit(n)?1:0.25;
+    const y=n.y+n.r+14/s;
+    halo();ctx.strokeText(n.tag,n.x,y);
+    ctx.fillStyle=TH().ink;ctx.fillText(n.tag,n.x,y);
+  }
+  ctx.font=`${10/s}px 'Space Mono',monospace`;
+  ctx.globalAlpha=1;
+  const zoomed=s>=1.8, showNb=hov&&hov.kind==='tag'&&nb.size<=14;
+  for(const n of G.nodes){
+    if(n.kind!=='doc') continue;
+    const isH=n===hov;
+    if(!(isH||(showNb&&nb.has(n))||(zoomed&&lit(n)))) continue;
+    if(zoomed&&!isH){const sx=n.x*s+gT.x,sy=n.y*s+gT.y;if(sx<-80||sx>W+80||sy<-20||sy>H+20) continue;}
+    const t=n.doc.title||'',max=isH?44:26,txt=t.length>max?t.slice(0,max)+'…':t;
+    const y=n.y+n.r+12/s;
+    halo();ctx.strokeText(txt,n.x,y);
+    ctx.fillStyle=TH().ink3;ctx.fillText(txt,n.x,y);
+  }
+  ctx.restore();
+  ctx.globalAlpha=1;
+}
+function screenToWorld(sx,sy){return{x:(sx-gT.x)/gT.s,y:(sy-gT.y)/gT.s};}
+function nodeAt(sx,sy){
+  const w=screenToWorld(sx,sy),pad=4/gT.s;
+  for(let i=0;i<G.nodes.length;i++){
+    const n=G.nodes[i],dx=w.x-n.x,dy=w.y-n.y,rr=n.r+pad;
+    if(dx*dx+dy*dy<rr*rr) return n;
+  }
+  return null;
+}
+function setupGraphEvents(cv){
+  if(G.ready) return; G.ready=true;
+  const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};};
+  cv.addEventListener('mousedown',e=>{
+    if(e.button!==0) return;
+    const p=pos(e),n=nodeAt(p.x,p.y);
+    G.down={x:p.x,y:p.y,node:n,moved:false,tx:gT.x,ty:gT.y};
+    if(!n) cv.classList.add('grabbing');
+  });
+  window.addEventListener('mousemove',e=>{
+    if(S.mode!=='graph') return;
+    const p=pos(e),d=G.down;
+    if(d){
+      if(!d.moved&&Math.abs(p.x-d.x)+Math.abs(p.y-d.y)>4){
+        d.moved=true;G.userView=true;hideGTip();
+        if(d.node){G.alphaTarget=0.25;if(G.alpha<0.25)G.alpha=0.25;}
+      }
+      if(d.moved){
+        if(d.node){const w=screenToWorld(p.x,p.y);d.node.fx=d.node.x=w.x;d.node.fy=d.node.y=w.y;}
+        else{gT.x=d.tx+p.x-d.x;gT.y=d.ty+p.y-d.y;}
+      }
+      return;
+    }
+    if(e.target!==cv){if(G.hover){G.hover=null;hideGTip();}return;}
+    const h=nodeAt(p.x,p.y);
+    if(h!==G.hover){G.hover=h;showGTip(h,p);}else if(h) placeGTip(p);
+    cv.style.cursor=h?'pointer':'';
+  });
+  window.addEventListener('mouseup',()=>{
+    const d=G.down; if(!d) return;
+    G.down=null;cv.classList.remove('grabbing');
+    if(d.node){
+      d.node.fx=d.node.fy=null;G.alphaTarget=0;
+      if(!d.moved){if(d.node.kind==='doc') selDoc(d.node.id); else togTF(d.node.tag);}
+    }
+  });
+  cv.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const p=pos(e),dy=e.deltaY*(e.deltaMode===1?33:1);
+    const ns=Math.max(0.15,Math.min(5,gT.s*Math.exp(-dy*(e.ctrlKey?0.01:0.0015))));
+    const f=ns/gT.s;
+    gT.x=p.x-(p.x-gT.x)*f;gT.y=p.y-(p.y-gT.y)*f;gT.s=ns;G.userView=true;
+  },{passive:false});
+  cv.addEventListener('mouseleave',()=>{if(!G.down){G.hover=null;hideGTip();}});
+  new ResizeObserver(()=>{
+    if(S.mode!=='graph') return;
+    sizeCanvas();
+    if(!G.userView) fitView(1);
+  }).observe(cv.parentElement);
+}
+function hideGTip(){$('gtip').style.display='none';}
+function showGTip(n,p){
+  const tip=$('gtip');
+  if(!n){tip.style.display='none';return;}
+  if(n.kind==='tag'){
+    const on=S.at.includes(n.tag);
+    tip.innerHTML=`<div class="gt-title">${xe(n.tag)}</div><div style="font-family:var(--font-m);font-size:9px;color:var(--ink4);">${n.count} documento${n.count!==1?'s':''} · click para ${on?'quitar el filtro':'filtrar'}</div>`;
+  } else {
+    const tags=(n.doc.tags||[]).slice(0,6);
+    tip.innerHTML=`<div class="gt-title">${xe(n.doc.title||'')}</div><div style="font-family:var(--font-m);font-size:9px;color:var(--ink4);">${xe(n.doc.host||'')} · ${rDate(n.doc.createdAt)}</div><div class="gt-tags">${tags.map(t=>mt(t)).join('')}</div>`;
+  }
+  tip.style.display='block';
+  placeGTip(p);
+}
+function placeGTip(p){
+  const tip=$('gtip');
+  let x=p.x+14,y=p.y-10;
+  if(x+tip.offsetWidth+20>G.W) x-=tip.offsetWidth+28;
+  if(y+tip.offsetHeight+10>G.H) y-=tip.offsetHeight+20;
+  tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';
+}
+function gFit(){G.userView=false;fitView(1);}
+function gReset(){G.nodes=[];gT={x:0,y:0,s:1};initGraph();}
+
+// ══════ DETAIL PANEL ══════
+function selDoc(id){S.sel=id;draw();showDoc(id);}
+function showDoc(id){
+  const d=S.byId.get(id); if(!d) return;
+  $('dp').classList.remove('hid');
+  $('d-src').textContent=`${d.source||'bookmark'} · ${new Date(d.createdAt).toLocaleDateString(LANG,{day:'numeric',month:'short',year:'numeric'})}`;
+  $('d-ti').textContent=d.title||'(sin título)';
+  $('d-url').innerHTML=d.url?`<a href="${xe(d.url)}" target="_blank" rel="noopener" style="color:var(--ink4);text-decoration:none;">${xe(d.url)}</a>`:'';
+  const rel=related(d),sb=(st,l)=>`<span class="stb ${d.status===st?'on':''}" onclick="docStatus(${id},'${st}')">${l}</span>`;
+  $('d-body').innerHTML=
+    `<div class="dl">Estado</div><div class="dtw">${sb('toread','por leer')}${sb('read','leído')}${sb('archived','archivar')}<span class="stb ${d.fav?'on':''}" onclick="docFav(${id})">★ favorito</span></div>`+
+    (d.summary?`<div class="dl">Resumen</div><div class="d-su">${xe(d.summary)}</div>`:'')+
+    `<div class="dl">Tags</div><div class="dtw">${d.tags.map(t=>{const c2=tc(t),au=!d.mtags.includes(t);
+      return `<span class="dtb ${au?'au':''}" style="background:${c2.bg};border-color:${c2.txt}55;color:${c2.txt};" title="${au?'automático (regla o carpeta)':'manual'}"><span onclick="addTF(${ja(t)})">${xe(t)}</span><span class="x" onclick="docRmTagUI(${id},${ja(t)})">✕</span></span>`;}).join('')}`+
+    `<button class="atb" onclick="addTagUI(${id})">+ tag</button></div>`+
+    `<div class="dl">Nota</div><textarea class="nt" placeholder="Por qué lo guardaste, qué sacar de aquí…" onchange="docNote(${id},this.value)">${xe(d.note||'')}</textarea>`+
+    `<div class="dl">Metadatos</div><div class="mg">`+
+      `<span class="mk">dominio</span><span class="mv lk" onclick="setHost(${ja(d.host)})">${xe(d.host||'—')}</span>`+
+      (d.folder?`<span class="mk">carpeta</span><span class="mv lk" onclick="setFolder(${ja(d.folder)})">${xe(d.folder)}</span>`:'')+
+      `<span class="mk">id</span><span class="mv" style="color:var(--ink4);">${d.id}</span></div>`+
+    (rel.length?`<div class="dl">Relacionados</div>${rel.map(r=>`<div class="rc" onclick="selDoc(${r.doc.id})"><span class="td" style="background:${srcS(r.doc.source).dot};margin-top:4px;"></span><div><div class="rt">${xe(r.doc.title||'')}</div><div class="rm">${xe(r.reason)}</div></div></div>`).join('')}`:'')+
+    `<div style="margin-top:22px;"><button class="cb" onclick="docDel(${id})">borrar documento</button></div>`;
+}
+function closeDP(){S.sel=null;$('dp').classList.add('hid');draw();}
+function related(doc,lim=5){
+  const s=new Set(doc.tags); if(!s.size) return [];
+  return S.docs.filter(d=>d.id!==doc.id).map(d=>{const sh=d.tags.filter(t=>s.has(t));return{doc:d,sh,sc:sh.length};}).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,lim).map(r=>({doc:r.doc,reason:`${r.sh.length} tag${r.sh.length>1?'s':''} en común: ${r.sh.slice(0,3).join(', ')}`}));
+}
+async function addTagUI(id){
+  const v=await askText('Nuevo tag (varios separados por coma):'); const tags=parseTags(v); if(!tags.length) return;
+  const d=S.byId.get(id); if(!d) return;
+  docAddTags(d,tags); await saveDocs([d]);
+}
+async function docRmTagUI(id,t){const d=S.byId.get(id);if(!d)return;docRmTag(d,t);await saveDocs([d]);}
+async function docStatus(id,st){const d=S.byId.get(id);if(!d)return;d.status=d.status===st?'':st;await saveDocs([d]);}
+async function docFav(id){const d=S.byId.get(id);if(!d)return;d.fav=!d.fav;await saveDocs([d]);}
+async function docNote(id,v){const d=S.byId.get(id);if(!d)return;d.note=v;await Store.bulk([d]);}
+async function docDel(id){if(!await ask('¿Borrar este documento?'))return;await delDocs([id]);}
+
+// ══════ MODE ══════
+function setMode(m){
+  S.mode=m;
+  ['vg','vl','vtb','vgr','vvz'].forEach(id=>$(id).classList.remove('act'));
+  $({grid:'vg',list:'vl',table:'vtb',graph:'vgr',viz:'vvz'}[m]).classList.add('act');
+  filter();
+}
+
+// ══════ COUNTS ══════
+function cnts(){
+  let all=0,tr=0,fv=0,ut=0,ar=0;
+  for(const d of S.docs){
+    if(d.status==='archived') ar++; else{all++;if(!d.tags.length)ut++;}
+    if(d.status==='toread') tr++;
+    if(d.fav) fv++;
+  }
+  $('c-all').textContent=all;$('c-tr').textContent=tr;$('c-fv').textContent=fv;$('c-ut').textContent=ut;$('c-ar').textContent=ar;
+  $('clr-f').style.display=hasFilter()?'inline':'none';
+  $('main-info').textContent=S.fil.length===S.docs.length?`${S.docs.length}`:`${S.fil.length} / ${S.docs.length}`;
+  const n=S.fil.length,t=S.docs.length;
+  $('st-txt').textContent=n===t?`${t} documento${t!==1?'s':''}`:`${n} de ${t} documentos`;
+}
+
+// ══════ DATE FILTERS ══════
+function toggleDateUI(){
+  const f=$('df'),t=$('dt');
+  if(f.style.display==='none'||!f.style.display){
+    for(const el of [f,t]) Object.assign(el.style,{display:'inline-block',fontFamily:'var(--font-m)',fontSize:'10px',color:'var(--ink3)',background:'var(--cream)',border:'1.5px solid var(--cream3)',borderRadius:'var(--r)',padding:'6px 8px',outline:'none'});
+  } else {
+    f.style.display='none';t.style.display='none';
+    f.value='';t.value='';filter();
+  }
+  updDL();
+}
+function clrDates(){$('df').value='';$('dt').value='';filter();updDL();}
+function updDL(){
+  const f=$('df').value,t=$('dt').value;
+  $('dlbl').textContent=f||t?`${f||'…'} → ${t||'…'}`:'Fecha';
+  $('d-clear').style.display=(f||t)?'inline':'none';
+}
+
+// ══════ VISUALIZACIONES ══════
+// Modo de vista propio. Todas usan los documentos del filtro actual y, donde tiene sentido, filtran al hacer click.
+const VIZ=[['time','Línea de tiempo'],['cal','Calendario'],['rank','Ranking'],['sets','Intersecciones'],['folders','Carpetas'],['flow','Flujo'],['hosts','Dominios'],['hours','Día y hora'],['rules','Reglas']];
+// La paleta categórica (SER) y la rampa secuencial (SEQ) vienen del tema. Máximo 8 series; el resto va a gris con etiqueta.
+// El color sigue al tag, no a su puesto: una vez asignado no cambia aunque cambie el filtro
+function vcol(t){
+  if(!VC.size) for(const [k] of Object.entries(S.tags).sort((a,b)=>b[1]-a[1]).slice(0,8)) VC.set(k,SER[VC.size]);
+  if(!VC.has(t)&&VC.size<8) VC.set(t,SER[VC.size]);
+  return VC.get(t)||SER_O;
+}
+const mKey=ts=>{const x=new Date(ts);return x.getFullYear()*12+x.getMonth();};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const plural=(n,s)=>`${n} ${s}${n!==1?'s':''}`;
+const fnum=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+const vcard=(title,sub,body)=>`<div class="vz-c"><div class="vz-t">${title}</div>${sub?`<div class="vz-s">${sub}</div>`:''}${body}</div>`;
+const vmsg=t=>`<div class="vz-m">${t}</div>`;
+function setViz(k){S.viz=k;draw();$('view-scroll').scrollTop=0;}
+function renderViz(){
+  const el=$('viz');
+  const nav=`<div class="vz-nav">${VIZ.map(([k,l])=>`<button class="mb ${S.viz===k?'on':''}" onclick="setViz('${k}')">${l}</button>`).join('')}</div>`;
+  el.innerHTML=nav+(S.docs.length?VZ[S.viz]():vcard('Sin datos','',vmsg('Importa tus bookmarks o carga el seed para ver algo aquí.')));
+  bindViz();
+}
+function seqBins(vals){
+  const v=vals.filter(x=>x>0).sort((a,b)=>a-b); if(!v.length) return {col:()=>SEQ0,leg:[]};
+  const max=v[v.length-1],th=uniq([.2,.4,.6,.8].map(q=>v[Math.min(v.length-1,Math.floor(q*v.length))])).filter(t=>t<max),k=th.length;
+  const ci=i=>k?Math.round(i/k*4):3;
+  const leg=[];for(let i=0;i<=k;i++){const lo=i?th[i-1]+1:1,hi=i<k?th[i]:max;leg.push([lo===hi?String(lo):`${lo} a ${hi}`,SEQ[ci(i)]]);}
+  return {col:x=>x>0?SEQ[ci(th.filter(t=>x>t).length)]:SEQ0,leg};
+}
+const seqLegend=(b,unit)=>`<div class="vz-leg"><i style="background:${SEQ0}"></i><span>0</span>${b.leg.map(([l,c])=>`<i style="background:${c}"></i><span>${l}</span>`).join('')}<span style="margin-left:6px;color:var(--ink4)">${unit}</span></div>`;
+function hbars(rows,max){
+  max=max||Math.max(1,...rows.map(r=>r.v));
+  return `<div class="hb">${rows.map(r=>`<div class="hb-r"${r.on?` onclick="${r.on}" style="cursor:pointer"`:''} data-tip="${xe(r.tip||r.label+' · '+fnum(r.v))}"><span class="hb-l">${xe(r.label)}</span><span class="hb-b"><i style="width:${r.v?Math.max(1,r.v/max*100):0}%"></i></span><span class="hb-v">${fnum(r.v)}</span><span class="hb-x">${r.extra||''}</span></div>`).join('')}</div>`;
+}
+function listBlock(docs,q){
+  if(!docs.length) return `<div style="padding:60px;text-align:center;color:var(--ink4);">Sin resultados</div>`;
+  const mc={};let mk=null;
+  for(const d of docs){const k=mKey(d.createdAt);mc[k]=(mc[k]||0)+1;}
+  return docs.map(d=>{
+    const k=mKey(d.createdAt),h=k!==mk?`<div class="lm">${new Date(d.createdAt).toLocaleDateString(LANG,{month:'long',year:'numeric'})}<span>${mc[k]}</span></div>`:'';
+    mk=k;return h+listH(d,q);}).join('');
+}
+const VZ={};
+
+// ── línea de tiempo: histograma por mes (o por año si el rango es muy largo) + lista ──
+const TL={B:null,a:null,b:null,drag:false};
+function buckets(){
+  let lo=Infinity,hi=-Infinity;
+  for(const d of S.docs){if(d.createdAt<lo)lo=d.createdAt;if(d.createdAt>hi)hi=d.createdAt;}
+  const m0=mKey(lo),m1=mKey(hi),y0=Math.floor(m0/12);
+  if(m1-m0>240) return {n:Math.floor(m1/12)-y0+1,idx:ts=>new Date(ts).getFullYear()-y0,
+    start:i=>new Date(y0+i,0,1),end:i=>new Date(y0+i,11,31),label:i=>String(y0+i),tick:i=>(y0+i)%5===0?String(y0+i):''};
+  const start=i=>new Date(Math.floor((m0+i)/12),(m0+i)%12,1);
+  return {n:m1-m0+1,idx:ts=>mKey(ts)-m0,start,end:i=>new Date(Math.floor((m0+i)/12),(m0+i)%12+1,0),
+    label:i=>start(i).toLocaleDateString(LANG,{month:'short',year:'numeric'}),
+    tick:i=>(m0+i)%12===0||(i===0&&m0%12<10)?String(Math.floor((m0+i)/12)):''};
+}
+function tlIn(i){
+  const B=TL.B,f=S.df?new Date(S.df+'T00:00:00').getTime():-Infinity,t=S.dt?new Date(S.dt+'T23:59:59').getTime():Infinity;
+  return B.end(i).getTime()+86399999>=f&&B.start(i).getTime()<=t;
+}
+function tlPick(a,b){
+  const B=TL.B,lo=Math.min(a,b),hi=Math.max(a,b);
+  if(a===b&&S.df&&S.dt&&tlIn(a)){$('df').value='';$('dt').value='';}   // click sobre el rango elegido lo quita
+  else{$('df').value=ymd(B.start(lo));$('dt').value=ymd(B.end(hi));}
+  updDL();filter();
+}
+// Mapa de carriles: cada carril es un tag, carpeta o dominio; cada punto es un documento en su fecha.
+const TLC=()=>S.cfg.tl=Object.assign({orient:'v',scale:'lin',zoom:1,by:'tag'},S.cfg.tl);
+function tlSet(k,v){TLC()[k]=v;saveCfg();draw();}
+function tlZoom(f){const c=TLC();c.zoom=Math.max(.25,Math.min(8,c.zoom*f));saveCfg();draw();}
+const MM={nodes:[],lanes:[],V:true};
+function metroMap(){
+  const c=TLC(),docs=S.fil.slice().sort((a,b)=>a.createdAt-b.createdAt),n=docs.length,V=c.orient==='v';
+  const seg=(k,o)=>o.map(([v,l])=>`<button class="mb ${c[k]===v?'on':''}" onclick="tlSet('${k}','${v}')">${l}</button>`).join('');
+  const ctl=`<div class="mm-ctl"><span>orientación</span>${seg('orient',[['v','vertical'],['h','horizontal']])}`+
+    `<span>escala</span>${seg('scale',[['lin','lineal'],['log','reciente ampliado'],['ord','por densidad']])}`+
+    `<span>carriles</span>${seg('by',[['tag','tag'],['folder','carpeta'],['host','dominio']])}`+
+    `<span>zoom</span><button class="mb" onclick="tlZoom(.5)">−</button><button class="mb" onclick="tlZoom(2)">+</button><span style="margin-left:0">×${c.zoom}</span></div>`;
+  MM.nodes=[];MM.lanes=[];
+  if(n<2) return ctl+vmsg('Hacen falta al menos dos documentos en el filtro para dibujar el mapa.');
+  // carriles
+  const keys=d=>c.by==='tag'?d.tags:c.by==='folder'?(d.folder?[d.folder.split(' / ')[0]]:[]):(d.host?[d.host]:[]);
+  const cnt={}; docs.forEach(d=>keys(d).forEach(k=>cnt[k]=(cnt[k]||0)+1));
+  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,8);
+  const lanes=top.map((k,i)=>({k,col:c.by==='tag'?vcol(k):SER[i],nodes:[]}));
+  const oth={k:'otros',col:SER_O,nodes:[]},non={k:c.by==='tag'?'sin tag':c.by==='folder'?'sin carpeta':'sin dominio',col:SER_O,nodes:[]};
+  docs.forEach((d,idx)=>{const ks=keys(d),hit=top.filter(k=>ks.includes(k)),li=hit.length?top.indexOf(hit[hit.length-1]):-1;(li>=0?lanes[li]:ks.length?oth:non).nodes.push({d,idx,ks});});
+  for(let i=lanes.length-1;i>=0;i--) if(!lanes[i].nodes.length) lanes.splice(i,1);   // un tag que siempre va junto a otro menos común no tiene carril propio
+  if(oth.nodes.length)lanes.push(oth); if(non.nodes.length)lanes.push(non);
+  // escala de tiempo → [0,1]
+  const ts=docs.map(d=>d.createdAt),t0=ts[0],t1=ts[n-1],span=Math.max(1,t1-t0);
+  const uo=t=>{let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(ts[m]<=t)lo=m;else hi=m;}return (lo+(ts[hi]===ts[lo]?0:(t-ts[lo])/(ts[hi]-ts[lo])))/(n-1);};
+  const u=t=>{t=Math.max(t0,Math.min(t1,t));return c.scale==='ord'?uo(t):c.scale==='log'?1-Math.log1p(24*(t1-t)/span)/Math.log1p(24):(t-t0)/span;};
+  const avail=Math.max(640,($('view-scroll').clientWidth||1100)-82);
+  const L=(V?1500:Math.max(avail-200,1100))*c.zoom;
+  const M0=V?52:156,C0=V?66:26,LW=V?Math.max(150,(avail-132)/lanes.length):118,LO=V?36:88;
+  const W=V?C0*2+LW*lanes.length:M0+L+46,H=V?M0+L+34:C0+LW*lanes.length+34,cross=V?W:H;
+  const P=(a,b)=>V?[b,a]:[a,b],lb=i=>C0+i*LW+LO;
+  let bg='',g='',lab='';
+  // bandas por año, y meses cuando hay espacio
+  for(let y=new Date(t0).getFullYear(),k=0;y<=new Date(t1).getFullYear();y++,k++){
+    const a0=M0+u(new Date(y,0,1).getTime())*L,a1=M0+u(new Date(y+1,0,1).getTime())*L;
+    if(a1-a0<.5) continue;
+    if(k%2) bg+=V?`<rect x="0" y="${a0.toFixed(1)}" width="${W}" height="${(a1-a0).toFixed(1)}" class="mm-b"/>`:`<rect x="${a0.toFixed(1)}" y="0" width="${(a1-a0).toFixed(1)}" height="${H}" class="mm-b"/>`;
+    if(a1-a0>14) bg+=V?`<text x="12" y="${(a0+14).toFixed(1)}" class="mm-y">${y}</text><text x="${W-12}" y="${(a0+14).toFixed(1)}" text-anchor="end" class="mm-y">${y}</text>`
+      :`<text x="${(a0+6).toFixed(1)}" y="14" class="mm-y">${y}</text><text x="${(a0+6).toFixed(1)}" y="${H-8}" class="mm-y">${y}</text>`;
+    if(a1-a0>300) for(let m=1;m<12;m++){
+      const tm=new Date(y,m,1).getTime(); if(tm<t0||tm>t1) continue;
+      if(M0+u(tm)*L-a0<24) continue;
+      const am=(M0+u(tm)*L).toFixed(1),ml=new Date(y,m,1).toLocaleDateString(LANG,{month:'short'});
+      bg+=V?`<line x1="52" x2="${W-52}" y1="${am}" y2="${am}" class="mm-g"/><text x="12" y="${+am+3}" class="mm-mo">${ml}</text>`
+        :`<line y1="22" y2="${H-22}" x1="${am}" x2="${am}" class="mm-g"/><text x="${+am+3}" y="${H-22}" class="mm-mo">${ml}</text>`;
+    }
+  }
+  const gap=V?13:17,maxc=V?Math.max(8,Math.floor((LW-56)/5.8)):20;
+  lanes.forEach((ln,i)=>{
+    const b=lb(i),ns=ln.nodes,last=[-1e9,-1e9,-1e9,-1e9];
+    MM.lanes.push({k:ln.k,b});
+    // cabecera del carril
+    g+=V?`<circle cx="${b}" cy="24" r="5" fill="${ln.col}"/><text x="${b+11}" y="28" class="mm-h">${xe(ln.k.length>maxc?ln.k.slice(0,maxc-1)+'…':ln.k)} <tspan class="mm-c">${cnt[ln.k]||ns.length}</tspan></text>`
+      :`<circle cx="${M0-22}" cy="${b}" r="5" fill="${ln.col}"/><text x="${M0-34}" y="${b+4}" text-anchor="end" class="mm-h">${xe(ln.k.length>17?ln.k.slice(0,16)+'…':ln.k)}</text><text x="${M0-34}" y="${b+17}" text-anchor="end" class="mm-c">${cnt[ln.k]||ns.length}</text>`;
+    if(!ns.length) return;
+    ns.forEach(o=>o.a=M0+(c.scale==='ord'?o.idx/(n-1):u(o.d.createdAt))*L);
+    // la línea del carril empieza en su primer documento y termina en el último
+    const [x1,y1]=P(ns[0].a,b),[x2,y2]=P(ns[ns.length-1].a,b);
+    g+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${ln.col}" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+    for(const o of ns){
+      let col=last.findIndex(v=>o.a-v>=8.5); if(col<0) col=last.indexOf(Math.min(...last));
+      last[col]=o.a;
+      const [x,y]=P(o.a,b+(V?-col*9:col*9)),d=o.d,r=d.fav?6:4,mi=MM.nodes.length;
+      MM.nodes.push({x,y,lane:i,ks:o.ks,a:o.a});
+      const tip=`${d.title||''} · ${new Date(d.createdAt).toLocaleDateString(LANG,{day:'numeric',month:'short',year:'numeric'})}${d.tags.length?' · '+d.tags.slice(0,5).join(', '):''}${d.status?' · '+ST[d.status]:''}`;
+      g+=`<g class="mm-n" data-i="${mi}" data-tip="${xe(tip)}" onclick="selDoc(${d.id})">`+
+        (S.sel===d.id?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+5}" fill="none" stroke="${TH().sel}" stroke-width="2"/>`:'')+
+        (d.status==='read'?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${TH().surf}" stroke="${ln.col}" stroke-width="2"/>`
+          :`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${ln.col}" stroke="${TH().surf}" stroke-width="1.5"/>`+(d.status==='toread'?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.42).toFixed(1)}" fill="${TH().surf}"/>`:''))+`</g>`;
+      o.x=x;o.y=y;
+    }
+    // etiquetas: primero favoritos y por leer, luego el resto donde quepa
+    const placed=[];
+    for(const o of ns.slice().sort((p,q)=>(q.d.fav-p.d.fav)||((q.d.status==='toread')-(p.d.status==='toread'))||p.a-q.a)){
+      if(placed.some(a=>Math.abs(a-o.a)<gap)) continue; placed.push(o.a);
+      const t=o.d.title||'',txt=xe(t.length>maxc?t.slice(0,maxc-1)+'…':t),cl=`mm-t${o.d.fav?' f':''}`;
+      lab+=V?`<text x="${b+11}" y="${(o.a+3.5).toFixed(1)}" class="${cl}" onclick="selDoc(${o.d.id})">${txt}</text>`
+        :`<text x="${(o.a+5).toFixed(1)}" y="${b-9}" transform="rotate(-45 ${(o.a+5).toFixed(1)} ${b-9})" class="${cl}" onclick="selDoc(${o.d.id})">${txt}</text>`;
+    }
+  });
+  MM.V=V;
+  const leg=`<div class="vz-leg"><svg width="12" height="12"><circle cx="6" cy="6" r="4" fill="${TH().ink3}"/></svg><span>sin estado</span>`+
+    `<svg width="12" height="12" style="margin-left:8px"><circle cx="6" cy="6" r="4" fill="${TH().ink3}"/><circle cx="6" cy="6" r="1.7" fill="${TH().surf}"/></svg><span>por leer</span>`+
+    `<svg width="12" height="12" style="margin-left:8px"><circle cx="6" cy="6" r="4" fill="${TH().surf}" stroke="${TH().ink3}" stroke-width="2"/></svg><span>leído</span>`+
+    `<svg width="14" height="14" style="margin-left:8px"><circle cx="7" cy="7" r="6" fill="${TH().ink3}"/></svg><span>favorito</span>`+
+    (c.by==='tag'?`<span style="margin-left:10px;color:var(--ink4)">cada documento va en el carril de su tag menos común; pasa el cursor para ver sus otros carriles</span>`:'')+`</div>`;
+  return ctl+leg+`<div class="vz-x"><svg class="mm" width="${Math.ceil(W)}" height="${Math.ceil(H)}" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}">${bg}${g}<g id="mm-x"></g>${lab}</svg></div>`;
+}
+// al pasar por un documento se dibujan sus conexiones con los otros carriles a los que también pertenece
+function mmHover(i){
+  const gx=$('mm-x'); if(!gx) return;
+  const nd=MM.nodes[i]; if(!nd){gx.innerHTML='';return;}
+  let h='';
+  MM.lanes.forEach((ln,j)=>{
+    if(j===nd.lane||!nd.ks.includes(ln.k)) return;
+    const [tx,ty]=MM.V?[ln.b,nd.a]:[nd.a,ln.b],[cx,cy]=MM.V?[(nd.x+tx)/2,nd.y-26]:[nd.x+26,(nd.y+ty)/2];
+    h+=`<path d="M${nd.x.toFixed(1)} ${nd.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${TH().ink}" stroke-width="1.2" opacity=".55"/><circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4.5" fill="${TH().surf}" stroke="${TH().ink}" stroke-width="1.5"/>`;
+  });
+  gx.innerHTML=h;
+}
+VZ.time=()=>{
+  const B=S.docs.length>1?buckets():null; TL.B=B&&B.n>1?B:null;
+  const c=TLC(),by={tag:'tag',folder:'carpeta',host:'dominio'}[c.by];
+  const map=vcard(`${plural(S.fil.length,'documento')} por ${by}`+(S.df||S.dt?`, entre ${S.df||'…'} y ${S.dt||'…'}`:''),
+    `Cada carril es un ${by} y cada punto un documento en la fecha en que lo guardaste. La línea de un carril va de su primer documento al último. Click en un punto o en un título para abrir el detalle.`,metroMap());
+  if(!TL.B) return map;
+  const n=new Array(B.n).fill(0); for(const d of S.pre){const i=B.idx(d.createdAt);if(i>=0&&i<B.n)n[i]++;}
+  const max=Math.max(1,...n),pk=n.indexOf(max);let bars='',ax='';
+  for(let i=0;i<B.n;i++){
+    bars+=`<div class="tl-m ${tlIn(i)?'in':''}" data-tip="${xe(B.label(i))} · ${plural(n[i],'doc')}"><i style="height:${n[i]?Math.max(3,n[i]/max*100):0}%"></i></div>`;
+    ax+=`<span>${B.tick(i)}</span>`;
+  }
+  return vcard('Cuándo guardaste',`El pico es ${xe(B.label(pk))} con ${plural(max,'documento')}. Arrastra sobre las barras para acotar el mapa a un rango; un click en el rango elegido lo quita.`,
+    `<div class="tl-y">${max}</div><div class="tl-bars" id="tl-bars" style="height:72px">${bars}</div><div class="tl-ax">${ax}</div>`)+map;
+};
+function pickDay(k){
+  if(S.df===k&&S.dt===k){$('df').value='';$('dt').value='';}else{$('df').value=k;$('dt').value=k;}
+  updDL();filter();
+}
+
+// ── calendario de actividad ──
+VZ.cal=()=>{
+  const dc={}; for(const d of S.pre){const k=ymd(new Date(d.createdAt));dc[k]=(dc[k]||0)+1;}
+  const keys=Object.keys(dc).sort(); if(!keys.length) return vcard('Calendario de actividad','',vmsg('No hay documentos en este filtro.'));
+  const bins=seqBins(Object.values(dc));
+  let best=keys[0],streak=1,run=1;
+  for(let i=0;i<keys.length;i++){
+    if(dc[keys[i]]>dc[best]) best=keys[i];
+    if(i){const p=new Date(keys[i-1]+'T12:00:00');p.setDate(p.getDate()+1);run=ymd(p)===keys[i]?run+1:1;if(run>streak)streak=run;}
+  }
+  const y1=+keys[keys.length-1].slice(0,4),y0=Math.max(+keys[0].slice(0,4),y1-14),now=Date.now(),S_=13;
+  let h='';
+  for(let y=y1;y>=y0;y--){
+    const off=(new Date(y,0,1).getDay()+6)%7,days=(y%4===0&&y%100!==0)||y%400===0?366:365;
+    let cells='<i class="bl"></i>'.repeat(off),tot=0,ml='';
+    for(let i=0;i<days;i++){
+      const dt=new Date(y,0,1+i),k=ymd(dt),c=dc[k]||0;tot+=c;
+      if(dt.getTime()>now){cells+='<i class="bl"></i>';continue;}
+      cells+=`<i style="background:${bins.col(c)}"${S.df===k&&S.dt===k?' class="sel"':''} data-tip="${dt.toLocaleDateString(LANG,{weekday:'short',day:'numeric',month:'short',year:'numeric'})} · ${plural(c,'doc')}"${c?` onclick="pickDay('${k}')"`:''}></i>`;
+    }
+    for(let m=0;m<12;m++){const doy=Math.round((new Date(y,m,1)-new Date(y,0,1))/864e5);ml+=`<span style="left:${Math.floor((doy+off)/7)*S_}px">${new Date(y,m,1).toLocaleDateString(LANG,{month:'short'})}</span>`;}
+    h+=`<div class="cal-y"><div class="cal-h"><b>${y}</b>${plural(tot,'doc')}</div><div class="cal-w"><div class="cal-d"><span>lun</span><span></span><span>mié</span><span></span><span>vie</span><span></span><span></span></div><div><div class="cal-m">${ml}</div><div class="cal-g">${cells}</div></div></div></div>`;
+  }
+  const bd=new Date(best+'T12:00:00').toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'});
+  return vcard('Calendario de actividad',`${plural(keys.length,'día')} con actividad · racha más larga de ${plural(streak,'día')} seguido${streak!==1?'s':''} · el día con más fue el ${bd} (${dc[best]}). Click en un día para ver sus documentos.`,
+    seqLegend(bins,'docs por día')+`<div class="cal">${h}</div>`);
+};
+
+// ── ranking de tags por período (bump chart) ──
+VZ.rank=()=>{
+  const docs=S.fil.filter(d=>d.tags.length);
+  const byYear=new Set(docs.map(d=>new Date(d.createdAt).getFullYear())).size>=2;
+  const pk=d=>byYear?new Date(d.createdAt).getFullYear():mKey(d.createdAt);
+  const pl=k=>byYear?String(k):new Date(Math.floor(k/12),k%12,1).toLocaleDateString(LANG,{month:'short',year:'2-digit'});
+  const tot={}; docs.forEach(d=>d.tags.forEach(t=>tot[t]=(tot[t]||0)+1));
+  const tags=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,8);
+  let per=uniq(docs.map(pk)).sort((a,b)=>a-b).slice(-14);
+  const title='Ranking de tags por '+(byYear?'año':'mes');
+  if(per.length<2||tags.length<2) return vcard(title,'',vmsg('Hacen falta al menos dos períodos y dos tags con documentos para comparar puestos.'));
+  const cnt=per.map(()=>({})); docs.forEach(d=>{const i=per.indexOf(pk(d));if(i>=0)d.tags.forEach(t=>{if(tot[t]&&tags.includes(t))cnt[i][t]=(cnt[i][t]||0)+1;});});
+  const rk=cnt.map(c=>{const o=tags.filter(t=>c[t]).sort((a,b)=>c[b]-c[a]||tot[b]-tot[a]);return Object.fromEntries(o.map((t,i)=>[t,i]));});
+  const W=980,ml=170,mr=170,top=36,rh=40,H=top+tags.length*rh+8,x=i=>ml+i*(W-ml-mr)/(per.length-1),y=r=>top+r*rh+rh/2;
+  let g=per.map((p,i)=>`<text x="${x(i)}" y="16" text-anchor="middle" class="bp-a">${pl(p)}</text>`).join('')+
+    tags.map((_,r)=>`<text x="6" y="${y(r)+4}" class="bp-a">${r+1}º</text><line x1="${ml}" x2="${W-mr}" y1="${y(r)}" y2="${y(r)}" class="bp-g"/>`).join('');
+  for(const t of tags){
+    const col=vcol(t),pts=per.map((_,i)=>rk[i][t]===undefined?null:{i,r:rk[i][t],c:cnt[i][t]}).filter(Boolean);
+    let path='',prev=null;
+    for(const p of pts){path+=(prev&&p.i===prev.i+1?'L':'M')+x(p.i).toFixed(1)+' '+y(p.r);prev=p;}
+    const f=pts[0],l=pts[pts.length-1];
+    g+=`<g class="bp-s" onclick="togTF(${ja(t)})"><path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
+      pts.map(p=>`<circle cx="${x(p.i)}" cy="${y(p.r)}" r="5.5" fill="${col}" stroke="${TH().surf}" stroke-width="2" data-tip="${xe(t)} · ${pl(per[p.i])} · puesto ${p.r+1} · ${plural(p.c,'doc')}"/>`).join('')+
+      `<text x="${x(f.i)-12}" y="${y(f.r)+4}" text-anchor="end" class="bp-l">${xe(t)}</text>`+
+      (l!==f?`<text x="${x(l.i)+12}" y="${y(l.r)+4}" class="bp-l">${xe(t)}</text>`:'')+`</g>`;
+  }
+  const leg=`<div class="vz-leg">${tags.map(t=>`<i style="background:${vcol(t)};border-radius:50%"></i><span style="cursor:pointer" onclick="togTF(${ja(t)})">${xe(t)} · ${tot[t]}</span>`).join('')}</div>`;
+  return vcard(title,`Los ${tags.length} tags con más documentos y el puesto que ocupó cada uno en cada ${byYear?'año':'mes'}. Una línea que sube es un tema que ganó peso. Click en una línea para filtrar por ese tag.`,
+    leg+`<div class="vz-x"><svg class="bump" viewBox="0 0 ${W} ${H}" style="min-width:720px;width:100%">${g}</svg></div>`);
+};
+
+// ── intersecciones de tags (UpSet) ──
+function setCombo(js){S.at=JSON.parse(js);S.tm='AND';filter();}
+VZ.sets=()=>{
+  const m=new Map(); for(const d of S.fil){if(!d.tags.length)continue;const k=[...d.tags].sort().join('\u0001');m.set(k,(m.get(k)||0)+1);}
+  const rows=[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,16).map(([k,n])=>({tags:k.split('\u0001'),n}));
+  if(!rows.length) return vcard('Qué tags aparecen juntos','',vmsg('Los documentos de este filtro no tienen tags.'));
+  const tf={}; rows.forEach(r=>r.tags.forEach(t=>tf[t]=(tf[t]||0)+r.n));
+  const cols=Object.keys(tf).sort((a,b)=>tf[b]-tf[a]),max=rows[0].n;
+  const head=`<div class="us-r us-h">${cols.map(t=>`<span class="us-c"><b>${xe(t)}</b></span>`).join('')}<span class="us-b"></span></div>`;
+  const body=rows.map(r=>`<div class="us-r" onclick="setCombo(${ja(JSON.stringify(r.tags))})" data-tip="${xe(r.tags.join(' + '))} · ${plural(r.n,'doc')}">`+
+    cols.map(t=>`<span class="us-c"><i class="${r.tags.includes(t)?'on':''}"></i></span>`).join('')+
+    `<span class="us-b"><i style="width:${Math.max(1,r.n/max*100)}%"></i><em>${r.n}</em></span></div>`).join('');
+  return vcard('Qué tags aparecen juntos',`Cada fila es una combinación exacta de tags y cuántos documentos la tienen. Los puntos oscuros marcan qué tags forman la combinación. Hay ${m.size} combinaciones distintas; se muestran las ${rows.length} más frecuentes. Click en una fila para filtrar por esos tags.`,
+    `<div class="vz-x"><div class="us">${head}${body}</div></div>`);
+};
+
+// ── carpetas (sunburst) ──
+function arcPath(r0,r1,a0,a1){
+  a1=Math.min(a1,a0+Math.PI*2-0.001);
+  const p=(r,a)=>(r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1),lg=a1-a0>Math.PI?1:0;
+  return `M${p(r1,a0)}A${r1} ${r1} 0 ${lg} 1 ${p(r1,a1)}L${p(r0,a1)}A${r0} ${r0} 0 ${lg} 0 ${p(r0,a0)}Z`;
+}
+VZ.folders=()=>{
+  const root={ch:new Map(),n:0};let none=0;
+  for(const d of S.fil){
+    if(!d.folder){none++;continue;}
+    let nd=root,path='';root.n++;
+    for(const p of d.folder.split(' / ').slice(0,4)){path=path?path+' / '+p:p;if(!nd.ch.has(p))nd.ch.set(p,{name:p,path,ch:new Map(),n:0});nd=nd.ch.get(p);nd.n++;}
+  }
+  if(!root.n) return vcard('Carpetas','',vmsg(S.docs.some(d=>d.folder)?'Ningún documento de este filtro tiene carpeta.':'Tus documentos no tienen carpeta todavía. Vuelve a importar el HTML de Chrome: los que ya existen se actualizan con su carpeta sin duplicarse.'));
+  const R0=58,RW=46,op=[1,.72,.5,.34];let g='',lab='';
+  const kids=nd=>[...nd.ch.values()].sort((a,b)=>b.n-a.n);
+  const lay=(nd,a0,a1,dep,col)=>{
+    let a=a0;
+    kids(nd).forEach((k,i)=>{
+      const span=(a1-a0)*k.n/nd.n,c=dep?col:(i<8?SER[i]:SER_O),r0=R0+dep*RW,r1=r0+RW-2;
+      g+=`<path d="${arcPath(r0,r1,a,a+span)}" fill="${c}" fill-opacity="${op[dep]}" stroke="${TH().surf}" stroke-width="2" class="sb-a" onclick="setFolder(${ja(k.path)})" data-tip="${xe(k.path)} · ${plural(k.n,'doc')}"/>`;
+      const rm=(r0+r1)/2,am=a+span/2;
+      if(span*rm>52) lab+=`<text x="${(rm*Math.sin(am)).toFixed(1)}" y="${(-rm*Math.cos(am)+3).toFixed(1)}" text-anchor="middle" class="sb-l">${xe(k.name.length>13?k.name.slice(0,12)+'…':k.name)}</text>`;
+      if(dep<3) lay(k,a,a+span,dep+1,c);
+      a+=span;
+    });
+  };
+  lay(root,0,Math.PI*2,0,null);
+  const tops=kids(root),R=R0+4*RW+4;
+  const leg=hbars(tops.slice(0,14).map((k,i)=>({label:k.name,v:k.n,on:`setFolder(${ja(k.path)})`,extra:`<i class="swc" style="background:${i<8?SER[i]:SER_O}"></i>`})));
+  return vcard('Cómo están repartidas tus carpetas',`${plural(root.n,'documento')} en ${plural(tops.length,'carpeta')} de primer nivel${none?`; ${none} sin carpeta quedan fuera`:''}. El anillo interior son las carpetas principales y cada anillo hacia afuera es un nivel de subcarpetas. Click para filtrar.`,
+    `<div class="sb-w"><svg viewBox="${-R} ${-R} ${R*2} ${R*2}" style="width:${R*2}px;max-width:100%;flex-shrink:0">${g}${lab}<text y="-2" text-anchor="middle" class="sb-n">${root.n}</text><text y="14" text-anchor="middle" class="bp-a">docs</text></svg><div style="flex:1;min-width:260px">${leg}</div></div>`);
+};
+
+// ── flujo carpeta → tag → estado (Sankey) ──
+VZ.flow=()=>{
+  const docs=S.fil; if(!docs.length) return vcard('Flujo','',vmsg('No hay documentos en este filtro.'));
+  const fc={},tn={},f0=d=>d.folder?d.folder.split(' / ')[0]:'';
+  for(const d of docs){const f=f0(d);if(f)fc[f]=(fc[f]||0)+1;for(const t of d.tags)tn[t]=(tn[t]||0)+1;}
+  const top=(m,k)=>new Set(Object.keys(m).sort((a,b)=>m[b]-m[a]).slice(0,k)),F=top(fc,7),Tg=top(tn,8);
+  const OT=new Set(['sin carpeta','otras carpetas','otros tags','sin tags','sin estado']);
+  const cols=[{},{},{}],lk=[{},{}],add=(o,k,v)=>o[k]=(o[k]||0)+v,SEP='\u0001';
+  for(const d of docs){
+    const f=f0(d),l=!f?'sin carpeta':F.has(f)?f:'otras carpetas',r=ST[d.status]||'sin estado';
+    let ms=uniq(d.tags.map(t=>Tg.has(t)?t:'otros tags')); if(!ms.length) ms=['sin tags'];
+    const w=1/ms.length; add(cols[0],l,1); add(cols[2],r,1);
+    for(const m of ms){add(cols[1],m,w);add(lk[0],l+SEP+m,w);add(lk[1],m+SEP+r,w);}
+  }
+  const W=980,H=440,nw=10,gap=12,X=[170,485,800],maxN=Math.max(...cols.map(c=>Object.keys(c).length)),sc=(H-gap*(maxN-1))/docs.length;
+  const nodes=cols.map(c=>{let y=0;const o={};
+    Object.entries(c).sort((a,b)=>(OT.has(a[0])-OT.has(b[0]))||b[1]-a[1]).forEach(([k,v])=>{o[k]={k,v,y,h:v*sc,so:0,to:0};y+=v*sc+gap;});return o;});
+  let g='';
+  lk.forEach((L,ci)=>{
+    const ls=Object.entries(L).map(([k,v])=>{const [a,b]=k.split(SEP);return{s:nodes[ci][a],t:nodes[ci+1][b],v,tag:ci?a:b};});
+    ls.sort((a,b)=>a.s.y-b.s.y||a.t.y-b.t.y).forEach(l=>{l.sy=l.s.y+l.s.so;l.s.so+=l.v*sc;});
+    ls.sort((a,b)=>a.t.y-b.t.y||a.s.y-b.s.y).forEach(l=>{l.ty=l.t.y+l.t.to;l.t.to+=l.v*sc;});
+    const x0=X[ci]+nw,x1=X[ci+1],mx=(x0+x1)/2;
+    for(const l of ls){const h=Math.max(.6,l.v*sc);
+      g+=`<path class="sk-l" d="M${x0} ${l.sy.toFixed(1)}C${mx} ${l.sy.toFixed(1)} ${mx} ${l.ty.toFixed(1)} ${x1} ${l.ty.toFixed(1)}L${x1} ${(l.ty+h).toFixed(1)}C${mx} ${(l.ty+h).toFixed(1)} ${mx} ${(l.sy+h).toFixed(1)} ${x0} ${(l.sy+h).toFixed(1)}Z" fill="${OT.has(l.tag)?SER_O:vcol(l.tag)}" data-tip="${xe(l.s.k)} → ${xe(l.t.k)} · ${fnum(l.v)} docs"/>`;}
+  });
+  nodes.forEach((o,ci)=>Object.values(o).forEach(n=>{
+    const col=ci===1&&!OT.has(n.k)?vcol(n.k):TH().ink3,h=Math.max(1.5,n.h);
+    const on=OT.has(n.k)||ci===2?'':ci===0?` onclick="setFolder(${ja(n.k)})" style="cursor:pointer"`:` onclick="togTF(${ja(n.k)})" style="cursor:pointer"`;
+    g+=`<g${on} data-tip="${xe(n.k)} · ${fnum(n.v)} docs"><rect x="${X[ci]}" y="${n.y.toFixed(1)}" width="${nw}" height="${h.toFixed(1)}" rx="2" fill="${col}"/>`+
+      `<text x="${ci===0?X[0]-8:X[ci]+nw+7}" y="${(n.y+h/2+4).toFixed(1)}" text-anchor="${ci===0?'end':'start'}" class="bp-l">${xe(n.k.length>20?n.k.slice(0,19)+'…':n.k)} <tspan class="sk-v">${fnum(n.v)}</tspan></text></g>`;
+  }));
+  const heads=['Carpeta','Tag','Estado'].map((t,i)=>`<text x="${i===0?X[0]+nw:X[i]}" y="-12" text-anchor="${i===0?'end':'start'}" class="bp-a">${t.toUpperCase()}</text>`).join('');
+  return vcard('De la carpeta al tag y al estado',`Cada banda une dónde guardaste algo, con qué tag quedó y si lo leíste. El grosor es la cantidad de documentos. Un documento con varios tags reparte su peso entre ellos, por eso pueden salir decimales. Se muestran las 7 carpetas y los 8 tags principales; el resto se agrupa.`,
+    `<div class="vz-x"><svg viewBox="0 -28 ${W} ${H+34}" style="min-width:760px;width:100%">${heads}${g}</svg></div>`);
+};
+
+// ── cola larga de dominios ──
+VZ.hosts=()=>{
+  const hc={}; for(const d of S.fil) if(d.host) hc[d.host]=(hc[d.host]||0)+1;
+  const en=Object.entries(hc).sort((a,b)=>b[1]-a[1]),n=en.reduce((s,e)=>s+e[1],0);
+  if(!en.length) return vcard('Dominios','',vmsg('No hay documentos en este filtro.'));
+  let acc=0,half=0; for(const [,c] of en){acc+=c;half++;if(acc>=n/2)break;}
+  const one=en.filter(e=>e[1]===1).length; acc=0;
+  const rows=en.slice(0,30).map(([h,c])=>{acc+=c;return{label:h,v:c,on:`setHost(${ja(h)})`,extra:`acum. ${Math.round(acc/n*100)}%`,tip:`${h} · ${plural(c,'doc')} · ${Math.round(c/n*100)}% del total`};});
+  return vcard(`${plural(half,'dominio')} concentra${half!==1?'n':''} la mitad de tus documentos`,
+    `${plural(en.length,'dominio')} distintos en ${plural(n,'documento')}; ${one} aparece${one!==1?'n':''} una sola vez. La columna de la derecha es el porcentaje acumulado. Click en una fila para filtrar por ese dominio.`,
+    hbars(rows)+(en.length>30?vmsg(`… y ${en.length-30} dominios más.`):''));
+};
+
+// ── día de la semana y hora ──
+VZ.hours=()=>{
+  if(!S.fil.length) return vcard('Día y hora','',vmsg('No hay documentos en este filtro.'));
+  const m=Array.from({length:7},()=>new Array(24).fill(0)),DN=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+  for(const d of S.fil){const x=new Date(d.createdAt);m[(x.getDay()+6)%7][x.getHours()]++;}
+  const bins=seqBins(m.flat());let bd=0,bh=0;
+  m.forEach((r,i)=>r.forEach((c,h)=>{if(c>m[bd][bh]){bd=i;bh=h;}}));
+  let g=`<span></span>`+Array.from({length:24},(_,h)=>`<span class="hm-a">${h%3===0?h:''}</span>`).join('');
+  m.forEach((r,i)=>{g+=`<span class="hm-d">${DN[i].slice(0,3)}</span>`+r.map((c,h)=>`<i style="background:${bins.col(c)}" data-tip="${DN[i]} ${h}:00 a ${h}:59 · ${plural(c,'doc')}"></i>`).join('');});
+  return vcard(`Guardas más los ${DN[bd]}${bd>4?'s':''} hacia las ${bh}:00`,`Cuántos documentos guardaste en cada día de la semana y hora, en la hora local de este navegador. Los bookmarks sincronizados o importados en bloque pueden compartir la misma hora.`,
+    seqLegend(bins,'docs')+`<div class="vz-x"><div class="hm">${g}</div></div>`);
+};
+
+// ── cobertura de reglas ──
+async function quickHostRule(h){
+  const tags=parseTags(await askText(`Tags para ${h} (separados por coma):`)); if(!tags.length) return;
+  const g=S.cfg.groups.includes('Dominios')?'Dominios':(S.cfg.groups[0]||'Dominios');
+  if(!S.cfg.groups.includes(g)){S.cfg.groups.push(g);await saveCfg();}
+  const r={group:g,field:'host',op:'domain',value:h,tags,on:true,def:false};
+  r.id=await db.rules.add(r); S.rules.push(r);
+  await applyRules('add');
+}
+VZ.rules=()=>{
+  const docs=S.docs.filter(d=>d.status!=='archived'),n=docs.length,act=S.rules.filter(ruleOn);
+  const rc=new Map(act.map(r=>[r,0])),gc={},uh={};let cov=0,tagged=0;
+  for(const d of docs){
+    const gs=new Set(); for(const r of act) if(ruleHit(r,d)){rc.set(r,rc.get(r)+1);gs.add(r.group);}
+    if(gs.size)cov++; gs.forEach(g=>gc[g]=(gc[g]||0)+1);
+    if(d.tags.length)tagged++; else if(d.host) uh[d.host]=(uh[d.host]||0)+1;
+  }
+  const pc=v=>n?Math.round(v/n*100)+'%':'0%',FL=Object.fromEntries(FIELDS),OL=Object.fromEntries(OPS);
+  const kp=`<div class="kp"><div><b>${pc(tagged)}</b><span>con algún tag</span></div><div><b>${pc(cov)}</b><span>coinciden con una regla activa</span></div><div><b>${n-tagged}</b><span>sin etiquetar</span></div><div><b>${act.length}</b><span>reglas activas</span></div></div>`;
+  const gr=S.cfg.groups.filter(g=>!S.cfg.groupsOff[g]).map(g=>({label:g,v:gc[g]||0,extra:pc(gc[g]||0),on:`openTools('rules')`})).sort((a,b)=>b.v-a.v);
+  const rr=[...rc.entries()].sort((a,b)=>b[1]-a[1]).slice(0,14).map(([r,c])=>({label:`${FL[r.field]} ${OL[r.op]} "${r.value}" → ${r.tags.join(', ')}`,v:c,extra:xe(r.group),on:`openTools('rules')`}));
+  const dead=[...rc.entries()].filter(e=>!e[1]).length;
+  const ur=Object.entries(uh).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([h,c])=>({label:h,v:c,on:`setView('untagged');setHost(${ja(h)});setMode('list')`,extra:`<button class="mb" onclick="event.stopPropagation();quickHostRule(${ja(h)})">+ regla</button>`,tip:`${h} · ${plural(c,'doc')} sin etiquetar`}));
+  return kp+
+    vcard('Dominios sin etiquetar con más documentos','Es el camino más corto para bajar los sin etiquetar: una regla por dominio. "+ regla" crea la regla y la aplica de inmediato. Click en la fila para ver esos documentos.',ur.length?hbars(ur):vmsg('No quedan documentos sin etiquetar.'))+
+    vcard('Cobertura por grupo','Documentos que coinciden con al menos una regla activa de cada grupo, sobre el total sin archivar.',gr.length?hbars(gr,n):vmsg('No hay grupos activos.'))+
+    vcard('Reglas que más etiquetan',dead?`${plural(dead,'regla')} activa${dead!==1?'s':''} no coincide${dead!==1?'n':''} con ningún documento.`:'',rr.length?hbars(rr):vmsg('No hay reglas activas.'));
+};
+
+// tooltips y arrastre de la línea de tiempo (una sola vez)
+let vizBound=false;
+function bindViz(){
+  if(vizBound) return; vizBound=true;
+  const at=e=>{const r=$('tl-bars').getBoundingClientRect();return Math.max(0,Math.min(TL.B.n-1,Math.floor((e.clientX-r.left)/Math.max(r.width,1)*TL.B.n)));};
+  const paint=()=>{const lo=Math.min(TL.a,TL.b),hi=Math.max(TL.a,TL.b);$('tl-bars').querySelectorAll('.tl-m').forEach((m,i)=>m.classList.toggle('in',i>=lo&&i<=hi));};
+  $('viz').addEventListener('mousedown',e=>{if(!TL.B||!e.target.closest||!e.target.closest('#tl-bars'))return;e.preventDefault();TL.drag=true;TL.a=TL.b=at(e);paint();});
+  window.addEventListener('mousemove',e=>{if(TL.drag&&$('tl-bars')){TL.b=at(e);paint();}});
+  window.addEventListener('mouseup',()=>{if(!TL.drag)return;TL.drag=false;tlPick(TL.a,TL.b);});
+  $('viz').addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('.mm-n');mmHover(t?+t.dataset.i:-1);});
+}
+document.addEventListener('mousemove',e=>{
+  const t=e.target.closest&&e.target.closest('[data-tip]'),el=$('vtip');
+  if(!t||TL.drag){el.style.display='none';return;}
+  el.textContent=t.dataset.tip;el.style.display='block';
+  const w=el.offsetWidth,h=el.offsetHeight;let x=e.clientX+14,y=e.clientY+14;
+  if(x+w>innerWidth-8)x=e.clientX-w-10; if(y+h>innerHeight-8)y=e.clientY-h-10;
+  el.style.left=x+'px';el.style.top=y+'px';
+});
+
+// ══════ HERRAMIENTAS ══════
+function openTools(tab){
+  S.ui.tab=tab||S.ui.tab;
+  $('tools').classList.add('open');
+  document.querySelectorAll('#tools .tab').forEach(b=>b.classList.toggle('act',b.dataset.t===S.ui.tab));
+  renderTools(true);
+}
+function closeTools(){$('tools').classList.remove('open');}
+function renderTools(top){
+  const b=$('tl-b'),y=b.scrollTop;
+  b.innerHTML={rules:rulesHTML,tags:tagsHTML,dupes:dupesHTML,data:dataHTML}[S.ui.tab]();
+  b.scrollTop=top?0:y;
+}
+
+// ── reglas ──
+const hits=r=>{let n=0;for(const d of S.docs)if(ruleHit(r,d))n++;return n;};
+function selH(id,k,opts,v){return `<select class="rs" onchange="updRule(${id},'${k}',this.value)">${opts.map(([a,b])=>`<option value="${xe(a)}"${a===v?' selected':''}>${xe(b)}</option>`).join('')}</select>`;}
+function ruleRow(r){
+  return `<div class="rr ${r.on?'':'off'}" id="rr-${r.id}">`+
+    `<span class="ck ${r.on?'on':''}" title="Activar o desactivar" onclick="updRule(${r.id},'on',${!r.on},1)"></span>`+
+    selH(r.id,'field',FIELDS,r.field)+selH(r.id,'op',OPS,r.op)+
+    `<input class="ri" id="rv-${r.id}" value="${xe(r.value)}" placeholder="valor" onchange="updRule(${r.id},'value',this.value)">`+
+    `<span class="rr-a">→</span>`+
+    `<input class="ri" list="tag-dl" value="${xe(r.tags.join(', '))}" placeholder="tags, separados por coma" onchange="updRule(${r.id},'tags',this.value)">`+
+    `<span class="rr-n" id="rn-${r.id}" title="Documentos que coinciden">${hits(r)}</span>`+
+    `<select class="rs gsel" title="Mover a otro grupo" onchange="updRule(${r.id},'group',this.value,1)">${S.cfg.groups.map(g=>`<option value="${xe(g)}"${g===r.group?' selected':''}>${xe(g)}</option>`).join('')}</select>`+
+    `<button class="cb" title="Eliminar regla" onclick="delRule(${r.id})">✕</button></div>`;
+}
+function rulesHTML(){
+  let h=`<div class="tl-bar">`+
+    `<button class="btn-p" onclick="applyRules('add')">Aplicar a todos</button>`+
+    `<button class="btn-g" onclick="applyRules('recalc')">Recalcular</button>`+
+    `<span style="flex:1;"></span>`+
+    `<label class="tl-lbl"><span class="ck ${S.cfg.folderTags?'on':''}" onclick="togFolderTags()"></span>carpetas de Chrome como tags</label>`+
+    `<button class="btn-g" onclick="addGroup()">+ grupo</button>`+
+    `<button class="btn-g" onclick="restoreDefaults()">Restaurar por defecto</button>`+
+    `</div>`+
+    `<div class="tl-note">Editar una regla no toca tus documentos hasta que la aplicas. <b>Aplicar a todos</b> solo añade tags. <b>Recalcular</b> además quita los tags automáticos que ya no salgan de ninguna regla, y deja intactos los que pusiste a mano. El número de cada fila es cuántos documentos coinciden ahora.</div>`;
+  for(const g of S.cfg.groups){
+    const rs=S.rules.filter(r=>r.group===g),off=!!S.cfg.groupsOff[g],col=!!S.ui.col[g];
+    h+=`<div class="rg ${off?'off':''}"><div class="rg-h">`+
+      `<span class="ck ${off?'':'on'}" title="Activar o desactivar el grupo" onclick="togGroup(${ja(g)})"></span>`+
+      `<span class="rg-c" onclick="colGroup(${ja(g)})">${col?'▸':'▾'}</span>`+
+      `<input class="rg-n" value="${xe(g)}" title="Renombrar grupo" onchange="renGroup(${ja(g)},this.value)">`+
+      `<span class="rg-m">${rs.length} regla${rs.length!==1?'s':''}</span>`+
+      `<button class="mb" onclick="addRule(${ja(g)})">+ regla</button>`+
+      `<button class="cb" onclick="delGroup(${ja(g)})">eliminar</button></div>`+
+      (col?'':rs.map(ruleRow).join(''))+`</div>`;
+  }
+  if(!S.cfg.groups.length) h+=`<div class="tl-note">No hay grupos. Crea uno o restaura los que vienen por defecto.</div>`;
+  return h;
+}
+async function updRule(id,k,v,rer){
+  const r=S.rules.find(x=>x.id===id); if(!r) return;
+  r[k]=k==='tags'?parseTags(v):v;
+  await db.rules.put(r);
+  if(rer) return renderTools();
+  const n=$('rn-'+id); if(n) n.textContent=hits(r);
+}
+async function addRule(g){
+  const r={group:g,field:'title',op:'contains',value:'',tags:[],on:true,def:false};
+  r.id=await db.rules.add(r); S.rules.push(r); S.ui.col[g]=false;
+  renderTools(); const el=$('rv-'+r.id); if(el) el.focus();
+}
+async function delRule(id){await db.rules.delete(id);S.rules=S.rules.filter(r=>r.id!==id);renderTools();}
+async function addGroup(){
+  const n=(await askText('Nombre del grupo:')||'').trim(); if(!n) return;
+  if(S.cfg.groups.includes(n)){toast('Ese grupo ya existe');return;}
+  S.cfg.groups.push(n); await saveCfg(); await addRule(n);
+}
+async function renGroup(old,nw){
+  nw=(nw||'').trim(); if(!nw||nw===old) return renderTools();
+  const merge=S.cfg.groups.includes(nw);
+  const rs=S.rules.filter(r=>r.group===old); rs.forEach(r=>r.group=nw);
+  if(rs.length) await db.rules.bulkPut(rs);
+  S.cfg.groups=merge?S.cfg.groups.filter(g=>g!==old):S.cfg.groups.map(g=>g===old?nw:g);
+  if(S.cfg.groupsOff[old]&&!merge) S.cfg.groupsOff[nw]=true;
+  delete S.cfg.groupsOff[old];
+  await saveCfg(); renderTools(); if(merge) toast(`Grupo fusionado con "${nw}"`);
+}
+async function delGroup(g){
+  const rs=S.rules.filter(r=>r.group===g);
+  if(rs.length&&!await ask(`¿Eliminar el grupo "${g}" y sus ${rs.length} reglas?`)) return;
+  await db.rules.bulkDelete(rs.map(r=>r.id));
+  S.rules=S.rules.filter(r=>r.group!==g); S.cfg.groups=S.cfg.groups.filter(x=>x!==g); delete S.cfg.groupsOff[g];
+  await saveCfg(); renderTools();
+}
+async function togGroup(g){S.cfg.groupsOff[g]=!S.cfg.groupsOff[g];await saveCfg();renderTools();}
+function colGroup(g){S.ui.col[g]=!S.ui.col[g];renderTools();}
+async function togFolderTags(){S.cfg.folderTags=!S.cfg.folderTags;await saveCfg();renderTools();}
+async function restoreDefaults(){
+  if(!await ask('Se reemplazan las reglas que vienen por defecto por su versión original (también las que hayas editado). Las reglas que creaste tú no se tocan.\n\n¿Continuar?')) return;
+  await db.rules.bulkDelete(S.rules.filter(r=>r.def).map(r=>r.id));
+  await db.rules.bulkAdd(DEF_RULES.map(defRule));
+  S.rules=await db.rules.toArray(); ensureGroups(); await saveCfg(); renderTools(); toast('Reglas por defecto restauradas');
+}
+
+// ── tags ──
+function tagsHTML(){
+  const en=Object.entries(S.tags).sort((a,b)=>b[1]-a[1]);
+  if(!en.length) return `<div class="tl-note">Todavía no hay tags.</div>`;
+  return `<div class="tl-note">Cambia el nombre para renombrar un tag en todos los documentos y en las reglas. Si el nombre nuevo ya existe, los dos tags se fusionan.</div>`+
+    `<div class="rg">${en.map(([t,n])=>{const c=tc(t);
+      return `<div class="tg-r"><span class="td" style="background:${c.dot};"></span>`+
+        `<input class="ri" value="${xe(t)}" onchange="renTag(${ja(t)},this.value)">`+
+        `<span class="rr-n">${n} doc${n!==1?'s':''}</span><span></span>`+
+        `<button class="cb" onclick="delTag(${ja(t)})">eliminar</button></div>`;}).join('')}</div>`;
+}
+const swapIn=(arr,a,b)=>uniq(arr.map(x=>x===a?b:x));
+async function renTag(old,nw){
+  nw=cleanTag(nw); if(!nw||nw===old) return renderTools();
+  const ch=[];
+  for(const d of S.docs){
+    if(!d.mtags.includes(old)&&!d.atags.includes(old)&&!d.xtags.includes(old)) continue;
+    d.mtags=swapIn(d.mtags,old,nw);d.atags=swapIn(d.atags,old,nw);d.xtags=swapIn(d.xtags,old,nw);setTags(d);ch.push(d);
+  }
+  const rs=S.rules.filter(r=>r.tags.includes(old)); rs.forEach(r=>r.tags=swapIn(r.tags,old,nw));
+  if(rs.length) await db.rules.bulkPut(rs);
+  S.at=swapIn(S.at,old,nw);
+  await saveDocs(ch); renderTools(); toast(`"${old}" → "${nw}" en ${ch.length} documento${ch.length!==1?'s':''}`);
+}
+async function delTag(t){
+  if(!await ask(`¿Eliminar el tag "${t}" de todos los documentos y de las reglas?`)) return;
+  const ch=[];
+  for(const d of S.docs){
+    if(!d.mtags.includes(t)&&!d.atags.includes(t)) continue;
+    d.mtags=d.mtags.filter(x=>x!==t);d.atags=d.atags.filter(x=>x!==t);setTags(d);ch.push(d);
+  }
+  const rs=S.rules.filter(r=>r.tags.includes(t)); rs.forEach(r=>r.tags=r.tags.filter(x=>x!==t));
+  if(rs.length) await db.rules.bulkPut(rs);
+  S.at=S.at.filter(x=>x!==t);
+  await saveDocs(ch); renderTools();
+}
+
+// ── duplicados ──
+function normUrl(u){
+  try{
+    const x=new URL(u);
+    const ps=[...x.searchParams.entries()].filter(([k])=>!/^(utm_.*|fbclid|gclid|mc_cid|mc_eid|ref|ref_src|igshid|si)$/i.test(k)).sort();
+    return x.hostname.replace(/^www\./,'').toLowerCase()+x.pathname.replace(/\/+$/,'')+(ps.length?'?'+ps.map(p=>p.join('=')).join('&'):'');
+  }catch{return String(u||'');}
+}
+function dupeGroups(){
+  const m=new Map();
+  for(const d of S.docs){const k=normUrl(d.url);if(!m.has(k))m.set(k,[]);m.get(k).push(d);}
+  return [...m.values()].filter(g=>g.length>1);
+}
+function dupesHTML(){
+  const gs=dupeGroups();
+  if(!gs.length) return `<div class="tl-note">No hay duplicados. Se comparan las URLs ignorando <i>http/https</i>, <i>www</i>, la barra final, el ancla y los parámetros de seguimiento (utm, fbclid, gclid…).</div>`;
+  const n=gs.reduce((s,g)=>s+g.length-1,0);
+  return `<div class="tl-bar"><button class="btn-p" onclick="mergeAllDupes()">Fusionar los ${gs.length} grupos</button><span class="rg-m">sobran ${n} documento${n!==1?'s':''}</span></div>`+
+    `<div class="tl-note">Al fusionar se conserva el más antiguo y se le suman los tags, la nota y el estado de los demás.</div>`+
+    gs.slice(0,150).map(g=>`<div class="dg">${g.map(d=>`<div class="dg-r"><span class="dg-t">${xe(d.title)}</span><span class="dg-u">${xe(d.url)}</span><span class="rg-m">${rDate(d.createdAt)}</span></div>`).join('')}`+
+      `<div style="margin-top:6px;"><button class="mb" onclick="mergeDupes([${g.map(d=>d.id).join(',')}])">fusionar</button></div></div>`).join('')+
+    (gs.length>150?`<div class="tl-note">… y ${gs.length-150} grupos más.</div>`:'');
+}
+function mergeInto(g){
+  const ds=g.slice().sort((a,b)=>a.createdAt-b.createdAt),k=ds[0];
+  for(const d of ds.slice(1)){
+    k.mtags=uniq([...k.mtags,...d.mtags]);k.atags=uniq([...k.atags,...d.atags]);
+    if(d.note&&d.note!==k.note) k.note=k.note?k.note+'\n'+d.note:d.note;
+    k.fav=k.fav||d.fav; if(!k.status) k.status=d.status; if(!k.folder) k.folder=d.folder; if(!k.summary) k.summary=d.summary;
+  }
+  setTags(k); return {keep:k,drop:ds.slice(1).map(d=>d.id)};
+}
+async function mergeDupes(ids,quiet){
+  const g=ids.map(id=>S.byId.get(id)).filter(Boolean); if(g.length<2) return;
+  const {keep,drop}=mergeInto(g);
+  await Store.bulk([keep]); await delDocs(drop);
+  if(!quiet){renderTools();toast(`${drop.length} duplicado${drop.length!==1?'s':''} fusionado${drop.length!==1?'s':''}`);}
+}
+async function mergeAllDupes(){
+  const gs=dupeGroups(); if(!await ask(`¿Fusionar ${gs.length} grupos de duplicados?`)) return;
+  const keep=[],drop=[];
+  for(const g of gs){const r=mergeInto(g);keep.push(r.keep);drop.push(...r.drop);}
+  await Store.bulk(keep); await delDocs(drop);
+  renderTools(); toast(`${drop.length} duplicados fusionados`);
+}
+
+// ── datos ──
+function dataHTML(){
+  const t=S.docs.length,tg=S.docs.filter(d=>d.tags.length).length,au=S.docs.filter(d=>d.atags.length).length,fo=S.docs.filter(d=>d.folder).length;
+  const pc=n=>t?Math.round(n/t*100)+'%':'0%';
+  return `<div class="kp">`+
+    `<div><b>${t}</b><span>documentos</span></div>`+
+    `<div><b>${pc(tg)}</b><span>con algún tag</span></div>`+
+    `<div><b>${pc(au)}</b><span>cubiertos por reglas</span></div>`+
+    `<div><b>${pc(fo)}</b><span>con carpeta</span></div>`+
+    `<div><b>${Object.keys(S.tags).length}</b><span>tags</span></div>`+
+    `<div><b>${Object.keys(S.hosts).length}</b><span>dominios</span></div>`+
+    `<div><b>${S.rules.length}</b><span>reglas</span></div></div>`+
+    (t&&!fo?`<div class="tl-note">Ningún documento tiene carpeta porque se importaron con la versión anterior. Vuelve a importar el mismo HTML de Chrome: los que ya existen se actualizan con su carpeta, sin duplicarse.</div>`:'')+
+    `<div class="tl-bar"><button class="btn-p" onclick="expJSON()">Exportar backup</button><button class="btn-g" onclick="closeTools();openModal()">Importar HTML o backup</button><button class="btn-g" onclick="loadSeed()">Cargar seed</button></div>`+
+    `<div class="tl-note">El backup es un JSON con documentos, reglas, grupos y búsquedas guardadas. Se puede volver a importar.</div>`+
+    `<div class="tl-bar" style="margin-top:22px;"><button class="btn-g" onclick="clearAll()">Borrar todos los documentos</button></div>`+
+    `<div class="tl-note">Borra los documentos. Las reglas y las búsquedas guardadas se conservan.</div>`;
+}
+
+// ══════ TRIAGE ══════
+const T={q:[],i:0};
+function openTriage(){
+  T.q=S.picked.size?S.fil.filter(d=>S.picked.has(d.id)).map(d=>d.id):S.fil.map(d=>d.id);
+  if(!T.q.length){toast('No hay documentos en este filtro');return;}
+  T.i=0; $('tri').classList.add('open'); triRender();
+}
+function closeTriage(){$('tri').classList.remove('open');}
+const triDoc=()=>S.byId.get(T.q[T.i]);
+function triRender(){
+  T.q=T.q.filter(id=>S.byId.has(id));
+  const b=$('tri-b');
+  if(T.i>=T.q.length){
+    b.innerHTML=`<div class="tri-t">Listo</div><div class="d-su">Revisaste los ${T.q.length} documentos de esta cola.</div><div class="tri-k"><span class="kb" onclick="closeTriage()">cerrar <kbd>esc</kbd></span></div>`;
+    return;
+  }
+  const d=triDoc(),k=(key,l,fn,on)=>`<span class="kb ${on?'on':''}" onclick="${fn}">${l} <kbd>${key}</kbd></span>`;
+  b.innerHTML=`<div class="tri-c"><span>${T.i+1} / ${T.q.length}</span><span>${xe(d.folder||'')}</span></div>`+
+    `<div class="tri-t">${xe(d.title||'(sin título)')}</div>`+
+    `<div class="tri-u"><a href="${xe(d.url)}" target="_blank" rel="noopener">${xe(d.url)}</a> · ${rDate(d.createdAt)}</div>`+
+    `<div class="dtw">${d.tags.map(t=>{const c=tc(t);return `<span class="dtb" style="background:${c.bg};border-color:${c.txt}55;color:${c.txt};">${xe(t)}<span class="x" onclick="triRmTag(${ja(t)})">✕</span></span>`;}).join('')}`+
+    `<input class="ri" id="tri-in" list="tag-dl" placeholder="+ tag y Enter" style="width:150px;" onkeydown="if(event.key==='Enter'){triAddTag(this.value);}"></div>`+
+    `<div class="tri-k">`+
+      k('←','anterior','triGo(-1)')+k('→','siguiente','triGo(1)')+
+      k('R','por leer',"triSet('toread')",d.status==='toread')+k('L','leído',"triSet('read')",d.status==='read')+
+      k('A','archivar',"triSet('archived')",d.status==='archived')+k('F','favorito','triFav()',d.fav)+
+      k('T','tag',"document.getElementById('tri-in').focus()")+k('O','abrir','triOpen()')+k('D','borrar','triDel()')+k('esc','salir','closeTriage()')+
+    `</div>`;
+}
+function triGo(n){T.i=Math.max(0,Math.min(T.q.length,T.i+n));triRender();}
+async function triSet(st){const d=triDoc();if(!d)return;d.status=st;await saveDocs([d]);T.i++;triRender();}
+async function triFav(){const d=triDoc();if(!d)return;d.fav=!d.fav;await saveDocs([d]);triRender();}
+async function triAddTag(v){const d=triDoc(),tags=parseTags(v);if(!d||!tags.length)return;docAddTags(d,tags);await saveDocs([d]);triRender();const el=$('tri-in');if(el)el.focus();}
+async function triRmTag(t){const d=triDoc();if(!d)return;docRmTag(d,t);await saveDocs([d]);triRender();}
+function triOpen(){const d=triDoc();if(d&&d.url)window.open(d.url,'_blank','noopener');}
+async function triDel(){const d=triDoc();if(!d)return;await delDocs([d.id]);triRender();}
+
+// ══════ IMPORT ══════
+let pending=[],pendExtra=null;
+function openModal(){pending=[];pendExtra=null;$('ib').disabled=true;$('il').textContent='Importar';$('pv').className='pvb';$('prog').style.display='none';$('pf').style.width='0%';$('fi').value='';$('ov').classList.add('open');}
+function closeModal(){$('ov').classList.remove('open');}
+function dzO(e){e.preventDefault();$('dz').classList.add('on');}
+function dzL(){$('dz').classList.remove('on');}
+function dzD(e){e.preventDefault();dzL();const f=e.dataTransfer.files[0];if(f)readF(f);}
+function onFi(e){const f=e.target.files[0];if(f)readF(f);}
+function readF(f){const r=new FileReader();r.onload=e=>{const t=e.target.result;if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t))parseJ(t);else parseH(t);};r.readAsText(f);}
+function pvShow(){
+  const box=$('pv'); box.className='pvb sh';
+  if(pending.length){
+    box.textContent=pending.slice(0,10).map(d=>`◇  ${d.folder?d.folder+' › ':''}${d.title}`).join('\n')+(pending.length>10?`\n… y ${pending.length-10} más`:'');
+    $('ib').disabled=false;$('il').textContent=`Importar ${pending.length}`;
+  } else {box.textContent='No se encontraron bookmarks.';$('ib').disabled=true;}
+}
+const ROOTS=new Set(['bookmarks bar','barra de marcadores','barra de favoritos','favorites bar','bookmarks toolbar','bookmarks menu','other bookmarks','otros marcadores','otros favoritos','mobile bookmarks','marcadores del móvil','marcadores de dispositivos móviles']);
+// Ruta de carpetas de un enlace en el formato de bookmarks de Chrome/Firefox
+function folderOf(a){
+  const p=[];
+  for(let el=a.parentElement;el;el=el.parentElement){
+    if(el.tagName!=='DL') continue;
+    let s=el.previousElementSibling;
+    while(s&&s.tagName!=='H3') s=s.previousElementSibling;
+    if(!s) continue;
+    const name=s.textContent.trim();
+    if(name&&!s.hasAttribute('personal_toolbar_folder')&&!ROOTS.has(name.toLowerCase())) p.unshift(name);
+  }
+  return p.join(' / ');
+}
+function parseH(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  pending=[];pendExtra=null;
+  doc.querySelectorAll('a[href]').forEach(a=>{
+    const url=a.getAttribute('href')||''; if(!/^https?:\/\//i.test(url)) return;
+    const ad=parseInt(a.getAttribute('add_date'));
+    const d={url,title:a.textContent.trim()||url,source:'bookmark',createdAt:ad?ad*1000:Date.now(),summary:'',host:hostOf(url),folder:folderOf(a),mtags:[],xtags:[],status:'',fav:false,note:''};
+    d.atags=autoTags(d); setTags(d); pending.push(d);
+  });
+  pvShow();
+}
+function parseJ(text){
+  pending=[];pendExtra=null;
+  try{
+    const j=JSON.parse(text),arr=Array.isArray(j)?j:(j.docs||[]);
+    for(const o of arr){if(!o||!o.url)continue;const d={...o};delete d.id;d.title=d.title||d.url;norm(d);setTags(d);d._json=true;pending.push(d);}
+    if(!Array.isArray(j)&&Array.isArray(j.rules)) pendExtra={rules:j.rules,cfg:j.cfg,saved:j.saved};
+  }catch{toast('El archivo no es un JSON válido');}
+  pvShow();
+}
+async function doImport(){
+  if(!pending.length)return;
+  $('ib').disabled=true;$('il').textContent='Importando…';
+  const prog=$('prog'),fill=$('pf');prog.style.display='block';
+  const byUrl=new Map(S.docs.map(d=>[d.url,d])),add=[],upd=[];
+  for(const p of pending){
+    const e=byUrl.get(p.url);
+    if(!e){const j=p._json;delete p._json;byUrl.set(p.url,p);add.push(p);continue;}
+    // ya existe: se completa lo que falte en vez de duplicar
+    if(!p._json&&p.folder&&e.id!==undefined&&e.folder!==p.folder){
+      e.folder=p.folder; e.atags=uniq([...e.atags,...autoTags(e)]); setTags(e); upd.push(e);
+    }
+  }
+  const all=[...add,...upd];
+  for(let i=0;i<all.length;i+=200){await Store.bulk(all.slice(i,i+200));fill.style.width=`${Math.round(Math.min(i+200,all.length)/all.length*100)}%`;await new Promise(r=>setTimeout(r,0));}
+  let extra='';
+  if(pendExtra&&await ask(`El backup trae ${pendExtra.rules.length} reglas. ¿Reemplazar las reglas actuales por las del archivo?`)){
+    await db.rules.clear();
+    await db.rules.bulkAdd(pendExtra.rules.map(r=>{const c={...r};delete c.id;c.tags=Array.isArray(c.tags)?c.tags:parseTags(c.tags);return c;}));
+    S.rules=await db.rules.toArray();
+    if(pendExtra.cfg) S.cfg=Object.assign({groups:[],groupsOff:{},folderTags:true},pendExtra.cfg);
+    S.cfg.groups=S.cfg.groups.filter(g=>S.rules.some(r=>r.group===g)); ensureGroups(); await saveCfg();
+    if(Array.isArray(pendExtra.saved)){S.saved=pendExtra.saved;await KV.set('saved',S.saved);}
+    extra=' · reglas reemplazadas';
+  }
+  const skip=pending.length-all.length;
+  await reload(); closeModal();
+  toast(`${add.length} nuevos`+(upd.length?` · ${upd.length} actualizados`:'')+(skip?` · ${skip} sin cambios`:'')+extra,4000);
+  pending=[];pendExtra=null;
+}
+
+// ══════ SEED ══════
+async function loadSeed(){
+  const seed=[
+    {title:'The Philosophy of Time — Stanford Encyclopedia',url:'https://plato.stanford.edu/entries/time/',summary:'Análisis exhaustivo de las teorías filosóficas del tiempo, desde el presentismo hasta el eternalismo. Explora A-series y B-series de McTaggart.',tags:['filosofía','tiempo','metafísica'],createdAt:Date.now()-86400000*30},
+    {title:'Rust Ownership: Zero-Cost Abstractions',url:'https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html',summary:'El modelo de ownership elimina errores de memoria sin garbage collector. Cada valor tiene exactamente un owner.',tags:['rust','programación','sistemas'],createdAt:Date.now()-86400000*25},
+    {title:'Cosine Similarity in Vector Search',url:'https://en.wikipedia.org/wiki/Cosine_similarity',summary:'La similitud coseno mide el ángulo entre vectores en alta dimensionalidad. Fundamental para búsqueda semántica.',tags:['matemáticas','ia','ml'],createdAt:Date.now()-86400000*22},
+    {title:'Typography Rules Every Designer Should Know',url:'https://www.smashingmagazine.com/typography/',summary:'Escala modular, contraste de pesos, tracking vs kerning. El ritmo vertical afecta la legibilidad y el tono editorial.',tags:['tipografía','diseño','ux'],createdAt:Date.now()-86400000*18},
+    {title:'The Illustrated Transformer — Attention Mechanism',url:'https://jalammar.github.io/illustrated-transformer/',summary:'Guía visual del mecanismo de atención. Los heads aprenden relaciones entre tokens en paralelo.',tags:['llm','ia','matemáticas'],createdAt:Date.now()-86400000*15},
+    {title:'Borges — The Garden of Forking Paths',url:'https://en.wikipedia.org/wiki/The_Garden_of_Forking_Paths',summary:'Un laberinto de tiempo, no de espacio. Todos los futuros posibles coexisten. Precursor del multiverso cuántico.',tags:['literatura','filosofía','tiempo'],createdAt:Date.now()-86400000*12},
+    {title:'Sierpinski Triangle and Pascal\'s Triangle',url:'https://en.wikipedia.org/wiki/Sierpinski_triangle',summary:'Colorear los impares del triángulo de Pascal hace emerger el triángulo de Sierpinski. Combinatoria y geometría fractal.',tags:['matemáticas','fractales','geometría'],createdAt:Date.now()-86400000*10},
+    {title:'IndexedDB vs SQLite WASM — Performance Comparison',url:'https://rxdb.info/articles/localstorage-indexeddb-cookies-opfs-sqlite-wasm.html',summary:'SQLite WASM + OPFS supera a IndexedDB en queries complejas por 100x. SQL real vs scans en JavaScript.',tags:['javascript','programación','base-de-datos'],createdAt:Date.now()-86400000*8},
+    {title:'The Feynman Path Integral — Intuition',url:'https://en.wikipedia.org/wiki/Path_integral_formulation',summary:'Una partícula toma todos los caminos posibles. La integral de camino suma amplitudes de probabilidad de cada trayectoria.',tags:['física','matemáticas','cuántica'],createdAt:Date.now()-86400000*6},
+    {title:'Chrome Extensions Manifest V3 — Service Workers',url:'https://developer.chrome.com/docs/extensions/mv3/',summary:'MV3 reemplaza background pages con service workers efímeros. chrome.alarms como workaround para tareas periódicas.',tags:['javascript','programación','chrome'],createdAt:Date.now()-86400000*4},
+    {title:'WebGPU — GPU Computing in the Browser',url:'https://developer.chrome.com/docs/web-platform/webgpu/',summary:'Acceso de bajo nivel a la GPU para cómputo general. Modelos de ML en el navegador con latencia cercana a nativa.',tags:['javascript','ia','programación'],createdAt:Date.now()-86400000*3},
+    {title:'Dexie.js — The Minimalist IndexedDB Wrapper',url:'https://dexie.org',summary:'Envuelve IndexedDB con API Promise-based limpia. Soporta índices multientry, bulkPut, y live queries reactivas.',tags:['javascript','programación','base-de-datos'],createdAt:Date.now()-86400000*2},
+    {title:'Byung-Chul Han — The Burnout Society',url:'https://en.wikipedia.org/wiki/Byung-Chul_Han',summary:'La sociedad del rendimiento reemplaza la represión exterior por auto-explotación voluntaria. El sujeto de logro como agresor de sí mismo.',tags:['filosofía','diseño','tipografía'],createdAt:Date.now()-86400000*1},
+    {title:'Kaluza-Klein Theory — Extra Dimensions',url:'https://en.wikipedia.org/wiki/Kaluza%E2%80%93Klein_theory',summary:'Si el espacio-tiempo tiene una quinta dimensión compacta, el electromagnetismo emerge de la gravedad en cinco dimensiones.',tags:['física','matemáticas','geometría'],createdAt:Date.now()-86400000*.4},
+  ];
+  const have=new Set(S.docs.map(d=>d.url));
+  const fresh=seed.filter(d=>!have.has(d.url));
+  if(!fresh.length){toast('El seed ya estaba cargado');return;}
+  await Store.bulk(fresh.map(d=>({...d,source:'bookmark',mtags:[...d.tags],atags:[],xtags:[]})));
+  await reload(); if($('tools').classList.contains('open')) renderTools();
+  toast(`${fresh.length} documentos cargados`);
+}
+
+// ══════ DIÁLOGOS ══════
+let dlgRes=null,dlgIn=false;
+function dlgOpen(msg,input){
+  return new Promise(res=>{
+    if(dlgRes) dlgRes(input?null:false);
+    dlgRes=res;dlgIn=input;
+    $('dlg-m').textContent=msg;
+    const i=$('dlg-i');i.style.display=input?'block':'none';i.value='';
+    $('dlg').classList.add('open');
+    setTimeout(()=>(input?i:$('dlg-ok')).focus(),30);
+  });
+}
+function dlgEnd(ok){
+  if(!dlgRes) return;
+  const r=dlgRes;dlgRes=null;$('dlg').classList.remove('open');
+  r(dlgIn?(ok?$('dlg-i').value:null):ok);
+}
+function ask(msg){return dlgOpen(msg,false);}
+function askText(msg){return dlgOpen(msg,true);}
+
+// ══════ UTILS ══════
+async function clearAll(){
+  if(!await ask('¿Borrar todos los documentos? Las reglas se conservan.'))return;
+  await Store.clear();S.docs=[];S.sel=null;S.at=[];S.host='';S.folder='';S.picked.clear();$('dp').classList.add('hid');
+  refresh(); if($('tools').classList.contains('open')) renderTools(); toast('Documentos borrados');
+}
+function expJSON(){
+  const data={app:'memoria',v:2,exportedAt:new Date().toISOString(),docs:S.docs,rules:S.rules,cfg:S.cfg,saved:S.saved};
+  const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`memoria-${new Date().toISOString().slice(0,10)}.json`;a.click();toast('Backup exportado');
+}
+function xe(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+let toastT=null;
+function toast(msg,ms=2500){$('t-msg').textContent=msg;const t=$('toast');t.classList.add('sh');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('sh'),ms);}
+
+// ══════ I18N ══════
+// El código emite español. En inglés, un observador traduce cada texto que entra al DOM:
+// EN son frases completas (clave en español), EN_RX las que llevan números o nombres,
+// EN_TIP los términos sueltos de los tooltips. Los datos del usuario (títulos, tags, dominios) no se tocan.
+const EN={
+'Sin resultados':'No results','— vacío —':'— empty —','(sin título)':'(untitled)','Sin datos':'No data','Listo':'Done',
+'+ grupo':'+ group','+ regla':'+ rule','Aceptar':'OK','Cancelar':'Cancel','Cerrar':'Close','Aplicar a todos':'Apply to all','Recalcular':'Recalculate',
+'Restaurar por defecto':'Restore defaults','carpetas de Chrome como tags':'Chrome folders as tags',
+'Editar una regla no toca tus documentos hasta que la aplicas.':'Editing a rule does not touch your documents until you apply it.',
+'solo añade tags.':'only adds tags.',
+'además quita los tags automáticos que ya no salgan de ninguna regla, y deja intactos los que pusiste a mano. El número de cada fila es cuántos documentos coinciden ahora.':'also removes automatic tags that no rule produces any more, and leaves the ones you added by hand untouched. The number on each row is how many documents match right now.',
+'No hay grupos. Crea uno o restaura los que vienen por defecto.':'No groups. Create one or restore the defaults.',
+'eliminar':'remove','fusionar':'merge','Todavía no hay tags.':'No tags yet.',
+'Cambia el nombre para renombrar un tag en todos los documentos y en las reglas. Si el nombre nuevo ya existe, los dos tags se fusionan.':'Change the name to rename a tag in every document and in the rules. If the new name already exists, the two tags are merged.',
+'No hay duplicados. Se comparan las URLs ignorando':'No duplicates. URLs are compared ignoring',
+', la barra final, el ancla y los parámetros de seguimiento (utm, fbclid, gclid…).':', the trailing slash, the anchor and tracking parameters (utm, fbclid, gclid…).',
+'Al fusionar se conserva el más antiguo y se le suman los tags, la nota y el estado de los demás.':'Merging keeps the oldest one and adds the tags, note and status of the others to it.',
+'documentos':'documents','con algún tag':'with a tag','cubiertos por reglas':'covered by rules','con carpeta':'with a folder','dominios':'domains','reglas':'rules',
+'Ningún documento tiene carpeta porque se importaron con la versión anterior. Vuelve a importar el mismo HTML de Chrome: los que ya existen se actualizan con su carpeta, sin duplicarse.':'No document has a folder because they were imported with the previous version. Import the same Chrome HTML again: existing ones are updated with their folder, without duplicates.',
+'Exportar backup':'Export backup','Importar HTML o backup':'Import HTML or backup','Cargar seed':'Load sample','Borrar todos los documentos':'Delete all documents',
+'El backup es un JSON con documentos, reglas, grupos y búsquedas guardadas. Se puede volver a importar.':'The backup is a JSON with documents, rules, groups and saved searches. It can be imported back.',
+'Borra los documentos. Las reglas y las búsquedas guardadas se conservan.':'Deletes the documents. Rules and saved searches are kept.',
+'Importar':'Import','Importando…':'Importing…','No se encontraron bookmarks.':'No bookmarks found.',
+'título':'title','dominio':'domain','carpeta':'folder','cualquiera':'any','contiene':'contains','palabra exacta':'whole word','es o subdominio de':'is or subdomain of','empieza con':'starts with','es igual a':'equals',
+'Título':'Title','Dominio':'Domain','Carpeta':'Folder','Estado':'Status','Fecha':'Date','Nota':'Note','Metadatos':'Metadata','Relacionados':'Related','Resumen':'Summary',
+'por leer':'to read','leído':'read','archivado':'archived','archivar':'archive','sin estado':'no status','favorito':'favorite','★ favorito':'★ favorite','borrar':'delete','borrar documento':'delete document',
+'anterior':'previous','siguiente':'next','abrir':'open','salir':'exit','cerrar':'close','limpiar':'clear','☆ guardar búsqueda':'☆ save search','sin etiquetar':'untagged',
+'hoy':'today','ayer':'yesterday',
+'tag · tamaño = nº de docs':'tag · size = number of docs','bookmark · color = su tag':'bookmark · color = its tag',
+'Línea de tiempo':'Timeline','Calendario':'Calendar','Intersecciones':'Intersections','Carpetas':'Folders','Flujo':'Flow','Dominios':'Domains','Día y hora':'Day and hour','Reglas':'Rules',
+'Cuándo guardaste':'When you saved','orientación':'orientation','escala':'scale','lineal':'linear','reciente ampliado':'recent expanded','por densidad':'by density','carriles':'lanes',
+'cada documento va en el carril de su tag menos común; pasa el cursor para ver sus otros carriles':'each document sits on the lane of its least common tag; hover to see its other lanes',
+'Hacen falta al menos dos documentos en el filtro para dibujar el mapa.':'At least two documents in the filter are needed to draw the map.',
+'otros':'others','sin tag':'no tag','sin carpeta':'no folder','sin dominio':'no domain','otras carpetas':'other folders','otros tags':'other tags','sin tags':'no tags',
+'Calendario de actividad':'Activity calendar','docs por día':'docs per day','lun':'Mon','mar':'Tue','mié':'Wed','jue':'Thu','vie':'Fri','sáb':'Sat','dom':'Sun',
+'No hay documentos en este filtro.':'No documents in this filter.',
+'Hacen falta al menos dos períodos y dos tags con documentos para comparar puestos.':'At least two periods and two tags with documents are needed to compare ranks.',
+'Qué tags aparecen juntos':'Which tags appear together','Los documentos de este filtro no tienen tags.':'The documents in this filter have no tags.',
+'Cómo están repartidas tus carpetas':'How your folders are distributed','Ningún documento de este filtro tiene carpeta.':'No document in this filter has a folder.',
+'Tus documentos no tienen carpeta todavía. Vuelve a importar el HTML de Chrome: los que ya existen se actualizan con su carpeta sin duplicarse.':'Your documents have no folder yet. Import the Chrome HTML again: existing ones are updated with their folder without duplicates.',
+'De la carpeta al tag y al estado':'From folder to tag to status','CARPETA':'FOLDER','ESTADO':'STATUS',
+'Cuántos documentos guardaste en cada día de la semana y hora, en la hora local de este navegador. Los bookmarks sincronizados o importados en bloque pueden compartir la misma hora.':'How many documents you saved on each weekday and hour, in this browser\'s local time. Bookmarks that were synced or imported in bulk may share the same time.',
+'coinciden con una regla activa':'match an active rule','reglas activas':'active rules',
+'Dominios sin etiquetar con más documentos':'Untagged domains with the most documents',
+'Es el camino más corto para bajar los sin etiquetar: una regla por dominio. "+ regla" crea la regla y la aplica de inmediato. Click en la fila para ver esos documentos.':'The shortest way to bring the untagged count down: one rule per domain. "+ rule" creates the rule and applies it right away. Click a row to see those documents.',
+'No quedan documentos sin etiquetar.':'No untagged documents left.','Cobertura por grupo':'Coverage by group',
+'Documentos que coinciden con al menos una regla activa de cada grupo, sobre el total sin archivar.':'Documents that match at least one active rule of each group, out of the non-archived total.',
+'No hay grupos activos.':'No active groups.','Reglas que más etiquetan':'Rules that tag the most','No hay reglas activas.':'No active rules.',
+'Importa tus bookmarks o carga el seed para ver algo aquí.':'Import your bookmarks or load the sample data to see something here.',
+// comandos
+'Reglas de tags':'Tag rules','Gestionar tags (renombrar, fusionar)':'Manage tags (rename, merge)','Buscar duplicados':'Find duplicates','Datos y backup':'Data and backup','Iniciar triage':'Start triage',
+'Aplicar reglas (solo añadir)':'Apply rules (add only)','Recalcular tags automáticos':'Recalculate automatic tags','Guardar búsqueda actual':'Save current search','Limpiar filtros':'Clear filters',
+'Seleccionar todos los filtrados':'Select all filtered','Vista: grid':'View: grid','Vista: lista':'View: list','Vista: tabla':'View: table','Vista: grafo':'View: graph',
+'Ver: línea de tiempo':'Show: timeline','Ver: calendario de actividad':'Show: activity calendar','Ver: ranking de tags por año':'Show: tag ranking by year','Ver: intersecciones de tags':'Show: tag intersections',
+'Ver: mapa de carpetas':'Show: folder map','Ver: flujo carpeta, tag, estado':'Show: folder, tag, status flow','Ver: cola larga de dominios':'Show: long tail of domains','Ver: día y hora':'Show: day and hour',
+'Ver: cobertura de reglas':'Show: rule coverage','Ver: sin etiquetar':'Show: untagged','Ver: por leer':'Show: to read','Ver: todos':'Show: all','Sin comandos':'No commands',
+// avisos y diálogos
+'Backup exportado':'Backup exported','Búsqueda guardada':'Search saved','Documentos borrados':'Documents deleted','El archivo no es un JSON válido':'The file is not valid JSON',
+'El seed ya estaba cargado':'The sample data was already loaded','Ese grupo ya existe':'That group already exists','No hay documentos en este filtro':'No documents in this filter',
+'No hay ningún filtro activo que guardar':'There is no active filter to save','Reglas por defecto restauradas':'Default rules restored','Nada que cambiar':'Nothing to change','Estado quitado':'Status removed',
+'¿Borrar este documento?':'Delete this document?','¿Borrar todos los documentos? Las reglas se conservan.':'Delete all documents? Rules are kept.',
+'Recalcular reemplaza los tags automáticos de todos los documentos por lo que digan las reglas actuales. Los tags puestos a mano se conservan.\n\n¿Continuar?':'Recalculating replaces the automatic tags of every document with whatever the current rules say. Tags added by hand are kept.\n\nContinue?',
+'Se reemplazan las reglas que vienen por defecto por su versión original (también las que hayas editado). Las reglas que creaste tú no se tocan.\n\n¿Continuar?':'The default rules are replaced with their original version (including any you edited). Rules you created yourself are not touched.\n\nContinue?',
+'Nombre de la búsqueda:':'Search name:','Nombre del grupo:':'Group name:','Nuevo tag (varios separados por coma):':'New tag (several separated by commas):',
+'Tags a añadir (separados por coma):':'Tags to add (comma separated):','Tags a quitar (separados por coma):':'Tags to remove (comma separated):',
+// atributos
+'+ tag y Enter':'+ tag and Enter','Por qué lo guardaste, qué sacar de aquí…':'Why you saved it, what to take from it…','tags, separados por coma':'tags, comma separated','valor':'value',
+'Activar o desactivar':'Enable or disable','Activar o desactivar el grupo':'Enable or disable the group','Documentos que coinciden':'Matching documents','Eliminar regla':'Remove rule',
+'Mover a otro grupo':'Move to another group','Renombrar grupo':'Rename group','Seleccionar todos':'Select all','automático (regla o carpeta)':'automatic (rule or folder)',
+};
+const en_s=(n,w)=>`${n} ${w}${+n===1?'':'s'}`;
+const EN_BY={tag:'tag',carpeta:'folder',dominio:'domain'},EN_DAY={lunes:'Mondays',martes:'Tuesdays','miércoles':'Wednesdays',jueves:'Thursdays',viernes:'Fridays','sábados':'Saturdays',domingos:'Sundays'};
+const EN_RX=[
+[/^(\d+) documentos?$/,(m,n)=>en_s(n,'document')],
+[/^(\d+) de (\d+) documentos$/,'$1 of $2 documents'],
+[/^(\d+) reglas?$/,(m,n)=>en_s(n,'rule')],
+[/^(\d+) sin tags no se muestran$/,'$1 without tags are not shown'],
+[/^\+(\d+) fuera del límite de (\d+)$/,'+$1 beyond the limit of $2'],
+[/^(\d+) seleccionados?$/,'$1 selected'],
+[/^todos los filtrados \((\d+)\)$/,'all filtered ($1)'],
+[/^modo:(AND|OR)$/,'mode:$1'],
+[/^dominio: (.*)$/,'domain: $1'],[/^carpeta: (.*)$/,'folder: $1'],
+[/^(\d+) tags? en común: (.*)$/,(m,n,r)=>`${en_s(n,'tag')} in common: ${r}`],
+[/^hace (\d+)d$/,'$1d ago'],[/^hace (\d+)sem$/,'$1w ago'],
+[/^([▾▸]) Dominios$/,'$1 Domains'],[/^([▾▸]) Carpetas$/,'$1 Folders'],[/^([▾▸]) Búsquedas$/,'$1 Searches'],
+[/^(\d+) documentos? · click para filtrar$/,(m,n)=>`${en_s(n,'document')} · click to filter`],
+[/^(\d+) documentos? · click para quitar el filtro$/,(m,n)=>`${en_s(n,'document')} · click to remove the filter`],
+[/^Importar (\d+)$/,'Import $1'],
+[/^(\d+) documentos? por (tag|carpeta|dominio)(?:, entre (.+) y (.+))?$/,(m,n,b,a,z)=>`${en_s(n,'document')} by ${EN_BY[b]}`+(a?`, between ${a} and ${z}`:'')],
+[/^Cada carril es un (tag|carpeta|dominio) y cada punto un documento en la fecha en que lo guardaste\. La línea de un carril va de su primer documento al último\. Click en un punto o en un título para abrir el detalle\.$/,(m,b)=>`Each lane is a ${EN_BY[b]} and each dot is a document on the date you saved it. A lane's line runs from its first document to its last. Click a dot or a title to open the detail.`],
+[/^El pico es (.+) con (\d+) documentos?\. Arrastra sobre las barras para acotar el mapa a un rango; un click en el rango elegido lo quita\.$/,(m,p,n)=>`The peak is ${p} with ${en_s(n,'document')}. Drag over the bars to narrow the map to a range; click the chosen range to clear it.`],
+[/^(\d+) días? con actividad · racha más larga de (\d+) días? seguidos? · el día con más fue el (.+) \((\d+)\)\. Click en un día para ver sus documentos\.$/,(m,a,b,d,c)=>`${en_s(a,'active day')} · longest streak of ${en_s(b,'day')} in a row · the busiest day was ${d} (${c}). Click a day to see its documents.`],
+[/^Ranking de tags por (año|mes)$/,(m,p)=>`Tag ranking by ${p==='año'?'year':'month'}`],
+[/^Los (\d+) tags con más documentos y el puesto que ocupó cada uno en cada (año|mes)\. Una línea que sube es un tema que ganó peso\. Click en una línea para filtrar por ese tag\.$/,(m,n,p)=>`The ${n} tags with the most documents and the rank each one held in each ${p==='año'?'year':'month'}. A rising line is a topic that gained weight. Click a line to filter by that tag.`],
+[/^Cada fila es una combinación exacta de tags y cuántos documentos la tienen\. Los puntos oscuros marcan qué tags forman la combinación\. Hay (\d+) combinaciones distintas; se muestran las (\d+) más frecuentes\. Click en una fila para filtrar por esos tags\.$/,'Each row is an exact combination of tags and how many documents have it. The dark dots mark which tags make up the combination. There are $1 distinct combinations; the $2 most frequent are shown. Click a row to filter by those tags.'],
+[/^(\d+) documentos? en (\d+) carpetas? de primer nivel(?:; (\d+) sin carpeta quedan fuera)?\. El anillo interior son las carpetas principales y cada anillo hacia afuera es un nivel de subcarpetas\. Click para filtrar\.$/,(m,n,f,x)=>`${en_s(n,'document')} in ${en_s(f,'top-level folder')}${x?`; ${x} without a folder are left out`:''}. The inner ring is the main folders and each ring outward is one level of subfolders. Click to filter.`],
+[/^Cada banda une dónde guardaste algo, con qué tag quedó y si lo leíste\. El grosor es la cantidad de documentos\. Un documento con varios tags reparte su peso entre ellos, por eso pueden salir decimales\. Se muestran las (\d+) carpetas y los (\d+) tags principales; el resto se agrupa\.$/,'Each band links where you saved something, which tag it got and whether you read it. Thickness is the number of documents. A document with several tags splits its weight between them, which is why decimals can appear. The top $1 folders and $2 tags are shown; the rest is grouped.'],
+[/^(\d+) dominios? concentran? la mitad de tus documentos$/,(m,n)=>`${en_s(n,'domain')} hold${+n===1?'s':''} half of your documents`],
+[/^(\d+) dominios? distintos en (\d+) documentos?; (\d+) aparecen? una sola vez\. La columna de la derecha es el porcentaje acumulado\. Click en una fila para filtrar por ese dominio\.$/,(m,a,b,c)=>`${en_s(a,'distinct domain')} across ${en_s(b,'document')}; ${c} appear${+c===1?'s':''} only once. The right-hand column is the cumulative percentage. Click a row to filter by that domain.`],
+[/^acum\. (\d+)%$/,'cum. $1%'],
+[/^… y (\d+) dominios más\.$/,'… and $1 more domains.'],[/^… y (\d+) grupos más\.$/,'… and $1 more groups.'],[/^… y (\d+) más$/,'… and $1 more'],
+[/^Guardas más los (\S+) hacia las (.+)$/,(m,d,h)=>`You save most on ${EN_DAY[d]||d} around ${h}`],
+[/^(\d+) reglas? activas? no coinciden? con ningún documento\.$/,(m,n)=>`${en_s(n,'active rule')} match${+n===1?'es':''} no document.`],
+[/^Fusionar los (\d+) grupos$/,'Merge the $1 groups'],[/^sobran (\d+) documentos?$/,(m,n)=>`${en_s(n,'extra document')}`],
+[/^Revisaste los (\d+) documentos de esta cola\.$/,'You reviewed the $1 documents in this queue.'],
+[/^(\d+) documentos? actualizados?$/,(m,n)=>`${en_s(n,'document')} updated`],
+[/^(\d+) borrados?$/,'$1 deleted'],[/^(\d+) duplicados? fusionados?$/,(m,n)=>`${en_s(n,'duplicate')} merged`],
+[/^(\d+) documentos cargados$/,'$1 documents loaded'],
+[/^Marcados como (.+)$/,(m,s)=>`Marked as ${EN[s]||s}`],
+[/^Grupo fusionado con "(.*)"$/,'Group merged into "$1"'],
+[/^"(.*)" → "(.*)" en (\d+) documentos?$/,(m,a,b,n)=>`"${a}" → "${b}" in ${en_s(n,'document')}`],
+[/^(\d+) nuevos(?: · (\d+) actualizados)?(?: · (\d+) sin cambios)?( · reglas reemplazadas)?$/,(m,a,u,k,r)=>`${a} new`+(u?` · ${u} updated`:'')+(k?` · ${k} unchanged`:'')+(r?' · rules replaced':'')],
+[/^¿Borrar (\d+) documentos?\? No se puede deshacer\.$/,(m,n)=>`Delete ${en_s(n,'document')}? This cannot be undone.`],
+[/^¿Eliminar el grupo "(.*)" y sus (\d+) reglas\?$/,'Remove the group "$1" and its $2 rules?'],
+[/^¿Eliminar el tag "(.*)" de todos los documentos y de las reglas\?$/,'Remove the tag "$1" from every document and from the rules?'],
+[/^¿Fusionar (\d+) grupos de duplicados\?$/,'Merge $1 groups of duplicates?'],
+[/^El backup trae (\d+) reglas\. ¿Reemplazar las reglas actuales por las del archivo\?$/,'The backup contains $1 rules. Replace the current rules with the ones in the file?'],
+[/^Tags para (.+) \(separados por coma\):$/,'Tags for $1 (comma separated):'],
+];
+const EN_WD={lunes:'Monday',martes:'Tuesday','miércoles':'Wednesday',jueves:'Thursday',viernes:'Friday','sábado':'Saturday',domingo:'Sunday'};
+const EN_TIP=[[/\bdocumentos\b/g,'documents'],[/\bdocumento\b/g,'document'],[/ · puesto /g,' · rank '],[/ sin etiquetar$/,' untagged'],[/ del total$/,' of total'],
+  [/ · por leer$/,' · to read'],[/ · leído$/,' · read'],[/ · archivado$/,' · archived'],
+  [/^(lunes|martes|miércoles|jueves|viernes|sábado|domingo) (\d+:00) a (\d+:59)/,(m,d,a,b)=>`${EN_WD[d]} ${a} to ${b}`]];
+// elementos cuyo texto es dato del usuario
+const I18N_SKIP='.lt,.c-ti,.tbl-title,.rt,.d-ti,.dg-t,.dg-u,.gt-title,.tri-t,.tri-u,.mt,.dtb,.tn,.tbl-url,.lh,.mm-t,.d-url,.c-su,.sp,.atc:not(.pl),.us-c,.hb-l,.pvb,.sb-l,.nt,.gsel,#tag-dl,script,style';
+const I18N={txt:new Map(),attr:[]};
+function enText(t){
+  const k=t.trim(); if(!k) return null;
+  let r=EN[k];
+  if(r===undefined) for(const [rx,rp] of EN_RX) if(rx.test(k)){r=k.replace(rx,rp);break;}
+  return r===undefined||r===k?null:t.replace(k,()=>r);
+}
+function trNode(n){
+  const pe=n.parentElement; if(!pe||pe.closest(I18N_SKIP)) return;
+  const r=enText(n.nodeValue); if(r!==null){I18N.txt.set(n,n.nodeValue);n.nodeValue=r;}
+}
+function trEl(el){
+  for(const a of ['title','placeholder']){const v=el.getAttribute(a),r=v&&EN[v];if(r&&r!==v){I18N.attr.push([el,a,v]);el.setAttribute(a,r);}}
+  const tip=el.getAttribute('data-tip');
+  if(tip){let r=tip;for(const [rx,rp] of EN_TIP)r=r.replace(rx,rp);if(r!==tip)el.setAttribute('data-tip',r);}
+}
+function trTree(root){
+  if(LANG!=='en') return;
+  if(root.nodeType===3) return trNode(root);
+  if(root.nodeType!==1) return;
+  trEl(root); root.querySelectorAll('[title],[placeholder],[data-tip]').forEach(trEl);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode())) trNode(n);
+}
+new MutationObserver(ms=>{
+  if(LANG!=='en') return;
+  for(const m of ms){
+    if(m.type==='childList') m.addedNodes.forEach(trTree);
+    else if(m.type==='characterData') trNode(m.target);
+    else trEl(m.target);
+  }
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','data-tip']});
+// textos fijos del HTML: llevan su traducción en data-en / data-en-ph / data-en-title
+function applyStatic(){
+  const sw=(el,get,set,en)=>{if(el._es===undefined)el._es=get();set(LANG==='en'?en:el._es);};
+  document.querySelectorAll('[data-en]').forEach(el=>sw(el,()=>el.textContent,v=>el.textContent=v,el.dataset.en));
+  document.querySelectorAll('[data-en-ph]').forEach(el=>{if(el._ph===undefined)el._ph=el.placeholder;el.placeholder=LANG==='en'?el.dataset.enPh:el._ph;});
+  document.querySelectorAll('[data-en-title]').forEach(el=>{if(el._ti===undefined)el._ti=el.title;el.title=LANG==='en'?el.dataset.enTitle:el._ti;});
+  $('lang-b').textContent=LANG==='en'?'ES':'EN';
+}
+function setLang(l){
+  LANG=l;document.documentElement.lang=l;try{localStorage.setItem('memoria-lang',l);}catch(e){}
+  if(l==='es'){
+    for(const [n,v] of I18N.txt) if(n.isConnected) n.nodeValue=v;
+    for(const [el,a,v] of I18N.attr) if(el.isConnected) el.setAttribute(a,v);
+  }
+  I18N.txt.clear();I18N.attr.length=0;
+  applyStatic();updDL();rerender();
+  if(l==='en') trTree(document.body);
+}
+function togLang(){setLang(LANG==='en'?'es':'en');}
+applyStatic();
+if(LANG==='en') trTree(document.body);
+
+document.addEventListener('keydown',e=>{
+  if(dlgRes){
+    if(e.key==='Escape'){e.preventDefault();dlgEnd(false);}
+    else if(e.key==='Enter'){e.preventDefault();dlgEnd(true);}
+    return;
+  }
+  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();const i=$('q');i.focus();i.select();return;}
+  if($('tri').classList.contains('open')){
+    if(e.key==='Escape'){if(typing)e.target.blur();else closeTriage();return;}
+    if(typing||e.metaKey||e.ctrlKey||e.altKey) return;
+    const k=e.key.toLowerCase(),m={arrowright:()=>triGo(1),arrowleft:()=>triGo(-1),r:()=>triSet('toread'),l:()=>triSet('read'),a:()=>triSet('archived'),f:triFav,o:triOpen,d:triDel,t:()=>{const el=$('tri-in');if(el)el.focus();}};
+    if(m[k]){e.preventDefault();m[k]();}
+    return;
+  }
+  if(e.key==='Escape'){
+    if($('ov').classList.contains('open'))closeModal();
+    else if($('tools').classList.contains('open'))closeTools();
+    else if(typing)e.target.blur();
+    else if(S.picked.size)pickNone();
+    else if(S.sel!=null)closeDP();
+    else if(hasFilter())clearFilters();
+  }
+});
+</script>
+</body>
+</html>
