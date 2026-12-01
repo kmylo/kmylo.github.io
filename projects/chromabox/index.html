@@ -43,9 +43,13 @@ button,input,select{font:inherit;color:inherit}
 .app{position:relative;height:100%;display:flex;flex-direction:column;--f:.667;--bh:260px;
   padding:20px 0 0}
 .work{flex:1;min-height:0;display:flex}
-.app[data-side=left] .work{flex-direction:row-reverse}
+.app[data-side=left] .work{flex-direction:row}
 .dock{scrollbar-width:thin;scrollbar-color:#2a2a2e transparent;border-radius:18px}
 .dock.side{flex:calc(1 - var(--f)) 1 0;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:22px;padding:0 4px 20px 0}
+.dock.left{flex:none;width:clamp(190px,22vw,300px);min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:22px;padding:0 4px 20px 0}
+.app.noleft .dock.left{display:none}
+.app[data-side=left] .dock.side{order:-2}
+.app[data-side=left] .split.v{order:-1}
 .dock.bottom{flex:none;max-height:var(--bh);display:flex;gap:22px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
 .dock.bottom .card{width:340px}
 .dock.bottom .card.wide{flex:1 1 380px;min-width:300px;width:auto}
@@ -302,7 +306,24 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 @media (pointer:coarse){input[type=text],input[type=number]:not(#nIn):not(#nOut),input[type=search],select,textarea{font-size:16px!important}.save input,.pillin{padding:8px 14px}}
 .plist{display:flex;flex-direction:column;gap:4px}
 .plist:empty{display:none}
-.prow{display:flex;align-items:center;gap:2px;border-radius:16px}
+#mine[data-view="grid"] .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#mine[data-view="grid"] .prow{align-items:stretch;flex-direction:column;background:var(--card-2);padding:7px}
+#mine[data-view="grid"] .prow .go{flex-direction:column;align-items:stretch;padding:0}
+#mine[data-view="grid"] .prow canvas{width:100%;height:auto;aspect-ratio:96/68}
+#mine[data-view="grid"] .prow .bulk-check{position:absolute;z-index:1;top:8px;left:8px}
+#mine[data-view="grid"] .prow .ic{align-self:flex-end}
+.prow.selected{outline:1px solid var(--pink);background:color-mix(in srgb,var(--pink) 12%,var(--card))}
+.bulkbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;background:var(--card-2);border:1px solid var(--line);border-radius:14px}
+.bulkbar .mx-btn{font-size:10px;padding:5px 8px}
+.bulkbar .bulk-count{color:var(--ink-2);margin-right:auto;font-size:11px}
+.bulk-check{width:17px;height:17px;accent-color:var(--pink);flex:none;cursor:pointer}
+#appFooter{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 12px;margin-top:8px;color:var(--ink-3);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+#appFooter strong{color:var(--ink-2);font-weight:500}
+.card.panel-max{position:fixed!important;inset:12px!important;z-index:55!important;width:auto!important;max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px}
+body.panel-maxed{overflow:hidden}
+#panelVeil{position:fixed;inset:0;z-index:54;background:rgba(0,0,0,.7)}
+@media(max-width:920px){#mine[data-view="grid"] .plist{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.card.panel-max{inset:6px!important;max-height:calc(100dvh - 12px)}}
+.prow{position:relative;display:flex;align-items:center;gap:2px;border-radius:16px}
 .prow.act{background:var(--card-2)}
 .mgroup{border:1px solid var(--line);border-radius:18px;padding:2px;margin:3px 0}
 .mgroup .ghead .go span{font-weight:600;color:var(--ink)}
@@ -321,12 +342,17 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 .prow input{flex:1;min-width:0;background:var(--card-2);border:1px solid var(--accent);border-radius:999px;padding:5px 10px}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);border-radius:999px;background:var(--card);border:1px solid var(--line);padding:8px 14px;font-size:12px;z-index:70;max-width:90vw}
 #toast::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:1px}
+.gfx-error{position:absolute;inset:58px 10px 10px;z-index:2;display:grid;place-content:center;justify-items:center;text-align:center;padding:24px;border-radius:14px;background:rgba(13,13,15,.9);color:var(--ink-2);pointer-events:none}.gfx-error p{max-width:40ch;margin:0}.gfx-error .sp-small{margin-top:12px}
 
 /* narrow screens: one column; photo and icon bar stay pinned, the photo box takes the image's proportion */
 @media (max-width:920px){
   html,body{height:auto}
   .app{height:auto;display:block;padding-top:0;padding-bottom:28px;--ph:0px}
-  .work{display:contents}
+  .work{display:flex;flex-direction:column;gap:20px}
+  .card.photo{order:0}
+  .bar{order:1}
+  .dock.left{order:2;margin-top:6px}
+  .dock.side{order:3}
   .split{display:none}
   .fgrip{display:none!important}
   .card.photo{position:sticky;top:0;z-index:12;background:var(--bg);padding-top:max(10px,env(safe-area-inset-top,0px))}
@@ -334,7 +360,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
   .view.tall{height:60vh}
   .bar{position:sticky;top:var(--ph);z-index:11;width:auto;flex-direction:row;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;margin:0;padding:8px 2px;background:var(--bg);border-radius:0}
   .app[data-side] .bar{margin:0}
-  .dock.side,.dock.bottom,.floats,.flyout{position:static;width:auto;display:flex;flex-direction:column;align-items:stretch;gap:20px;overflow:visible;max-height:none;padding:0;margin-top:20px;pointer-events:auto}
+  .dock.side,.dock.left,.dock.bottom,.floats,.flyout{position:static;width:auto;display:flex;flex-direction:column;align-items:stretch;gap:20px;overflow:visible;max-height:none;padding:0;margin-top:20px;pointer-events:auto}
   .dock.side{margin-top:6px}
   .floats:empty,.flyout:empty{display:none}
   .card{scroll-margin-top:calc(var(--ph) + 64px)}
@@ -386,6 +412,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 <input type="file" id="fCurve" class="vh" accept=".json,.csv,.txt,.xmp,application/json,text/csv" tabindex="-1">
 <main class="app" id="app">
   <div class="work" id="work">
+    <div class="dock left" id="dockLeft" aria-label="Preset panels"></div>
     <section class="card photo">
       <header class="card-head"><div class="card-tab"><span class="dot"></span><div><h2>ChromaBox</h2><small id="phSub"></small></div></div></header>
       <div class="card-body">
@@ -592,7 +619,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
           <button class="mx-btn" id="bXmp" data-i18n="toXmp" data-i18n-title="xmpTip"></button>
         </div>
       </div></section>
-      <section class="card pre wide" data-id="mine"><div class="card-body"><p class="sp-small" id="mineEmpty" data-i18n="mineEmpty"></p><div class="rowx" id="tagBar"></div><div class="stack" id="mine"></div></div></section>
+      <section class="card pre wide" data-id="mine"><div class="card-body"><div class="rowx sp"><p class="sp-small" id="mineEmpty" data-i18n="mineEmpty"></p><div class="rowx"><button class="mx-btn" id="presetGrid" type="button" aria-pressed="false" data-i18n-title="presetGrid" title="Grid view">▦</button><button class="mx-btn" id="presetTable" type="button" aria-pressed="false" data-i18n-title="presetTable" title="Table view">☷</button><button class="mx-btn" id="selectAllPresets" type="button" data-i18n="presetSelectAll">Select all</button></div></div><div class="bulkbar" id="bulkBar" hidden><span class="bulk-count" id="bulkCount">0 selected</span><button class="mx-btn" id="bulkMove" type="button" data-i18n="presetMove">Move group</button><button class="mx-btn" id="bulkTags" type="button" data-i18n="presetAddTags">Add tags</button><button class="mx-btn" id="bulkUntag" type="button" data-i18n="presetRemoveTags">Remove tags</button><button class="mx-btn" id="bulkDuplicate" type="button" data-i18n="presetDuplicate">Duplicate</button><button class="mx-btn" id="bulkExport" type="button" data-i18n="presetExport">Export</button><button class="mx-btn warn" id="bulkDelete" type="button" data-i18n="presetDelete">Delete</button><button class="mx-btn" id="bulkClear" type="button" data-i18n-title="presetClearSelection" title="Clear selection">×</button></div><div class="rowx" id="tagBar"></div><div class="stack" id="mine"></div></div></section>
       <section class="card pre wide" data-id="factory"><div class="card-body"><div class="plist" id="factory"></div></div></section>
     </div>
   </div>
@@ -601,7 +628,9 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
   <div class="floats" id="floats"></div>
   <div class="flyout" id="flyout"></div>
   <div id="stash" hidden></div>
+  <footer id="appFooter" aria-live="polite"><span>Presets <strong id="metricPresets">0</strong></span><span>Groups <strong id="metricGroups">0</strong></span><span>Selected <strong id="metricSelected">0</strong></span><span>Nodes <strong id="metricNodes">0</strong></span><span>Masks <strong id="metricMasks">0</strong></span><span>Layout <strong id="metricLayout">Saved</strong></span></footer>
 </main>
+<div id="panelVeil" hidden></div>
 <div class="menu" id="menu" hidden role="menu"></div>
 <div id="toast" hidden role="status"></div>
 
@@ -631,7 +660,7 @@ const TX={
  emptyTitle:['Upload a photo or take one','Subí una foto o tomá una'],emptySub:['You can also drop it or paste it. It is processed in your browser and never uploaded.','También podés arrastrarla o pegarla. Se procesa en tu navegador, no se sube a ningún lado.'],
  dropHere:['Drop the photo to open it','Soltá la foto para abrirla'],
  photoWidth:['Photo width','Ancho de la foto'],max:['Max','Máx'],sideCol:['Side column','Columna lateral'],right:['Right','Derecha'],left:['Left','Izquierda'],
- layoutHint:['Tap a panel tab to fold it. Drag a tab to float the panel, or drop it on the side column, the bottom row or the icon bar. The three dots hold each panel\'s actions.','Tocá la pestaña de un panel para plegarlo. Arrastrala para dejarlo flotando, o soltalo en la columna lateral, la fila inferior o la barra de íconos. Los tres puntos tienen las acciones de cada panel.'],
+ layoutHint:['Tap a panel tab to fold it. Drag a tab to float the panel, or drop it on the preset column, side column, bottom row or icon bar. The three dots hold each panel\'s actions.','Tocá la pestaña de un panel para plegarlo. Arrastrala para dejarlo flotando, o soltalo en la columna de presets, la columna lateral, la fila inferior o la barra de íconos. Los tres puntos tienen las acciones de cada panel.'],
  resetLayout:['Reset layout','Restablecer diseño'],
  p_hist:['Histogram','Histograma'],p_hist_s:['Result, per channel','Resultado, por canal'],p_basic:['Basic','Básicos'],p_basic_s:['Light and presence','Luz y presencia'],
  p_masks:['Masks & nodes','Máscaras y nodos'],p_masks_s:['Local edits and serial nodes','Ediciones locales y nodos en serie'],p_curve:['Tone curve','Curva de tonos'],p_curve_s:['Points, RGB and channels','Por puntos, RGB y canales'],
@@ -686,7 +715,7 @@ const TX={
  rotHead:['Rotate and mirror','Rotar y espejar'],rotCcw:['90° left','90° izquierda'],rotCw:['90° right','90° derecha'],flipH:['Mirror','Espejar'],flipV:['Flip vertical','Voltear vertical'],
  p_fx:['Effects','Efectos'],p_fx_s:['Vignette, grain and glow','Viñeta, grano y glow'],p_save:['Save preset','Guardar preset'],p_save_s:['All current adjustments','Todos los ajustes actuales'],
  p_mine:['My presets','Mis presets'],p_factory:['Built-in','De fábrica'],p_factory_s:['Starting points','Puntos de partida'],
- mReset:['Reset this panel','Restablecer este panel'],mSide:['Dock in side column','Acoplar en la columna lateral'],mBottom:['Dock in bottom row','Acoplar en la fila inferior'],mFloat:['Float','Flotar'],mBar:['Send to icon bar','Enviar a la barra de íconos'],
+ mReset:['Reset this panel','Restablecer este panel'],mLeft:['Dock in preset column','Acoplar en la columna de presets'],mSide:['Dock in side column','Acoplar en la columna lateral'],mBottom:['Dock in bottom row','Acoplar en la fila inferior'],mFloat:['Float','Flotar'],mBar:['Send to icon bar','Enviar a la barra de íconos'],
  panelActions:['{0}: actions','{0}: acciones'],fold:['Fold or unfold. Drag to move','Plegar o desplegar. Arrastrar para mover'],
  treatment:['Treatment','Tratamiento'],color:['Color','Color'],bw:['B&W','B&N'],bwMix:['Custom mix','Mezcla a medida'],bwMixTip:['Choose how light or dark each color family turns, as in the Photoshop Black & White adjustment','Elegí qué tan claro u oscuro queda cada familia de color, como en el ajuste Blanco y negro de Photoshop'],bwR:['Reds','Rojos'],bwY:['Yellows','Amarillos'],bwG:['Greens','Verdes'],bwC:['Cyans','Cianes'],bwB:['Blues','Azules'],bwM:['Magentas','Magentas'],fullView:['Full screen (whole app)','Pantalla completa (toda la app)'],camAuto:['Rotated to match how you held the phone','Rotada según cómo sostenías el teléfono'],
  p_selcol:['Selective color','Color selectivo'],p_selcol_s:['CMYK per color range','CMYK por rango de color'],selW:['Whites','Blancos'],selN:['Neutrals','Neutros'],selK:['Blacks','Negros'],selC:['Cyan','Cian'],selM:['Magenta','Magenta'],selY:['Yellow','Amarillo'],selB:['Black','Negro'],selAbs:['Absolute','Absoluto'],selRange:['Colors','Colores'],
@@ -726,6 +755,7 @@ const TX={
  lrNone:['No adjustments found in {0}','No se encontraron ajustes en {0}'],lrDone:['"{0}" imported: {1} adjustments (approximate)','"{0}" importado: {1} ajustes (aproximado)'],lrSkip:['Not imported: {0}','No importado: {0}'],
  expJson:['Export mine .json','Exportar míos .json'],expJsonTip:['Your presets and saved gradients','Tus presets y degradados guardados'],expAll:['Export all .json','Exportar todos .json'],expAllTip:['Your presets, the built-in ones and saved gradients. Importing this file adds the built-in ones to My presets, in a group called Built-in.','Tus presets, los de fábrica y los degradados guardados. Al importar este archivo, los de fábrica se suman a Mis presets, en un grupo llamado Built-in.'],impJson:['Import .json','Importar .json'],toXmp:['Current to .xmp','Actual a .xmp'],xmpTip:['Current adjustments as a Lightroom preset (approximate)','Ajustes actuales como preset de Lightroom (aproximado)'],
  noneYet:['None yet','Ninguno todavía'],nSaved:['{0} saved','{0} guardados'],oneSaved:['1 saved','1 guardado'],mineEmpty:['Adjust the photo and press Save to create the first one.','Ajustá la foto y pulsá Guardar para crear el primero.'],
+ presetSelectAll:['Select all','Seleccionar todo'],presetSelected:['{0} selected','{0} seleccionados'],presetMove:['Move group','Mover a grupo'],presetAddTags:['Add tags','Añadir etiquetas'],presetRemoveTags:['Remove tags','Quitar etiquetas'],presetDuplicate:['Duplicate','Duplicar'],presetExport:['Export','Exportar'],presetDelete:['Delete','Eliminar'],presetGrid:['Grid view','Vista de cuadrícula'],presetTable:['Table view','Vista de tabla'],presetClearSelection:['Clear selection','Limpiar selección'],panelMaximize:['Maximize / restore panel','Maximizar / restaurar panel'],
  apply:['Apply','Aplicar'],overwrite:['Overwrite with current adjustments','Sobrescribir con los ajustes actuales'],rename:['Rename','Renombrar'],newName:['New name','Nuevo nombre'],delAsk:['Delete?','¿Borrar?'],
  pUpdated:['Preset updated: {0}','Preset actualizado: {0}'],pSaved:['Preset saved: {0}','Preset guardado: {0}'],pDeleted:['Preset deleted','Preset eliminado'],noOwn:['There are no presets of your own to export','No hay presets propios para exportar'],
  nImported:['{0} presets imported','{0} presets importados'],badJson:['That file is not a ChromaBox presets .json','Ese archivo no es un .json de presets de ChromaBox'],
@@ -741,7 +771,7 @@ function t(k,...a){const e=TX[k];let s=e?e[lang==='es'?1:0]:k;a.forEach((v,i)=>{
 /* ---------- settings model ---------- */
 const DEF=()=>({temp:0,tint:0,exposure:0,contrast:0,highlights:0,shadows:0,whites:0,blacks:0,shR:33,hiR:75,texture:0,clarity:0,dehaze:0,vibrance:0,saturation:0,glow:0,glowR:50,glowT:0,hal:0,halC:'#ff4a14',halT:200,halR:50,halM:'normal',bw:false,bwx:false,bwm:[40,60,40,60,20,80],   // bwm: reds, yellows, greens, cyans, blues, magentas (%), used when bwx
   sel:{abs:false,r:Array.from({length:9},()=>[0,0,0,0])},   // selective color: 9 ranges x cyan, magenta, yellow, black
-  
+
   curves:{rgb:[[0,0],[1,1]],r:[[0,0],[1,1]],g:[[0,0],[1,1]],b:[[0,0],[1,1]],sl:[[0,.5],[1,.5]],ss:[[0,0],[1,1]],ls:[[0,.5],[1,.5]],hh:[[0,.5],[.5,.5]],hs:[[0,.5],[.5,.5]],hl:[[0,.5],[.5,.5]]},
   hsl:{hue:[0,0,0,0,0,0,0,0],sat:[0,0,0,0,0,0,0,0],lum:[0,0,0,0,0,0,0,0]},
   grade:{sh:[40,0,0],mid:[40,0,0],hi:[40,0,0],gl:[40,0,0],balance:0,blend:50},vignette:0,grain:0,gmap:{amt:0,stops:[[0,'#1b1035'],[50,'#c2410c'],[100,'#ffe9a8']]},   // stops: [position %, color]
@@ -2325,7 +2355,7 @@ $('#maskAdd').addEventListener('click',e=>{
 });
 function renderMasks(){
   if(selMask&&!curMask()) selMask=null;
-  const n=S.masks.length; setSub('masks',n?(n===1?t('oneMask'):t('nMasks',n)):t('p_masks_s'));
+  const n=S.masks.length; setSub('masks',n?(n===1?t('oneMask'):t('nMasks',n)):t('p_masks_s')); const metric=$('#metricMasks'), nodeMetric=$('#metricNodes'); if(metric)metric.textContent=S.masks.filter(m=>!m.g).length; if(nodeMetric)nodeMetric.textContent=S.masks.filter(m=>m.g).length;
   const list=$('#maskList'); list.textContent='';
   { const nb=$('#nodeBar'), nodes=S.masks.filter(m=>m.g); nb.textContent=''; document.body.classList.toggle('node-edit',!!S.edit);
     const bd=$('#nodeBadge'); if(bd){ const en=nodes.find(m=>m.id===S.edit); bd.hidden=!en; if(en) bd.firstChild.textContent=t('nodeBadge',en.name); }
@@ -2657,10 +2687,11 @@ function presetRow(p){
   const inline=(val,label,list,done)=>{const inp=document.createElement('input');inp.type='text';inp.value=val;inp.maxLength=40;inp.setAttribute('aria-label',label);if(list)inp.setAttribute('list',list);
     row.querySelector('.go').replaceWith(inp);inp.focus();inp.select();let fin=false;const end=ok=>{if(fin)return;fin=true;if(ok)done(inp.value.trim());renderPresets();};
     inp.onkeydown=e=>{if(e.key==='Enter')end(true);if(e.key==='Escape')end(false);};inp.onblur=()=>end(true);};
+  if(!p.factory){const check=document.createElement('input');check.type='checkbox';check.className='bulk-check';check.checked=selectedPresets.has(p.id);check.setAttribute('aria-label','Select '+name);check.addEventListener('click',e=>{e.stopPropagation();const visible=visibleCustomPresets();if(e.shiftKey&&presetAnchor){const a=visible.findIndex(x=>x.id===presetAnchor),b=visible.findIndex(x=>x.id===p.id);if(a>=0&&b>=0)visible.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>selectedPresets.add(x.id));}else if(check.checked)selectedPresets.add(p.id);else selectedPresets.delete(p.id);presetAnchor=p.id;renderPresets();});row.appendChild(check);row.classList.toggle('selected',selectedPresets.has(p.id));}
   const go=document.createElement('button'); go.className='go'; go.type='button'; go.title=t('apply')+' '+name;
   const th=document.createElement('canvas'); th.width=96; th.height=68; thumbMap.set(th,p);
   const nm=document.createElement('span'); nm.textContent=name; go.append(th,nm);
-  go.onclick=()=>apply(p.s); row.appendChild(go);
+  go.onclick=e=>{if(!p.factory&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();const visible=visibleCustomPresets();if(e.shiftKey&&presetAnchor){const a=visible.findIndex(x=>x.id===presetAnchor),b=visible.findIndex(x=>x.id===p.id);if(a>=0&&b>=0)visible.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>selectedPresets.add(x.id));}else if(selectedPresets.has(p.id))selectedPresets.delete(p.id);else selectedPresets.add(p.id);presetAnchor=p.id;renderPresets();return;}apply(p.s);}; row.appendChild(go);
   if(!p.factory){
     const ic=(txt,title,fn)=>{const b=document.createElement('button');b.className='ic';b.type='button';b.textContent=txt;b.title=title;b.setAttribute('aria-label',title+' '+name);b.onclick=fn;row.appendChild(b);return b;};
     ic('↻',t('overwrite'),()=>{p.s=normalize(JSON.parse(JSON.stringify(S)));savePresets();renderPresets();toast(t('pUpdated',name));});
@@ -2674,12 +2705,24 @@ function presetRow(p){
   }
   return row;
 }
-var tagFilter=null;
+var tagFilter=null, selectedPresets=new Set(), presetView='table', presetAnchor=null, maximizedPanel=null;
+try{const v=localStorage.getItem('chromabox.presetView.v1');if(v==='grid'||v==='table')presetView=v;}catch(e){}
+function syncPresetTools(){
+  const n=selectedPresets.size, bar=$('#bulkBar'); if(!bar)return;
+  bar.hidden=!n; $('#bulkCount').textContent=t('presetSelected',n); $('#metricSelected').textContent=n;
+  $('#metricPresets').textContent=presets.length; $('#metricGroups').textContent=new Set(presets.map(p=>p.group).filter(Boolean)).size;
+  $('#metricNodes').textContent=S.masks.filter(m=>m.g).length; $('#metricMasks').textContent=S.masks.filter(m=>!m.g).length;
+  const list=$('#mine'); if(list)list.dataset.view=presetView;
+  $('#presetGrid').setAttribute('aria-pressed',String(presetView==='grid')); $('#presetTable').setAttribute('aria-pressed',String(presetView==='table'));
+}
+function visibleCustomPresets(){return presets.filter(p=>!tagFilter||gmeta(p.group||'').tags.includes(tagFilter));}
+function bulkApply(fn){const items=presets.filter(p=>selectedPresets.has(p.id));if(items.length){fn(items);savePresets();renderPresets();}}
+
 function saveGroups(){try{localStorage.setItem(LS_G,JSON.stringify(G));}catch(e){}}
 const gmeta=n=>G[n]||(G[n]={tags:[],c:false});
 function renderPresets(){
   thumbMap.clear();
-  const mine=$('#mine'), tb=$('#tagBar'); mine.textContent=''; tb.textContent=''; const n=presets.length;
+  const mine=$('#mine'), tb=$('#tagBar'); mine.textContent=''; tb.textContent=''; mine.dataset.view=presetView; selectedPresets=new Set([...selectedPresets].filter(id=>presets.some(p=>p.id===id))); const n=presets.length;
   setSub('mine',n?(n===1?t('oneSaved'):t('nSaved',n)):t('noneYet')); $('#mineEmpty').hidden=!!n;
   const names=[...new Set(presets.map(p=>p.group||''))].sort((a,b)=>a.localeCompare(b));
   const tags=[...new Set(names.flatMap(g=>g?gmeta(g).tags:[]))].sort();
@@ -2706,8 +2749,19 @@ function renderPresets(){
     mine.appendChild(box);
   }
   const fac=$('#factory'); fac.textContent=''; FACTORY.forEach(p=>fac.appendChild(presetRow(p)));
-  markActive(); fillThumbs();
+  markActive(); fillThumbs(); syncPresetTools();
 }
+$('#presetGrid').onclick=()=>{presetView='grid';try{localStorage.setItem('chromabox.presetView.v1',presetView);}catch(e){}renderPresets();};
+$('#presetTable').onclick=()=>{presetView='table';try{localStorage.setItem('chromabox.presetView.v1',presetView);}catch(e){}renderPresets();};
+$('#selectAllPresets').onclick=()=>{const v=visibleCustomPresets();if(v.length&&v.every(p=>selectedPresets.has(p.id)))v.forEach(p=>selectedPresets.delete(p.id));else v.forEach(p=>selectedPresets.add(p.id));renderPresets();};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&e.target.closest&&e.target.closest('#mine')&&!e.target.closest('input:not([type=checkbox]),textarea,select')){e.preventDefault();$('#selectAllPresets').click();}});
+$('#bulkClear').onclick=()=>{selectedPresets.clear();renderPresets();};
+$('#bulkMove').onclick=()=>{const g=prompt('Move selected presets to group:', '');if(g!==null)bulkApply(items=>items.forEach(p=>p.group=g.trim().slice(0,30)));};
+$('#bulkTags').onclick=()=>{const tag=prompt('Tag to add to selected presets (without #):','');if(tag)bulkApply(items=>{const groups=new Set(items.map(p=>p.group||''));groups.forEach(g=>{if(g){const m=gmeta(g);m.tags=[...new Set([...m.tags,tag.trim().replace(/^#/,'').toLowerCase()])].slice(0,32);}});saveGroups();});};
+$('#bulkUntag').onclick=()=>{const tag=prompt('Tag to remove from selected presets (without #):','');if(tag)bulkApply(items=>{new Set(items.map(p=>p.group||'')).forEach(g=>{if(g)gmeta(g).tags=gmeta(g).tags.filter(x=>x!==tag.trim().replace(/^#/,'').toLowerCase());});saveGroups();});};
+$('#bulkDuplicate').onclick=()=>bulkApply(items=>items.forEach(p=>{let name=p.name+' copy',i=2;while(presets.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=p.name+' copy '+i++;presets.push({id:uid(),name,group:p.group||'',s:JSON.parse(JSON.stringify(p.s))});}));
+$('#bulkExport').onclick=()=>{const chosen=presets.filter(p=>selectedPresets.has(p.id));if(chosen.length)download('chromabox-selected-presets.json',JSON.stringify({app:'ChromaBox',version:1,presets:chosen.map(({name,group,s})=>({name,group:group||'',s}))},null,1),'application/json');};
+$('#bulkDelete').onclick=()=>{if(!confirm('Delete '+selectedPresets.size+' selected presets? This cannot be undone.'))return;bulkApply(items=>{const ids=new Set(items.map(p=>p.id));presets=presets.filter(p=>!ids.has(p.id));selectedPresets.clear();});};
 function markActive(){const j=gkey(S);$$('.prow[data-id]').forEach(r=>{const p=[...presets,...FACTORY].find(x=>x.id===r.dataset.id);r.classList.toggle('act',!!p&&JSON.stringify(p.s)===j);});}
 /* thumbnails are drawn a few per frame so opening a photo never waits for them */
 function fillThumbs(){
@@ -3092,12 +3146,12 @@ const PANELS=[
   {id:'mine',icon:'M7 4h10v16l-5-4l-5 4z'},
   {id:'factory',icon:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'}
 ];
-const IDS=PANELS.map(p=>p.id), ZONES=['side','bottom','float','bar'];
-const app=$('#app'), work=$('#work'), dockS=$('#dockSide'), dockB=$('#dockBottom'), floats=$('#floats'), flyout=$('#flyout'), stash=$('#stash'), bar=$('#bar');
+const IDS=PANELS.map(p=>p.id), ZONES=['left','side','bottom','float','bar'];
+const app=$('#app'), work=$('#work'), dockL=$('#dockLeft'), dockS=$('#dockSide'), dockB=$('#dockBottom'), floats=$('#floats'), flyout=$('#flyout'), stash=$('#stash'), bar=$('#bar');
 const cardOf=id=>document.querySelector(`.card[data-id="${id}"]`);
 const LOCKED=['basic'];   // panels that cannot be turned off
-const LDEF=()=>({vz:1,f:.667,side:'right',bh:260,cs:false,cb:false,q:'auto',wg:'auto',sc:'hist',th:'dark',order:IDS.slice(),
-  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['save','mine','factory'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','selcol','dye','fx','crop','nodes'].includes(id),x:90+i*26,y:110+i*18}]))});
+const LDEF=()=>({vz:1,f:.667,side:'right',bh:260,cs:false,cb:false,q:'auto',wg:'auto',sc:'hist',th:'dark',order:['mine','factory','masks','nodes',...IDS.filter(id=>!['mine','factory','masks','nodes'].includes(id))],
+  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['mine','factory'].includes(id)?'left':['save'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','selcol','dye','fx','crop'].includes(id),x:90+i*26,y:110+i*18}]))});
 var L=LDEF(), flyOpen=null;
 try{
   const o=JSON.parse(localStorage.getItem(LS_L));
@@ -3120,22 +3174,22 @@ function setVars(){
   app.style.setProperty('--f',L.f); app.style.setProperty('--bh',Math.round(L.bh)+'px');
 }
 function clampFloat(st){const r=app.getBoundingClientRect();st.x=clamp(st.x,0,Math.max(0,r.width-140));st.y=clamp(st.y,0,Math.max(0,r.height-70));}
-function saveLayout(){try{localStorage.setItem(LS_L,JSON.stringify(L));}catch(e){}}
+function saveLayout(){try{localStorage.setItem(LS_L,JSON.stringify(L));const m=$('#metricLayout');if(m)m.textContent='Saved';}catch(e){const m=$('#metricLayout');if(m)m.textContent='Session only';}}
 function applyLayout(){
   document.documentElement.dataset.theme=L.th==='light'?'light':'dark'; { const b=$('#bTheme'); if(b){ b.textContent=L.th==='light'?'☾':'☀'; b.setAttribute('aria-pressed',String(L.th==='light')); } }
   setVars(); app.dataset.side=L.side;
   if(flyOpen&&(L.p[flyOpen].z!=='bar'||L.p[flyOpen].h)) flyOpen=null;
-  let ns=0,nb=0; const last=new Map(), af=document.activeElement;
+  let nl=0,ns=0,nb=0; const last=new Map(), af=document.activeElement;
   for(const id of L.order){
     const st=L.p[id], c=cardOf(id), z=st.z, folded=z!=='bar'&&st.c;
-    const host=st.h?stash:z==='side'?dockS:z==='bottom'?dockB:z==='float'?floats:flyOpen===id?flyout:stash;   // a panel turned off is parked out of sight
+    const host=st.h?stash:z==='left'?dockL:z==='side'?dockS:z==='bottom'?dockB:z==='float'?floats:flyOpen===id?flyout:stash;   // a panel turned off is parked out of sight
     /* move a card only when it is not already in place: re-inserting it would blur the field being typed in and close the touch keyboard */
     const prev=last.get(host), pe=c.previousElementSibling;
     if(!(c.parentNode===host&&(prev?pe===prev:!(pe&&pe.classList.contains('card'))))){
       if(prev) prev.after(c); else {const first=host.querySelector(':scope>.card'); if(first) host.insertBefore(c,first); else host.appendChild(c);}
     }
     last.set(host,c);
-    if(!st.h){ if(z==='side')ns++; if(z==='bottom')nb++; }
+    if(!st.h){ if(z==='left')nl++; if(z==='side')ns++; if(z==='bottom')nb++; }
     { const bd=c.querySelector('.card-body');
       if(z==='float'&&!st.h){clampFloat(st);c.style.left=st.x+'px';c.style.top=st.y+'px';c.style.width=st.w&&!isMobile()?st.w+'px':'';if(bd)bd.style.maxHeight=st.bh&&!isMobile()?st.bh+'px':'';
         if(!c.querySelector('.fgrip')){ const g=document.createElement('span'); g.className='fgrip'; g.title=t('fResize'); c.appendChild(g);
@@ -3148,7 +3202,7 @@ function applyLayout(){
     const tab=c.querySelector('.card-tab'), menu=c.querySelector('.card-menu'), name=t('p_'+id);
     tab.setAttribute('aria-expanded',String(!folded)); tab.title=t('fold'); menu.title=t('panelActions',name); menu.setAttribute('aria-label',menu.title);
   }
-  app.classList.toggle('noside',!ns); app.classList.toggle('nobottom',!nb);
+  app.classList.toggle('noleft',!nl); app.classList.toggle('noside',!ns); app.classList.toggle('nobottom',!nb);
   app.classList.toggle('cside',!!L.cs); app.classList.toggle('cbottom',!!L.cb);
   { const ts=$('#togSide'), tb=$('#togBottom'), open=L.side==='left'?'‹':'›', shut=L.side==='left'?'›':'‹';
     ts.textContent=L.cs?shut:open; ts.title=t(L.cs?'showSide':'hideSide'); ts.setAttribute('aria-label',ts.title); ts.setAttribute('aria-expanded',String(!L.cs));
@@ -3198,7 +3252,7 @@ bar.addEventListener('click',e=>{
 /* tab: tap folds, drag floats the panel or drops it into a dock or the bar */
 function zoneAt(e){
   const inside=el=>{const r=el.getBoundingClientRect();return r.width>0&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;};
-  return inside(bar)?'bar':inside(dockS)?'side':inside(dockB)?'bottom':null;
+  return inside(bar)?'bar':inside(dockL)?'left':inside(dockS)?'side':inside(dockB)?'bottom':null;
 }
 document.addEventListener('pointerdown',e=>{
   const tab=e.target.closest('.card-tab'); if(!tab||e.button||tab.closest('.photo')) return;
@@ -3219,8 +3273,8 @@ document.addEventListener('pointerdown',e=>{
     const z=zoneAt(ev); app.classList.remove('dragging'); delete app.dataset.drop; c.classList.remove('drag');
     if(z==='bar'){st.z='bar';}
     else if(z){
-      const dock=z==='side'?dockS:dockB, kids=[...dock.children];
-      const before=kids.find(k=>{const r=k.getBoundingClientRect();return z==='side'?ev.clientY<r.top+r.height/2:ev.clientX<r.left+r.width/2;});
+      const dock=z==='left'?dockL:z==='side'?dockS:dockB, kids=[...dock.children];
+      const before=kids.find(k=>{const r=k.getBoundingClientRect();return z!=='bottom'?ev.clientY<r.top+r.height/2:ev.clientX<r.left+r.width/2;});
       st.z=z; L.order=L.order.filter(x=>x!==id);
       if(before) L.order.splice(L.order.indexOf(before.dataset.id),0,id);
       else{const last=kids[kids.length-1]; if(last) L.order.splice(L.order.indexOf(last.dataset.id)+1,0,id); else L.order.push(id);}
@@ -3238,6 +3292,7 @@ function openMenu(btn){
   const id=btn.closest('.card').dataset.id, st=L.p[id], pn=PANELS.find(p=>p.id===id); menu.textContent='';
   const item=(key,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=t(key);b.onclick=()=>{closeMenu();fn();};menu.appendChild(b);};
   if(pn.reset){item('mReset',()=>{RESET[id]();syncUI();requestRender();commit();});menu.appendChild(document.createElement('hr'));}
+  if(['masks','nodes','mine','factory'].includes(id)){item('panelMaximize',()=>{if(maximizedPanel===id){cardOf(id).classList.remove('panel-max');maximizedPanel=null;$('#panelVeil').hidden=true;document.body.classList.remove('panel-maxed');}else{if(maximizedPanel)cardOf(maximizedPanel).classList.remove('panel-max');maximizedPanel=id;cardOf(id).classList.add('panel-max');$('#panelVeil').hidden=false;document.body.classList.add('panel-maxed');}});menu.appendChild(document.createElement('hr'));}
   if(PANEL_ACTS[id]){
     for(const [key,act] of PANEL_ACTS[id]){
       if(typeof act==='function'){item(key,act);continue;}
@@ -3246,6 +3301,7 @@ function openMenu(btn){
     }
     menu.appendChild(document.createElement('hr'));
   }
+  if(st.z!=='left') item('mLeft',()=>moveTo(id,'left'));
   if(st.z!=='side') item('mSide',()=>moveTo(id,'side'));
   if(st.z!=='bottom') item('mBottom',()=>moveTo(id,'bottom'));
   if(st.z!=='float') item('mFloat',()=>moveTo(id,'float'));
@@ -3261,6 +3317,8 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#pop')&&!e.target.closest('#bLayout')){$('#pop').hidden=true;$('#bLayout').setAttribute('aria-expanded','false');}
   if(!e.target.closest('#popCmp')&&!e.target.closest('#bCmpOpt')){$('#popCmp').hidden=true;$('#bCmpOpt').setAttribute('aria-expanded','false');}
 });
+$('#panelVeil').addEventListener('click',()=>{if(maximizedPanel)cardOf(maximizedPanel).classList.remove('panel-max');maximizedPanel=null;$('#panelVeil').hidden=true;document.body.classList.remove('panel-maxed');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&maximizedPanel){cardOf(maximizedPanel).classList.remove('panel-max');maximizedPanel=null;$('#panelVeil').hidden=true;document.body.classList.remove('panel-maxed');}});
 $('#bLayout').onclick=()=>{const p=$('#pop');p.hidden=!p.hidden;$('#bLayout').setAttribute('aria-expanded',String(!p.hidden));};
 $('#fSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L.f=+b.dataset.f;applyLayout();}});
 $('#sideSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L.side=b.dataset.side;applyLayout();}});
@@ -3315,7 +3373,10 @@ function warmUp(){
 
 /* ---------- boot ---------- */
 const glFail=err=>{ console.error(err);
-  $('#view').innerHTML='<div class="fit" style="display:grid;place-items:center"><p style="max-width:40ch;text-align:center;color:var(--ink-2)">'+t('noWebgl')+'<br><br><span class="sp-small">'+String(err&&err.message||'').slice(0,300)+'</span></p></div>'; };
+  const box=document.createElement('div'); box.className='gfx-error';
+  const p=document.createElement('p'); p.textContent=t('noWebgl'); const detail=mkEl('span','sp-small',String(err&&err.message||'').slice(0,300));
+  p.append(document.createElement('br'),document.createElement('br'),detail); box.appendChild(p); $('#empty').hidden=true; $('#view').appendChild(box);
+};
 const glReady=initGL().then(()=>{ glOK=true; if(gfxMsg){gfxMsg=false;toast(t('gfxReady'));} });
 var gfxMsg=false; setTimeout(()=>{ if(!glOK&&gl){gfxMsg=true;toast(t('gfxPrep'),120000);} },600);
 glReady.then(()=>setTimeout(warmUp,150),glFail);
