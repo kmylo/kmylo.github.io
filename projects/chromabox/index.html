@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ChromaBox</title>
+<meta name="theme-color" content="#09090b">
+<meta name="description" content="Offline-first photo color grading, masks and presets in your browser.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -46,8 +52,12 @@ button,input,select{font:inherit;color:inherit}
 .app[data-side=left] .work{flex-direction:row}
 .dock{scrollbar-width:thin;scrollbar-color:#2a2a2e transparent;border-radius:18px}
 .dock.side{flex:calc(1 - var(--f)) 1 0;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:22px;padding:0 4px 20px 0}
-.dock.left{flex:none;width:clamp(190px,22vw,300px);min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:22px;padding:0 4px 20px 0}
-.app.noleft .dock.left{display:none}
+.dock.left{flex:none;width:var(--lw,clamp(190px,22vw,300px));min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:22px;padding:0 4px 20px 0}
+.app.noleft .dock.left{width:42px}
+.app.noleft .dock.left .card,.app.lcollapsed .dock.left .card{display:none}
+.app.lcollapsed .dock.left{width:42px;padding-right:0;overflow:hidden}
+.left-toggle{position:sticky;top:0;z-index:2;align-self:flex-start;flex:none;padding:6px 8px;margin:0 0 4px;background:var(--card-2)}
+.dock.left .left-toggle:hover{color:var(--green)}
 .app[data-side=left] .dock.side{order:-2}
 .app[data-side=left] .split.v{order:-1}
 .dock.bottom{flex:none;max-height:var(--bh);display:flex;gap:22px;align-items:flex-start;overflow-x:auto;overflow-y:hidden;padding-bottom:4px}
@@ -316,7 +326,23 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 .bulkbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;background:var(--card-2);border:1px solid var(--line);border-radius:14px}
 .bulkbar .mx-btn{font-size:10px;padding:5px 8px}
 .bulkbar .bulk-count{color:var(--ink-2);margin-right:auto;font-size:11px}
+.bulkbar input{width:150px;min-width:100px;flex:1 1 130px;background:var(--card-3);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:11px}
 .bulk-check{width:17px;height:17px;accent-color:var(--pink);flex:none;cursor:pointer}
+.preset-manager-tools{display:none;flex-direction:column;gap:8px;padding:10px;background:var(--card-2);border:1px solid var(--line);border-radius:16px}
+.card.panel-max .preset-manager-tools{display:flex}
+.preset-manager-tools .rowx{width:100%}
+.preset-manager-tools input,.preset-manager-tools select{min-width:130px;flex:1 1 150px;background:var(--card-3);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:11px}
+.preset-manager-tools input[type=search]{flex:2 1 260px}
+.preset-manager-tools #closePresetManager{flex:0 0 auto}
+.preset-tags{display:flex;flex-wrap:wrap;gap:3px;margin-left:4px}
+.preset-tags:empty{display:none}
+.preset-tags .tag{cursor:pointer}
+.preset-grip{display:none;position:absolute;right:3px;bottom:3px;width:20px;height:20px;border:0;border-radius:0 0 14px 0;background:linear-gradient(135deg,transparent 50%,var(--ink-3) 50%,var(--ink-3) 58%,transparent 58%,transparent 70%,var(--ink-3) 70%,var(--ink-3) 78%,transparent 78%);cursor:nwse-resize;touch-action:none;z-index:4}
+.dock.bottom .card[data-id=mine] .preset-grip,.dock.bottom .card[data-id=factory] .preset-grip,.dock.left .card[data-id=mine] .preset-grip,.dock.left .card[data-id=factory] .preset-grip{display:block}
+.card.collapsed .preset-grip{display:none!important}
+.card.panel-max .preset-grip{display:none!important}
+#bInstall[hidden]{display:none}
+#networkState[data-online=false]{color:var(--orange)}
 #appFooter{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 12px;margin-top:8px;color:var(--ink-3);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 #appFooter strong{color:var(--ink-2);font-weight:500}
 .card.panel-max{position:fixed!important;inset:12px!important;z-index:55!important;width:auto!important;max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px}
@@ -412,7 +438,7 @@ body.panel-maxed{overflow:hidden}
 <input type="file" id="fCurve" class="vh" accept=".json,.csv,.txt,.xmp,application/json,text/csv" tabindex="-1">
 <main class="app" id="app">
   <div class="work" id="work">
-    <div class="dock left" id="dockLeft" aria-label="Preset panels"></div>
+    <div class="dock left" id="dockLeft" aria-label="Preset panels"><button class="mx-btn left-toggle" id="togLeft" type="button" aria-expanded="true" aria-controls="dockLeft" title="Collapse left panel">‹</button></div>
     <section class="card photo">
       <header class="card-head"><div class="card-tab"><span class="dot"></span><div><h2>ChromaBox</h2><small id="phSub"></small></div></div></header>
       <div class="card-body">
@@ -435,7 +461,7 @@ body.panel-maxed{overflow:hidden}
               <button class="pill-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
               <button class="pill-btn" data-lang="es" aria-pressed="false" title="Español">ES</button>
             </div>
-            <div class="pill-group"><button class="pill-btn" id="bLayout" aria-expanded="false" data-i18n="layout"></button><button class="pill-btn" id="bTheme" type="button" aria-pressed="false" data-i18n-title="theme">☀</button><button class="pill-btn" id="bFull" type="button" aria-pressed="false" data-i18n-title="fullView">⛶</button></div>
+            <div class="pill-group"><button class="pill-btn" id="bInstall" type="button" data-i18n="installApp" hidden>Install</button><button class="pill-btn" id="bLayout" aria-expanded="false" data-i18n="layout"></button><button class="pill-btn" id="bTheme" type="button" aria-pressed="false" data-i18n-title="theme">☀</button><button class="pill-btn" id="bFull" type="button" aria-pressed="false" data-i18n-title="fullView">⛶</button></div>
           </div>
           <div class="fit"><canvas id="gl" hidden></canvas><canvas id="ovc"></canvas></div>
           <label class="empty" id="empty" for="fImg"><b data-i18n="emptyTitle"></b><span class="empty-acts"><span class="pill-btn active" data-i18n="open"></span><button class="pill-btn" id="bCam2" type="button" data-i18n="camera"></button></span><span data-i18n="emptySub"></span></label>
@@ -619,7 +645,7 @@ body.panel-maxed{overflow:hidden}
           <button class="mx-btn" id="bXmp" data-i18n="toXmp" data-i18n-title="xmpTip"></button>
         </div>
       </div></section>
-      <section class="card pre wide" data-id="mine"><div class="card-body"><div class="rowx sp"><p class="sp-small" id="mineEmpty" data-i18n="mineEmpty"></p><div class="rowx"><button class="mx-btn" id="presetGrid" type="button" aria-pressed="false" data-i18n-title="presetGrid" title="Grid view">▦</button><button class="mx-btn" id="presetTable" type="button" aria-pressed="false" data-i18n-title="presetTable" title="Table view">☷</button><button class="mx-btn" id="selectAllPresets" type="button" data-i18n="presetSelectAll">Select all</button></div></div><div class="bulkbar" id="bulkBar" hidden><span class="bulk-count" id="bulkCount">0 selected</span><button class="mx-btn" id="bulkMove" type="button" data-i18n="presetMove">Move group</button><button class="mx-btn" id="bulkTags" type="button" data-i18n="presetAddTags">Add tags</button><button class="mx-btn" id="bulkUntag" type="button" data-i18n="presetRemoveTags">Remove tags</button><button class="mx-btn" id="bulkDuplicate" type="button" data-i18n="presetDuplicate">Duplicate</button><button class="mx-btn" id="bulkExport" type="button" data-i18n="presetExport">Export</button><button class="mx-btn warn" id="bulkDelete" type="button" data-i18n="presetDelete">Delete</button><button class="mx-btn" id="bulkClear" type="button" data-i18n-title="presetClearSelection" title="Clear selection">×</button></div><div class="rowx" id="tagBar"></div><div class="stack" id="mine"></div></div></section>
+      <section class="card pre wide" data-id="mine"><div class="card-body"><div class="rowx sp"><p class="sp-small" id="mineEmpty" data-i18n="mineEmpty"></p><div class="rowx"><button class="mx-btn" id="presetGrid" type="button" aria-pressed="false" data-i18n-title="presetGrid" title="Grid view">▦</button><button class="mx-btn" id="presetTable" type="button" aria-pressed="false" data-i18n-title="presetTable" title="Table view">☷</button><button class="mx-btn" id="openPresetManager" type="button" data-i18n="managePresets">Manage</button><button class="mx-btn" id="selectAllPresets" type="button" data-i18n="presetSelectAll">Select all</button></div></div><div class="preset-manager-tools" id="presetManagerTools"><div class="rowx"><input id="presetSearch" type="search" data-i18n-ph="presetSearchPh" aria-label="Search presets"><select id="presetGroupFilter" aria-label="Filter by group"><option value="" data-i18n="allGroups">All groups</option><option value="__ungrouped__" data-i18n="ungrouped">Ungrouped</option></select><select id="presetTagFilter" aria-label="Filter by tag"><option value="" data-i18n="allTags">All tags</option></select><select id="presetSort" aria-label="Sort presets"><option value="recent" data-i18n="sortRecent">Recently saved</option><option value="az" data-i18n="sortAZ">Name A–Z</option><option value="za" data-i18n="sortZA">Name Z–A</option></select><button class="mx-btn" id="closePresetManager" type="button" data-i18n="closeManager">Close</button></div></div><p class="sp-small" id="presetNoResults" data-i18n="noFilteredPresets" hidden></p><div class="bulkbar" id="bulkBar" hidden><span class="bulk-count" id="bulkCount">0 selected</span><input id="bulkGroupName" type="text" maxlength="30" data-i18n-ph="bulkGroupPh" aria-label="New group name"><button class="mx-btn" id="bulkMove" type="button" data-i18n="presetMove">Move group</button><input id="bulkTagValue" type="text" maxlength="20" data-i18n-ph="bulkTagPh" aria-label="Tag for selected presets"><button class="mx-btn" id="bulkTags" type="button" data-i18n="presetAddTags">Add tag</button><button class="mx-btn" id="bulkUntag" type="button" data-i18n="presetRemoveTags">Remove tag</button><button class="mx-btn" id="bulkDuplicate" type="button" data-i18n="presetDuplicate">Duplicate</button><button class="mx-btn" id="bulkExport" type="button" data-i18n="presetExport">Export</button><button class="mx-btn warn" id="bulkDelete" type="button" data-i18n="presetDelete">Delete</button><button class="mx-btn" id="bulkClear" type="button" data-i18n-title="presetClearSelection" title="Clear selection">×</button></div><div class="rowx" id="tagBar"></div><div class="stack" id="mine"></div></div></section>
       <section class="card pre wide" data-id="factory"><div class="card-body"><div class="plist" id="factory"></div></div></section>
     </div>
   </div>
@@ -628,7 +654,7 @@ body.panel-maxed{overflow:hidden}
   <div class="floats" id="floats"></div>
   <div class="flyout" id="flyout"></div>
   <div id="stash" hidden></div>
-  <footer id="appFooter" aria-live="polite"><span>Presets <strong id="metricPresets">0</strong></span><span>Groups <strong id="metricGroups">0</strong></span><span>Selected <strong id="metricSelected">0</strong></span><span>Nodes <strong id="metricNodes">0</strong></span><span>Masks <strong id="metricMasks">0</strong></span><span>Layout <strong id="metricLayout">Saved</strong></span></footer>
+  <footer id="appFooter" aria-live="polite"><span><span data-i18n="fileLabel">File</span> <strong id="metricFile">—</strong></span><span><span data-i18n="memoryLabel">Memory</span> <strong id="metricMemory">—</strong></span><span><span data-i18n="presetsLabel">Presets</span> <strong id="metricPresets">0</strong></span><span><span data-i18n="groupsLabel">Groups</span> <strong id="metricGroups">0</strong></span><span><span data-i18n="selectedLabel">Selected</span> <strong id="metricSelected">0</strong></span><span><span data-i18n="nodesLabel">Nodes</span> <strong id="metricNodes">0</strong></span><span><span data-i18n="masksLabel">Masks</span> <strong id="metricMasks">0</strong></span><span><span data-i18n="layoutLabel">Layout</span> <strong id="metricLayout">Saved</strong></span><span id="networkState" data-online="true" role="status" data-i18n="onlineState">Online</span></footer>
 </main>
 <div id="panelVeil" hidden></div>
 <div class="menu" id="menu" hidden role="menu"></div>
@@ -650,6 +676,7 @@ const EYE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="curre
 const LS_P='chromabox.presets.v1', LS_C='chromabox.current.v1', LS_L='chromabox.layout.v2', LS_LANG='chromabox.lang', LS_G='chromabox.groups.v1';
 /* the app used to be called Cuarto Claro: carry over what was saved under the old name */
 try{for(const k of [LS_P,LS_C,LS_L,LS_LANG,LS_G]){const old=k.replace('chromabox.','cuartoclaro.');if(localStorage.getItem(k)===null&&localStorage.getItem(old)!==null)localStorage.setItem(k,localStorage.getItem(old));}}catch(e){}
+const cleanTags=tags=>Array.isArray(tags)?[...new Set(tags.map(x=>String(x).trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,32):[];
 const isMobile=()=>matchMedia('(max-width:920px)').matches;
 
 /* ---------- i18n: [English, Español] ---------- */
@@ -715,6 +742,8 @@ const TX={
  rotHead:['Rotate and mirror','Rotar y espejar'],rotCcw:['90° left','90° izquierda'],rotCw:['90° right','90° derecha'],flipH:['Mirror','Espejar'],flipV:['Flip vertical','Voltear vertical'],
  p_fx:['Effects','Efectos'],p_fx_s:['Vignette, grain and glow','Viñeta, grano y glow'],p_save:['Save preset','Guardar preset'],p_save_s:['All current adjustments','Todos los ajustes actuales'],
  p_mine:['My presets','Mis presets'],p_factory:['Built-in','De fábrica'],p_factory_s:['Starting points','Puntos de partida'],
+ managePresets:['Manage presets','Gestionar presets'],noFilteredPresets:['No presets match these filters.','Ningún preset coincide con estos filtros.'],closeManager:['Close manager','Cerrar gestor'],presetSearchPh:['Search presets by name…','Buscar presets por nombre…'],allGroups:['All groups','Todos los grupos'],allTags:['All tags','Todas las etiquetas'],sortRecent:['Recently saved','Guardados recientemente'],sortAZ:['Name A–Z','Nombre A–Z'],sortZA:['Name Z–A','Nombre Z–A'],bulkGroupPh:['Target group (blank = none)','Grupo destino (vacío = ninguno)'],bulkTagPh:['Tag to add or remove','Etiqueta para agregar o quitar'],
+ fileLabel:['File','Archivo'],memoryLabel:['Memory est.','Memoria est.'],memoryEstimateTip:['Approximate working memory for three image preview buffers; not total device RAM.','Estimación de tres buffers de vista previa; no representa toda la RAM del equipo.'],presetsLabel:['Presets','Presets'],groupsLabel:['Groups','Grupos'],selectedLabel:['Selected','Seleccionados'],nodesLabel:['Nodes','Nodos'],masksLabel:['Masks','Máscaras'],layoutLabel:['Layout','Diseño'],onlineState:['Online','En línea'],offlineState:['Offline · app ready','Sin conexión · app lista'],installApp:['Install app','Instalar app'],installDone:['ChromaBox is installed.','ChromaBox quedó instalada.'],leftCollapse:['Collapse left panel','Plegar panel izquierdo'],leftExpand:['Expand left panel','Desplegar panel izquierdo'],presetResize:['Drag to resize presets panel','Arrastrá para cambiar el tamaño del panel'],
  mReset:['Reset this panel','Restablecer este panel'],mLeft:['Dock in preset column','Acoplar en la columna de presets'],mSide:['Dock in side column','Acoplar en la columna lateral'],mBottom:['Dock in bottom row','Acoplar en la fila inferior'],mFloat:['Float','Flotar'],mBar:['Send to icon bar','Enviar a la barra de íconos'],
  panelActions:['{0}: actions','{0}: acciones'],fold:['Fold or unfold. Drag to move','Plegar o desplegar. Arrastrar para mover'],
  treatment:['Treatment','Tratamiento'],color:['Color','Color'],bw:['B&W','B&N'],bwMix:['Custom mix','Mezcla a medida'],bwMixTip:['Choose how light or dark each color family turns, as in the Photoshop Black & White adjustment','Elegí qué tan claro u oscuro queda cada familia de color, como en el ajuste Blanco y negro de Photoshop'],bwR:['Reds','Rojos'],bwY:['Yellows','Amarillos'],bwG:['Greens','Verdes'],bwC:['Cyans','Cianes'],bwB:['Blues','Azules'],bwM:['Magentas','Magentas'],fullView:['Full screen (whole app)','Pantalla completa (toda la app)'],camAuto:['Rotated to match how you held the phone','Rotada según cómo sostenías el teléfono'],
@@ -906,7 +935,7 @@ const pname=p=>p.factory?t(p.key):p.name;
 
 var S=Object.assign(DEF(),normLocal());
 var presets=[];
-try{ const raw=JSON.parse(localStorage.getItem(LS_P)||'[]'); if(Array.isArray(raw)) presets=raw.filter(p=>p&&p.name).map(p=>({id:p.id||uid(),name:String(p.name),group:String(p.group||'').slice(0,30),s:normalize(p.s)})); }catch(e){}
+try{ const raw=JSON.parse(localStorage.getItem(LS_P)||'[]'); if(Array.isArray(raw)) presets=raw.filter(p=>p&&p.name).map(p=>({id:p.id||uid(),name:String(p.name),group:String(p.group||'').slice(0,30),tags:cleanTags(p.tags),s:normalize(p.s)})); }catch(e){}
 try{ const c=localStorage.getItem(LS_C); if(c){const o=JSON.parse(c);S=Object.assign(normalize(o),normLocal(o));S.crop=[0,0,1,1];S.rot=0;S.flip=false;} }catch(e){}
 var G={}; try{const g=JSON.parse(localStorage.getItem(LS_G)||'{}'); if(g&&typeof g==='object') for(const k in g) G[k]={tags:Array.isArray(g[k].tags)?g[k].tags.map(String).slice(0,32):[],c:!!g[k].c};}catch(e){}
 function savePresets(){try{localStorage.setItem(LS_P,JSON.stringify(presets));}catch(e){toast(t('saveFail'));}}
@@ -1784,7 +1813,7 @@ function setSource(d,file,keepRot){
   cv.hidden=false; $('#empty').hidden=true;
   photoSub(); syncCrop(); render(); fillThumbs();
 }
-function photoSub(){applyZoom(); $('#phSub').textContent=img.prev?img.name+' · '+img.ow+' × '+img.oh+' px':t('noPhoto');$('#qInfo').textContent=img.prev?t('prevInfo',img.pw,img.ph):'';}
+function photoSub(){applyZoom(); $('#phSub').textContent=img.prev?img.name+' · '+img.ow+' × '+img.oh+' px':t('noPhoto');$('#qInfo').textContent=img.prev?t('prevInfo',img.pw,img.ph):'';const file=$('#metricFile'),memory=$('#metricMemory');if(file){file.textContent=img.prev?img.name:'—';file.title=img.prev?img.name:'';}if(memory){const bytes=img.prev?img.pw*img.ph*12:0;memory.textContent=img.prev?(bytes/1048576).toFixed(1)+' MB':'—';memory.title=img.prev?t('memoryEstimateTip'):'';}}
 function shrinkPreview(){   // editing is too slow on this machine: work on a smaller preview, export stays full size
   const k=.7; img.pw=Math.max(1,Math.round(img.pw*k)); img.ph=Math.max(1,Math.round(img.ph*k)); img.prev=scaled(img.prev,img.pw,img.ph,'medium');
   perfEdge=Math.max(img.pw,img.ph); uploadSources(); brushes.forEach(b=>gl.deleteTexture(b.tex)); brushes.clear(); photoSub(); toast(t('slowGfx'),7000); requestRender();
@@ -2691,7 +2720,8 @@ function presetRow(p){
   const go=document.createElement('button'); go.className='go'; go.type='button'; go.title=t('apply')+' '+name;
   const th=document.createElement('canvas'); th.width=96; th.height=68; thumbMap.set(th,p);
   const nm=document.createElement('span'); nm.textContent=name; go.append(th,nm);
-  go.onclick=e=>{if(!p.factory&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();const visible=visibleCustomPresets();if(e.shiftKey&&presetAnchor){const a=visible.findIndex(x=>x.id===presetAnchor),b=visible.findIndex(x=>x.id===p.id);if(a>=0&&b>=0)visible.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>selectedPresets.add(x.id));}else if(selectedPresets.has(p.id))selectedPresets.delete(p.id);else selectedPresets.add(p.id);presetAnchor=p.id;renderPresets();return;}apply(p.s);}; row.appendChild(go);
+go.onclick=e=>{if(!p.factory&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();const visible=visibleCustomPresets();if(e.shiftKey&&presetAnchor){const a=visible.findIndex(x=>x.id===presetAnchor),b=visible.findIndex(x=>x.id===p.id);if(a>=0&&b>=0)visible.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>selectedPresets.add(x.id));}else if(selectedPresets.has(p.id))selectedPresets.delete(p.id);else selectedPresets.add(p.id);presetAnchor=p.id;renderPresets();return;}apply(p.s);}; row.appendChild(go);
+  if(!p.factory){const tags=mkEl('div','preset-tags');presetTags(p).forEach(value=>{const b=mkEl('button','tag','#'+value);b.type='button';b.title='Filter by #'+value;b.onclick=e=>{e.stopPropagation();presetTagFilter=value;renderPresets();};tags.appendChild(b);});if(tags.childElementCount)row.appendChild(tags);}
   if(!p.factory){
     const ic=(txt,title,fn)=>{const b=document.createElement('button');b.className='ic';b.type='button';b.textContent=txt;b.title=title;b.setAttribute('aria-label',title+' '+name);b.onclick=fn;row.appendChild(b);return b;};
     ic('↻',t('overwrite'),()=>{p.s=normalize(JSON.parse(JSON.stringify(S)));savePresets();renderPresets();toast(t('pUpdated',name));});
@@ -2705,7 +2735,7 @@ function presetRow(p){
   }
   return row;
 }
-var tagFilter=null, selectedPresets=new Set(), presetView='table', presetAnchor=null, maximizedPanel=null;
+var presetTagFilter='', presetGroupFilter='', presetQuery='', presetSort='recent', selectedPresets=new Set(), presetView='table', presetAnchor=null, maximizedPanel=null;
 try{const v=localStorage.getItem('chromabox.presetView.v1');if(v==='grid'||v==='table')presetView=v;}catch(e){}
 function syncPresetTools(){
   const n=selectedPresets.size, bar=$('#bulkBar'); if(!bar)return;
@@ -2715,22 +2745,27 @@ function syncPresetTools(){
   const list=$('#mine'); if(list)list.dataset.view=presetView;
   $('#presetGrid').setAttribute('aria-pressed',String(presetView==='grid')); $('#presetTable').setAttribute('aria-pressed',String(presetView==='table'));
 }
-function visibleCustomPresets(){return presets.filter(p=>!tagFilter||gmeta(p.group||'').tags.includes(tagFilter));}
+function visibleCustomPresets(){const q=presetQuery.trim().toLocaleLowerCase(),items=presets.filter(p=>(!q||p.name.toLocaleLowerCase().includes(q))&&(!presetGroupFilter||(presetGroupFilter==='__ungrouped__'?!p.group:p.group===presetGroupFilter))&&(!presetTagFilter||presetTags(p).includes(presetTagFilter)));if(presetSort==='az')items.sort((a,b)=>a.name.localeCompare(b.name));else if(presetSort==='za')items.sort((a,b)=>b.name.localeCompare(a.name));return items;}
 function bulkApply(fn){const items=presets.filter(p=>selectedPresets.has(p.id));if(items.length){fn(items);savePresets();renderPresets();}}
 
 function saveGroups(){try{localStorage.setItem(LS_G,JSON.stringify(G));}catch(e){}}
 const gmeta=n=>G[n]||(G[n]={tags:[],c:false});
+const presetTags=p=>[...new Set([...cleanTags(p.tags),...(p.group?cleanTags(gmeta(p.group).tags):[])])];
 function renderPresets(){
   thumbMap.clear();
   const mine=$('#mine'), tb=$('#tagBar'); mine.textContent=''; tb.textContent=''; mine.dataset.view=presetView; selectedPresets=new Set([...selectedPresets].filter(id=>presets.some(p=>p.id===id))); const n=presets.length;
   setSub('mine',n?(n===1?t('oneSaved'):t('nSaved',n)):t('noneYet')); $('#mineEmpty').hidden=!!n;
-  const names=[...new Set(presets.map(p=>p.group||''))].sort((a,b)=>a.localeCompare(b));
-  const tags=[...new Set(names.flatMap(g=>g?gmeta(g).tags:[]))].sort();
-  if(tagFilter&&!tags.includes(tagFilter)) tagFilter=null;
-  if(tags.length){const mk=(txt,val)=>{const b=mkEl('button','mx-btn'+(tagFilter===val?' on':''),txt);b.type='button';b.onclick=()=>{tagFilter=val;renderPresets();};tb.appendChild(b);};mk(t('all'),null);tags.forEach(x=>mk('#'+x,x));}
-  const dl=$('#groupList'); dl.textContent=''; names.filter(Boolean).forEach(g=>{const o=document.createElement('option');o.value=g;dl.appendChild(o);});
+const allNames=[...new Set(presets.map(p=>p.group||''))].sort((a,b)=>a.localeCompare(b)), shown=visibleCustomPresets(), names=[...new Set(shown.map(p=>p.group||''))].sort((a,b)=>a.localeCompare(b)); $('#presetNoResults').hidden=!!shown.length||!n;
+  const tags=[...new Set(presets.flatMap(presetTags))].sort();
+  if(presetTagFilter&&!tags.includes(presetTagFilter)) presetTagFilter='';
+  const groupSelect=$('#presetGroupFilter'), groupValue=presetGroupFilter;
+  groupSelect.textContent=''; [[ '',t('allGroups') ],['__ungrouped__',t('ungrouped')],...allNames.filter(Boolean).map(g=>[g,g])].forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;groupSelect.appendChild(o);});
+  if(groupValue&&!allNames.includes(groupValue)&&groupValue!=='__ungrouped__')presetGroupFilter=''; groupSelect.value=presetGroupFilter;
+  const tagSelect=$('#presetTagFilter'); tagSelect.textContent=''; [[ '',t('allTags') ],...tags.map(x=>[x,'#'+x])].forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;tagSelect.appendChild(o);}); tagSelect.value=presetTagFilter;
+  if(tags.length){const mk=(txt,val)=>{const b=mkEl('button','mx-btn'+(presetTagFilter===val?' on':''),txt);b.type='button';b.onclick=()=>{presetTagFilter=val||'';renderPresets();};tb.appendChild(b);};mk(t('all'),null);tags.forEach(x=>mk('#'+x,x));}
+  const dl=$('#groupList'); dl.textContent=''; allNames.filter(Boolean).forEach(g=>{const o=document.createElement('option');o.value=g;dl.appendChild(o);});
   for(const g of names){
-    if(tagFilter&&!(g&&gmeta(g).tags.includes(tagFilter))) continue;
+    if(!shown.some(p=>(p.group||'')===g)) continue;
     const box=mkEl('div','pgroup'), m=g?gmeta(g):{tags:[],c:false};
     if(g||names.length>1){
       const hd=mkEl('div','ghead'), nb=mkEl('button','gname',(m.c?'▸ ':'▾ ')+(g||t('ungrouped'))); nb.type='button';
@@ -2745,7 +2780,7 @@ function renderPresets(){
       }
       box.appendChild(hd);
     }
-    if(!m.c){const list=mkEl('div','plist');presets.filter(p=>(p.group||'')===g).forEach(p=>list.appendChild(presetRow(p)));box.appendChild(list);}
+    if(!m.c){const list=mkEl('div','plist');shown.filter(p=>(p.group||'')===g).forEach(p=>list.appendChild(presetRow(p)));box.appendChild(list);}
     mine.appendChild(box);
   }
   const fac=$('#factory'); fac.textContent=''; FACTORY.forEach(p=>fac.appendChild(presetRow(p)));
@@ -2754,13 +2789,19 @@ function renderPresets(){
 $('#presetGrid').onclick=()=>{presetView='grid';try{localStorage.setItem('chromabox.presetView.v1',presetView);}catch(e){}renderPresets();};
 $('#presetTable').onclick=()=>{presetView='table';try{localStorage.setItem('chromabox.presetView.v1',presetView);}catch(e){}renderPresets();};
 $('#selectAllPresets').onclick=()=>{const v=visibleCustomPresets();if(v.length&&v.every(p=>selectedPresets.has(p.id)))v.forEach(p=>selectedPresets.delete(p.id));else v.forEach(p=>selectedPresets.add(p.id));renderPresets();};
+$('#presetSearch').addEventListener('input',e=>{presetQuery=e.target.value;renderPresets();});
+$('#presetGroupFilter').addEventListener('change',e=>{presetGroupFilter=e.target.value;renderPresets();});
+$('#presetTagFilter').addEventListener('change',e=>{presetTagFilter=e.target.value;renderPresets();});
+$('#presetSort').addEventListener('change',e=>{presetSort=e.target.value;renderPresets();});
+$('#openPresetManager').onclick=()=>setMaximizedPanel('mine');
+$('#closePresetManager').onclick=()=>setMaximizedPanel(null);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&e.target.closest&&e.target.closest('#mine')&&!e.target.closest('input:not([type=checkbox]),textarea,select')){e.preventDefault();$('#selectAllPresets').click();}});
 $('#bulkClear').onclick=()=>{selectedPresets.clear();renderPresets();};
-$('#bulkMove').onclick=()=>{const g=prompt('Move selected presets to group:', '');if(g!==null)bulkApply(items=>items.forEach(p=>p.group=g.trim().slice(0,30)));};
-$('#bulkTags').onclick=()=>{const tag=prompt('Tag to add to selected presets (without #):','');if(tag)bulkApply(items=>{const groups=new Set(items.map(p=>p.group||''));groups.forEach(g=>{if(g){const m=gmeta(g);m.tags=[...new Set([...m.tags,tag.trim().replace(/^#/,'').toLowerCase()])].slice(0,32);}});saveGroups();});};
-$('#bulkUntag').onclick=()=>{const tag=prompt('Tag to remove from selected presets (without #):','');if(tag)bulkApply(items=>{new Set(items.map(p=>p.group||'')).forEach(g=>{if(g)gmeta(g).tags=gmeta(g).tags.filter(x=>x!==tag.trim().replace(/^#/,'').toLowerCase());});saveGroups();});};
-$('#bulkDuplicate').onclick=()=>bulkApply(items=>items.forEach(p=>{let name=p.name+' copy',i=2;while(presets.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=p.name+' copy '+i++;presets.push({id:uid(),name,group:p.group||'',s:JSON.parse(JSON.stringify(p.s))});}));
-$('#bulkExport').onclick=()=>{const chosen=presets.filter(p=>selectedPresets.has(p.id));if(chosen.length)download('chromabox-selected-presets.json',JSON.stringify({app:'ChromaBox',version:1,presets:chosen.map(({name,group,s})=>({name,group:group||'',s}))},null,1),'application/json');};
+$('#bulkMove').onclick=()=>bulkApply(items=>items.forEach(p=>p.group=$('#bulkGroupName').value.trim().slice(0,30)));
+$('#bulkTags').onclick=()=>{const tag=cleanTags([$('#bulkTagValue').value])[0];if(tag)bulkApply(items=>items.forEach(p=>p.tags=cleanTags([...(p.tags||[]),tag])));};
+$('#bulkUntag').onclick=()=>{const tag=cleanTags([$('#bulkTagValue').value])[0];if(tag)bulkApply(items=>items.forEach(p=>p.tags=cleanTags(p.tags).filter(x=>x!==tag)));};
+$('#bulkDuplicate').onclick=()=>bulkApply(items=>items.forEach(p=>{let name=p.name+' copy',i=2;while(presets.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=p.name+' copy '+i++;presets.push({id:uid(),name,group:p.group||'',tags:cleanTags(p.tags),s:JSON.parse(JSON.stringify(p.s))});}));
+$('#bulkExport').onclick=()=>{const chosen=presets.filter(p=>selectedPresets.has(p.id));if(chosen.length)download('chromabox-selected-presets.json',JSON.stringify({app:'ChromaBox',version:1,presets:chosen.map(({name,group,tags,s})=>({name,group:group||'',tags:cleanTags(tags),s}))},null,1),'application/json');};
 $('#bulkDelete').onclick=()=>{if(!confirm('Delete '+selectedPresets.size+' selected presets? This cannot be undone.'))return;bulkApply(items=>{const ids=new Set(items.map(p=>p.id));presets=presets.filter(p=>!ids.has(p.id));selectedPresets.clear();});};
 function markActive(){const j=gkey(S);$$('.prow[data-id]').forEach(r=>{const p=[...presets,...FACTORY].find(x=>x.id===r.dataset.id);r.classList.toggle('act',!!p&&JSON.stringify(p.s)===j);});}
 /* thumbnails are drawn a few per frame so opening a photo never waits for them */
@@ -2785,7 +2826,7 @@ $('#saveForm').addEventListener('submit',e=>{
   inp.value=''; savePresets(); renderPresets();
 });
 function download(name,data,type){const blob=data instanceof Blob?data:new Blob([data],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
-const presetsJson=all=>JSON.stringify({app:'ChromaBox',version:1,groups:G,gradients:grads,presets:[...presets.map(({name,group,s})=>({name,group:group||'',s})),...(all?FACTORY.map(p=>({name:pname(p),group:'Built-in',s:p.s})):[])]},null,1);
+const presetsJson=all=>JSON.stringify({app:'ChromaBox',version:1,groups:G,gradients:grads,presets:[...presets.map(({name,group,tags,s})=>({name,group:group||'',tags:cleanTags(tags),s})),...(all?FACTORY.map(p=>({name:pname(p),group:'Built-in',tags:[],s:p.s})):[])]},null,1);
 $('#bExpJson').onclick=()=>{ if(!presets.length&&!grads.length){toast(t('noOwn'));return;} download('chromabox-presets.json',presetsJson(false),'application/json'); };
 $('#bExpAll').onclick=()=>download('chromabox-presets-all.json',presetsJson(true),'application/json');
 $('#fJson').addEventListener('change',async e=>{
@@ -2793,7 +2834,7 @@ $('#fJson').addEventListener('change',async e=>{
   try{ const d=JSON.parse(await f.text()), list=Array.isArray(d)?d:Array.isArray(d.presets)?d.presets:null; if(!list) throw 0;
     if(Array.isArray(d.gradients)){ for(const g of d.gradients.map(normStops).filter(Boolean)) if(grads.length<40&&!grads.some(x=>JSON.stringify(x)===JSON.stringify(g))) grads.push(g); saveGrads(); }
     let n=0; for(const p of list){ if(!p||!p.name) continue; const name=String(p.name).slice(0,40), ex=presets.find(x=>x.name===name);
-      const group=String(p.group||'').slice(0,30); if(ex){ex.s=normalize(p.s);if(group)ex.group=group;} else presets.push({id:uid(),name,group,s:normalize(p.s)}); n++; }
+      const group=String(p.group||'').slice(0,30), tags=cleanTags(p.tags); if(ex){ex.s=normalize(p.s);if(group)ex.group=group;if(Array.isArray(p.tags))ex.tags=tags;} else presets.push({id:uid(),name,group,tags,s:normalize(p.s)}); n++; }
     if(d.groups&&typeof d.groups==='object') for(const k in d.groups){const tg=d.groups[k]&&d.groups[k].tags; if(Array.isArray(tg)) gmeta(k).tags=[...new Set([...gmeta(k).tags,...tg.map(String)])].slice(0,32);} saveGroups();
     savePresets(); renderPresets(); toast(t('nImported',n));
   }catch(err){toast(t('badJson'));}
@@ -3150,13 +3191,13 @@ const IDS=PANELS.map(p=>p.id), ZONES=['left','side','bottom','float','bar'];
 const app=$('#app'), work=$('#work'), dockL=$('#dockLeft'), dockS=$('#dockSide'), dockB=$('#dockBottom'), floats=$('#floats'), flyout=$('#flyout'), stash=$('#stash'), bar=$('#bar');
 const cardOf=id=>document.querySelector(`.card[data-id="${id}"]`);
 const LOCKED=['basic'];   // panels that cannot be turned off
-const LDEF=()=>({vz:1,f:.667,side:'right',bh:260,cs:false,cb:false,q:'auto',wg:'auto',sc:'hist',th:'dark',order:['mine','factory','masks','nodes',...IDS.filter(id=>!['mine','factory','masks','nodes'].includes(id))],
+const LDEF=()=>({vz:1,f:.667,side:'right',bh:260,lw:clamp(innerWidth*.22,190,300),cs:false,cb:false,lc:false,q:'auto',wg:'auto',sc:'hist',th:'dark',order:['mine','factory','masks','nodes',...IDS.filter(id=>!['mine','factory','masks','nodes'].includes(id))],
   p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['mine','factory'].includes(id)?'left':['save'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','selcol','dye','fx','crop'].includes(id),x:90+i*26,y:110+i*18}]))});
 var L=LDEF(), flyOpen=null;
 try{
   const o=JSON.parse(localStorage.getItem(LS_L));
   if(o&&typeof o==='object'){
-    L.f=num(o.f,L.f); L.bh=num(o.bh,L.bh); if(o.th==='light') L.th='light'; L.vz=[1,2,4,8].includes(o.vz)?o.vz:(o.vz===true?2:1); if(o.side==='left') L.side='left'; L.cs=!!o.cs; L.cb=!!o.cb; if(['2048','1280','800'].includes(String(o.q))) L.q=String(o.q); if(o.wg==='off') L.wg='off'; if(['vec','wave','par'].includes(o.sc)) L.sc=o.sc;
+    L.f=num(o.f,L.f); L.bh=num(o.bh,L.bh); L.lw=clamp(num(o.lw,L.lw),190,600); if(o.th==='light') L.th='light'; L.vz=[1,2,4,8].includes(o.vz)?o.vz:(o.vz===true?2:1); if(o.side==='left') L.side='left'; L.cs=!!o.cs; L.cb=!!o.cb; L.lc=!!o.lc; if(['2048','1280','800'].includes(String(o.q))) L.q=String(o.q); if(o.wg==='off') L.wg='off'; if(['vec','wave','par'].includes(o.sc)) L.sc=o.sc;
     if(Array.isArray(o.order)){const ord=o.order.filter(id=>IDS.includes(id));L.order=[...new Set([...ord,...IDS])];}
     for(const id of IDS){const s=o.p&&o.p[id]; if(s&&typeof s==='object'){ if(ZONES.includes(s.z)) L.p[id].z=s.z; L.p[id].c=!!s.c; L.p[id].h=!!s.h&&!LOCKED.includes(id); L.p[id].x=num(s.x,L.p[id].x); L.p[id].y=num(s.y,L.p[id].y); if(s.w) L.p[id].w=clamp(num(s.w,340),240,1100); if(s.bh) L.p[id].bh=clamp(num(s.bh,400),140,1400); }}
   }
@@ -3170,8 +3211,8 @@ for(const p of PANELS){   // card header: tab (fold, drag) + action menu
 renderNodes();
 function setSub(id,txt){const s=cardOf(id).querySelector('.card-tab small');s.removeAttribute('data-i18n');s.textContent=txt;}
 function setVars(){
-  L.f=clamp(num(L.f,.667),.35,.85); L.bh=clamp(num(L.bh,260),120,Math.max(170,innerHeight*.7));
-  app.style.setProperty('--f',L.f); app.style.setProperty('--bh',Math.round(L.bh)+'px');
+L.f=clamp(num(L.f,.667),.35,.85); L.bh=clamp(num(L.bh,260),120,Math.max(170,innerHeight*.7)); L.lw=clamp(num(L.lw,clamp(innerWidth*.22,190,300)),190,600);
+  app.style.setProperty('--f',L.f); app.style.setProperty('--bh',Math.round(L.bh)+'px'); app.style.setProperty('--lw',Math.round(L.lw)+'px');
 }
 function clampFloat(st){const r=app.getBoundingClientRect();st.x=clamp(st.x,0,Math.max(0,r.width-140));st.y=clamp(st.y,0,Math.max(0,r.height-70));}
 function saveLayout(){try{localStorage.setItem(LS_L,JSON.stringify(L));const m=$('#metricLayout');if(m)m.textContent='Saved';}catch(e){const m=$('#metricLayout');if(m)m.textContent='Session only';}}
@@ -3189,6 +3230,7 @@ function applyLayout(){
       if(prev) prev.after(c); else {const first=host.querySelector(':scope>.card'); if(first) host.insertBefore(c,first); else host.appendChild(c);}
     }
     last.set(host,c);
+    if(['mine','factory'].includes(id)&&!c.querySelector('.preset-grip')){const grip=mkEl('button','preset-grip');grip.type='button';grip.title=t('presetResize');grip.setAttribute('aria-label',grip.title);c.appendChild(grip);grip.addEventListener('pointerdown',e=>{if(!['bottom','left'].includes(L.p[id].z)||L.p[id].h)return;e.preventDefault();e.stopPropagation();const state=L.p[id],r=c.getBoundingClientRect(),body=c.querySelector('.card-body'),br=body.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,leftDock=state.z==='left';try{grip.setPointerCapture(e.pointerId);}catch(err){}const move=ev=>{if(leftDock){L.lw=clamp(Math.round(L.lw+ev.clientX-x0),190,600);app.style.setProperty('--lw',L.lw+'px');}else{state.w=clamp(Math.round(r.width+ev.clientX-x0),280,1100);c.style.flex=`0 0 ${state.w}px`;c.style.width=state.w+'px';}state.bh=clamp(Math.round(br.height+ev.clientY-y0),160,1000);body.style.maxHeight=state.bh+'px';};const end=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);saveLayout();applyLayout();};grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);});}
     if(!st.h){ if(z==='left')nl++; if(z==='side')ns++; if(z==='bottom')nb++; }
     { const bd=c.querySelector('.card-body');
       if(z==='float'&&!st.h){clampFloat(st);c.style.left=st.x+'px';c.style.top=st.y+'px';c.style.width=st.w&&!isMobile()?st.w+'px':'';if(bd)bd.style.maxHeight=st.bh&&!isMobile()?st.bh+'px':'';
@@ -3197,16 +3239,17 @@ function applyLayout(){
             const mv=ev=>{ s0.w=clamp(Math.round(r.width+ev.clientX-x0),240,1100); s0.bh=clamp(Math.round(b0.height+ev.clientY-y0),140,1400); c.style.width=s0.w+'px'; bd.style.maxHeight=s0.bh+'px'; bd.style.minHeight=Math.min(s0.bh,bd.scrollHeight)+'px'; bd.style.minHeight=''; drawHist(); drawCurve(); };
             const up=()=>{ g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up); saveLayout(); applyLayout(); };
             g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up); }); } }
-      else {c.style.left='';c.style.top='';c.style.width='';if(bd)bd.style.maxHeight='';} }
+      else if(['mine','factory'].includes(id)&&(z==='bottom'||z==='left')&&!st.h){c.style.left='';c.style.top='';c.style.flex=z==='bottom'&&st.w?`0 0 ${st.w}px`:'';c.style.width=z==='bottom'&&st.w?st.w+'px':'';if(bd)bd.style.maxHeight=st.bh?st.bh+'px':'';}
+      else {c.style.left='';c.style.top='';c.style.width='';c.style.flex='';if(bd)bd.style.maxHeight='';} }
     c.classList.toggle('collapsed',folded);
     const tab=c.querySelector('.card-tab'), menu=c.querySelector('.card-menu'), name=t('p_'+id);
     tab.setAttribute('aria-expanded',String(!folded)); tab.title=t('fold'); menu.title=t('panelActions',name); menu.setAttribute('aria-label',menu.title);
   }
-  app.classList.toggle('noleft',!nl); app.classList.toggle('noside',!ns); app.classList.toggle('nobottom',!nb);
+  app.classList.toggle('noleft',!nl); app.classList.toggle('lcollapsed',!!L.lc); app.classList.toggle('noside',!ns); app.classList.toggle('nobottom',!nb);
   app.classList.toggle('cside',!!L.cs); app.classList.toggle('cbottom',!!L.cb);
   { const ts=$('#togSide'), tb=$('#togBottom'), open=L.side==='left'?'‹':'›', shut=L.side==='left'?'›':'‹';
     ts.textContent=L.cs?shut:open; ts.title=t(L.cs?'showSide':'hideSide'); ts.setAttribute('aria-label',ts.title); ts.setAttribute('aria-expanded',String(!L.cs));
-    tb.textContent=L.cb?'▴':'▾'; tb.title=t(L.cb?'showBottom':'hideBottom'); tb.setAttribute('aria-label',tb.title); tb.setAttribute('aria-expanded',String(!L.cb)); }
+    tb.textContent=L.cb?'▴':'▾'; tb.title=t(L.cb?'showBottom':'hideBottom'); tb.setAttribute('aria-label',tb.title); tb.setAttribute('aria-expanded',String(!L.cb)); const tl=$('#togLeft'); tl.textContent=L.lc?'›':'‹'; tl.title=t(L.lc?'leftExpand':'leftCollapse'); tl.setAttribute('aria-label',tl.title); tl.setAttribute('aria-expanded',String(!L.lc)); }
   bar.textContent='';
   for(const p of PANELS){
     if(L.p[p.id].h) continue;
@@ -3288,11 +3331,27 @@ document.addEventListener('keydown',e=>{const tab=e.target.closest&&e.target.clo
 const menu=$('#menu');
 const PANEL_ACTS={lut:[['expCube',()=>exportCube()]],curve:[['expJson',()=>curveJson()],['expCsv',()=>curveCsv()],['expXmp',()=>curveXmp()],['impCurve','fCurve']]};
 function closeMenu(){menu.hidden=true;menu.textContent='';}
+let managerReturnFocus=null;
+function setMaximizedPanel(id){
+  if(maximizedPanel){const old=cardOf(maximizedPanel);old.classList.remove('panel-max');old.removeAttribute('role');old.removeAttribute('aria-modal');old.removeAttribute('aria-label');}
+  maximizedPanel=null;
+  if(id){const c=cardOf(id);maximizedPanel=id;managerReturnFocus=document.activeElement;c.classList.add('panel-max');c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',t('p_'+id));$('#panelVeil').hidden=false;document.body.classList.add('panel-maxed');requestAnimationFrame(()=>{const target=id==='mine'?$('#closePresetManager'):c.querySelector('.card-tab');target&&target.focus();});}
+  else{$('#panelVeil').hidden=true;document.body.classList.remove('panel-maxed');const target=managerReturnFocus;managerReturnFocus=null;if(target&&target.isConnected)target.focus();}
+}
+document.addEventListener('keydown',e=>{
+  if(!maximizedPanel||e.key!=='Tab')return;
+  const dialog=cardOf(maximizedPanel),items=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.hidden);
+  if(!items.length){e.preventDefault();return;}
+  const first=items[0],last=items[items.length-1];
+  if(!dialog.contains(document.activeElement)){e.preventDefault();first.focus();}
+  else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 function openMenu(btn){
   const id=btn.closest('.card').dataset.id, st=L.p[id], pn=PANELS.find(p=>p.id===id); menu.textContent='';
   const item=(key,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=t(key);b.onclick=()=>{closeMenu();fn();};menu.appendChild(b);};
   if(pn.reset){item('mReset',()=>{RESET[id]();syncUI();requestRender();commit();});menu.appendChild(document.createElement('hr'));}
-  if(['masks','nodes','mine','factory'].includes(id)){item('panelMaximize',()=>{if(maximizedPanel===id){cardOf(id).classList.remove('panel-max');maximizedPanel=null;$('#panelVeil').hidden=true;document.body.classList.remove('panel-maxed');}else{if(maximizedPanel)cardOf(maximizedPanel).classList.remove('panel-max');maximizedPanel=id;cardOf(id).classList.add('panel-max');$('#panelVeil').hidden=false;document.body.classList.add('panel-maxed');}});menu.appendChild(document.createElement('hr'));}
+  if(['masks','nodes','mine','factory'].includes(id)){item(id==='mine'?'managePresets':'panelMaximize',()=>setMaximizedPanel(maximizedPanel===id?null:id));menu.appendChild(document.createElement('hr'));}
   if(PANEL_ACTS[id]){
     for(const [key,act] of PANEL_ACTS[id]){
       if(typeof act==='function'){item(key,act);continue;}
@@ -3317,8 +3376,8 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#pop')&&!e.target.closest('#bLayout')){$('#pop').hidden=true;$('#bLayout').setAttribute('aria-expanded','false');}
   if(!e.target.closest('#popCmp')&&!e.target.closest('#bCmpOpt')){$('#popCmp').hidden=true;$('#bCmpOpt').setAttribute('aria-expanded','false');}
 });
-$('#panelVeil').addEventListener('click',()=>{if(maximizedPanel)cardOf(maximizedPanel).classList.remove('panel-max');maximizedPanel=null;$('#panelVeil').hidden=true;document.body.classList.remove('panel-maxed');});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&maximizedPanel){cardOf(maximizedPanel).classList.remove('panel-max');maximizedPanel=null;$('#panelVeil').hidden=true;document.body.classList.remove('panel-maxed');}});
+$('#panelVeil').addEventListener('click',()=>setMaximizedPanel(null));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&maximizedPanel)setMaximizedPanel(null);});
 $('#bLayout').onclick=()=>{const p=$('#pop');p.hidden=!p.hidden;$('#bLayout').setAttribute('aria-expanded',String(!p.hidden));};
 $('#fSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L.f=+b.dataset.f;applyLayout();}});
 $('#sideSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L.side=b.dataset.side;applyLayout();}});
@@ -3336,11 +3395,20 @@ function dragSplit(el,fn){
     el.addEventListener('pointermove',mv); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
   });
 }
-$('#togSide').onclick=()=>{L.cs=!L.cs;applyLayout();}; $('#togBottom').onclick=()=>{L.cb=!L.cb;applyLayout();};
+$('#togSide').onclick=()=>{L.cs=!L.cs;applyLayout();}; $('#togBottom').onclick=()=>{L.cb=!L.cb;applyLayout();}; $('#togLeft').onclick=()=>{L.lc=!L.lc;applyLayout();};
 $('#splitV').ondblclick=()=>{L.cs=!L.cs;applyLayout();}; $('#splitH').ondblclick=()=>{L.cb=!L.cb;applyLayout();};
 dragSplit($('#splitV'),e=>{const r=work.getBoundingClientRect();let f=(e.clientX-r.left)/r.width;if(L.side==='left')f=1-f;L.f=f;});
 dragSplit($('#splitH'),e=>{L.bh=app.getBoundingClientRect().bottom-14-e.clientY-11;});
 var rz=0; addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(applyLayout,120);});
+
+/* ---------- offline PWA ---------- */
+function setNetworkStatus(){const el=$('#networkState');if(!el)return;const online=navigator.onLine;el.dataset.online=String(online);el.textContent=t(online?'onlineState':'offlineState');}
+addEventListener('online',setNetworkStatus);addEventListener('offline',setNetworkStatus);
+let installPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('#bInstall').hidden=false;});
+$('#bInstall').addEventListener('click',async()=>{if(!installPrompt)return;await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('#bInstall').hidden=true;});
+addEventListener('appinstalled',()=>{$('#bInstall').hidden=true;toast(t('installDone'));});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
 
 /* ---------- language ---------- */
 function applyLang(){
@@ -3348,7 +3416,7 @@ function applyLang(){
   $$('[data-i18n]').forEach(n=>{n.textContent=t(n.dataset.i18n);});
   $$('[data-i18n-title]').forEach(n=>{n.title=t(n.dataset.i18nTitle);});
   $$('[data-i18n-ph]').forEach(n=>{n.placeholder=t(n.dataset.i18nPh);n.setAttribute('aria-label',n.placeholder);});
-  view.dataset.drop=t('dropHere'); press('#langSeg',$(`#langSeg [data-lang="${lang}"]`));
+  view.dataset.drop=t('dropHere'); setNetworkStatus(); press('#langSeg',$(`#langSeg [data-lang="${lang}"]`));
   photoSub(); renderPresets(); renderMasks(); renderNodes(); syncCrop(); curveBtn(); syncCmp(); applyLayout();
 }
 $('#langSeg').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem(LS_LANG,lang);}catch(err){}applyLang();});
