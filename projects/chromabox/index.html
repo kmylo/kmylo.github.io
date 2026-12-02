@@ -372,6 +372,9 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 @media (pointer:coarse){.huedot{width:30px;height:30px}}
 .rowx.comb{gap:6px;margin:4px 0;flex-wrap:nowrap}
 .rowx.comb .blendsel{min-width:0;flex:1 1 0}
+
+/* Preset manager controls */
+.preset-tools{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}.preset-tools input{flex:1;min-width:130px;background:var(--card-2);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--ink)}.preset-bulk{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--card-2);border-radius:14px;margin-bottom:10px}.preset-bulk[hidden]{display:none}.preset-bulk .count{color:var(--pink);margin-right:auto}.prow .pick{width:17px;height:17px;accent-color:var(--pink);margin:0 4px}.prow.selected{outline:1px solid var(--pink);border-radius:12px}#mine.list-view .plist,#factory.list-view{display:flex;flex-direction:column;gap:4px}#mine.list-view .prow,#factory.list-view .prow{width:100%}#mine.list-view .prow .go,#factory.list-view .prow .go{flex:1;flex-direction:row;justify-content:flex-start}#mine.list-view .prow .go canvas,#factory.list-view .prow .go canvas{width:58px;height:40px}
 </style>
 </head>
 <body>
@@ -592,7 +595,7 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
           <button class="mx-btn" id="bXmp" data-i18n="toXmp" data-i18n-title="xmpTip"></button>
         </div>
       </div></section>
-      <section class="card pre wide" data-id="mine"><div class="card-body"><p class="sp-small" id="mineEmpty" data-i18n="mineEmpty"></p><div class="rowx" id="tagBar"></div><div class="stack" id="mine"></div></div></section>
+      <section class="card pre wide" data-id="mine"><div class="card-body"><p class="sp-small" id="mineEmpty" data-i18n="mineEmpty"></p><div class="preset-tools"><input id="presetSearch" type="search" placeholder="Search presets…" aria-label="Search presets"><button class="mx-btn on" id="presetGrid" type="button">Grid</button><button class="mx-btn" id="presetList" type="button">List</button><button class="mx-btn" id="presetSelectAll" type="button">Select all</button><button class="mx-btn" id="presetClear" type="button">Clear</button></div><div class="preset-bulk" id="presetBulk" hidden><span class="count" id="presetCount">0 selected</span><button class="mx-btn" id="bulkMove">Move to group</button><button class="mx-btn" id="bulkAddTag">Add tag</button><button class="mx-btn" id="bulkRemoveTag">Remove tag</button><button class="mx-btn" id="bulkDuplicate">Duplicate</button><button class="mx-btn" id="bulkExport">Export</button><button class="mx-btn warn" id="bulkDelete">Delete</button></div><div class="rowx" id="tagBar"></div><div class="stack grid-view" id="mine"></div></div></section>
       <section class="card pre wide" data-id="factory"><div class="card-body"><div class="plist" id="factory"></div></div></section>
     </div>
   </div>
@@ -2651,12 +2654,21 @@ const RESET={
 };
 
 /* ---------- presets ---------- */
+const presetSelection=new Set();let presetView='grid',presetQuery='';
+function presetMatches(p){const q=presetQuery.trim().toLowerCase();return !q||[pname(p),p.group||'',...(p.group?gmeta(p.group).tags:[])].join(' ').toLowerCase().includes(q)}
+function presetVisible(){return [...presets,...FACTORY].filter(p=>presetMatches(p)&&(!tagFilter||!!(p.group&&gmeta(p.group).tags.includes(tagFilter))))}
+function syncPresetTools(){ $('#mine').classList.toggle('grid-view',presetView==='grid');$('#mine').classList.toggle('list-view',presetView==='list');$('#factory').classList.toggle('grid-view',presetView==='grid');$('#factory').classList.toggle('list-view',presetView==='list');$('#presetGrid').classList.toggle('on',presetView==='grid');$('#presetList').classList.toggle('on',presetView==='list');const valid=new Set([...presets,...FACTORY].map(p=>p.id));for(const id of presetSelection)if(!valid.has(id))presetSelection.delete(id);$('#presetBulk').hidden=!presetSelection.size;$('#presetCount').textContent=presetSelection.size+' selected';$('.prow[data-id]').forEach(r=>{const c=r.querySelector('.pick'),on=presetSelection.has(r.dataset.id);r.classList.toggle('selected',on);if(c)c.checked=on})}
+function selectedPresets(){return [...presets,...FACTORY].filter(p=>presetSelection.has(p.id))}
+function bulkDone(){savePresets();saveGroups();renderPresets()}
+function bulkTag(add){const v=prompt((add?'Add':'Remove')+' tag (without #):');if(v===null)return;const tag=v.trim().replace(/^#/,'').toLowerCase().slice(0,20);if(!tag)return;const groups=new Set(selectedPresets().filter(p=>!p.factory&&p.group).map(p=>p.group));groups.forEach(g=>{const a=gmeta(g).tags;gmeta(g).tags=add?[...new Set([...a,tag])].slice(0,32):a.filter(x=>x!==tag)});bulkDone()}
+function bindPresetTools(){ $('#presetSearch').addEventListener('input',e=>{presetQuery=e.target.value;renderPresets()});$('#presetGrid').onclick=()=>{presetView='grid';syncPresetTools()};$('#presetList').onclick=()=>{presetView='list';syncPresetTools()};$('#presetSelectAll').onclick=()=>{presetVisible().forEach(p=>presetSelection.add(p.id));syncPresetTools()};$('#presetClear').onclick=()=>{presetSelection.clear();syncPresetTools()};$('#bulkMove').onclick=()=>{const v=prompt('Move selected presets to group:','');if(v===null)return;selectedPresets().filter(p=>!p.factory).forEach(p=>p.group=v.trim().slice(0,30));bulkDone()};$('#bulkAddTag').onclick=()=>bulkTag(true);$('#bulkRemoveTag').onclick=()=>bulkTag(false);$('#bulkDuplicate').onclick=()=>{selectedPresets().filter(p=>!p.factory).forEach(p=>presets.unshift({id:uid(),name:(p.name+' copy').slice(0,40),group:p.group||'',s:normalize(JSON.parse(JSON.stringify(p.s)))}));presetSelection.clear();bulkDone()};$('#bulkExport').onclick=()=>download('chromabox-selected-presets.json',JSON.stringify({app:'ChromaBox',version:1,presets:selectedPresets().map(p=>({name:pname(p),group:p.group||'',s:p.s}))},null,1),'application/json');$('#bulkDelete').onclick=()=>{const own=selectedPresets().filter(p=>!p.factory);if(!own.length||!confirm('Delete '+own.length+' selected user preset(s)? Built-in presets are protected.'))return;const ids=new Set(own.map(p=>p.id));presets=presets.filter(p=>!ids.has(p.id));presetSelection.clear();bulkDone()}}
 const thumbMap=new Map(); var thumbJob=0;
 function presetRow(p){
   const row=document.createElement('div'); row.className='prow'; row.dataset.id=p.id; const name=pname(p);
   const inline=(val,label,list,done)=>{const inp=document.createElement('input');inp.type='text';inp.value=val;inp.maxLength=40;inp.setAttribute('aria-label',label);if(list)inp.setAttribute('list',list);
     row.querySelector('.go').replaceWith(inp);inp.focus();inp.select();let fin=false;const end=ok=>{if(fin)return;fin=true;if(ok)done(inp.value.trim());renderPresets();};
     inp.onkeydown=e=>{if(e.key==='Enter')end(true);if(e.key==='Escape')end(false);};inp.onblur=()=>end(true);};
+  const pick=document.createElement('input');pick.type='checkbox';pick.className='pick';pick.checked=presetSelection.has(p.id);pick.title='Select preset';pick.setAttribute('aria-label','Select '+name);pick.onclick=e=>{e.stopPropagation();if(pick.checked)presetSelection.add(p.id);else presetSelection.delete(p.id);syncPresetTools()};row.appendChild(pick);
   const go=document.createElement('button'); go.className='go'; go.type='button'; go.title=t('apply')+' '+name;
   const th=document.createElement('canvas'); th.width=96; th.height=68; thumbMap.set(th,p);
   const nm=document.createElement('span'); nm.textContent=name; go.append(th,nm);
@@ -2702,11 +2714,11 @@ function renderPresets(){
       }
       box.appendChild(hd);
     }
-    if(!m.c){const list=mkEl('div','plist');presets.filter(p=>(p.group||'')===g).forEach(p=>list.appendChild(presetRow(p)));box.appendChild(list);}
+    if(!m.c){const list=mkEl('div','plist');presets.filter(p=>(p.group||'')===g&&presetMatches(p)).forEach(p=>list.appendChild(presetRow(p)));box.appendChild(list);}
     mine.appendChild(box);
   }
-  const fac=$('#factory'); fac.textContent=''; FACTORY.forEach(p=>fac.appendChild(presetRow(p)));
-  markActive(); fillThumbs();
+  const fac=$('#factory'); fac.textContent=''; FACTORY.filter(p=>presetMatches(p)).forEach(p=>fac.appendChild(presetRow(p)));
+  markActive(); fillThumbs(); syncPresetTools();
 }
 function markActive(){const j=gkey(S);$$('.prow[data-id]').forEach(r=>{const p=[...presets,...FACTORY].find(x=>x.id===r.dataset.id);r.classList.toggle('act',!!p&&JSON.stringify(p.s)===j);});}
 /* thumbnails are drawn a few per frame so opening a photo never waits for them */
@@ -2723,6 +2735,7 @@ function fillThumbs(){
   };
   setTimeout(step,40);
 }
+bindPresetTools();
 $('#pGroup').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#saveForm').requestSubmit();}});
 $('#saveForm').addEventListener('submit',e=>{
   e.preventDefault(); const inp=$('#pName'), name=inp.value.trim()||'Preset '+(presets.length+1);
