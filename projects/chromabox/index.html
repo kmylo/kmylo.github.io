@@ -56,7 +56,10 @@ button,input,select{font:inherit;color:inherit}
 .app.noleft .dock.left{width:42px}
 .app.noleft .dock.left .card,.app.lcollapsed .dock.left .card{display:none}
 .app.lcollapsed .dock.left{width:42px;padding-right:0;overflow:hidden}
-.left-toggle{position:sticky;top:0;z-index:2;align-self:flex-start;flex:none;padding:6px 8px;margin:0 0 4px;background:var(--card-2)}
+.dock-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;flex:none;margin:0 0 4px}
+.dock-name{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.app.noleft .dock-name,.app.lcollapsed .dock-name{display:none}
+.left-toggle{flex:none;padding:6px 8px;background:var(--card-2)}
 .dock.left .left-toggle:hover{color:var(--green)}
 .app[data-side=left] .dock.side{order:-2}
 .app[data-side=left] .split.v{order:-1}
@@ -99,6 +102,48 @@ button,input,select{font:inherit;color:inherit}
 /* panel chooser */
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px;width:min(92vw,440px);max-height:86dvh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.66)}
+
+.pm{--accent:var(--green);width:min(96vw,1040px);height:min(88dvh,820px);max-height:none;padding:0;overflow:hidden;display:none;flex-direction:column}
+.pm[open]{display:flex}
+.pm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 6px}
+.pm-top p{margin:0}
+.pm-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 18px}
+.pm-tools input[type=search]{flex:1 1 180px;min-width:0;border-radius:999px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);padding:7px 14px;font:inherit;font-size:12px}
+.pm-tools select,.pm-f input{border-radius:12px;border:1px solid var(--line);background:var(--card-2);color:var(--ink);padding:6px 10px;font:inherit;font-size:12px;min-width:0}
+.pm-tags{display:flex;flex-wrap:wrap;gap:6px;padding:2px 18px 6px}.pm-tags:empty{display:none}
+.pm-tags .tag.on{background:var(--green);color:#0a0a0b}
+.pm-body{flex:1;min-height:0;overflow:auto;padding:6px 18px 14px;outline:0}
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pm-it{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--card-2);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;min-width:0;user-select:none}
+.pm-it:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.pm-it.sel{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.pm-it canvas{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--card-3)}
+.pm-meta{padding:8px 10px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.pm-meta b{font-size:12px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-meta small{color:var(--ink-3);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pm-chk{position:absolute;top:8px;left:8px;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);display:grid;place-items:center;color:#0a0a0b;font-size:13px;font-weight:800}
+.pm-it.sel .pm-chk{background:var(--green);border-color:var(--green)}
+.pm-it .pm-act{position:absolute;top:8px;right:8px;opacity:0;transition:opacity .12s}
+.pm-it:hover .pm-act,.pm-it:focus-within .pm-act,.pm-it.cur .pm-act{opacity:1}
+@media (hover:none){.pm-it .pm-act{opacity:1}}
+.pm-it.cur::after{content:'';position:absolute;right:10px;bottom:10px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.pm-lst{display:flex;flex-direction:column;gap:6px}
+.pm-lst .pm-it{flex-direction:row;align-items:center;border-radius:14px}
+.pm-lst .pm-it canvas{width:64px;aspect-ratio:4/3;flex:none;margin:6px 6px 6px 38px}
+.pm-lst .pm-chk{top:50%;transform:translateY(-50%)}
+.pm-lst .pm-meta{flex:1;flex-direction:row;align-items:center;gap:12px}
+.pm-lst .pm-meta b{flex:0 1 38%}.pm-lst .pm-meta small{flex:1}
+.pm-lst .pm-act{position:static;opacity:1;margin-right:8px}
+.pm-grp{margin:14px 0 8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.pm-empty{padding:40px 10px;text-align:center;color:var(--ink-3)}
+.pm-bulk{border-top:1px solid var(--line);background:var(--card-2);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;max-height:46%;overflow:auto}
+.pm-bulk[hidden]{display:none}
+.pm-sel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px}
+.pm-acts{display:flex;flex-wrap:wrap;gap:8px 14px}
+.pm-f{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-2);flex-wrap:wrap}
+.pm-f input{width:150px}
+.pm-row{gap:6px}
+@media (max-width:600px){.pm{width:100vw;height:100dvh;border-radius:0;max-width:none}.pm-grid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.pm-f input{width:100%;flex:1}.pm-f{width:100%}.pm-lst .pm-meta{flex-direction:column;align-items:flex-start;gap:2px}}
 dialog h2{margin:0 0 4px}
 .pnl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px 10px;margin:12px 0 16px}
 .pnl-foot{position:sticky;bottom:-18px;background:var(--card);padding:10px 0 18px;margin-bottom:-18px}
@@ -316,40 +361,11 @@ input[type=color]{width:28px;height:28px;padding:0;border:1px solid var(--line);
 @media (pointer:coarse){input[type=text],input[type=number]:not(#nIn):not(#nOut),input[type=search],select,textarea{font-size:16px!important}.save input,.pillin{padding:8px 14px}}
 .plist{display:flex;flex-direction:column;gap:4px}
 .plist:empty{display:none}
-#mine[data-view="grid"] .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-#mine[data-view="grid"] .prow{align-items:stretch;flex-direction:column;background:var(--card-2);padding:7px}
-#mine[data-view="grid"] .prow .go{flex-direction:column;align-items:stretch;padding:0}
-#mine[data-view="grid"] .prow canvas{width:100%;height:auto;aspect-ratio:96/68}
-#mine[data-view="grid"] .prow .bulk-check{position:absolute;z-index:1;top:8px;left:8px}
-#mine[data-view="grid"] .prow .ic{align-self:flex-end}
-.prow.selected{outline:1px solid var(--pink);background:color-mix(in srgb,var(--pink) 12%,var(--card))}
-.bulkbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;background:var(--card-2);border:1px solid var(--line);border-radius:14px}
-.bulkbar .mx-btn{font-size:10px;padding:5px 8px}
-.bulkbar .bulk-count{color:var(--ink-2);margin-right:auto;font-size:11px}
-.bulkbar input{width:150px;min-width:100px;flex:1 1 130px;background:var(--card-3);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:11px}
-.bulk-check{width:17px;height:17px;accent-color:var(--pink);flex:none;cursor:pointer}
-.preset-manager-tools{display:none;flex-direction:column;gap:8px;padding:10px;background:var(--card-2);border:1px solid var(--line);border-radius:16px}
-.card.panel-max .preset-manager-tools{display:flex}
-.preset-manager-tools .rowx{width:100%}
-.preset-manager-tools input,.preset-manager-tools select{min-width:130px;flex:1 1 150px;background:var(--card-3);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:11px}
-.preset-manager-tools input[type=search]{flex:2 1 260px}
-.preset-manager-tools #closePresetManager{flex:0 0 auto}
-.preset-tags{display:flex;flex-wrap:wrap;gap:3px;margin-left:4px}
-.preset-tags:empty{display:none}
-.preset-tags .tag{cursor:pointer}
-.preset-grip{display:none;position:absolute;right:3px;bottom:3px;width:20px;height:20px;border:0;border-radius:0 0 14px 0;background:linear-gradient(135deg,transparent 50%,var(--ink-3) 50%,var(--ink-3) 58%,transparent 58%,transparent 70%,var(--ink-3) 70%,var(--ink-3) 78%,transparent 78%);cursor:nwse-resize;touch-action:none;z-index:4}
-.dock.bottom .card[data-id=mine] .preset-grip,.dock.bottom .card[data-id=factory] .preset-grip,.dock.left .card[data-id=mine] .preset-grip,.dock.left .card[data-id=factory] .preset-grip{display:block}
-.card.collapsed .preset-grip{display:none!important}
-.card.panel-max .preset-grip{display:none!important}
+.prow{display:flex;align-items:center;gap:2px;border-radius:16px}
 #bInstall[hidden]{display:none}
 #networkState[data-online=false]{color:var(--orange)}
 #appFooter{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 12px;margin-top:8px;color:var(--ink-3);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 #appFooter strong{color:var(--ink-2);font-weight:500}
-.card.panel-max{position:fixed!important;inset:12px!important;z-index:55!important;width:auto!important;max-height:calc(100dvh - 24px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px}
-body.panel-maxed{overflow:hidden}
-#panelVeil{position:fixed;inset:0;z-index:54;background:rgba(0,0,0,.7)}
-@media(max-width:920px){#mine[data-view="grid"] .plist{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.card.panel-max{inset:6px!important;max-height:calc(100dvh - 12px)}}
-.prow{position:relative;display:flex;align-items:center;gap:2px;border-radius:16px}
 .prow.act{background:var(--card-2)}
 .mgroup{border:1px solid var(--line);border-radius:18px;padding:2px;margin:3px 0}
 .mgroup .ghead .go span{font-weight:600;color:var(--ink)}
@@ -373,12 +389,10 @@ body.panel-maxed{overflow:hidden}
 /* narrow screens: one column; photo and icon bar stay pinned, the photo box takes the image's proportion */
 @media (max-width:920px){
   html,body{height:auto}
-  .app{height:auto;display:block;padding-top:0;padding-bottom:28px;--ph:0px}
-  .work{display:flex;flex-direction:column;gap:20px}
-  .card.photo{order:0}
-  .bar{order:1}
-  .dock.left{order:2;margin-top:6px}
-  .dock.side{order:3}
+  .app{height:auto;display:flex;flex-direction:column;padding-top:0;padding-bottom:28px;--ph:0px}
+  .dock.left{order:1}.app[data-side] .dock.side,.dock.side{order:2}.dock.bottom{order:3}.floats,.flyout{order:4}#appFooter{order:9}
+  .card.photo,.app.noside .card.photo{flex:none}
+  .work{display:contents}
   .split{display:none}
   .fgrip{display:none!important}
   .card.photo{position:sticky;top:0;z-index:12;background:var(--bg);padding-top:max(10px,env(safe-area-inset-top,0px))}
@@ -388,6 +402,10 @@ body.panel-maxed{overflow:hidden}
   .app[data-side] .bar{margin:0}
   .dock.side,.dock.left,.dock.bottom,.floats,.flyout{position:static;width:auto;display:flex;flex-direction:column;align-items:stretch;gap:20px;overflow:visible;max-height:none;padding:0;margin-top:20px;pointer-events:auto}
   .dock.side{margin-top:6px}
+  .dock-head{display:none}
+  .app.noleft .dock.left{display:none}
+  .app.lcollapsed .dock.left{width:auto;overflow:visible}
+  .app.lcollapsed .dock.left .card{display:block}
   .floats:empty,.flyout:empty{display:none}
   .card{scroll-margin-top:calc(var(--ph) + 64px)}
   .floats .card{position:static;width:auto;pointer-events:auto}
@@ -427,6 +445,27 @@ body.panel-maxed{overflow:hidden}
 </style>
 </head>
 <body>
+<dialog id="dlgPresets" class="pm" aria-labelledby="pmTitle">
+  <header class="pm-top"><div><h2 id="pmTitle" data-i18n="pmTitle"></h2><p class="sp-small" id="pmCount"></p></div><button class="mx-btn" id="pmClose" type="button" data-i18n="close"></button></header>
+  <div class="pm-tools">
+    <input type="search" id="pmQ" data-i18n-ph="pmSearch" autocomplete="off">
+    <div class="pill-group" id="pmScope" role="group"><button type="button" data-v="all" class="pill-btn" data-i18n="all"></button><button type="button" data-v="mine" class="pill-btn" data-i18n="pmMine"></button><button type="button" data-v="built" class="pill-btn" data-i18n="p_factory"></button></div>
+    <select id="pmGroup" aria-label="Group"></select>
+    <select id="pmSort" aria-label="Sort"><option value="recent" data-i18n="pmRecent"></option><option value="name" data-i18n="pmName"></option><option value="group" data-i18n="pmGroupS"></option></select>
+    <div class="pill-group" id="pmView" role="group"><button type="button" data-v="grid" class="pill-btn" data-i18n="pmGrid"></button><button type="button" data-v="list" class="pill-btn" data-i18n="pmList"></button></div>
+  </div>
+  <div class="pm-tags" id="pmTags"></div>
+  <div class="pm-body" id="pmBody" tabindex="-1"></div>
+  <div class="pm-bulk" id="pmBulk" hidden>
+    <div class="pm-sel"><strong id="pmSelN"></strong><button class="mx-btn" id="pmAll" type="button" data-i18n="pmSelAll"></button><button class="mx-btn" id="pmNone" type="button" data-i18n="pmSelNone"></button><span class="sp-small" id="pmSelNote"></span></div>
+    <div class="pm-acts">
+      <label class="pm-f" id="pmRenWrap"><span data-i18n="rename"></span><input type="text" id="pmRen" maxlength="40"><button class="mx-btn" id="pmRenGo" type="button" data-i18n="pmApplyBtn"></button></label>
+      <label class="pm-f"><span data-i18n="moveGroup"></span><input type="text" id="pmMove" maxlength="30" list="groupList" data-i18n-ph="groupPh"><button class="mx-btn" id="pmMoveGo" type="button" data-i18n="pmMoveBtn"></button></label>
+      <label class="pm-f"><span data-i18n="pmTagsL"></span><input type="text" id="pmTagIn" maxlength="60" data-i18n-ph="pmTagPh"><button class="mx-btn" id="pmTagAdd" type="button">+</button><button class="mx-btn" id="pmTagDel" type="button">−</button></label>
+      <div class="pm-f pm-row"><button class="mx-btn" id="pmUse" type="button" data-i18n="apply"></button><button class="mx-btn" id="pmOver" type="button" data-i18n="pmOverL" data-i18n-title="overwrite"></button><button class="mx-btn" id="pmDup" type="button" data-i18n="pmDup"></button><button class="mx-btn" id="pmExp" type="button" data-i18n="pmExp"></button><button class="mx-btn" id="pmDel" type="button" data-i18n="del"></button></div>
+    </div>
+  </div>
+</dialog>
 <dialog id="dlgPanels" aria-labelledby="dlgPanelsT"><h2 id="dlgPanelsT" data-i18n="panelsTitle"></h2><p class="sp-small" data-i18n="panelsHint"></p><div class="pnl-list" id="panelList"></div><div class="rowx sp pnl-foot"><span class="rowx"><button class="mx-btn" id="bPanAll" type="button" data-i18n="panAll"></button><button class="mx-btn" id="bPanNone" type="button" data-i18n="panNone"></button></span><button class="mx-btn" id="bPanDone" type="button" data-i18n="done" style="background:var(--green);color:#0a0a0b;border-color:transparent;font-weight:600"></button></div></dialog>
 <input type="file" id="fCam" class="vh" accept="image/*" capture="environment" tabindex="-1">
 <video id="camVid" class="vh" playsinline muted></video>
@@ -438,7 +477,7 @@ body.panel-maxed{overflow:hidden}
 <input type="file" id="fCurve" class="vh" accept=".json,.csv,.txt,.xmp,application/json,text/csv" tabindex="-1">
 <main class="app" id="app">
   <div class="work" id="work">
-    <div class="dock left" id="dockLeft" aria-label="Preset panels"><button class="mx-btn left-toggle" id="togLeft" type="button" aria-expanded="true" aria-controls="dockLeft" title="Collapse left panel">‹</button></div>
+    <div class="dock left" id="dockLeft" aria-label="Dock"><div class="dock-head"><button class="mx-btn left-toggle" id="togLeft" type="button" aria-expanded="true" aria-controls="dockLeft" title="Collapse dock">‹</button><span class="dock-name" data-i18n="dockName"></span></div></div>
     <section class="card photo">
       <header class="card-head"><div class="card-tab"><span class="dot"></span><div><h2>ChromaBox</h2><small id="phSub"></small></div></div></header>
       <div class="card-body">
@@ -461,7 +500,7 @@ body.panel-maxed{overflow:hidden}
               <button class="pill-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
               <button class="pill-btn" data-lang="es" aria-pressed="false" title="Español">ES</button>
             </div>
-            <div class="pill-group"><button class="pill-btn" id="bInstall" type="button" data-i18n="installApp" hidden>Install</button><button class="pill-btn" id="bLayout" aria-expanded="false" data-i18n="layout"></button><button class="pill-btn" id="bTheme" type="button" aria-pressed="false" data-i18n-title="theme">☀</button><button class="pill-btn" id="bFull" type="button" aria-pressed="false" data-i18n-title="fullView">⛶</button></div>
+            <div class="pill-group"><button class="pill-btn" id="bPresets" type="button" data-i18n="pmOpen"></button><button class="pill-btn" id="bInstall" type="button" data-i18n="installApp" hidden>Install</button><button class="pill-btn" id="bLayout" aria-expanded="false" data-i18n="layout"></button><button class="pill-btn" id="bTheme" type="button" aria-pressed="false" data-i18n-title="theme">☀</button><button class="pill-btn" id="bFull" type="button" aria-pressed="false" data-i18n-title="fullView">⛶</button></div>
           </div>
           <div class="fit"><canvas id="gl" hidden></canvas><canvas id="ovc"></canvas></div>
           <label class="empty" id="empty" for="fImg"><b data-i18n="emptyTitle"></b><span class="empty-acts"><span class="pill-btn active" data-i18n="open"></span><button class="pill-btn" id="bCam2" type="button" data-i18n="camera"></button></span><span data-i18n="emptySub"></span></label>
@@ -645,7 +684,7 @@ body.panel-maxed{overflow:hidden}
           <button class="mx-btn" id="bXmp" data-i18n="toXmp" data-i18n-title="xmpTip"></button>
         </div>
       </div></section>
-      <section class="card pre wide" data-id="mine"><div class="card-body"><div class="rowx sp"><p class="sp-small" id="mineEmpty" data-i18n="mineEmpty"></p><div class="rowx"><button class="mx-btn" id="presetGrid" type="button" aria-pressed="false" data-i18n-title="presetGrid" title="Grid view">▦</button><button class="mx-btn" id="presetTable" type="button" aria-pressed="false" data-i18n-title="presetTable" title="Table view">☷</button><button class="mx-btn" id="openPresetManager" type="button" data-i18n="managePresets">Manage</button><button class="mx-btn" id="selectAllPresets" type="button" data-i18n="presetSelectAll">Select all</button></div></div><div class="preset-manager-tools" id="presetManagerTools"><div class="rowx"><input id="presetSearch" type="search" data-i18n-ph="presetSearchPh" aria-label="Search presets"><select id="presetGroupFilter" aria-label="Filter by group"><option value="" data-i18n="allGroups">All groups</option><option value="__ungrouped__" data-i18n="ungrouped">Ungrouped</option></select><select id="presetTagFilter" aria-label="Filter by tag"><option value="" data-i18n="allTags">All tags</option></select><select id="presetSort" aria-label="Sort presets"><option value="recent" data-i18n="sortRecent">Recently saved</option><option value="az" data-i18n="sortAZ">Name A–Z</option><option value="za" data-i18n="sortZA">Name Z–A</option></select><button class="mx-btn" id="closePresetManager" type="button" data-i18n="closeManager">Close</button></div></div><p class="sp-small" id="presetNoResults" data-i18n="noFilteredPresets" hidden></p><div class="bulkbar" id="bulkBar" hidden><span class="bulk-count" id="bulkCount">0 selected</span><input id="bulkGroupName" type="text" maxlength="30" data-i18n-ph="bulkGroupPh" aria-label="New group name"><button class="mx-btn" id="bulkMove" type="button" data-i18n="presetMove">Move group</button><input id="bulkTagValue" type="text" maxlength="20" data-i18n-ph="bulkTagPh" aria-label="Tag for selected presets"><button class="mx-btn" id="bulkTags" type="button" data-i18n="presetAddTags">Add tag</button><button class="mx-btn" id="bulkUntag" type="button" data-i18n="presetRemoveTags">Remove tag</button><button class="mx-btn" id="bulkDuplicate" type="button" data-i18n="presetDuplicate">Duplicate</button><button class="mx-btn" id="bulkExport" type="button" data-i18n="presetExport">Export</button><button class="mx-btn warn" id="bulkDelete" type="button" data-i18n="presetDelete">Delete</button><button class="mx-btn" id="bulkClear" type="button" data-i18n-title="presetClearSelection" title="Clear selection">×</button></div><div class="rowx" id="tagBar"></div><div class="stack" id="mine"></div></div></section>
+      <section class="card pre wide" data-id="mine"><div class="card-body"><div class="rowx"><button class="mx-btn" id="bManage" type="button" data-i18n="pmOpen"></button></div><p class="sp-small" id="mineEmpty" data-i18n="mineEmpty"></p><div class="rowx" id="tagBar"></div><div class="stack" id="mine"></div></div></section>
       <section class="card pre wide" data-id="factory"><div class="card-body"><div class="plist" id="factory"></div></div></section>
     </div>
   </div>
@@ -654,9 +693,8 @@ body.panel-maxed{overflow:hidden}
   <div class="floats" id="floats"></div>
   <div class="flyout" id="flyout"></div>
   <div id="stash" hidden></div>
-  <footer id="appFooter" aria-live="polite"><button type="button" id="bInstall" hidden class="pill-btn active">Instalar</button><span><span data-i18n="fileLabel">File</span> <strong id="metricFile">—</strong></span><span><span data-i18n="memoryLabel">Memory</span> <strong id="metricMemory">—</strong></span><span><span data-i18n="presetsLabel">Presets</span> <strong id="metricPresets">0</strong></span><span><span data-i18n="groupsLabel">Groups</span> <strong id="metricGroups">0</strong></span><span><span data-i18n="selectedLabel">Selected</span> <strong id="metricSelected">0</strong></span><span><span data-i18n="nodesLabel">Nodes</span> <strong id="metricNodes">0</strong></span><span><span data-i18n="masksLabel">Masks</span> <strong id="metricMasks">0</strong></span><span><span data-i18n="layoutLabel">Layout</span> <strong id="metricLayout">Saved</strong></span><span id="networkState" data-online="true" role="status" data-i18n="onlineState">Online</span></footer>
+  <footer id="appFooter" aria-live="polite"><span><span data-i18n="fileLabel">File</span> <strong id="metricFile">—</strong></span><span><span data-i18n="memoryLabel">Memory</span> <strong id="metricMemory">—</strong></span><span><span data-i18n="presetsLabel">Presets</span> <strong id="metricPresets">0</strong></span><span><span data-i18n="groupsLabel">Groups</span> <strong id="metricGroups">0</strong></span><span><span data-i18n="nodesLabel">Nodes</span> <strong id="metricNodes">0</strong></span><span><span data-i18n="masksLabel">Masks</span> <strong id="metricMasks">0</strong></span><span><span data-i18n="layoutLabel">Layout</span> <strong id="metricLayout">Saved</strong></span><span id="networkState" data-online="true" role="status" data-i18n="onlineState">Online</span></footer>
 </main>
-<div id="panelVeil" hidden></div>
 <div class="menu" id="menu" hidden role="menu"></div>
 <div id="toast" hidden role="status"></div>
 
@@ -674,8 +712,6 @@ const BASIC_KEYS=['temp','tint','exposure','contrast','highlights','shadows','wh
 const mkEl=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!==undefined)x.textContent=txt;return x;};
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="sl" d="M4 20L20 4"/></svg>';
 const LS_P='chromabox.presets.v1', LS_C='chromabox.current.v1', LS_L='chromabox.layout.v2', LS_LANG='chromabox.lang', LS_G='chromabox.groups.v1';
-/* the app used to be called Cuarto Claro: carry over what was saved under the old name */
-try{for(const k of [LS_P,LS_C,LS_L,LS_LANG,LS_G]){const old=k.replace('chromabox.','cuartoclaro.');if(localStorage.getItem(k)===null&&localStorage.getItem(old)!==null)localStorage.setItem(k,localStorage.getItem(old));}}catch(e){}
 const cleanTags=tags=>Array.isArray(tags)?[...new Set(tags.map(x=>String(x).trim().replace(/^#/,'').toLowerCase()).filter(Boolean))].slice(0,32):[];
 const isMobile=()=>matchMedia('(max-width:920px)').matches;
 
@@ -687,9 +723,9 @@ const TX={
  emptyTitle:['Upload a photo or take one','Subí una foto o tomá una'],emptySub:['You can also drop it or paste it. It is processed in your browser and never uploaded.','También podés arrastrarla o pegarla. Se procesa en tu navegador, no se sube a ningún lado.'],
  dropHere:['Drop the photo to open it','Soltá la foto para abrirla'],
  photoWidth:['Photo width','Ancho de la foto'],max:['Max','Máx'],sideCol:['Side column','Columna lateral'],right:['Right','Derecha'],left:['Left','Izquierda'],
- layoutHint:['Tap a panel tab to fold it. Drag a tab to float the panel, or drop it on the preset column, side column, bottom row or icon bar. The three dots hold each panel\'s actions.','Tocá la pestaña de un panel para plegarlo. Arrastrala para dejarlo flotando, o soltalo en la columna de presets, la columna lateral, la fila inferior o la barra de íconos. Los tres puntos tienen las acciones de cada panel.'],
+ layoutHint:['Tap a panel tab to fold it. Drag a tab to float the panel, or drop it on the Dock, side column, bottom row or icon bar. The three dots hold each panel\'s actions.','Tocá la pestaña de un panel para plegarlo. Arrastrala para dejarlo flotando, o soltalo en el Dock, la columna lateral, la fila inferior o la barra de íconos. Los tres puntos tienen las acciones de cada panel.'],
  resetLayout:['Reset layout','Restablecer diseño'],
- p_hist:['Histogram','Histograma'],p_hist_s:['Result, per channel','Resultado, por canal'],p_basic:['Basic','Básicos'],p_basic_s:['Light and presence','Luz y presencia'],
+ p_hist:['Histogram','Histograma'],p_hist_s:['Result, per channel','Resultado, por canal'],p_basic:['Basic','Básicos'],p_basic_s:['Light and tone','Luz y tono'],
  p_masks:['Masks & nodes','Máscaras y nodos'],p_masks_s:['Local edits and serial nodes','Ediciones locales y nodos en serie'],p_curve:['Tone curve','Curva de tonos'],p_curve_s:['Points, RGB and channels','Por puntos, RGB y canales'],
  p_mix:['Color mixer','Mezclador de color'],p_mix_s:['Eight hue bands','Ocho bandas de tono'],p_grade:['Color grading','Gradación de color'],p_grade_s:['Tint shadows and highlights','Virado de sombras y luces'],
  p_chmix:['Channel mixer','Mezclador de canales'],p_chmix_s:['Each output from R, G and B','Cada salida a partir de R, G y B'],output:['Output channel','Canal de salida'],constant:['Constant','Constante'],
@@ -710,7 +746,7 @@ const TX={
  neutral:['That area has almost no color to pick','Esa zona casi no tiene color para elegir'],
  compare:['Compare options','Opciones de comparación'],hold:['Hold','Mantener'],toggle:['Toggle','Alternar'],split:['Split','Dividir'],splitDir:['Split direction','Dirección de la división'],dirV:['Vertical','Vertical'],dirH:['Horizontal','Horizontal'],dirD:['Diagonal','Diagonal'],
  position:['Position','Posición'],cmpHint:['Before turns the comparison on. In Split you can also drag the line on the photo when no mask or tool is active.','Antes activa la comparación. En Dividir también podés arrastrar la línea sobre la foto cuando no hay máscara ni herramienta activa.'],
- expCsv:['Export .csv','Exportar .csv'],expXmp:['Export .xmp (Lightroom)','Exportar .xmp (Lightroom)'],impCurve:['Import curve','Importar curva'],curveBad:['That file has no curve data I can read','Ese archivo no tiene datos de curva que pueda leer'],curveOk:['Curve imported','Curva importada'],overPhoto:['Edit over photo','Editar sobre la foto'],
+ expCsv:['Export .csv','Exportar .csv'],expXmp:['Export .xmp','Exportar .xmp'],impCurve:['Import curve','Importar curva'],curveBad:['That file has no curve data I can read','Ese archivo no tiene datos de curva que pueda leer'],curveOk:['Curve imported','Curva importada'],overPhoto:['Edit over photo','Editar sobre la foto'],
  groupPh:['Group (optional)','Grupo (opcional)'],addTag:['+ tag','+ etiqueta'],tagPh:['tag','etiqueta'],all:['All','Todos'],ungrouped:['Ungrouped','Sin grupo'],moveGroup:['Move to group','Mover a grupo'],
  pickWait:['Choose a photo in the file dialog…','Elegí una foto en el diálogo de archivos…'],reading:['Reading {0}…','Leyendo {0}…'],preparing:['Preparing the preview…','Preparando la vista previa…'],
  gfxPrep:['Preparing the graphics engine…','Preparando el motor gráfico…'],gfxReady:['Graphics engine ready','Motor gráfico listo'],prevQ:['Preview quality','Calidad de vista previa'],qHigh:['High','Alta'],qMed:['Medium','Media'],qLow:['Low','Baja'],
@@ -720,7 +756,7 @@ const TX={
  errGeneric:['Something failed: {0}','Algo falló: {0}'],exportPrev:['Full size could not be decoded, exported from the preview','No se pudo decodificar a tamaño completo, se exportó desde la vista previa'],exporting:['Exporting…','Exportando…'],
  p_prim:['Primaries','Primarios'],p_prim_s:['Lift, gamma, gain and offset wheels','Ruedas lift, gamma, gain y offset'],wh_lift:['Lift','Lift'],wh_gamma:['Gamma','Gamma'],wh_gain:['Gain','Gain'],wh_off:['Offset','Offset'],whMaster:['Master level','Nivel maestro'],primHint:['Drag inside a wheel to push that range toward a color; the slider under it moves its brightness. Lift acts on the darks, gamma on the middle, gain on the lights, offset on everything. Double-click resets.','Arrastrá dentro de una rueda para llevar ese rango hacia un color; el slider de abajo mueve su brillo. Lift actúa en los oscuros, gamma en los medios, gain en las luces, offset en todo. Doble clic restablece.'],
  p_calib:['Calibration','Calibración'],p_calib_s:['Primaries and shadows tint','Primarios y tinte de sombras'],calSh:['Shadows tint','Tinte de sombras'],calR:['Red primary','Primario rojo'],calG:['Green primary','Primario verde'],calB:['Blue primary','Primario azul'],
- calHint:['Moves the red, green and blue primaries the photo is read with; each one also shifts the other colors. Grays stay neutral. Fitted to Camera Raw measurements, not identical to it.','Mueve los primarios rojo, verde y azul con que se lee la foto; cada uno arrastra también a los otros colores. Los grises quedan neutros. Ajustado a mediciones de Camera Raw, no idéntico.'],
+ calHint:['Moves the red, green and blue primaries the photo is read with; each one also shifts the other colors. Grays stay neutral. Fitted to measurements of other editors, not identical to them.','Mueve los primarios rojo, verde y azul con que se lee la foto; cada uno arrastra también a los otros colores. Los grises quedan neutros. Ajustado a mediciones de otros editores, no idéntico.'],
  p_okgrid:['Color grids','Grillas de color'],p_okgrid_s:['Hue, chroma and lightness in OKLab','Tono, croma y luminosidad en OKLab'],okSmooth:['Smooth','Suavizar'],okAxis:['Axis of grid 1 (grid 2 is at right angles)','Eje de la grilla 1 (la 2 va en ángulo recto)'],
  okHintAB:['Drag the nodes: the angle is hue and the distance from the center is chroma. The center node moves the neutrals (white balance). Double-click a node to reset it. The white dots are the photo.','Arrastrá los nodos: el ángulo es el tono y la distancia al centro es la croma. El nodo central mueve los neutros (balance de blancos). Doble clic en un nodo lo restablece. Los puntos blancos son la foto.'],
  okHintCL:['Each grid: chroma along its axis (across) and lightness (up). Drag nodes to move those colors; double-click resets a node.','Cada grilla: croma sobre su eje (horizontal) y luminosidad (vertical). Arrastrá nodos para mover esos colores; doble clic restablece un nodo.'],
@@ -742,13 +778,17 @@ const TX={
  rotHead:['Rotate and mirror','Rotar y espejar'],rotCcw:['90° left','90° izquierda'],rotCw:['90° right','90° derecha'],flipH:['Mirror','Espejar'],flipV:['Flip vertical','Voltear vertical'],
  p_fx:['Effects','Efectos'],p_fx_s:['Vignette, grain and glow','Viñeta, grano y glow'],p_save:['Save preset','Guardar preset'],p_save_s:['All current adjustments','Todos los ajustes actuales'],
  p_mine:['My presets','Mis presets'],p_factory:['Built-in','De fábrica'],p_factory_s:['Starting points','Puntos de partida'],
- managePresets:['Manage presets','Gestionar presets'],noFilteredPresets:['No presets match these filters.','Ningún preset coincide con estos filtros.'],closeManager:['Close manager','Cerrar gestor'],presetSearchPh:['Search presets by name…','Buscar presets por nombre…'],allGroups:['All groups','Todos los grupos'],allTags:['All tags','Todas las etiquetas'],sortRecent:['Recently saved','Guardados recientemente'],sortAZ:['Name A–Z','Nombre A–Z'],sortZA:['Name Z–A','Nombre Z–A'],bulkGroupPh:['Target group (blank = none)','Grupo destino (vacío = ninguno)'],bulkTagPh:['Tag to add or remove','Etiqueta para agregar o quitar'],
- fileLabel:['File','Archivo'],memoryLabel:['Memory est.','Memoria est.'],memoryEstimateTip:['Approximate working memory for three image preview buffers; not total device RAM.','Estimación de tres buffers de vista previa; no representa toda la RAM del equipo.'],presetsLabel:['Presets','Presets'],groupsLabel:['Groups','Grupos'],selectedLabel:['Selected','Seleccionados'],nodesLabel:['Nodes','Nodos'],masksLabel:['Masks','Máscaras'],layoutLabel:['Layout','Diseño'],onlineState:['Online','En línea'],offlineState:['Offline · app ready','Sin conexión · app lista'],installApp:['Install app','Instalar app'],installDone:['ChromaBox is installed.','ChromaBox quedó instalada.'],leftCollapse:['Collapse left panel','Plegar panel izquierdo'],leftExpand:['Expand left panel','Desplegar panel izquierdo'],presetResize:['Drag to resize presets panel','Arrastrá para cambiar el tamaño del panel'],
- mReset:['Reset this panel','Restablecer este panel'],mLeft:['Dock in preset column','Acoplar en la columna de presets'],mSide:['Dock in side column','Acoplar en la columna lateral'],mBottom:['Dock in bottom row','Acoplar en la fila inferior'],mFloat:['Float','Flotar'],mBar:['Send to icon bar','Enviar a la barra de íconos'],
+ fileLabel:['File','Archivo'],memoryLabel:['Memory est.','Memoria est.'],memoryEstimateTip:['Approximate working memory for three image preview buffers; not total device RAM.','Estimación de tres buffers de vista previa; no representa toda la RAM del equipo.'],presetsLabel:['Presets','Presets'],groupsLabel:['Groups','Grupos'],nodesLabel:['Nodes','Nodos'],masksLabel:['Masks','Máscaras'],layoutLabel:['Layout','Diseño'],onlineState:['Online','En línea'],offlineState:['Offline · app ready','Sin conexión · app lista'],installApp:['Install app','Instalar app'],installDone:['ChromaBox is installed.','ChromaBox quedó instalada.'],
+ pmOpen:['Manage presets','Gestionar presets'],pmTitle:['Presets','Presets'],pmSearch:['Search name, group or tag','Buscar nombre, grupo o etiqueta'],pmMine:['Mine','Mis presets'],pmRecent:['Newest first','Más recientes'],pmName:['Name A-Z','Nombre A-Z'],pmGroupS:['By group','Por grupo'],pmGrid:['Grid','Grilla'],pmList:['List','Lista'],
+ pmSelAll:['Select shown','Seleccionar visibles'],pmSelNone:['Clear','Limpiar'],pmApplyBtn:['Rename','Renombrar'],pmMoveBtn:['Move','Mover'],pmTagsL:['Tags','Etiquetas'],pmTagPh:['a, b, c','a, b, c'],pmDup:['Duplicate','Duplicar'],pmExp:['Export','Exportar'],
+ pmCount:['{0} shown of {1}','{0} de {1}'],pmSel:['{0} selected','{0} seleccionados'],pmNoEdit:['Built-in presets cannot be edited: duplicate them to change group or tags.','Los de fábrica no se editan: duplicalos para cambiar grupo o etiquetas.'],pmNoMatch:['No presets match','Ningún preset coincide'],
+ pmMoved:['Moved {0}','Movidos {0}'],pmTagged:['Tags updated on {0}','Etiquetas actualizadas en {0}'],pmDuped:['Duplicated {0}','Duplicados {0}'],pmDelAsk:['Delete {0}? Press again','¿Borrar {0}? Tocá otra vez'],pmDeleted:['Deleted {0}','Borrados {0}'],pmRenamed:['Renamed','Renombrado'],pmOverOne:['Select one preset of yours to overwrite','Elegí un preset tuyo para sobrescribir'],pmUseOne:['Select one preset to apply','Elegí un preset para aplicar'],
+ close:['Close','Cerrar'],dockName:['Dock','Dock'],pmAllGroups:['All groups','Todos los grupos'],pmOverL:['Overwrite','Sobrescribir'],copy:['copy','copia'],
+ mReset:['Reset this panel','Restablecer este panel'],mLeft:['Send to Dock','Enviar al Dock'],leftCollapse:['Collapse Dock','Plegar el Dock'],leftExpand:['Show Dock','Mostrar el Dock'],mSide:['Dock in side column','Acoplar en la columna lateral'],mBottom:['Dock in bottom row','Acoplar en la fila inferior'],mFloat:['Float','Flotar'],mBar:['Send to icon bar','Enviar a la barra de íconos'],
  panelActions:['{0}: actions','{0}: acciones'],fold:['Fold or unfold. Drag to move','Plegar o desplegar. Arrastrar para mover'],
  treatment:['Treatment','Tratamiento'],color:['Color','Color'],bw:['B&W','B&N'],bwMix:['Custom mix','Mezcla a medida'],bwMixTip:['Choose how light or dark each color family turns, as in the Photoshop Black & White adjustment','Elegí qué tan claro u oscuro queda cada familia de color, como en el ajuste Blanco y negro de Photoshop'],bwR:['Reds','Rojos'],bwY:['Yellows','Amarillos'],bwG:['Greens','Verdes'],bwC:['Cyans','Cianes'],bwB:['Blues','Azules'],bwM:['Magentas','Magentas'],fullView:['Full screen (whole app)','Pantalla completa (toda la app)'],camAuto:['Rotated to match how you held the phone','Rotada según cómo sostenías el teléfono'],
  p_selcol:['Selective color','Color selectivo'],p_selcol_s:['CMYK per color range','CMYK por rango de color'],selW:['Whites','Blancos'],selN:['Neutrals','Neutros'],selK:['Blacks','Negros'],selC:['Cyan','Cian'],selM:['Magenta','Magenta'],selY:['Yellow','Amarillo'],selB:['Black','Negro'],selAbs:['Absolute','Absoluto'],selRange:['Colors','Colores'],
- selHint:['Same idea as Selective Color in Photoshop. To limit it to an area, turn a mask into a Full node and use this panel while that node is selected.','La misma idea que Corrección selectiva en Photoshop. Para limitarlo a una zona, convertí una máscara en Nodo completo y usá este panel con ese nodo elegido.'],wb:['White balance','Balance de blancos'],tone:['Tone','Tono'],presence:['Presence','Presencia'],
+ selHint:['Same idea as Selective Color in Photoshop. To limit it to an area, turn a mask into a Full node and use this panel while that node is selected.','La misma idea que Corrección selectiva en Photoshop. Para limitarlo a una zona, convertí una máscara en Nodo completo y usá este panel con ese nodo elegido.'],wb:['White balance','Balance de blancos'],tone:['Tone','Tono'],presence:['Effects','Efectos'],
  temp:['Temp','Temperatura'],tint:['Tint','Matiz'],exposure:['Exposure','Exposición'],contrast:['Contrast','Contraste'],highlights:['Highlights','Iluminaciones'],shadows:['Shadows','Sombras'],
  shR:['Shadows range','Rango sombras'],hiR:['Highs range','Rango luces'],rangeHint:['Range sets how much of the histogram each one reaches: Highs range counts down from white, Shadows range up from black. A wider Shadows range also lifts more, and a narrow Highs range moves less.','El rango define cuánto del histograma alcanza cada uno: el de luces cuenta desde el blanco hacia abajo, el de sombras desde el negro hacia arriba. Un rango de sombras más ancho también levanta más, y uno de luces angosto mueve menos.'],
  whites:['Whites','Blancos'],blacks:['Blacks','Negros'],texture:['Texture','Textura'],clarity:['Clarity','Claridad'],vibrance:['Vibrance','Intensidad'],saturation:['Saturation','Saturación'],luminance:['Luminance','Luminancia'],hue:['Hue','Tono'],
@@ -782,13 +822,12 @@ const TX={
  presetName:['Preset name','Nombre del preset'],save:['Save','Guardar'],saveHint:['Stored in this browser. Export them to .json as a backup. Masks are not part of a preset.','Se conservan en este navegador. Exportalos a .json para respaldarlos. Las máscaras no forman parte del preset.'],
  impLr:['Import .dng, .xmp','Importar .dng, .xmp'],impLrTip:['Reads the adjustments stored in a preset DNG or an .xmp file. The photo inside the DNG is not opened.','Lee los ajustes guardados en un DNG de preset o en un .xmp. La foto del DNG no se abre.'],
  lrNone:['No adjustments found in {0}','No se encontraron ajustes en {0}'],lrDone:['"{0}" imported: {1} adjustments (approximate)','"{0}" importado: {1} ajustes (aproximado)'],lrSkip:['Not imported: {0}','No importado: {0}'],
- expJson:['Export mine .json','Exportar míos .json'],expJsonTip:['Your presets and saved gradients','Tus presets y degradados guardados'],expAll:['Export all .json','Exportar todos .json'],expAllTip:['Your presets, the built-in ones and saved gradients. Importing this file adds the built-in ones to My presets, in a group called Built-in.','Tus presets, los de fábrica y los degradados guardados. Al importar este archivo, los de fábrica se suman a Mis presets, en un grupo llamado Built-in.'],impJson:['Import .json','Importar .json'],toXmp:['Current to .xmp','Actual a .xmp'],xmpTip:['Current adjustments as a Lightroom preset (approximate)','Ajustes actuales como preset de Lightroom (aproximado)'],
+ expJson:['Export mine .json','Exportar míos .json'],expJsonTip:['Your presets and saved gradients','Tus presets y degradados guardados'],expAll:['Export all .json','Exportar todos .json'],expAllTip:['Your presets, the built-in ones and saved gradients. Importing this file adds the built-in ones to My presets, in a group called Built-in.','Tus presets, los de fábrica y los degradados guardados. Al importar este archivo, los de fábrica se suman a Mis presets, en un grupo llamado Built-in.'],impJson:['Import .json','Importar .json'],toXmp:['Current to .xmp','Actual a .xmp'],xmpTip:['Current adjustments as an XMP preset (approximate)','Ajustes actuales como preset XMP (aproximado)'],
  noneYet:['None yet','Ninguno todavía'],nSaved:['{0} saved','{0} guardados'],oneSaved:['1 saved','1 guardado'],mineEmpty:['Adjust the photo and press Save to create the first one.','Ajustá la foto y pulsá Guardar para crear el primero.'],
- presetSelectAll:['Select all','Seleccionar todo'],presetSelected:['{0} selected','{0} seleccionados'],presetMove:['Move group','Mover a grupo'],presetAddTags:['Add tags','Añadir etiquetas'],presetRemoveTags:['Remove tags','Quitar etiquetas'],presetDuplicate:['Duplicate','Duplicar'],presetExport:['Export','Exportar'],presetDelete:['Delete','Eliminar'],presetGrid:['Grid view','Vista de cuadrícula'],presetTable:['Table view','Vista de tabla'],presetClearSelection:['Clear selection','Limpiar selección'],panelMaximize:['Maximize / restore panel','Maximizar / restaurar panel'],
  apply:['Apply','Aplicar'],overwrite:['Overwrite with current adjustments','Sobrescribir con los ajustes actuales'],rename:['Rename','Renombrar'],newName:['New name','Nuevo nombre'],delAsk:['Delete?','¿Borrar?'],
  pUpdated:['Preset updated: {0}','Preset actualizado: {0}'],pSaved:['Preset saved: {0}','Preset guardado: {0}'],pDeleted:['Preset deleted','Preset eliminado'],noOwn:['There are no presets of your own to export','No hay presets propios para exportar'],
  nImported:['{0} presets imported','{0} presets importados'],badJson:['That file is not a ChromaBox presets .json','Ese archivo no es un .json de presets de ChromaBox'],
- xmpDone:['XMP exported. Values are an approximation in Lightroom','XMP exportado. Los valores son una aproximación en Lightroom'],saveFail:['Could not save in this browser','No se pudo guardar en este navegador'],
+ xmpDone:['XMP exported. Values are an approximation','XMP exportado. Los valores son una aproximación'],saveFail:['Could not save in this browser','No se pudo guardar en este navegador'],
  f0:['Warm film','Película cálida'],f1:['Teal and orange','Verde azulado y naranja'],f2:['Golden hour','Hora dorada'],f3:['Cool matte','Mate frío'],f4:['Punchy B&W','B&N contrastado'],f5:['Sepia','Sepia'],f6:['Cyanotype','Cianotipo'],f7:['iph15-byn','iph15-byn'],f8:['tuki','tuki'],f9:['Dye transfer, 3-strip','Dye transfer, 3 tiras'],f10:['Dye transfer, 2-color','Dye transfer, 2 colores'],f11:['CineStill 800T style','Estilo CineStill 800T'],f12:['CineStill 400D style','Estilo CineStill 400D'],f13:['Kodak Gold style','Estilo Kodak Gold'],f14:['Kodak Portra style','Estilo Kodak Portra'],f15:['CineStill 800T 2','CineStill 800T 2'],
  opening:['Opening {0}…','Abriendo {0}…'],opened:['Photo opened in {0} s','Foto abierta en {0} s'],openFail:['Could not open the photo: {0}. Try JPG, PNG or WebP','No se pudo abrir la foto: {0}. Probá con JPG, PNG o WebP'],badFormat:['unsupported format','formato no compatible'],
  exported:['Photo exported at {0} × {1} px','Foto exportada a {0} × {1} px'],exportFail:['Could not export the photo','No se pudo exportar la foto'],
@@ -800,7 +839,7 @@ function t(k,...a){const e=TX[k];let s=e?e[lang==='es'?1:0]:k;a.forEach((v,i)=>{
 /* ---------- settings model ---------- */
 const DEF=()=>({temp:0,tint:0,exposure:0,contrast:0,highlights:0,shadows:0,whites:0,blacks:0,shR:33,hiR:75,texture:0,clarity:0,dehaze:0,vibrance:0,saturation:0,glow:0,glowR:50,glowT:0,hal:0,halC:'#ff4a14',halT:200,halR:50,halM:'normal',bw:false,bwx:false,bwm:[40,60,40,60,20,80],   // bwm: reds, yellows, greens, cyans, blues, magentas (%), used when bwx
   sel:{abs:false,r:Array.from({length:9},()=>[0,0,0,0])},   // selective color: 9 ranges x cyan, magenta, yellow, black
-
+  
   curves:{rgb:[[0,0],[1,1]],r:[[0,0],[1,1]],g:[[0,0],[1,1]],b:[[0,0],[1,1]],sl:[[0,.5],[1,.5]],ss:[[0,0],[1,1]],ls:[[0,.5],[1,.5]],hh:[[0,.5],[.5,.5]],hs:[[0,.5],[.5,.5]],hl:[[0,.5],[.5,.5]]},
   hsl:{hue:[0,0,0,0,0,0,0,0],sat:[0,0,0,0,0,0,0,0],lum:[0,0,0,0,0,0,0,0]},
   grade:{sh:[40,0,0],mid:[40,0,0],hi:[40,0,0],gl:[40,0,0],balance:0,blend:50},vignette:0,grain:0,gmap:{amt:0,stops:[[0,'#1b1035'],[50,'#c2410c'],[100,'#ffe9a8']]},   // stops: [position %, color]
@@ -925,7 +964,7 @@ const FACTORY=[
   {temp:8,contrast:-5,highlights:-25,shadows:20,vibrance:8,saturation:-5,grain:18,curves:{rgb:[[0,.03],[.5,.51],[1,.98]]},hsl:{hue:{3:-8},sat:{1:8,3:-15}},grade:{sh:[30,6],hi:[45,8]},hal:45,halT:215,halR:50,halC:'#ff5a2a',halM:'normal'},
   {temp:18,tint:4,contrast:12,vibrance:18,grain:22,curves:{rgb:[[0,.01],[.25,.22],[.75,.79],[1,.99]]},hsl:{hue:{3:-10},sat:{0:8,1:10,2:15,5:-8}},grade:{sh:[170,8],hi:[48,18]}},
   {temp:6,contrast:-12,highlights:-35,shadows:25,vibrance:-5,saturation:-8,grain:10,curves:{rgb:[[0,.03],[.5,.51],[1,.98]]},hsl:{hue:{3:-8},sat:{1:6,3:-20,5:-12},lum:{1:6}},grade:{sh:[30,5],hi:[40,8]}},
-  /* Values of the free "CineStill 800T" Lightroom preset from presetsstore.com, as read by the importer; its parametric curve and grain size are not carried over. */
+  /* Values of the free "CineStill 800T" preset from presetsstore.com, as read by the importer; its parametric curve and grain size are not carried over. */
   {contrast:-6,highlights:-71,shadows:36,whites:-40,blacks:-38,clarity:-1,dehaze:-39,grain:37,
    curves:{rgb:[[0.0,0.0627],[0.1529,0.1333],[0.3059,0.2902],[0.5255,0.5137],[0.7725,0.7529],[1.0,1.0]],r:[[0.0,0.0745],[0.1294,0.0902],[0.2863,0.2196],[0.6667,0.7765],[1.0,1.0]],g:[[0.0,0.0196],[0.1529,0.0471],[0.2627,0.1765],[0.451,0.4667],[0.6902,0.7882],[1.0,1.0]],b:[[0.0,0.0275],[0.1725,0.098],[0.4314,0.4431],[0.7059,0.7686],[1.0,1.0]]},
    hsl:{hue:{0:-17,1:2,2:27,3:21,4:9,5:-10,6:13,7:19},sat:{0:-3,1:-30,2:-30,3:-46,5:-24,6:-48,7:-54},lum:{0:-12,1:6,2:12,4:12,5:-18,6:24,7:18}},
@@ -1008,7 +1047,7 @@ vec3 hsl2rgb(vec3 x){
   else if(hp<4.) r=vec3(0.,t,c); else if(hp<5.) r=vec3(t,0.,c); else r=vec3(c,0.,t);
   return r+(x.z-c*.5);
 }
-/* Shadows and Highlights, fitted to what Photopea's Camera Raw does to a gray ramp (measured at -100, -50, 50, 100; both are linear in the slider).
+/* Shadows and Highlights, fitted to measurements on a gray ramp (measured at -100, -50, 50, 100; both are linear in the slider).
    shB: a bump that only touches the dark third; hiB: grows from the lower mid tones up to the white point.
    Half of the change is applied per channel and half as a brightness gain, which is what a saturated red does there. */
 vec3 shB(vec3 x,float r){ vec3 t=clamp(x/r,0.,1.); return .33706*(r/.3297)*pow(t,vec3(1.1731))*pow(1.-t,vec3(1.4418)); }   // r: where the shadows end; a wider range also lifts more
@@ -1171,7 +1210,7 @@ float skinW(vec3 q,float k,float sf){
   float cb=128.-37.797*q.r-74.203*q.g+112.*q.b, cr=128.+112.*q.r-93.786*q.g-18.214*q.b;
   return smoothstep(102.-25.*k-sf,102.-25.*k,cb)*(1.-smoothstep(102.+25.*k,102.+25.*k+sf,cb))*smoothstep(153.-20.*k-sf,153.-20.*k,cr)*(1.-smoothstep(153.+20.*k,153.+20.*k+sf,cr));
 }
-/* Shadows and Highlights, fitted to what Photopea's Camera Raw does to a gray ramp (measured at -100, -50, 50, 100; both are linear in the slider).
+/* Shadows and Highlights, fitted to measurements on a gray ramp (measured at -100, -50, 50, 100; both are linear in the slider).
    shB: a bump that only touches the dark third; hiB: grows from the lower mid tones up to the white point.
    Half of the change is applied per channel and half as a brightness gain, which is what a saturated red does there. */
 vec3 shB(vec3 x,float r){ vec3 t=clamp(x/r,0.,1.); return .33706*(r/.3297)*pow(t,vec3(1.1731))*pow(1.-t,vec3(1.4418)); }   // r: where the shadows end; a wider range also lifts more
@@ -1378,13 +1417,13 @@ function updGlow(th,th2){   // red: glow bright-pass; green: the same for halati
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,px);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
 }
-/* Calibration matrix, modeled on Camera Raw and fitted to measurements of it (color patches and hue wheels
-   read from a screen recording, Camera Raw 17.4, sliders at +100 / -100).
+/* Calibration matrix, fitted to measurements of other editors (color patches and hue wheels
+   read from a screen recording, sliders at +100 / -100).
    The work happens in linear ProPhoto RGB, which is what makes one primary's slider also move the other colors:
    - Hue rotates that primary in the xy chromaticity plane around the D50 white point (20, 30 and 14 degrees
      per 100 for red, green and blue), and the photo is re-read with the moved primaries.
    - Saturation pushes the other two channels away from that primary (0.15, 0.32, 0.25 per 100).
-   Grays stay neutral in both. It is a fit, not Adobe's code: Camera Raw is not purely linear, so expect
+   Grays stay neutral in both. It is a fit, not a copy of any editor: the reference is not purely linear, so expect
    differences, mostly in pastel colors and in the saturation sliders. */
 const inv3=m=>{const [a,b,c,d,e,f,g,h,i]=m,A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,det=a*A+b*B+c*C;return [A,-(b*i-c*h),b*f-c*e,B,a*i-c*g,-(a*f-c*d),C,-(a*h-b*g),a*e-b*d].map(v=>v/det);};
 const mul3=(p,q)=>{const r=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)r.push(p[i*3]*q[j]+p[i*3+1]*q[3+j]+p[i*3+2]*q[6+j]);return r;};
@@ -1417,19 +1456,19 @@ function calCore(cal){   // calibration as a matrix in linear ProPhoto
   return C;
 }
 const calMatrix=cal=>mul3(W2S,mul3(calCore(cal),S2W));
-/* ---- White balance for an already rendered photo (JPEG, PNG), following how Camera Raw treats it ----
-   Sources: Adobe's public DNG SDK (dng_temperature: temperature and tint <-> xy with Robertson's isotherms,
+/* ---- White balance for an already rendered photo (JPEG, PNG), following the usual raw-editor approach ----
+   Sources: the public DNG specification (temperature and tint <-> xy with Robertson's isotherms,
    kTintScale = -3000; white mapping with a Bradford matrix whose cone scales are held to 0.1..10) and the
-   measurements published by the rawmakase project against Camera Raw / Lightroom:
+   published measurements:
    - the photo is treated as a camera whose RGB is linear ProPhoto with a D50 white;
-   - Temp moves only the DNG temperature, Tint only the DNG tint; Temp -100 is 500 mired (2000 K), Tint +-100 is +-150;
+   - Temp moves only the temperature, Tint only the tint; Temp -100 is 500 mired (2000 K), Tint +-100 is +-150;
    - channels are clipped at the camera white, the Bradford matrix is applied, and the result is normalised
      like a camera neutral (this is what changes the brightness); each gain is capped at 16.
-   Not measured on Camera Raw: the temperatures between 0 and -100 (taken linear in mired), and the positive
-   side, which uses 1.5 mired per slider unit, the step the open-source editor RapidRAW uses for its
+   Not measured: the temperatures between 0 and -100 (taken linear in mired), and the positive
+   side, which uses 1.5 mired per slider unit, the step open-source editors use for
    relative temperature (with its 50000 K ceiling). */
 const ROB=[[0,.18006,.26352,-.24341],[10,.18066,.26589,-.25479],[20,.18133,.26846,-.26876],[30,.18208,.27119,-.28539],[40,.18293,.27407,-.3047],[50,.18388,.27709,-.32675],[60,.18494,.28021,-.35156],[70,.18611,.28342,-.37915],[80,.1874,.28668,-.40955],[90,.1888,.28997,-.44278],[100,.19032,.29326,-.47888],[125,.19462,.30141,-.58204],[150,.19962,.30921,-.70471],[175,.20525,.31647,-.84901],[200,.21142,.32312,-1.0182],[225,.21807,.32909,-1.2168],[250,.22511,.33439,-1.4512],[275,.23247,.33904,-1.7298],[300,.2401,.34308,-2.0637],[325,.24792,.34655,-2.4681],[350,.25591,.34951,-2.9641],[375,.264,.352,-3.5814],[400,.27218,.35407,-4.3633],[425,.28039,.35577,-5.3762],[450,.28863,.35714,-6.7262],[475,.29685,.35823,-8.5955],[500,.30505,.35907,-11.324],[525,.3132,.35968,-15.628],[550,.32129,.36011,-23.325],[575,.32931,.36038,-40.77],[600,.33724,.36051,-116.45]];
-function xy2tt([x,y]){   // dng_temperature::Set_xy_coord
+function xy2tt([x,y]){   // temperature and tint from xy
   const u=2*x/(1.5-x+6*y), v=3*y/(1.5-x+6*y); let ldt=0,ldu=0,ldv=0;
   for(let i=1;i<=30;i++){
     let du=1,dv=ROB[i][3]; const len=Math.hypot(du,dv); du/=len; dv/=len;
@@ -1443,7 +1482,7 @@ function xy2tt([x,y]){   // dng_temperature::Set_xy_coord
     ldt=dt; ldu=du; ldv=dv;
   }
 }
-function tt2xy(T,tint){   // dng_temperature::Get_xy_coord
+function tt2xy(T,tint){   // xy from temperature and tint
   const r=1e6/T, off=tint/-3000;
   for(let i=0;i<=29;i++) if(r<ROB[i+1][0]||i===29){
     const f=(ROB[i+1][0]-r)/(ROB[i+1][0]-ROB[i][0]); let u=ROB[i][1]*f+ROB[i+1][1]*(1-f), v=ROB[i][2]*f+ROB[i+1][2]*(1-f);
@@ -1465,20 +1504,19 @@ function wbStage(temp,tint){   // {clip, M}: clip in ProPhoto, then M (ProPhoto 
   return {clip:cw.map(v=>Math.max(v,1/16)),M};
 }
 
-/* ---- Exposure, the way Camera Raw treats an already rendered photo ----
-   A JPEG already carries a tone curve. Camera Raw undoes it, scales the light by 2^exposure and applies the
+/* ---- Exposure, the way a raw editor treats an already rendered photo ----
+   A JPEG already carries a tone curve. It is undone first, scales the light by 2^exposure and applies the
    curve again, per channel in ProPhoto. That is why raising exposure rolls highlights off toward white instead
    of clipping them, and lowering it sinks the shadows faster than a plain multiplication.
-   ACR3 below is Adobe's default tone curve, copied from the public DNG SDK (dng_render.cpp,
-   dng_tone_curve_acr3_default, 1025 samples over linear 0..1). Checked against Camera Raw 17.1 screenshots:
-   the negative side matches within 1 or 2 levels; on the positive side Camera Raw holds color a little longer. */
-const ACR3=[0,.00078,.0016,.00242,.00314,.00385,.0046,.00539,.00623,.00712,.00806,.00906,.01012,.01122,.01238,.01359,.01485,.01616,.01751,.0189,.02033,.0218,.02331,.02485,.02643,.02804,.02967,.03134,.03303,.03475,.03648,.03824,.04002,.04181,.04362,.04545,.0473,.04916,.05103,.05292,.05483,.05675,.05868,.06063,.06259,.06457,.06655,.06856,.07057,.07259,.07463,.07668,.07874,.08081,.0829,.08499,.0871,.08921,.09134,.09348,.09563,.09779,.09996,.10214,.10433,.10652,.10873,.11095,.11318,.11541,.11766,.11991,.12218,.12445,.12673,.12902,.13132,.13363,.13595,.13827,.14061,.14295,.1453,.14765,.15002,.15239,.15477,.15716,.15956,.16197,.16438,.1668,.16923,.17166,.1741,.17655,.17901,.18148,.18395,.18643,.18891,.19141,.19391,.19641,.19893,.20145,.20398,.20651,.20905,.2116,.21416,.21672,.21929,.22185,.2244,.22696,.2295,.23204,.23458,.23711,.23963,.24215,.24466,.24717,.24967,.25216,.25465,.25713,.25961,.26208,.26454,.267,.26945,.27189,.27433,.27676,.27918,.2816,.28401,.28641,.28881,.2912,.29358,.29596,.29833,.30069,.30305,.3054,.30774,.31008,.31241,.31473,.31704,.31935,.32165,.32395,.32623,.32851,.33079,.33305,.33531,.33756,.33981,.34205,.34428,.3465,.34872,.35093,.35313,.35532,.35751,.35969,.36187,.36404,.3662,.36835,.3705,.37264,.37477,.37689,.37901,.38112,.38323,.38533,.38742,.3895,.39158,.39365,.39571,.39777,.39982,.40186,.40389,.40592,.40794,.40996,.41197,.41397,.41596,.41795,.41993,.42191,.42388,.42584,.42779,.42974,.43168,.43362,.43554,.43747,.43938,.44129,.44319,.44509,.44698,.44886,.45073,.4526,.45447,.45632,.45817,.46002,.46186,.46369,.46551,.46733,.46914,.47095,.47275,.47454,.47633,.47811,.47989,.48166,.48342,.48518,.48693,.48867,.49041,.49214,.49387,.49559,.4973,.49901,.50072,.50241,.5041,.50579,.50747,.50914,.51081,.51247,.51413,.51578,.51742,.51906,.52069,.52232,.52394,.52556,.52717,.52878,.53038,.53197,.53356,.53514,.53672,.53829,.53986,.54142,.54297,.54452,.54607,.54761,.54914,.55067,.5522,.55371,.55523,.55673,.55824,.55973,.56123,.56271,.5642,.56567,.56715,.56861,.57007,.57153,.57298,.57443,.57587,.57731,.57874,.58017,.58159,.58301,.58443,.58583,.58724,.58864,.59003,.59142,.59281,.59419,.59556,.59694,.5983,.59966,.60102,.60238,.60373,.60507,.60641,.60775,.60908,.6104,.61173,.61305,.61436,.61567,.61698,.61828,.61957,.62087,.62216,.62344,.62472,.626,.62727,.62854,.6298,.63106,.63232,.63357,.63482,.63606,.6373,.63854,.63977,.641,.64222,.64344,.64466,.64587,.64708,.64829,.64949,.65069,.65188,.65307,.65426,.65544,.65662,.65779,.65897,.66013,.6613,.66246,.66362,.66477,.66592,.66707,.66821,.66935,.67048,.67162,.67275,.67387,.67499,.67611,.67723,.67834,.67945,.68055,.68165,.68275,.68385,.68494,.68603,.68711,.68819,.68927,.69035,.69142,.69249,.69355,.69461,.69567,.69673,.69778,.69883,.69988,.70092,.70196,.703,.70403,.70506,.70609,.70711,.70813,.70915,.71017,.71118,.71219,.71319,.7142,.7152,.7162,.71719,.71818,.71917,.72016,.72114,.72212,.72309,.72407,.72504,.72601,.72697,.72794,.7289,.72985,.73081,.73176,.73271,.73365,.7346,.73554,.73647,.73741,.73834,.73927,.7402,.74112,.74204,.74296,.74388,.74479,.7457,.74661,.74751,.74842,.74932,.75021,.75111,.752,.75289,.75378,.75466,.75555,.75643,.7573,.75818,.75905,.75992,.76079,.76165,.76251,.76337,.76423,.76508,.76594,.76679,.76763,.76848,.76932,.77016,.771,.77183,.77267,.7735,.77432,.77515,.77597,.7768,.77761,.77843,.77924,.78006,.78087,.78167,.78248,.78328,.78408,.78488,.78568,.78647,.78726,.78805,.78884,.78962,.7904,.79118,.79196,.79274,.79351,.79428,.79505,.79582,.79658,.79735,.79811,.79887,.79962,.80038,.80113,.80188,.80263,.80337,.80412,.80486,.8056,.80634,.80707,.8078,.80854,.80926,.80999,.81072,.81144,.81216,.81288,.8136,.81431,.81503,.81574,.81645,.81715,.81786,.81856,.81926,.81996,.82066,.82135,.82205,.82274,.82343,.82412,.8248,.82549,.82617,.82685,.82753,.8282,.82888,.82955,.83022,.83089,.83155,.83222,.83288,.83354,.8342,.83486,.83552,.83617,.83682,.83747,.83812,.83877,.83941,.84005,.84069,.84133,.84197,.84261,.84324,.84387,.8445,.84513,.84576,.84639,.84701,.84763,.84825,.84887,.84949,.8501,.85071,.85132,.85193,.85254,.85315,.85375,.85436,.85496,.85556,.85615,.85675,.85735,.85794,.85853,.85912,.85971,.86029,.86088,.86146,.86204,.86262,.8632,.86378,.86435,.86493,.8655,.86607,.86664,.8672,.86777,.86833,.86889,.86945,.87001,.87057,.87113,.87168,.87223,.87278,.87333,.87388,.87443,.87497,.87552,.87606,.8766,.87714,.87768,.87821,.87875,.87928,.87981,.88034,.88087,.8814,.88192,.88244,.88297,.88349,.88401,.88453,.88504,.88556,.88607,.88658,.88709,.8876,.88811,.88862,.88912,.88963,.89013,.89063,.89113,.89163,.89212,.89262,.89311,.8936,.89409,.89458,.89507,.89556,.89604,.89653,.89701,.89749,.89797,.89845,.89892,.8994,.89987,.90035,.90082,.90129,.90176,.90222,.90269,.90316,.90362,.90408,.90454,.905,.90546,.90592,.90637,.90683,.90728,.90773,.90818,.90863,.90908,.90952,.90997,.91041,.91085,.9113,.91173,.91217,.91261,.91305,.91348,.91392,.91435,.91478,.91521,.91564,.91606,.91649,.91691,.91734,.91776,.91818,.9186,.91902,.91944,.91985,.92027,.92068,.92109,.9215,.92191,.92232,.92273,.92314,.92354,.92395,.92435,.92475,.92515,.92555,.92595,.92634,.92674,.92713,.92753,.92792,.92831,.9287,.92909,.92947,.92986,.93025,.93063,.93101,.93139,.93177,.93215,.93253,.93291,.93328,.93366,.93403,.9344,.93478,.93515,.93551,.93588,.93625,.93661,.93698,.93734,.9377,.93807,.93843,.93878,.93914,.9395,.93986,.94021,.94056,.94092,.94127,.94162,.94197,.94231,.94266,.94301,.94335,.94369,.94404,.94438,.94472,.94506,.9454,.94573,.94607,.94641,.94674,.94707,.9474,.94774,.94807,.94839,.94872,.94905,.94937,.9497,.95002,.95035,.95067,.95099,.95131,.95163,.95194,.95226,.95257,.95289,.9532,.95351,.95383,.95414,.95445,.95475,.95506,.95537,.95567,.95598,.95628,.95658,.95688,.95718,.95748,.95778,.95808,.95838,.95867,.95897,.95926,.95955,.95984,.96013,.96042,.96071,.961,.96129,.96157,.96186,.96214,.96242,.96271,.96299,.96327,.96355,.96382,.9641,.96438,.96465,.96493,.9652,.96547,.96574,.96602,.96629,.96655,.96682,.96709,.96735,.96762,.96788,.96815,.96841,.96867,.96893,.96919,.96945,.96971,.96996,.97022,.97047,.97073,.97098,.97123,.97149,.97174,.97199,.97223,.97248,.97273,.97297,.97322,.97346,.97371,.97395,.97419,.97443,.97467,.97491,.97515,.97539,.97562,.97586,.97609,.97633,.97656,.97679,.97702,.97725,.97748,.97771,.97794,.97817,.97839,.97862,.97884,.97907,.97929,.97951,.97973,.97995,.98017,.98039,.98061,.98082,.98104,.98125,.98147,.98168,.98189,.98211,.98232,.98253,.98274,.98295,.98315,.98336,.98357,.98377,.98398,.98418,.98438,.98458,.98478,.98498,.98518,.98538,.98558,.98578,.98597,.98617,.98636,.98656,.98675,.98694,.98714,.98733,.98752,.98771,.98789,.98808,.98827,.98845,.98864,.98882,.98901,.98919,.98937,.98955,.98973,.98991,.99009,.99027,.99045,.99063,.9908,.99098,.99115,.99133,.9915,.99167,.99184,.99201,.99218,.99235,.99252,.99269,.99285,.99302,.99319,.99335,.99351,.99368,.99384,.994,.99416,.99432,.99448,.99464,.9948,.99495,.99511,.99527,.99542,.99558,.99573,.99588,.99603,.99619,.99634,.99649,.99664,.99678,.99693,.99708,.99722,.99737,.99751,.99766,.9978,.99794,.99809,.99823,.99837,.99851,.99865,.99879,.99892,.99906,.9992,.99933,.99947,.9996,.99974,.99987,1];
-const acr3=x=>{const y=clamp(x,0,1)*1024,i=Math.min(1023,y|0);return ACR3[i]+(ACR3[i+1]-ACR3[i])*(y-i);};
-function acr3inv(v){ v=clamp(v,0,1); let lo=0,hi=1024; while(hi-lo>1){const m=(lo+hi)>>1; if(ACR3[m]<=v)lo=m; else hi=m;} const d=ACR3[hi]-ACR3[lo]; return (lo+(d>0?(v-ACR3[lo])/d:0))/1024; }
+   BASETONE below is a default tone curve (1025 samples over linear 0..1). Checked against screenshots of another editor:
+   the negative side matches within 1 or 2 levels; on the positive side the reference holds color a little longer. */
+const BASETONE=[0,.00078,.0016,.00242,.00314,.00385,.0046,.00539,.00623,.00712,.00806,.00906,.01012,.01122,.01238,.01359,.01485,.01616,.01751,.0189,.02033,.0218,.02331,.02485,.02643,.02804,.02967,.03134,.03303,.03475,.03648,.03824,.04002,.04181,.04362,.04545,.0473,.04916,.05103,.05292,.05483,.05675,.05868,.06063,.06259,.06457,.06655,.06856,.07057,.07259,.07463,.07668,.07874,.08081,.0829,.08499,.0871,.08921,.09134,.09348,.09563,.09779,.09996,.10214,.10433,.10652,.10873,.11095,.11318,.11541,.11766,.11991,.12218,.12445,.12673,.12902,.13132,.13363,.13595,.13827,.14061,.14295,.1453,.14765,.15002,.15239,.15477,.15716,.15956,.16197,.16438,.1668,.16923,.17166,.1741,.17655,.17901,.18148,.18395,.18643,.18891,.19141,.19391,.19641,.19893,.20145,.20398,.20651,.20905,.2116,.21416,.21672,.21929,.22185,.2244,.22696,.2295,.23204,.23458,.23711,.23963,.24215,.24466,.24717,.24967,.25216,.25465,.25713,.25961,.26208,.26454,.267,.26945,.27189,.27433,.27676,.27918,.2816,.28401,.28641,.28881,.2912,.29358,.29596,.29833,.30069,.30305,.3054,.30774,.31008,.31241,.31473,.31704,.31935,.32165,.32395,.32623,.32851,.33079,.33305,.33531,.33756,.33981,.34205,.34428,.3465,.34872,.35093,.35313,.35532,.35751,.35969,.36187,.36404,.3662,.36835,.3705,.37264,.37477,.37689,.37901,.38112,.38323,.38533,.38742,.3895,.39158,.39365,.39571,.39777,.39982,.40186,.40389,.40592,.40794,.40996,.41197,.41397,.41596,.41795,.41993,.42191,.42388,.42584,.42779,.42974,.43168,.43362,.43554,.43747,.43938,.44129,.44319,.44509,.44698,.44886,.45073,.4526,.45447,.45632,.45817,.46002,.46186,.46369,.46551,.46733,.46914,.47095,.47275,.47454,.47633,.47811,.47989,.48166,.48342,.48518,.48693,.48867,.49041,.49214,.49387,.49559,.4973,.49901,.50072,.50241,.5041,.50579,.50747,.50914,.51081,.51247,.51413,.51578,.51742,.51906,.52069,.52232,.52394,.52556,.52717,.52878,.53038,.53197,.53356,.53514,.53672,.53829,.53986,.54142,.54297,.54452,.54607,.54761,.54914,.55067,.5522,.55371,.55523,.55673,.55824,.55973,.56123,.56271,.5642,.56567,.56715,.56861,.57007,.57153,.57298,.57443,.57587,.57731,.57874,.58017,.58159,.58301,.58443,.58583,.58724,.58864,.59003,.59142,.59281,.59419,.59556,.59694,.5983,.59966,.60102,.60238,.60373,.60507,.60641,.60775,.60908,.6104,.61173,.61305,.61436,.61567,.61698,.61828,.61957,.62087,.62216,.62344,.62472,.626,.62727,.62854,.6298,.63106,.63232,.63357,.63482,.63606,.6373,.63854,.63977,.641,.64222,.64344,.64466,.64587,.64708,.64829,.64949,.65069,.65188,.65307,.65426,.65544,.65662,.65779,.65897,.66013,.6613,.66246,.66362,.66477,.66592,.66707,.66821,.66935,.67048,.67162,.67275,.67387,.67499,.67611,.67723,.67834,.67945,.68055,.68165,.68275,.68385,.68494,.68603,.68711,.68819,.68927,.69035,.69142,.69249,.69355,.69461,.69567,.69673,.69778,.69883,.69988,.70092,.70196,.703,.70403,.70506,.70609,.70711,.70813,.70915,.71017,.71118,.71219,.71319,.7142,.7152,.7162,.71719,.71818,.71917,.72016,.72114,.72212,.72309,.72407,.72504,.72601,.72697,.72794,.7289,.72985,.73081,.73176,.73271,.73365,.7346,.73554,.73647,.73741,.73834,.73927,.7402,.74112,.74204,.74296,.74388,.74479,.7457,.74661,.74751,.74842,.74932,.75021,.75111,.752,.75289,.75378,.75466,.75555,.75643,.7573,.75818,.75905,.75992,.76079,.76165,.76251,.76337,.76423,.76508,.76594,.76679,.76763,.76848,.76932,.77016,.771,.77183,.77267,.7735,.77432,.77515,.77597,.7768,.77761,.77843,.77924,.78006,.78087,.78167,.78248,.78328,.78408,.78488,.78568,.78647,.78726,.78805,.78884,.78962,.7904,.79118,.79196,.79274,.79351,.79428,.79505,.79582,.79658,.79735,.79811,.79887,.79962,.80038,.80113,.80188,.80263,.80337,.80412,.80486,.8056,.80634,.80707,.8078,.80854,.80926,.80999,.81072,.81144,.81216,.81288,.8136,.81431,.81503,.81574,.81645,.81715,.81786,.81856,.81926,.81996,.82066,.82135,.82205,.82274,.82343,.82412,.8248,.82549,.82617,.82685,.82753,.8282,.82888,.82955,.83022,.83089,.83155,.83222,.83288,.83354,.8342,.83486,.83552,.83617,.83682,.83747,.83812,.83877,.83941,.84005,.84069,.84133,.84197,.84261,.84324,.84387,.8445,.84513,.84576,.84639,.84701,.84763,.84825,.84887,.84949,.8501,.85071,.85132,.85193,.85254,.85315,.85375,.85436,.85496,.85556,.85615,.85675,.85735,.85794,.85853,.85912,.85971,.86029,.86088,.86146,.86204,.86262,.8632,.86378,.86435,.86493,.8655,.86607,.86664,.8672,.86777,.86833,.86889,.86945,.87001,.87057,.87113,.87168,.87223,.87278,.87333,.87388,.87443,.87497,.87552,.87606,.8766,.87714,.87768,.87821,.87875,.87928,.87981,.88034,.88087,.8814,.88192,.88244,.88297,.88349,.88401,.88453,.88504,.88556,.88607,.88658,.88709,.8876,.88811,.88862,.88912,.88963,.89013,.89063,.89113,.89163,.89212,.89262,.89311,.8936,.89409,.89458,.89507,.89556,.89604,.89653,.89701,.89749,.89797,.89845,.89892,.8994,.89987,.90035,.90082,.90129,.90176,.90222,.90269,.90316,.90362,.90408,.90454,.905,.90546,.90592,.90637,.90683,.90728,.90773,.90818,.90863,.90908,.90952,.90997,.91041,.91085,.9113,.91173,.91217,.91261,.91305,.91348,.91392,.91435,.91478,.91521,.91564,.91606,.91649,.91691,.91734,.91776,.91818,.9186,.91902,.91944,.91985,.92027,.92068,.92109,.9215,.92191,.92232,.92273,.92314,.92354,.92395,.92435,.92475,.92515,.92555,.92595,.92634,.92674,.92713,.92753,.92792,.92831,.9287,.92909,.92947,.92986,.93025,.93063,.93101,.93139,.93177,.93215,.93253,.93291,.93328,.93366,.93403,.9344,.93478,.93515,.93551,.93588,.93625,.93661,.93698,.93734,.9377,.93807,.93843,.93878,.93914,.9395,.93986,.94021,.94056,.94092,.94127,.94162,.94197,.94231,.94266,.94301,.94335,.94369,.94404,.94438,.94472,.94506,.9454,.94573,.94607,.94641,.94674,.94707,.9474,.94774,.94807,.94839,.94872,.94905,.94937,.9497,.95002,.95035,.95067,.95099,.95131,.95163,.95194,.95226,.95257,.95289,.9532,.95351,.95383,.95414,.95445,.95475,.95506,.95537,.95567,.95598,.95628,.95658,.95688,.95718,.95748,.95778,.95808,.95838,.95867,.95897,.95926,.95955,.95984,.96013,.96042,.96071,.961,.96129,.96157,.96186,.96214,.96242,.96271,.96299,.96327,.96355,.96382,.9641,.96438,.96465,.96493,.9652,.96547,.96574,.96602,.96629,.96655,.96682,.96709,.96735,.96762,.96788,.96815,.96841,.96867,.96893,.96919,.96945,.96971,.96996,.97022,.97047,.97073,.97098,.97123,.97149,.97174,.97199,.97223,.97248,.97273,.97297,.97322,.97346,.97371,.97395,.97419,.97443,.97467,.97491,.97515,.97539,.97562,.97586,.97609,.97633,.97656,.97679,.97702,.97725,.97748,.97771,.97794,.97817,.97839,.97862,.97884,.97907,.97929,.97951,.97973,.97995,.98017,.98039,.98061,.98082,.98104,.98125,.98147,.98168,.98189,.98211,.98232,.98253,.98274,.98295,.98315,.98336,.98357,.98377,.98398,.98418,.98438,.98458,.98478,.98498,.98518,.98538,.98558,.98578,.98597,.98617,.98636,.98656,.98675,.98694,.98714,.98733,.98752,.98771,.98789,.98808,.98827,.98845,.98864,.98882,.98901,.98919,.98937,.98955,.98973,.98991,.99009,.99027,.99045,.99063,.9908,.99098,.99115,.99133,.9915,.99167,.99184,.99201,.99218,.99235,.99252,.99269,.99285,.99302,.99319,.99335,.99351,.99368,.99384,.994,.99416,.99432,.99448,.99464,.9948,.99495,.99511,.99527,.99542,.99558,.99573,.99588,.99603,.99619,.99634,.99649,.99664,.99678,.99693,.99708,.99722,.99737,.99751,.99766,.9978,.99794,.99809,.99823,.99837,.99851,.99865,.99879,.99892,.99906,.9992,.99933,.99947,.9996,.99974,.99987,1];
+const baseTone=x=>{const y=clamp(x,0,1)*1024,i=Math.min(1023,y|0);return BASETONE[i]+(BASETONE[i+1]-BASETONE[i])*(y-i);};
+function baseToneInv(v){ v=clamp(v,0,1); let lo=0,hi=1024; while(hi-lo>1){const m=(lo+hi)>>1; if(BASETONE[m]<=v)lo=m; else hi=m;} const d=BASETONE[hi]-BASETONE[lo]; return (lo+(d>0?(v-BASETONE[lo])/d:0))/1024; }
 function expLUT(ev){   // one lookup per channel: display-encoded ProPhoto in, display-encoded ProPhoto out
   gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D,texExp); if(ev===expKey) return; expKey=ev;
   const N=1024, a=new Float32Array(N), g=Math.pow(2,ev);
-  for(let i=0;i<N;i++){const x=Math.pow(i/(N-1),2.2); a[i]=Math.pow(ev?acr3(Math.min(1,acr3inv(x)*g)):x,1/2.2);}
+  for(let i=0;i<N;i++){const x=Math.pow(i/(N-1),2.2); a[i]=Math.pow(ev?baseTone(Math.min(1,baseToneInv(x)*g)):x,1/2.2);}
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,N,1,0,gl.RED,gl.FLOAT,a);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
@@ -1671,7 +1709,7 @@ function parse3dl(text,fname){   // Autodesk / Lustre .3dl: integer triplets, bl
   for(let i=0;i<data.length;i+=97) h=(h*31+Math.round(data[i]*4095))>>>0;
   const name=fname.replace(/\.[^.]+$/,'').slice(0,60); return {id:name+'|'+n+'|'+h.toString(36),name,n,data};
 }
-function parseCube(text,fname){   // Adobe / Resolve .cube, 3D only: red changes fastest, blue slowest
+function parseCube(text,fname){   // .cube, 3D only: red changes fastest, blue slowest
   let n=0, title='', lo=[0,0,0], hi=[1,1,1]; const v=[];
   for(const raw of text.split(/\r?\n/)){ const ln=raw.trim(); if(!ln||ln[0]==='#') continue;
     if(/^[A-Za-z_]/.test(ln)){ const [k,...r]=ln.split(/\s+/);
@@ -2087,7 +2125,7 @@ $('#fCurve').addEventListener('change',async e=>{
   const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{
     const txt=(await f.text()).trim(); let cur=null;
-    if(txt.includes('ToneCurvePV2012')){   // Lightroom / Camera Raw preset: take only its tone curves
+    if(txt.includes('ToneCurvePV2012')){   // preset with tone curves: take only its tone curves
       cur={};
       for(const [c,tag] of [['rgb','ToneCurvePV2012'],['r','ToneCurvePV2012Red'],['g','ToneCurvePV2012Green'],['b','ToneCurvePV2012Blue']]){
         const m=txt.match(new RegExp('<crs:'+tag+'>([\\s\\S]*?)</crs:'+tag+'>')); if(!m) continue;
@@ -2104,7 +2142,7 @@ $('#fCurve').addEventListener('change',async e=>{
     S.curves=normalize({curves:Object.assign({},S.curves,cur)}).curves; sel=-1; requestRender(); commit(); toast(t('curveOk'));
   }catch(err){toast(t('curveBad'));}
 });
-/* curve-only Lightroom preset: applying it changes the tone curves and nothing else */
+/* curve-only preset: applying it changes the tone curves and nothing else */
 function curveXmp(){
   const id=Array.from({length:32},()=>'0123456789ABCDEF'[Math.floor(Math.random()*16)]).join('');
   const seq=(tag,pts)=>`   <crs:${tag}>\n    <rdf:Seq>\n${pts.map(q=>`     <rdf:li>${Math.round(q[0]*255)}, ${Math.round(q[1]*255)}</rdf:li>`).join('\n')}\n    </rdf:Seq>\n   </crs:${tag}>`;
@@ -2716,12 +2754,10 @@ function presetRow(p){
   const inline=(val,label,list,done)=>{const inp=document.createElement('input');inp.type='text';inp.value=val;inp.maxLength=40;inp.setAttribute('aria-label',label);if(list)inp.setAttribute('list',list);
     row.querySelector('.go').replaceWith(inp);inp.focus();inp.select();let fin=false;const end=ok=>{if(fin)return;fin=true;if(ok)done(inp.value.trim());renderPresets();};
     inp.onkeydown=e=>{if(e.key==='Enter')end(true);if(e.key==='Escape')end(false);};inp.onblur=()=>end(true);};
-  if(!p.factory){const check=document.createElement('input');check.type='checkbox';check.className='bulk-check';check.checked=selectedPresets.has(p.id);check.setAttribute('aria-label','Select '+name);check.addEventListener('click',e=>{e.stopPropagation();const visible=visibleCustomPresets();if(e.shiftKey&&presetAnchor){const a=visible.findIndex(x=>x.id===presetAnchor),b=visible.findIndex(x=>x.id===p.id);if(a>=0&&b>=0)visible.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>selectedPresets.add(x.id));}else if(check.checked)selectedPresets.add(p.id);else selectedPresets.delete(p.id);presetAnchor=p.id;renderPresets();});row.appendChild(check);row.classList.toggle('selected',selectedPresets.has(p.id));}
   const go=document.createElement('button'); go.className='go'; go.type='button'; go.title=t('apply')+' '+name;
   const th=document.createElement('canvas'); th.width=96; th.height=68; thumbMap.set(th,p);
   const nm=document.createElement('span'); nm.textContent=name; go.append(th,nm);
-go.onclick=e=>{if(!p.factory&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefault();const visible=visibleCustomPresets();if(e.shiftKey&&presetAnchor){const a=visible.findIndex(x=>x.id===presetAnchor),b=visible.findIndex(x=>x.id===p.id);if(a>=0&&b>=0)visible.slice(Math.min(a,b),Math.max(a,b)+1).forEach(x=>selectedPresets.add(x.id));}else if(selectedPresets.has(p.id))selectedPresets.delete(p.id);else selectedPresets.add(p.id);presetAnchor=p.id;renderPresets();return;}apply(p.s);}; row.appendChild(go);
-  if(!p.factory){const tags=mkEl('div','preset-tags');presetTags(p).forEach(value=>{const b=mkEl('button','tag','#'+value);b.type='button';b.title='Filter by #'+value;b.onclick=e=>{e.stopPropagation();presetTagFilter=value;renderPresets();};tags.appendChild(b);});if(tags.childElementCount)row.appendChild(tags);}
+  go.onclick=()=>apply(p.s); row.appendChild(go);
   if(!p.factory){
     const ic=(txt,title,fn)=>{const b=document.createElement('button');b.className='ic';b.type='button';b.textContent=txt;b.title=title;b.setAttribute('aria-label',title+' '+name);b.onclick=fn;row.appendChild(b);return b;};
     ic('↻',t('overwrite'),()=>{p.s=normalize(JSON.parse(JSON.stringify(S)));savePresets();renderPresets();toast(t('pUpdated',name));});
@@ -2735,37 +2771,21 @@ go.onclick=e=>{if(!p.factory&&(e.shiftKey||e.ctrlKey||e.metaKey)){e.preventDefau
   }
   return row;
 }
-var presetTagFilter='', presetGroupFilter='', presetQuery='', presetSort='recent', selectedPresets=new Set(), presetView='table', presetAnchor=null, maximizedPanel=null;
-try{const v=localStorage.getItem('chromabox.presetView.v1');if(v==='grid'||v==='table')presetView=v;}catch(e){}
-function syncPresetTools(){
-  const n=selectedPresets.size, bar=$('#bulkBar'); if(!bar)return;
-  bar.hidden=!n; $('#bulkCount').textContent=t('presetSelected',n); $('#metricSelected').textContent=n;
-  $('#metricPresets').textContent=presets.length; $('#metricGroups').textContent=new Set(presets.map(p=>p.group).filter(Boolean)).size;
-  $('#metricNodes').textContent=S.masks.filter(m=>m.g).length; $('#metricMasks').textContent=S.masks.filter(m=>!m.g).length;
-  const list=$('#mine'); if(list)list.dataset.view=presetView;
-  $('#presetGrid').setAttribute('aria-pressed',String(presetView==='grid')); $('#presetTable').setAttribute('aria-pressed',String(presetView==='table'));
-}
-function visibleCustomPresets(){const q=presetQuery.trim().toLocaleLowerCase(),items=presets.filter(p=>(!q||p.name.toLocaleLowerCase().includes(q))&&(!presetGroupFilter||(presetGroupFilter==='__ungrouped__'?!p.group:p.group===presetGroupFilter))&&(!presetTagFilter||presetTags(p).includes(presetTagFilter)));if(presetSort==='az')items.sort((a,b)=>a.name.localeCompare(b.name));else if(presetSort==='za')items.sort((a,b)=>b.name.localeCompare(a.name));return items;}
-function bulkApply(fn){const items=presets.filter(p=>selectedPresets.has(p.id));if(items.length){fn(items);savePresets();renderPresets();}}
-
+var tagFilter=null;
 function saveGroups(){try{localStorage.setItem(LS_G,JSON.stringify(G));}catch(e){}}
 const gmeta=n=>G[n]||(G[n]={tags:[],c:false});
 const presetTags=p=>[...new Set([...cleanTags(p.tags),...(p.group?cleanTags(gmeta(p.group).tags):[])])];
 function renderPresets(){
   thumbMap.clear();
-  const mine=$('#mine'), tb=$('#tagBar'); mine.textContent=''; tb.textContent=''; mine.dataset.view=presetView; selectedPresets=new Set([...selectedPresets].filter(id=>presets.some(p=>p.id===id))); const n=presets.length;
+  const mine=$('#mine'), tb=$('#tagBar'); mine.textContent=''; tb.textContent=''; const n=presets.length;
   setSub('mine',n?(n===1?t('oneSaved'):t('nSaved',n)):t('noneYet')); $('#mineEmpty').hidden=!!n;
-const allNames=[...new Set(presets.map(p=>p.group||''))].sort((a,b)=>a.localeCompare(b)), shown=visibleCustomPresets(), names=[...new Set(shown.map(p=>p.group||''))].sort((a,b)=>a.localeCompare(b)); $('#presetNoResults').hidden=!!shown.length||!n;
-  const tags=[...new Set(presets.flatMap(presetTags))].sort();
-  if(presetTagFilter&&!tags.includes(presetTagFilter)) presetTagFilter='';
-  const groupSelect=$('#presetGroupFilter'), groupValue=presetGroupFilter;
-  groupSelect.textContent=''; [[ '',t('allGroups') ],['__ungrouped__',t('ungrouped')],...allNames.filter(Boolean).map(g=>[g,g])].forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;groupSelect.appendChild(o);});
-  if(groupValue&&!allNames.includes(groupValue)&&groupValue!=='__ungrouped__')presetGroupFilter=''; groupSelect.value=presetGroupFilter;
-  const tagSelect=$('#presetTagFilter'); tagSelect.textContent=''; [[ '',t('allTags') ],...tags.map(x=>[x,'#'+x])].forEach(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;tagSelect.appendChild(o);}); tagSelect.value=presetTagFilter;
-  if(tags.length){const mk=(txt,val)=>{const b=mkEl('button','mx-btn'+(presetTagFilter===val?' on':''),txt);b.type='button';b.onclick=()=>{presetTagFilter=val||'';renderPresets();};tb.appendChild(b);};mk(t('all'),null);tags.forEach(x=>mk('#'+x,x));}
-  const dl=$('#groupList'); dl.textContent=''; allNames.filter(Boolean).forEach(g=>{const o=document.createElement('option');o.value=g;dl.appendChild(o);});
+  const names=[...new Set(presets.map(p=>p.group||''))].sort((a,b)=>a.localeCompare(b));
+  const tags=[...new Set(names.flatMap(g=>g?gmeta(g).tags:[]))].sort();
+  if(tagFilter&&!tags.includes(tagFilter)) tagFilter=null;
+  if(tags.length){const mk=(txt,val)=>{const b=mkEl('button','mx-btn'+(tagFilter===val?' on':''),txt);b.type='button';b.onclick=()=>{tagFilter=val;renderPresets();};tb.appendChild(b);};mk(t('all'),null);tags.forEach(x=>mk('#'+x,x));}
+  const dl=$('#groupList'); dl.textContent=''; names.filter(Boolean).forEach(g=>{const o=document.createElement('option');o.value=g;dl.appendChild(o);});
   for(const g of names){
-    if(!shown.some(p=>(p.group||'')===g)) continue;
+    if(tagFilter&&!(g&&gmeta(g).tags.includes(tagFilter))) continue;
     const box=mkEl('div','pgroup'), m=g?gmeta(g):{tags:[],c:false};
     if(g||names.length>1){
       const hd=mkEl('div','ghead'), nb=mkEl('button','gname',(m.c?'▸ ':'▾ ')+(g||t('ungrouped'))); nb.type='button';
@@ -2780,29 +2800,12 @@ const allNames=[...new Set(presets.map(p=>p.group||''))].sort((a,b)=>a.localeCom
       }
       box.appendChild(hd);
     }
-    if(!m.c){const list=mkEl('div','plist');shown.filter(p=>(p.group||'')===g).forEach(p=>list.appendChild(presetRow(p)));box.appendChild(list);}
+    if(!m.c){const list=mkEl('div','plist');presets.filter(p=>(p.group||'')===g).forEach(p=>list.appendChild(presetRow(p)));box.appendChild(list);}
     mine.appendChild(box);
   }
   const fac=$('#factory'); fac.textContent=''; FACTORY.forEach(p=>fac.appendChild(presetRow(p)));
-  markActive(); fillThumbs(); syncPresetTools();
+  markActive(); fillThumbs(); pmRefresh();
 }
-$('#presetGrid').onclick=()=>{presetView='grid';try{localStorage.setItem('chromabox.presetView.v1',presetView);}catch(e){}renderPresets();};
-$('#presetTable').onclick=()=>{presetView='table';try{localStorage.setItem('chromabox.presetView.v1',presetView);}catch(e){}renderPresets();};
-$('#selectAllPresets').onclick=()=>{const v=visibleCustomPresets();if(v.length&&v.every(p=>selectedPresets.has(p.id)))v.forEach(p=>selectedPresets.delete(p.id));else v.forEach(p=>selectedPresets.add(p.id));renderPresets();};
-$('#presetSearch').addEventListener('input',e=>{presetQuery=e.target.value;renderPresets();});
-$('#presetGroupFilter').addEventListener('change',e=>{presetGroupFilter=e.target.value;renderPresets();});
-$('#presetTagFilter').addEventListener('change',e=>{presetTagFilter=e.target.value;renderPresets();});
-$('#presetSort').addEventListener('change',e=>{presetSort=e.target.value;renderPresets();});
-$('#openPresetManager').onclick=()=>setMaximizedPanel('mine');
-$('#closePresetManager').onclick=()=>setMaximizedPanel(null);
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&e.target.closest&&e.target.closest('#mine')&&!e.target.closest('input:not([type=checkbox]),textarea,select')){e.preventDefault();$('#selectAllPresets').click();}});
-$('#bulkClear').onclick=()=>{selectedPresets.clear();renderPresets();};
-$('#bulkMove').onclick=()=>bulkApply(items=>items.forEach(p=>p.group=$('#bulkGroupName').value.trim().slice(0,30)));
-$('#bulkTags').onclick=()=>{const tag=cleanTags([$('#bulkTagValue').value])[0];if(tag)bulkApply(items=>items.forEach(p=>p.tags=cleanTags([...(p.tags||[]),tag])));};
-$('#bulkUntag').onclick=()=>{const tag=cleanTags([$('#bulkTagValue').value])[0];if(tag)bulkApply(items=>items.forEach(p=>p.tags=cleanTags(p.tags).filter(x=>x!==tag)));};
-$('#bulkDuplicate').onclick=()=>bulkApply(items=>items.forEach(p=>{let name=p.name+' copy',i=2;while(presets.some(x=>x.name.toLowerCase()===name.toLowerCase()))name=p.name+' copy '+i++;presets.push({id:uid(),name,group:p.group||'',tags:cleanTags(p.tags),s:JSON.parse(JSON.stringify(p.s))});}));
-$('#bulkExport').onclick=()=>{const chosen=presets.filter(p=>selectedPresets.has(p.id));if(chosen.length)download('chromabox-selected-presets.json',JSON.stringify({app:'ChromaBox',version:1,presets:chosen.map(({name,group,tags,s})=>({name,group:group||'',tags:cleanTags(tags),s}))},null,1),'application/json');};
-$('#bulkDelete').onclick=()=>{if(!confirm('Delete '+selectedPresets.size+' selected presets? This cannot be undone.'))return;bulkApply(items=>{const ids=new Set(items.map(p=>p.id));presets=presets.filter(p=>!ids.has(p.id));selectedPresets.clear();});};
 function markActive(){const j=gkey(S);$$('.prow[data-id]').forEach(r=>{const p=[...presets,...FACTORY].find(x=>x.id===r.dataset.id);r.classList.toggle('act',!!p&&JSON.stringify(p.s)===j);});}
 /* thumbnails are drawn a few per frame so opening a photo never waits for them */
 function fillThumbs(){
@@ -2818,6 +2821,138 @@ function fillThumbs(){
   };
   setTimeout(step,40);
 }
+
+/* Preset manager: a modal with grid / list, search, group and tag filters, multi-select and bulk actions */
+const LS_PM='chromabox.pmview';
+const pm={view:'grid',scope:'all',sort:'recent',q:'',group:'*',tag:null,sel:new Set(),last:null,items:[]};
+try{ if(localStorage.getItem(LS_PM)==='list') pm.view='list'; }catch(e){}
+const pmDlg=$('#dlgPresets'), pmBody=$('#pmBody'), pmQueue=[]; var pmBusy=false, pmDelTimer=0;
+const pmAllP=()=>[...presets,...FACTORY];
+const pmGroupOf=p=>p.factory?t('p_factory'):(p.group||'');
+const pmTagsOf=p=>p.factory?[]:presetTags(p);
+const pmById=id=>pmAllP().find(p=>p.id===id);
+const pmMineSel=()=>[...pm.sel].map(pmById).filter(p=>p&&!p.factory);
+function pmFiltered(){
+  const q=pm.q.trim().toLowerCase();
+  let a=pm.scope==='mine'?presets.slice():pm.scope==='built'?FACTORY.slice():pmAllP();
+  if(pm.group!=='*') a=a.filter(p=>!p.factory&&(p.group||'')===pm.group);
+  if(pm.tag) a=a.filter(p=>pmTagsOf(p).includes(pm.tag));
+  if(q) a=a.filter(p=>[pname(p),pmGroupOf(p),...pmTagsOf(p)].join(' ').toLowerCase().includes(q));
+  if(pm.sort==='name') a.sort((x,y)=>pname(x).localeCompare(pname(y)));
+  else if(pm.sort==='group') a.sort((x,y)=>pmGroupOf(x).localeCompare(pmGroupOf(y))||pname(x).localeCompare(pname(y)));
+  return a;
+}
+/* thumbnails are drawn only when they scroll into view, a few per frame */
+function pmPaint(c){
+  const p=c._p; if(!p||!gl||!img.prev||!c.isConnected) return;
+  const {px,w,h}=drawSmall(Object.assign({},p.s,{masks:S.masks}),144,pools.thumb); c.width=w; c.height=h;
+  const id=WS==='srgb'?new ImageData(w,h):new ImageData(w,h,{colorSpace:WS}); for(let y=0;y<h;y++) id.data.set(px.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);
+  ctx2d(c).putImageData(id,0,0);
+}
+function pmKick(){
+  if(pmBusy) return; pmBusy=true;
+  const step=()=>{ const end=performance.now()+7;
+    while(pmQueue.length&&performance.now()<end) pmPaint(pmQueue.shift());
+    if(pmQueue.length) setTimeout(step,0); else {pmBusy=false; requestRender();} };
+  setTimeout(step,0);
+}
+const pmObs=('IntersectionObserver' in window)?new IntersectionObserver(es=>{ for(const e of es) if(e.isIntersecting){ pmObs.unobserve(e.target); pmQueue.push(e.target); } if(pmQueue.length) pmKick(); },{root:pmBody,rootMargin:'240px'}):null;
+function pmItem(p,cur){
+  const on=pm.sel.has(p.id), el=mkEl('div','pm-it'+(on?' sel':'')+(cur===JSON.stringify(p.s)?' cur':'')); el.dataset.id=p.id; el.tabIndex=0; el.setAttribute('role','option'); el.setAttribute('aria-selected',String(on));
+  const cv=document.createElement('canvas'); cv.width=144; cv.height=108; cv._p=p;
+  const meta=mkEl('div','pm-meta'); meta.append(mkEl('b','',pname(p)), mkEl('small','',[pmGroupOf(p)||t('ungrouped'),...pmTagsOf(p).map(x=>'#'+x)].join(' · ')));
+  const go=mkEl('button','mx-btn pm-act',t('apply')); go.type='button'; go.dataset.go='1';
+  el.append(cv,mkEl('span','pm-chk',on?'✓':''),meta,go);
+  if(pmObs) pmObs.observe(cv); else pmQueue.push(cv);
+  return el;
+}
+function pmRender(){
+  pmQueue.length=0; const all=pmAllP(); pm.sel=new Set([...pm.sel].filter(id=>all.some(p=>p.id===id)));
+  /* group menu and tag chips come from the presets of the user */
+  const gs=[...new Set(presets.map(p=>p.group||''))].sort((a,b)=>a.localeCompare(b)), gsel=$('#pmGroup'); gsel.textContent='';
+  const og=(v,txt)=>{const o=document.createElement('option');o.value=v;o.textContent=txt;gsel.appendChild(o);};
+  og('*',t('pmAllGroups'));
+  gs.forEach(g=>og(g,g||t('ungrouped'))); if(pm.group!=='*'&&!gs.includes(pm.group)) pm.group='*'; gsel.value=pm.group;
+  const tg=[...new Set(presets.flatMap(pmTagsOf))].sort(), tb=$('#pmTags'); tb.textContent=''; if(pm.tag&&!tg.includes(pm.tag)) pm.tag=null;
+  tg.forEach(x=>{const b=mkEl('button','tag'+(pm.tag===x?' on':''),'#'+x); b.type='button'; b.onclick=()=>{pm.tag=pm.tag===x?null:x;pmRender();}; tb.appendChild(b);});
+  press('#pmScope',$(`#pmScope [data-v="${pm.scope}"]`)); press('#pmView',$(`#pmView [data-v="${pm.view}"]`)); $('#pmSort').value=pm.sort;
+  const items=pm.items=pmFiltered(), cur=gkey(S); pmBody.textContent='';
+  $('#pmCount').textContent=t('pmCount',items.length,all.length);
+  if(!items.length){ pmBody.appendChild(mkEl('div','pm-empty',t('pmNoMatch'))); }
+  else{
+    const mkBox=()=>{const b=mkEl('div',pm.view==='grid'?'pm-grid':'pm-lst'); b.setAttribute('role','listbox'); b.setAttribute('aria-multiselectable','true'); return b;};
+    if(pm.sort==='group'){ let box=null,lastG=null; for(const p of items){ const g=pmGroupOf(p)||t('ungrouped'); if(g!==lastG){ lastG=g; pmBody.appendChild(mkEl('div','pm-grp',g)); box=mkBox(); pmBody.appendChild(box);} box.appendChild(pmItem(p,cur)); } }
+    else{ const box=mkBox(); items.forEach(p=>box.appendChild(pmItem(p,cur))); pmBody.appendChild(box); }
+  }
+  pmBulkUpdate();
+}
+function pmRefresh(){ if(pmDlg.open) pmRender(); }
+function pmBulkUpdate(){
+  const n=pm.sel.size, mine=pmMineSel(), one=n===1?pmById([...pm.sel][0]):null, bar=$('#pmBulk');
+  bar.hidden=!n; if(!n) return;
+  $('#pmSelN').textContent=t('pmSel',n); $('#pmSelNote').textContent=mine.length<n?t('pmNoEdit'):'';
+  $('#pmRenWrap').hidden=!(one&&!one.factory); if(one&&!one.factory&&document.activeElement!==$('#pmRen')) $('#pmRen').value=one.name;
+  $('#pmMoveGo').disabled=$('#pmTagAdd').disabled=$('#pmTagDel').disabled=$('#pmDel').disabled=!mine.length;
+  $('#pmMove').disabled=$('#pmTagIn').disabled=!mine.length&&![...pm.sel].length;
+  $('#pmUse').disabled=!one; $('#pmOver').disabled=!(one&&!one.factory);
+  $('#pmDel').textContent=t('del');
+}
+function pmToggle(id,e){
+  if(e&&e.shiftKey&&pm.last){ const ids=pm.items.map(p=>p.id), a=ids.indexOf(pm.last), b=ids.indexOf(id); if(a>=0&&b>=0){ const [lo,hi]=a<b?[a,b]:[b,a]; for(let i=lo;i<=hi;i++) pm.sel.add(ids[i]); } }
+  else if(pm.sel.has(id)) pm.sel.delete(id); else pm.sel.add(id);
+  pm.last=id;
+  $$('#pmBody .pm-it').forEach(el=>{const on=pm.sel.has(el.dataset.id); el.classList.toggle('sel',on); el.setAttribute('aria-selected',String(on)); el.querySelector('.pm-chk').textContent=on?'✓':'';});
+  pmBulkUpdate();
+}
+pmBody.addEventListener('click',e=>{
+  const el=e.target.closest('.pm-it'); if(!el) return; const p=pmById(el.dataset.id); if(!p) return;
+  if(e.target.closest('[data-go]')){ apply(p.s); toast(t('apply')+': '+pname(p)); pmRender(); return; }
+  pmToggle(p.id,e);
+});
+pmBody.addEventListener('dblclick',e=>{ const el=e.target.closest('.pm-it'); const p=el&&pmById(el.dataset.id); if(p){ apply(p.s); pmRender(); } });
+pmBody.addEventListener('keydown',e=>{
+  const el=e.target.closest&&e.target.closest('.pm-it'); if(!el||e.target.tagName==='BUTTON') return;
+  if(e.key===' '){ e.preventDefault(); pmToggle(el.dataset.id,e); }
+  else if(e.key==='Enter'){ e.preventDefault(); const p=pmById(el.dataset.id); if(p){ apply(p.s); pmRender(); } }
+  else if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='ArrowLeft'||e.key==='ArrowUp'){ const all=[...pmBody.querySelectorAll('.pm-it')], i=all.indexOf(el), d=(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1; if(all[i+d]){ e.preventDefault(); all[i+d].focus(); } }
+});
+const pmEdit=fn=>{ const mine=pmMineSel(); if(!mine.length) return; fn(mine); savePresets(); renderPresets(); };
+$('#pmQ').addEventListener('input',e=>{pm.q=e.target.value;pmRender();});
+$('#pmGroup').addEventListener('change',e=>{pm.group=e.target.value;pmRender();});
+$('#pmSort').addEventListener('change',e=>{pm.sort=e.target.value;pmRender();});
+$('#pmScope').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(b){pm.scope=b.dataset.v;pmRender();}});
+$('#pmView').addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(b){pm.view=b.dataset.v; try{localStorage.setItem(LS_PM,pm.view);}catch(x){} pmRender();}});
+$('#pmAll').onclick=()=>{ pm.items.forEach(p=>pm.sel.add(p.id)); pmRender(); };
+$('#pmNone').onclick=()=>{ pm.sel.clear(); pm.last=null; pmRender(); };
+$('#pmRenGo').onclick=()=>{ const v=$('#pmRen').value.trim().slice(0,40); if(!v) return; pmEdit(m=>{ if(m.length===1) m[0].name=v; }); toast(t('pmRenamed')); };
+$('#pmRen').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#pmRenGo').click(); } });
+$('#pmMoveGo').onclick=()=>{ const v=$('#pmMove').value.trim().slice(0,30); let n=0; pmEdit(m=>{ m.forEach(p=>{p.group=v;n++;}); if(v) gmeta(v); }); saveGroups(); toast(t('pmMoved',n)); };
+$('#pmMove').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#pmMoveGo').click(); } });
+const pmTagList=()=>cleanTags($('#pmTagIn').value.split(/[,;\s]+/));
+$('#pmTagAdd').onclick=()=>{ const add=pmTagList(); if(!add.length) return; let n=0; pmEdit(m=>m.forEach(p=>{p.tags=cleanTags([...(p.tags||[]),...add]);n++;})); toast(t('pmTagged',n)); };
+$('#pmTagDel').onclick=()=>{ const rm=pmTagList(); if(!rm.length) return; let n=0; pmEdit(m=>m.forEach(p=>{p.tags=cleanTags(p.tags).filter(x=>!rm.includes(x));n++;})); toast(t('pmTagged',n)); };
+$('#pmTagIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#pmTagAdd').click(); } });
+$('#pmUse').onclick=()=>{ const p=pm.sel.size===1&&pmById([...pm.sel][0]); if(p){ apply(p.s); pmRender(); } else toast(t('pmUseOne')); };
+$('#pmOver').onclick=()=>{ const m=pmMineSel(); if(m.length!==1||pm.sel.size!==1){ toast(t('pmOverOne')); return; } m[0].s=normalize(JSON.parse(JSON.stringify(S))); savePresets(); renderPresets(); toast(t('pUpdated',m[0].name)); };
+$('#pmDup').onclick=()=>{
+  const src=[...pm.sel].map(pmById).filter(Boolean); if(!src.length) return; const dest=$('#pmMove').value.trim().slice(0,30), made=[];
+  for(const p of src.slice().reverse()){ const np={id:uid(),name:(pname(p)+' '+t('copy')).slice(0,40),group:p.factory?dest:(p.group||''),tags:p.factory?[]:cleanTags(p.tags),s:normalize(JSON.parse(JSON.stringify(p.s)))}; presets.unshift(np); made.push(np.id); }
+  pm.sel=new Set(made); savePresets(); renderPresets(); toast(t('pmDuped',made.length));
+};
+$('#pmExp').onclick=()=>{
+  const src=[...pm.sel].map(pmById).filter(Boolean); if(!src.length) return;
+  download('chromabox-presets-selection.json',JSON.stringify({app:'ChromaBox',version:1,groups:G,presets:src.map(p=>({name:pname(p),group:p.factory?'Built-in':(p.group||''),tags:p.factory?[]:cleanTags(p.tags),s:p.s}))},null,1),'application/json');
+};
+$('#pmDel').onclick=()=>{
+  const b=$('#pmDel'), m=pmMineSel(); if(!m.length) return;
+  if(b.dataset.arm){ clearTimeout(pmDelTimer); delete b.dataset.arm; b.classList.remove('warn'); const ids=new Set(m.map(p=>p.id)); presets=presets.filter(p=>!ids.has(p.id)); pm.sel=new Set([...pm.sel].filter(id=>!ids.has(id))); savePresets(); renderPresets(); toast(t('pmDeleted',m.length)); return; }
+  b.dataset.arm='1'; b.classList.add('warn'); b.textContent=t('pmDelAsk',m.length); clearTimeout(pmDelTimer); pmDelTimer=setTimeout(()=>{ delete b.dataset.arm; b.classList.remove('warn'); pmBulkUpdate(); },3000);
+};
+function openPresetManager(){ if(pmDlg.showModal) pmDlg.showModal(); else pmDlg.setAttribute('open',''); pmRender(); pmBody.focus({preventScroll:true}); }
+$('#bPresets').onclick=openPresetManager; $('#bManage').onclick=openPresetManager;
+$('#pmClose').onclick=()=>{ if(pmDlg.close) pmDlg.close(); else pmDlg.removeAttribute('open'); };
+pmDlg.addEventListener('click',e=>{ if(e.target===pmDlg) $('#pmClose').click(); });
+for(const sel of ['#pmScope','#pmView']) $$(sel+' button').forEach(b=>b.setAttribute('aria-pressed','false'));
 $('#pGroup').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#saveForm').requestSubmit();}});
 $('#saveForm').addEventListener('submit',e=>{
   e.preventDefault(); const inp=$('#pName'), name=inp.value.trim()||'Preset '+(presets.length+1);
@@ -2839,8 +2974,8 @@ $('#fJson').addEventListener('change',async e=>{
     savePresets(); renderPresets(); toast(t('nImported',n));
   }catch(err){toast(t('badJson'));}
 });
-/* Lightroom settings from a preset DNG or an .xmp. The DNG stores them as a plain XMP packet, so the raw image is never decoded.
-   Same control names as Lightroom, but Adobe's engine does not use these formulas: sliders land on the same numbers, not the same pixels. */
+/* Settings from a preset DNG or an .xmp. The DNG stores them as a plain XMP packet, so the raw image is never decoded.
+   Same control names as other editors, but their engine does not use these formulas: sliders land on the same numbers, not the same pixels. */
 function xmpPackets(buf){
   const u=new Uint8Array(buf), find=(pat,from)=>{ outer: for(let i=from;i<=u.length-pat.length;i++){ if(u[i]!==pat[0]) continue; for(let j=1;j<pat.length;j++) if(u[i+j]!==pat[j]) continue outer; return i; } return -1; };
   const A=[...'<x:xmpmeta'].map(c=>c.charCodeAt(0)), B=[...'</x:xmpmeta>'].map(c=>c.charCodeAt(0)), out=[]; let i=0;
@@ -2890,7 +3025,7 @@ $('#fLr').addEventListener('change',async e=>{
   }
   if(last){ savePresets(); renderPresets(); apply(last.res.s); toast(t('lrDone',last.name,last.res.n)+(last.res.skip.length?'. '+t('lrSkip',last.res.skip.join(', ')):''),last.res.skip.length?10000:4500); }
 });
-/* Lightroom XMP: same control names, but Adobe's engine does not use these formulas. Only the curve maps point by point. */
+/* XMP: same control names, but other engines do not use these formulas. Only the curve maps point by point. */
 function toXmp(s,name){
   const esc=x=>x.replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])), sg=v=>(v>0?'+':'')+Math.round(v);
   const A={Version:'15.0',ProcessVersion:'11.0',IncrementalTemperature:sg(s.temp),IncrementalTint:sg(s.tint),Exposure2012:(s.exposure>0?'+':'')+s.exposure.toFixed(2),
@@ -3191,8 +3326,8 @@ const IDS=PANELS.map(p=>p.id), ZONES=['left','side','bottom','float','bar'];
 const app=$('#app'), work=$('#work'), dockL=$('#dockLeft'), dockS=$('#dockSide'), dockB=$('#dockBottom'), floats=$('#floats'), flyout=$('#flyout'), stash=$('#stash'), bar=$('#bar');
 const cardOf=id=>document.querySelector(`.card[data-id="${id}"]`);
 const LOCKED=['basic'];   // panels that cannot be turned off
-const LDEF=()=>({vz:1,f:.667,side:'right',bh:260,lw:clamp(innerWidth*.22,190,300),cs:false,cb:false,lc:false,q:'auto',wg:'auto',sc:'hist',th:'dark',order:['mine','factory','masks','nodes',...IDS.filter(id=>!['mine','factory','masks','nodes'].includes(id))],
-  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['mine','factory'].includes(id)?'left':['save'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','selcol','dye','fx','crop'].includes(id),x:90+i*26,y:110+i*18}]))});
+const LDEF=()=>({vz:1,f:.667,side:'right',bh:260,lw:clamp(innerWidth*.24,250,340),cs:false,cb:false,lc:false,q:'auto',wg:'auto',sc:'hist',th:'dark',v:3,order:['masks','nodes','mine','factory',...IDS.filter(id=>!['mine','factory','masks','nodes'].includes(id))],
+  p:Object.fromEntries(IDS.map((id,i)=>[id,{z:['masks','nodes','mine','factory'].includes(id)?'left':['save'].includes(id)?'bottom':'side',c:['chmix','prim','calib','okgrid','lut','grade','gmap','selcol','dye','fx','crop'].includes(id),x:90+i*26,y:110+i*18}]))});
 var L=LDEF(), flyOpen=null;
 try{
   const o=JSON.parse(localStorage.getItem(LS_L));
@@ -3200,6 +3335,7 @@ try{
     L.f=num(o.f,L.f); L.bh=num(o.bh,L.bh); L.lw=clamp(num(o.lw,L.lw),190,600); if(o.th==='light') L.th='light'; L.vz=[1,2,4,8].includes(o.vz)?o.vz:(o.vz===true?2:1); if(o.side==='left') L.side='left'; L.cs=!!o.cs; L.cb=!!o.cb; L.lc=!!o.lc; if(['2048','1280','800'].includes(String(o.q))) L.q=String(o.q); if(o.wg==='off') L.wg='off'; if(['vec','wave','par'].includes(o.sc)) L.sc=o.sc;
     if(Array.isArray(o.order)){const ord=o.order.filter(id=>IDS.includes(id));L.order=[...new Set([...ord,...IDS])];}
     for(const id of IDS){const s=o.p&&o.p[id]; if(s&&typeof s==='object'){ if(ZONES.includes(s.z)) L.p[id].z=s.z; L.p[id].c=!!s.c; L.p[id].h=!!s.h&&!LOCKED.includes(id); L.p[id].x=num(s.x,L.p[id].x); L.p[id].y=num(s.y,L.p[id].y); if(s.w) L.p[id].w=clamp(num(s.w,340),240,1100); if(s.bh) L.p[id].bh=clamp(num(s.bh,400),140,1400); }}
+    if(o.v!==3){ for(const id of ['masks','nodes']){ if(L.p[id]) L.p[id].z='left'; } L.order=['masks','nodes',...L.order.filter(x=>x!=='masks'&&x!=='nodes')]; }  /* older layouts: Masks and Nodes move to the Dock once */
   }
 }catch(e){}
 for(const p of PANELS){   // card header: tab (fold, drag) + action menu
@@ -3230,7 +3366,6 @@ function applyLayout(){
       if(prev) prev.after(c); else {const first=host.querySelector(':scope>.card'); if(first) host.insertBefore(c,first); else host.appendChild(c);}
     }
     last.set(host,c);
-    if(['mine','factory'].includes(id)&&!c.querySelector('.preset-grip')){const grip=mkEl('button','preset-grip');grip.type='button';grip.title=t('presetResize');grip.setAttribute('aria-label',grip.title);c.appendChild(grip);grip.addEventListener('pointerdown',e=>{if(!['bottom','left'].includes(L.p[id].z)||L.p[id].h)return;e.preventDefault();e.stopPropagation();const state=L.p[id],r=c.getBoundingClientRect(),body=c.querySelector('.card-body'),br=body.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,leftDock=state.z==='left';try{grip.setPointerCapture(e.pointerId);}catch(err){}const move=ev=>{if(leftDock){L.lw=clamp(Math.round(L.lw+ev.clientX-x0),190,600);app.style.setProperty('--lw',L.lw+'px');}else{state.w=clamp(Math.round(r.width+ev.clientX-x0),280,1100);c.style.flex=`0 0 ${state.w}px`;c.style.width=state.w+'px';}state.bh=clamp(Math.round(br.height+ev.clientY-y0),160,1000);body.style.maxHeight=state.bh+'px';};const end=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);saveLayout();applyLayout();};grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);});}
     if(!st.h){ if(z==='left')nl++; if(z==='side')ns++; if(z==='bottom')nb++; }
     { const bd=c.querySelector('.card-body');
       if(z==='float'&&!st.h){clampFloat(st);c.style.left=st.x+'px';c.style.top=st.y+'px';c.style.width=st.w&&!isMobile()?st.w+'px':'';if(bd)bd.style.maxHeight=st.bh&&!isMobile()?st.bh+'px':'';
@@ -3239,8 +3374,7 @@ function applyLayout(){
             const mv=ev=>{ s0.w=clamp(Math.round(r.width+ev.clientX-x0),240,1100); s0.bh=clamp(Math.round(b0.height+ev.clientY-y0),140,1400); c.style.width=s0.w+'px'; bd.style.maxHeight=s0.bh+'px'; bd.style.minHeight=Math.min(s0.bh,bd.scrollHeight)+'px'; bd.style.minHeight=''; drawHist(); drawCurve(); };
             const up=()=>{ g.removeEventListener('pointermove',mv); g.removeEventListener('pointerup',up); g.removeEventListener('pointercancel',up); saveLayout(); applyLayout(); };
             g.addEventListener('pointermove',mv); g.addEventListener('pointerup',up); g.addEventListener('pointercancel',up); }); } }
-      else if(['mine','factory'].includes(id)&&(z==='bottom'||z==='left')&&!st.h){c.style.left='';c.style.top='';c.style.flex=z==='bottom'&&st.w?`0 0 ${st.w}px`:'';c.style.width=z==='bottom'&&st.w?st.w+'px':'';if(bd)bd.style.maxHeight=st.bh?st.bh+'px':'';}
-      else {c.style.left='';c.style.top='';c.style.width='';c.style.flex='';if(bd)bd.style.maxHeight='';} }
+      else {c.style.left='';c.style.top='';c.style.width='';if(bd)bd.style.maxHeight='';} }
     c.classList.toggle('collapsed',folded);
     const tab=c.querySelector('.card-tab'), menu=c.querySelector('.card-menu'), name=t('p_'+id);
     tab.setAttribute('aria-expanded',String(!folded)); tab.title=t('fold'); menu.title=t('panelActions',name); menu.setAttribute('aria-label',menu.title);
@@ -3331,27 +3465,10 @@ document.addEventListener('keydown',e=>{const tab=e.target.closest&&e.target.clo
 const menu=$('#menu');
 const PANEL_ACTS={lut:[['expCube',()=>exportCube()]],curve:[['expJson',()=>curveJson()],['expCsv',()=>curveCsv()],['expXmp',()=>curveXmp()],['impCurve','fCurve']]};
 function closeMenu(){menu.hidden=true;menu.textContent='';}
-let managerReturnFocus=null;
-function setMaximizedPanel(id){
-  if(maximizedPanel){const old=cardOf(maximizedPanel);old.classList.remove('panel-max');old.removeAttribute('role');old.removeAttribute('aria-modal');old.removeAttribute('aria-label');}
-  maximizedPanel=null;
-  if(id){const c=cardOf(id);maximizedPanel=id;managerReturnFocus=document.activeElement;c.classList.add('panel-max');c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label',t('p_'+id));$('#panelVeil').hidden=false;document.body.classList.add('panel-maxed');requestAnimationFrame(()=>{const target=id==='mine'?$('#closePresetManager'):c.querySelector('.card-tab');target&&target.focus();});}
-  else{$('#panelVeil').hidden=true;document.body.classList.remove('panel-maxed');const target=managerReturnFocus;managerReturnFocus=null;if(target&&target.isConnected)target.focus();}
-}
-document.addEventListener('keydown',e=>{
-  if(!maximizedPanel||e.key!=='Tab')return;
-  const dialog=cardOf(maximizedPanel),items=[...dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]')].filter(el=>el.getClientRects().length&&!el.hidden);
-  if(!items.length){e.preventDefault();return;}
-  const first=items[0],last=items[items.length-1];
-  if(!dialog.contains(document.activeElement)){e.preventDefault();first.focus();}
-  else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-});
 function openMenu(btn){
   const id=btn.closest('.card').dataset.id, st=L.p[id], pn=PANELS.find(p=>p.id===id); menu.textContent='';
   const item=(key,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=t(key);b.onclick=()=>{closeMenu();fn();};menu.appendChild(b);};
   if(pn.reset){item('mReset',()=>{RESET[id]();syncUI();requestRender();commit();});menu.appendChild(document.createElement('hr'));}
-  if(['masks','nodes','mine','factory'].includes(id)){item(id==='mine'?'managePresets':'panelMaximize',()=>setMaximizedPanel(maximizedPanel===id?null:id));menu.appendChild(document.createElement('hr'));}
   if(PANEL_ACTS[id]){
     for(const [key,act] of PANEL_ACTS[id]){
       if(typeof act==='function'){item(key,act);continue;}
@@ -3376,8 +3493,6 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#pop')&&!e.target.closest('#bLayout')){$('#pop').hidden=true;$('#bLayout').setAttribute('aria-expanded','false');}
   if(!e.target.closest('#popCmp')&&!e.target.closest('#bCmpOpt')){$('#popCmp').hidden=true;$('#bCmpOpt').setAttribute('aria-expanded','false');}
 });
-$('#panelVeil').addEventListener('click',()=>setMaximizedPanel(null));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&maximizedPanel)setMaximizedPanel(null);});
 $('#bLayout').onclick=()=>{const p=$('#pop');p.hidden=!p.hidden;$('#bLayout').setAttribute('aria-expanded',String(!p.hidden));};
 $('#fSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L.f=+b.dataset.f;applyLayout();}});
 $('#sideSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){L.side=b.dataset.side;applyLayout();}});
