@@ -6,7 +6,7 @@
 <title>Marksheet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@400..900&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tektur:wght@400..900&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
 /* Layout: misma familia visual que Lutsheet y Color Matcher. Tarjetas con pestana sobre fondo punteado,
    Tektur / Barlow Condensed / Space Mono, botones con esquinas cortadas y un acento por tarjeta. */
@@ -266,6 +266,11 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
 #src{flex:1;min-height:0;width:100%;border:0;resize:none;background:transparent;padding:12px 14px;font:400 12.5px/1.65 var(--mono);outline:none;tab-size:2}
 .pv{overflow:auto;min-width:0;min-height:0;padding:2px 6px 40px 2px}
 .md{max-width:76ch;font-size:13.5px;line-height:1.75;overflow-wrap:break-word}
+.pv>.md,.pv>.fm,.pv>.rel,.pv>.ann,.pv>.fma{max-width:var(--rd-wpx,76ch)}
+.pv>.md{font-family:var(--rd-font,inherit);font-size:var(--rd-size,13.5px);line-height:var(--rd-lh,1.75)}
+.pv>.md h1,.pv>.md h2,.pv>.md h3,.pv>.md h4{font-family:var(--rd-head,var(--display))}
+.pv>.md h1{font-size:2.5em}.pv>.md h2{font-size:1.93em}.pv>.md h3{font-size:1.56em}.pv>.md h4{font-size:1.33em}
+.pv>.md pre code{font-size:.89em;font-family:var(--mono)}.pv>.md table{font-size:.89em}
 .md h1,.md h2,.md h3,.md h4{font-family:var(--display);font-weight:700;line-height:1.05;margin:1.4em 0 .45em;letter-spacing:.01em;text-wrap:balance}
 .md h1{font-size:34px;margin-top:.1em}.md h2{font-size:26px;border-bottom:1px solid var(--hair);padding-bottom:.2em}.md h3{font-size:21px}.md h4{font-size:18px;color:var(--ink-2)}
 .md p,.md ul,.md ol,.md blockquote,.md pre,.md table{margin:0 0 1em}
@@ -301,6 +306,44 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
 .drop{position:fixed;inset:10px;z-index:150;border:1px dashed var(--green-t);background:color-mix(in srgb,var(--page) 88%,transparent);display:grid;place-items:center;font-family:var(--tek);font-weight:800;font-size:26px;text-transform:uppercase;color:var(--green-t);pointer-events:none}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:160;background:var(--card-3);color:var(--ink);border:1px solid var(--accent-t);padding:9px 14px;font-size:12px;max-width:min(580px,92vw)}
 
+.rdw{position:relative;display:inline-flex}
+.rdp{position:absolute;left:0;top:calc(100% + 6px);z-index:70;width:min(320px,84vw);background:var(--card);border:1px solid var(--line);padding:12px;display:grid;gap:8px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.rdp .lb,.rdp label{display:grid;gap:4px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.rdp label b{font-weight:400;color:var(--ink-3);justify-self:end;margin-top:-16px}
+.rdp input[type=range]{width:100%}
+.rdp .seg button{text-transform:none;letter-spacing:0;font-size:12px}
+.rdp .acts{display:flex;justify-content:flex-end}
+.mm{margin:0 0 1em;border:1px solid var(--line);background:var(--card-2);padding:14px 12px;overflow-x:auto;position:relative}
+.mm svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.mm pre{margin:0!important;border:0!important;padding:0!important;background:none!important}
+.mm .mmt{position:absolute;right:6px;top:6px;border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:0}
+.mm .an{font-family:var(--mono);font-size:11px;color:var(--orange-t);margin:8px 0 0}
+.c-g{--hc:var(--green)}.c-v{--hc:var(--yellow)}.c-p{--hc:var(--pink)}.c-o{--hc:var(--orange)}
+.hlt{background:color-mix(in srgb,var(--hc) 34%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--hc) 50%,transparent);cursor:pointer}
+.hlt.has{border-bottom:2px solid var(--hc)}
+.sw{width:18px;height:18px;border-radius:50%;border:2px solid var(--card);background:var(--hc);padding:0;flex:none;box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.selbar{align-items:center}.selbar .sw{margin:0 2px}
+.ann{margin:26px 0 0;border-top:1px solid var(--hair);padding-top:12px;display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.annh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ann h4{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin:0;font-weight:400}
+.an1{border-left:3px solid var(--hc);background:var(--card-2);padding:8px 10px;display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.anq{border:0;background:none;padding:0;text-align:left;font:inherit;font-size:12px;color:var(--ink-2);font-style:italic;overflow-wrap:anywhere}
+.anq:hover{color:var(--ink)}
+.an1 .md{font-size:12.5px;line-height:1.6;max-width:none}
+.an1 .md>:last-child{margin-bottom:0}
+.anact{align-items:center;gap:8px;font-size:11px}
+.anact .lk{color:var(--ink-3)}
+.ante{width:100%;min-height:84px;resize:vertical;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:12.5px;padding:8px 10px;border-radius:0}
+.ante:focus{outline:none;border-color:var(--hc)}
+.fm dd{position:relative;padding-right:30px}
+.fm dd i{font-style:normal;color:var(--ink-3)}
+.fmv{color:var(--ink)}.fmv:hover{color:var(--accent-t)}.fmv.on{background:var(--accent);color:var(--on);padding:0 3px;text-decoration:none}
+.fme{position:absolute;right:5px;top:5px;border:0;background:none;color:var(--ink-3);padding:0 4px;font-size:12px;opacity:.45}
+.fm dd:hover .fme,.fme:focus-visible{opacity:1;color:var(--accent-t)}
+.fmi{width:100%;background:var(--card);border:1px solid var(--accent-t);color:var(--ink);font:inherit;font-size:12px;padding:3px 6px;border-radius:0}
+.fma{margin:0 0 14px;font-size:11px}.fm+.fma{margin-top:-10px}.fma .lk{color:var(--ink-3)}
+.it.sub{padding-left:34px;font-size:11.5px}
 @media (max-width:1180px){ main{--c1:230px;--c4:330px} main.has-doc{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)} main.has-doc #cardFolders,main.ask-on #cardFolders{display:none}
   main.ask-on,main.has-doc.ask-on{grid-template-columns:minmax(0,1fr) var(--c4)} }
 .alog{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px 4px 10px 2px}
@@ -446,6 +489,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
         <select class="sel" id="group" data-ta="group"><option value="folder" data-t="g_folder"></option><option value="type" data-t="g_type"></option><option value="none" data-t="g_none"></option></select>
         <span class="lbl" data-t="order"></span>
         <select class="sel" id="sort" data-ta="order"><option value="path" data-t="s_path"></option><option value="title" data-t="s_title"></option><option value="mtime" data-t="s_mtime"></option><option value="words" data-t="s_words"></option></select>
+        <select class="sel" id="metaCol" data-ta="metaCol" hidden></select>
         <label class="rng" id="sizeWrap"><span class="lbl" data-t="size"></span><input type="range" id="size" min="160" max="360" step="10" value="210"></label>
       </div>
       <div class="notice" id="notice" hidden><b data-t="sample"></b><span data-t="sampleMsg"></span></div>
@@ -481,7 +525,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:11.5px}
     </div>
   </section>
 </main>
-<div class="selbar" id="selBar" hidden><button class="btn sm" type="button" data-sel="expl" data-t="expl"></button><button class="btn sm" type="button" data-sel="sumsel" data-t="sum"></button></div>
+<div class="selbar" id="selBar" hidden><button type="button" class="sw c-g" data-hl="g" data-ta="hlT"></button><button type="button" class="sw c-v" data-hl="v" data-ta="hlT"></button><button type="button" class="sw c-p" data-hl="p" data-ta="hlT"></button><button type="button" class="sw c-o" data-hl="o" data-ta="hlT"></button><button class="btn sm pri" type="button" data-sel="note" data-t="comment"></button><button class="btn sm" type="button" data-sel="expl" data-t="expl"></button><button class="btn sm" type="button" data-sel="sumsel" data-t="sum"></button></div>
 <input type="file" id="dirIn" webkitdirectory multiple hidden>
 <div class="drop" id="drop" hidden data-t="dropHere"></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -637,6 +681,13 @@ El proyecto tiene tres capas: interfaz, servicios y almacenamiento.
 
 - La interfaz no habla con el almacenamiento directamente.
 - Cada servicio expone una sola responsabilidad.
+
+```mermaid
+flowchart LR
+  UI[Interfaz] --> S[Servicios]
+  S --> DB[(Almacenamiento)]
+  S --> Q[[Cola de eventos]]
+```
 
 Ideas sueltas en [notas/ideas.md](notas/ideas.md).
 </script>
@@ -799,6 +850,13 @@ The project has three layers: interface, services and storage.
 
 - The interface never talks to storage directly.
 - Each service exposes a single responsibility.
+
+```mermaid
+flowchart LR
+  UI[Interface] --> S[Services]
+  S --> DB[(Storage)]
+  S --> Q[[Event queue]]
+```
 
 Loose ideas in [notes/ideas.md](notes/ideas.md).
 </script>
@@ -993,7 +1051,7 @@ const TYPES={skill:1,agente:1,comando:1,instrucciones:1,readme:1,referencia:1,no
 const S={files:[],assets:new Map(),dirs:new Map(),rootName:'',sample:false,writable:false,
   view:'cards',group:'folder',sort:'path',dir:1,q:'',folder:null,type:'',tags:[],fav:false,dirtyOnly:false,
   open:null,mode:'read',max:false,collapsed:new Set(),favs:new Set()};
-let byPath=new Map(), byBase=new Map(), IDX=null;
+let byPath=new Map(), byBase=new Map(), IDX=null, NOTES={};
 
 /* ---------- storage (per viewer conveniences only) ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('mksh:'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('mksh:'+k,JSON.stringify(v));}catch(e){}}};
@@ -1027,7 +1085,11 @@ es:{brandSub:'Explorador de Markdown',open:'Abrir carpeta',newmd:'Nuevo .md',fol
  askT:'Preguntar',askShow:'Preguntar a la carpeta ( ] )',askHide:'Cerrar panel ( ] )',askPh:'Preguntale a la carpeta. Enter envía, Shift+Enter salta de línea.',askSend:'Preguntar',askCopy:'Copiar pregunta + contexto',askFragOnly:'solo fragmentos',
  askIntro:'Busca por secciones en todos los archivos y cita la fuente. Con Chrome AI o una API redacta la respuesta. Con el motor Local no redacta: muestra los fragmentos más relevantes.',askLocal:'El motor Local no redacta respuestas. Estos son los fragmentos más relevantes:',askNone:'No encontré fragmentos para esa pregunta.',askSrc:'Fuentes ({0})',askWait:'Buscando y redactando…',askClear:'Vaciar conversación',askMcp:'Servidor MCP',askOpenDoc:'Resumir el documento abierto',askErr:'Falló el motor: {0}',askEmptyQ:'Escribí una pregunta primero.',
  sum:'Resumir',expl:'Explicar',sumQ:'Resumir {0}',explQ:'Explicar un fragmento de {0}',sumSelQ:'Resumir un fragmento de {0}',needEng:'Para esto hace falta un modelo. Elegí Chrome AI o una API en el selector IA, o copiá el prompt y pegalo en cualquier asistente.',copyPrompt:'Copiar prompt',
- mcpT:'Servidor MCP local',mcpP:'Un script de Node sin dependencias para que Claude Code, Claude Desktop o Cursor busquen en esta carpeta, lean notas, listen pendientes y agreguen etiquetas a marksheet-tags.json. No modifica los .md.',mcpNote:'Cambiá las dos rutas por las tuyas. En Claude Code también sirve:',mcpDl:'Descargar marksheet-mcp.mjs',mcpCopy:'Copiar script',mcpCfg:'Copiar configuración',mcpDlOk:'Se descargó marksheet-mcp.mjs.'},
+ mcpT:'Servidor MCP local',mcpP:'Un script de Node sin dependencias para que Claude Code, Claude Desktop o Cursor busquen en esta carpeta, lean notas, listen pendientes y agreguen etiquetas a marksheet-tags.json. No modifica los .md.',mcpNote:'Cambiá las dos rutas por las tuyas. En Claude Code también sirve:',mcpDl:'Descargar marksheet-mcp.mjs',mcpCopy:'Copiar script',mcpCfg:'Copiar configuración',mcpDlOk:'Se descargó marksheet-mcp.mjs.',
+ meta:'Metadata',metaAny:'cualquier valor',metaCol:'Columna de metadata',metaNone:'Sin columna extra',fmAdd:'+ campo',fmKey:'clave',fmVal:'valor',fmEdit:'Editar {0}',fmFilter:'Filtrar por {0}',
+ annT:'Anotaciones ({0})',annExport:'Guardar como .md',annGoto:'Ir al resaltado',annLost:'texto no encontrado',annPh:'Comentario en Markdown. Ctrl+Enter guarda.',annAdd:'Comentar',annDel:'Borrar',annColor:'Color',annFail:'No pude anclar esa selección.',annFileT:'Notas sobre {0}',annSrc:'Fuente',annSaved:'Anotaciones en {0}. Guardalo con Ctrl+S.',annGone:'Anotación borrada.',annd:'Anotados',hlT:'Resaltar',comment:'Comentar',
+ mmCode:'código',mmDia:'diagrama',mmErr:'Mermaid no pudo dibujarlo: {0}',mmOff:'No se pudo cargar Mermaid. Se muestra el código.',
+ rdT:'Tipografía y lectura',rdPreset:'Estilo',rd_tech:'Técnico',rd_clean:'Limpio',rd_book:'Editorial',rdFont:'Tipografía',rdSize:'Tamaño',rdWidth:'Ancho de línea',rdLh:'Interlineado',rdReset:'Restablecer'},
 en:{brandSub:'Markdown explorer',open:'Open folder',newmd:'New .md',folders:'Folders',light:'Light',dark:'Dark',theme:'Theme',language:'Language',
  fileName:'File name',newPh:'todays-notes.md',cancel:'Cancel',create:'Create',sideHide:'Hide panel ( [ )',sideShow:'Show panel ( [ )',sideAria:'Folders, types and tags',
  searchPh:'Search titles, paths and content. "exact phrase" in quotes ( / )',search:'Search',view:'View',v_cards:'Cards',v_rows:'List',v_table:'Table',v_graph:'Graph',
@@ -1054,7 +1116,11 @@ en:{brandSub:'Markdown explorer',open:'Open folder',newmd:'New .md',folders:'Fol
  askT:'Ask',askShow:'Ask the folder ( ] )',askHide:'Close panel ( ] )',askPh:'Ask the folder. Enter sends, Shift+Enter adds a line.',askSend:'Ask',askCopy:'Copy question + context',askFragOnly:'excerpts only',
  askIntro:'Searches every file by section and cites the source. With Chrome AI or an API it writes the answer. The Local engine does not write: it shows the most relevant excerpts.',askLocal:'The Local engine does not write answers. These are the most relevant excerpts:',askNone:'No excerpts found for that question.',askSrc:'Sources ({0})',askWait:'Searching and writing…',askClear:'Clear conversation',askMcp:'MCP server',askOpenDoc:'Summarize the open document',askErr:'The engine failed: {0}',askEmptyQ:'Type a question first.',
  sum:'Summarize',expl:'Explain',sumQ:'Summarize {0}',explQ:'Explain an excerpt of {0}',sumSelQ:'Summarize an excerpt of {0}',needEng:'This needs a model. Pick Chrome AI or an API in the AI selector, or copy the prompt and paste it into any assistant.',copyPrompt:'Copy prompt',
- mcpT:'Local MCP server',mcpP:'A Node script with no dependencies so Claude Code, Claude Desktop or Cursor can search this folder, read notes, list to-dos and add tags to marksheet-tags.json. It never modifies the .md files.',mcpNote:'Replace both paths with yours. In Claude Code this also works:',mcpDl:'Download marksheet-mcp.mjs',mcpCopy:'Copy script',mcpCfg:'Copy config',mcpDlOk:'marksheet-mcp.mjs downloaded.'}};
+ mcpT:'Local MCP server',mcpP:'A Node script with no dependencies so Claude Code, Claude Desktop or Cursor can search this folder, read notes, list to-dos and add tags to marksheet-tags.json. It never modifies the .md files.',mcpNote:'Replace both paths with yours. In Claude Code this also works:',mcpDl:'Download marksheet-mcp.mjs',mcpCopy:'Copy script',mcpCfg:'Copy config',mcpDlOk:'marksheet-mcp.mjs downloaded.',
+ meta:'Metadata',metaAny:'any value',metaCol:'Metadata column',metaNone:'No extra column',fmAdd:'+ field',fmKey:'key',fmVal:'value',fmEdit:'Edit {0}',fmFilter:'Filter by {0}',
+ annT:'Annotations ({0})',annExport:'Save as .md',annGoto:'Go to highlight',annLost:'text not found',annPh:'Comment in Markdown. Ctrl+Enter saves.',annAdd:'Comment',annDel:'Delete',annColor:'Color',annFail:'Could not anchor that selection.',annFileT:'Notes on {0}',annSrc:'Source',annSaved:'Annotations in {0}. Save it with Ctrl+S.',annGone:'Annotation deleted.',annd:'Annotated',hlT:'Highlight',comment:'Comment',
+ mmCode:'code',mmDia:'diagram',mmErr:'Mermaid could not draw it: {0}',mmOff:'Mermaid could not be loaded. Showing the code.',
+ rdT:'Type and reading',rdPreset:'Style',rd_tech:'Technical',rd_clean:'Clean',rd_book:'Editorial',rdFont:'Typeface',rdSize:'Size',rdWidth:'Line width',rdLh:'Line height',rdReset:'Reset'}};
 let LANG='es';
 const t=(k,...a)=>String((L[LANG][k]!=null?L[LANG][k]:L.es[k])||k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 const ty=x=>t('ty_'+x);
@@ -1139,6 +1205,7 @@ function findByName(n){
 }
 function buildIndex(){
   IDX=null;
+  S.fmKeys=new Map(); S.files.forEach(f=>Object.keys(f.fm).forEach(k=>{ if(k!=='tags'&&k!=='keywords') S.fmKeys.set(k,(S.fmKeys.get(k)||0)+1); }));
   byPath=new Map(S.files.map(f=>[f.path,f])); byBase=new Map();
   S.files.forEach(f=>{ const b=f.name.toLowerCase().replace(MD,''); if(!byBase.has(b)) byBase.set(b,f); });
   S.files.forEach(f=>{ const b=f.dir.split('/').pop().toLowerCase(); if(f.type==='skill'&&b) byBase.set(b,f); });
@@ -1161,7 +1228,7 @@ function mkFile(path,content,extra){
 /* ---------- loading ---------- */
 function reset(name,sample,writable){
   S.files=[]; S.assets=new Map(); S.dirs=new Map(); S.rootName=name; S.sample=sample; S.writable=writable;
-  S.folder=null; S.type=''; S.tags=[]; S.fav=false; S.dirtyOnly=false; S.q=''; $('#q').value=''; S.open=null; S.collapsed=new Set();
+  S.folder=null; S.type=''; S.tags=[]; S.fav=false; S.dirtyOnly=false; S.meta=[]; S.annOnly=false; S.q=''; $('#q').value=''; S.open=null; S.collapsed=new Set();
   S.favs=new Set(store.get('fav',[])); S.errs=0; S.sideSrc=null; ASK.msgs=[]; ASK.busy=false; renderAsk();
 }
 function finish(){
@@ -1580,6 +1647,9 @@ function aiBlock(){
 $('#list').addEventListener('input',e=>{ if(e.target.id==='brgIn') AI.imp=e.target.value; });
 
 /* ---------- filter + sort ---------- */
+const fmVals=(f,k)=>{ const v=f.fm[k]; if(v==null) return []; if(!Array.isArray(v)){ const x=String(v), ps=x.split(/\s*,\s*/); if(ps.length>1&&x.length<=90&&ps.every(q=>q&&q.length<=24&&q.split(' ').length<=2)) return ps; } return (Array.isArray(v)?v:[v]).map(String).filter(x=>x!==''); };
+const fmKeyOf=x=>{ for(const k of S.fmKeys.keys()) if(k.toLowerCase()===x) return k; return ''; };
+const notesOf=f=>NOTES[sideKey(f.path)]||[];
 function filtered(){
   const toks=qtoks();
   let r=S.files.filter(f=>{
@@ -1588,7 +1658,9 @@ function filtered(){
     if(S.fav&&!S.favs.has(favKey(f.path))) return false;
     if(S.dirtyOnly&&!f.dirty) return false;
     if(S.tags.length&&!S.tags.every(t=>f.tags.includes(t))) return false;
-    return toks.every(t=>f.hay.includes(t));
+    if(S.annOnly&&!notesOf(f).length) return false;
+    if(S.meta.length&&!S.meta.every(m=>{ const i=m.indexOf('='), k=m.slice(0,i), v=m.slice(i+1); return k in f.fm&&(!v||fmVals(f,k).some(x=>fold(x)===fold(v))); })) return false;
+    return toks.every(t=>{ const i=t.indexOf(':'); if(i>0){ const k=fmKeyOf(t.slice(0,i)); if(k){ const v=t.slice(i+1); return k in f.fm&&(!v||fold(fmVals(f,k).join(' ')).includes(v)); } } return f.hay.includes(t); });
   });
   const k=S.sort, d=S.dir;
   r.sort((a,b)=>{
@@ -1628,9 +1700,15 @@ function renderSide(){
   });
   const nf=S.files.filter(f=>S.favs.has(favKey(f.path))).length, nd=S.files.filter(f=>f.dirty).length;
   h+=`<div class="sec"><span>${t('shortcuts')}</span></div><button type="button" class="it${S.fav?' on':''}" data-fav><span class="nm">${t('favs')}</span><span class="n">${nf}</span></button>`;
+  const na=S.files.filter(f=>notesOf(f).length).length; if(na||S.annOnly) h+=`<button type="button" class="it${S.annOnly?' on':''}" data-annf><span class="nm">${t('annd')}</span><span class="n">${na}</span></button>`;
   if(nd) h+=`<button type="button" class="it${S.dirtyOnly?' on':''}" data-dirty><span class="nm">${t('unsaved')}</span><span class="n">${nd}</span></button>`;
   const tc={}; S.files.forEach(f=>tc[f.type]=(tc[f.type]||0)+1);
   h+=`<div class="sec"><span>${t('types')}</span></div>`+Object.keys(TYPES).filter(k=>tc[k]).map(k=>`<button type="button" class="it${S.type===k?' on':''}" data-type="${k}"><span class="sq" style="--c:var(--t-${k})"></span><span class="nm">${ty(k)}</span><span class="n">${tc[k]}</span></button>`).join('');
+  const mk=[...S.fmKeys.entries()].filter(x=>!['name','title','description'].includes(x[0])).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,14);
+  if(mk.length){ h+=`<div class="sec"><span>${t('meta')}</span></div>`; mk.forEach(([k,n])=>{ const open=S.metaOpen===k, act=S.meta.some(m=>m.startsWith(k+'='));
+    h+=`<button type="button" class="it${act&&!open?' on':''}" data-mk="${esc(k)}"><span class="tw">${open?'-':'+'}</span><span class="nm">${esc(k)}</span><span class="n">${n}</span></button>`;
+    if(open){ const vc=new Map(); S.files.forEach(f=>fmVals(f,k).forEach(v=>{ if(v.length<=60) vc.set(v,(vc.get(v)||0)+1); }));
+      h+=`<button type="button" class="it sub${S.meta.includes(k+'=')?' on':''}" data-mv="${esc(k)}="><span class="nm">${t('metaAny')}</span><span class="n">${n}</span></button>`+[...vc.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,12).map(([v,c])=>`<button type="button" class="it sub${S.meta.includes(k+'='+v)?' on':''}" data-mv="${esc(k+'='+v)}"><span class="nm" title="${esc(v)}">${esc(v)}</span><span class="n">${c}</span></button>`).join(''); } }); }
   const gc={}; S.files.forEach(f=>f.tags.forEach(g=>gc[g]=(gc[g]||0)+1));
   const tags=Object.entries(gc).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,40);
   h+=`<div class="sec"><span>${t('tags')}</span><button type="button" data-org>${t('organize')}</button></div>`+(tags.length?tags.map(([g,n])=>`<button type="button" class="it${S.tags.includes(g)?' on':''}" data-tag="${esc(g)}"><span class="sq" style="--c:${tagMeta(g).color}"></span><span class="nm">#${esc(g)}</span><span class="n">${n}</span></button>`).join(''):`<div class="it"><span class="nm">${t('none')}</span></div>`);
@@ -1646,9 +1724,13 @@ $('#side').addEventListener('click',e=>{
   else if('dirty' in b.dataset) S.dirtyOnly=!S.dirtyOnly;
   else if(b.dataset.type) S.type=S.type===b.dataset.type?'':b.dataset.type;
   else if(b.dataset.tag) toggleTag(b.dataset.tag);
+  else if('annf' in b.dataset) S.annOnly=!S.annOnly;
+  else if(b.dataset.mk){ S.metaOpen=S.metaOpen===b.dataset.mk?'':b.dataset.mk; renderSide(); return; }
+  else if(b.dataset.mv) toggleMeta(b.dataset.mv);
   else return;
   closeSide(); render();
 });
+function toggleMeta(m){ S.meta=S.meta.includes(m)?S.meta.filter(x=>x!==m):[...S.meta,m]; }
 function toggleTag(g){ S.tags=S.tags.includes(g)?S.tags.filter(x=>x!==g):[...S.tags,g]; }
 function closeSide(){}
 
@@ -1668,7 +1750,7 @@ function renderList(){
   if(S.view==='todos'){ renderTodos(fs,toks); return; }
   if(S.view==='table'){
     const th=(k,n)=>`<th data-sort="${k}">${n}${S.sort===k?(S.dir>0?' ↑':' ↓'):''}</th>`;
-    el.innerHTML=`<div class="tw-x"><table class="tb"><thead><tr>${th('title',t('s_title'))}${th('type',t('g_type'))}${th('path',t('s_path'))}<th>${t('tags')}</th>${th('words',t('s_words'))}${th('mtime',t('s_mtime'))}</tr></thead><tbody>${fs.map(f=>`<tr data-p="${esc(f.path)}" class="${S.open===f.path?'cur':''}"><td><b>${hl(f.title,toks)}</b>${f.dirty?' <span class="fl">'+t('unsaved').toLowerCase()+'</span>':''} ${hitTag(f,toks)}${toks.length?`<span class="sn">${snippet(f,toks,40)}</span>`:''}</td><td><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span></td><td class="num">${esc(f.path)}</td><td>${f.tags.map(g=>tagChip(g,f)).join(' ')}</td><td class="num">${f.words}</td><td class="num">${fdate(f.mtime)}</td></tr>`).join('')}</tbody></table></div>`;
+    el.innerHTML=`<div class="tw-x"><table class="tb"><thead><tr>${th('title',t('s_title'))}${th('type',t('g_type'))}${th('path',t('s_path'))}<th>${t('tags')}</th>${S.metaCol?`<th>${esc(S.metaCol)}</th>`:''}${th('words',t('s_words'))}${th('mtime',t('s_mtime'))}</tr></thead><tbody>${fs.map(f=>`<tr data-p="${esc(f.path)}" class="${S.open===f.path?'cur':''}"><td><b>${hl(f.title,toks)}</b>${f.dirty?' <span class="fl">'+t('unsaved').toLowerCase()+'</span>':''} ${hitTag(f,toks)}${toks.length?`<span class="sn">${snippet(f,toks,40)}</span>`:''}</td><td><span class="ty" style="--c:var(--t-${f.type})">${ty(f.type)}</span></td><td class="num">${esc(f.path)}</td><td>${f.tags.map(g=>tagChip(g,f)).join(' ')}</td>${S.metaCol?`<td>${esc(fmVals(f,S.metaCol).join(', ').slice(0,90))}</td>`:''}<td class="num">${f.words}</td><td class="num">${fdate(f.mtime)}</td></tr>`).join('')}</tbody></table></div>`;
     return;
   }
   const groups=new Map();
@@ -1679,7 +1761,7 @@ function renderList(){
 $('#list').addEventListener('click',e=>{
   if(tagClick(e)) return;
   const a=e.target.closest('[data-act]');
-  if(a){ if(a.dataset.act==='open') openFolder(); else if(a.dataset.act==='sample') loadSample(); else { S.q='';$('#q').value='';S.folder=null;S.type='';S.tags=[];S.fav=false;S.dirtyOnly=false; render(); if(S.open) markHits(false); } return; }
+  if(a){ if(a.dataset.act==='open') openFolder(); else if(a.dataset.act==='sample') loadSample(); else { S.q='';$('#q').value='';S.folder=null;S.type='';S.tags=[];S.fav=false;S.dirtyOnly=false; S.meta=[]; S.annOnly=false; render(); if(S.open) markHits(false); } return; }
   const th=e.target.closest('th[data-sort]');
   if(th){ const k=th.dataset.sort; if(S.sort===k) S.dir*=-1; else { S.sort=k; S.dir=(k==='mtime'||k==='words')?-1:1; } syncTools(); renderList(); return; }
   if(e.target.id==='tdDone'){ S.tdDone=e.target.checked; renderList(); return; }
@@ -1691,20 +1773,22 @@ function renderChips(){
   if(S.folder!=null) c.push(['folder',S.folder||'/']);
   if(S.type) c.push(['type',ty(S.type)]);
   S.tags.forEach(g=>c.push(['tag:'+g,'#'+g]));
+  S.meta.forEach(m=>{ const i=m.indexOf('='); c.push(['meta:'+m,m.slice(0,i)+': '+(m.slice(i+1)||'*')]); }); if(S.annOnly) c.push(['ann',t('annd').toLowerCase()]);
   if(S.fav) c.push(['fav',t('favs').toLowerCase()]); if(S.dirtyOnly) c.push(['dirty',t('unsaved').toLowerCase()]);
   const el=$('#chips'); el.hidden=!c.length;
   el.innerHTML=(c.length>1?`<button type="button" class="btn sm" data-rm="*">${t('clear')}</button>`:'')+c.map(([k,n])=>`<span class="chip">${esc(n)}<button type="button" data-rm="${esc(k)}" aria-label="${esc(t('rmFilter',n))}">×</button></span>`).join('');
 }
 $('#chips').addEventListener('click',e=>{
   const b=e.target.closest('[data-rm]'); if(!b) return; const k=b.dataset.rm;
-  if(k==='*'){ S.folder=null; S.type=''; S.tags=[]; S.fav=false; S.dirtyOnly=false; } else if(k==='folder') S.folder=null; else if(k==='type') S.type=''; else if(k==='fav') S.fav=false; else if(k==='dirty') S.dirtyOnly=false; else S.tags=S.tags.filter(g=>'tag:'+g!==k);
+  if(k==='*'){ S.folder=null; S.type=''; S.tags=[]; S.fav=false; S.dirtyOnly=false; S.meta=[]; S.annOnly=false; } else if(k==='folder') S.folder=null; else if(k==='type') S.type=''; else if(k==='fav') S.fav=false; else if(k==='dirty') S.dirtyOnly=false; else if(k==='ann') S.annOnly=false; else if(k.startsWith('meta:')) S.meta=S.meta.filter(m=>'meta:'+m!==k); else S.tags=S.tags.filter(g=>'tag:'+g!==k);
   render();
 });
 function status(h){ $('#status').innerHTML=h; }
 function syncTools(){
   document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view?'true':'false'));
   $('#group').value=S.group; $('#sort').value=['path','title','mtime','words'].includes(S.sort)?S.sort:'path';
-  $('#group').disabled=S.view==='table'||S.view==='graph'||S.view==='tags'||S.view==='todos'; $('#sort').disabled=S.view==='graph'||S.view==='tags'; $('#sizeWrap').hidden=S.view!=='cards'; $('#size').value=S.size; $('#list').style.setProperty('--cw',S.size+'px');
+  $('#group').disabled=S.view==='table'||S.view==='graph'||S.view==='tags'||S.view==='todos'; $('#sort').disabled=S.view==='graph'||S.view==='tags'; $('#sizeWrap').hidden=S.view!=='cards';
+  const mc=$('#metaCol'), ks=[...S.fmKeys.keys()].sort(); if(S.metaCol&&!S.fmKeys.has(S.metaCol)) S.metaCol=''; mc.hidden=S.view!=='table'||!ks.length; mc.innerHTML=`<option value="">${t('metaNone')}</option>`+ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join(''); mc.value=S.metaCol; $('#size').value=S.size; $('#list').style.setProperty('--cw',S.size+'px');
 }
 function render(){
   renderSide(); renderChips(); syncTools();
@@ -1770,7 +1854,7 @@ function miniMD(src){
   return out.join('');
 }
 function mdHTML(body){
-  const src=body.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>`[${b||a}](#wl:${encodeURIComponent(a.trim())})`);
+  const src=body.replace(/(^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\2[^\n]*$)|(`[^`\n]+`)|\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/gm,(m,fence,q,code,a,b)=>fence||code?m:`[${b||a}](#wl:${encodeURIComponent(a.trim())})`);
   if(window.marked&&window.DOMPurify){ try{ return DOMPurify.sanitize(marked.parse(src,{gfm:true})); }catch(e){} }
   return miniMD(src);
 }
@@ -1783,10 +1867,10 @@ async function assetURL(p){
 function renderPreview(){
   const f=byPath.get(S.open), el=$('#pv'); if(!f||!el) return;
   const keys=Object.keys(f.fm);
-  const fm=keys.length?`<dl class="fm">${keys.map(k=>`<dt>${esc(k)}</dt><dd>${esc(Array.isArray(f.fm[k])?f.fm[k].join(', '):f.fm[k])}</dd>`).join('')}</dl>`:'';
+  const fm=fmH(f);
   const rel=(tt,set)=>set.size?`<h4>${tt}</h4><div>${[...set].map(p=>{ const x=byPath.get(p); return x?`<button type="button" data-p="${esc(p)}" title="${esc(p)}">${esc(x.title)}</button>`:''; }).join('')}</div>`:'';
   const rl=related(f), r=rel(t('linksTo'),f.out)+rel(t('linkedBy'),f.inn)+(rl.length?`<h4>${t('related')}</h4><div>${rl.map(x=>`<button type="button" data-p="${esc(x.f.path)}" title="${esc(x.f.path)}">${esc(x.f.title)}<small>${esc(x.why)}</small></button>`).join('')}</div>`:'');
-  el.innerHTML=fm+`<article class="md">${mdHTML(f.body)}</article>`+(r?`<div class="rel">${r}</div>`:'');
+  el.innerHTML=fm+`<article class="md">${mdHTML(f.body)}</article><div id="annBox"></div>`+(r?`<div class="rel">${r}</div>`:'');
   el.querySelectorAll('.md a[href]').forEach(a=>{
     const h=a.getAttribute('href');
     if(h.startsWith('#wl:')){ const x=findByName(decodeURIComponent(h.slice(4))); if(x) a.dataset.p=x.path; else a.classList.add('dead'); }
@@ -1798,8 +1882,11 @@ function renderPreview(){
     const s=img.getAttribute('src')||''; if(/^(https?:|data:|blob:)/i.test(s)) return;
     img.removeAttribute('src'); const u=await assetURL(resolve(f.dir,s)||''); if(u) img.src=u; else img.alt=t('imgOut',s);
   });
+  renderMermaid(el); annRefresh(f);
+  const fi=el.querySelector('#fmNewK')||el.querySelector('[data-fmi]'); if(fi){ fi.focus(); if(fi.select) fi.select(); }
 }
 function docClick(e){
+  const hs=e.target.closest('.hlt'); if(hs&&!e.target.closest('a')){ const c=document.querySelector('#annBox [data-an="'+hs.dataset.a+'"]'); if(c){ c.scrollIntoView({block:'center'}); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } return; }
   const b=e.target.closest('[data-p]');
   if(b){ e.preventDefault(); openFile(b.dataset.p); return; }
   const a=e.target.closest('a'); if(!a) return;
@@ -1841,6 +1928,7 @@ function renderDoc(){
     <div class="dbar">
       <div class="seg" id="modes">${pb('read',t('read'))}${pb('split',t('split'))}${pb('edit',t('edit'))}</div>
       <button class="btn sm" type="button" id="prevBtn" title="${t('prev')}" aria-label="${t('prev')}">←</button><button class="btn sm" type="button" id="nextBtn" title="${t('next')}" aria-label="${t('next')}">→</button>
+      <span class="rdw"><button class="btn sm" type="button" id="rdBtn" aria-expanded="false" title="${t('rdT')}" aria-label="${t('rdT')}">Aa</button><div class="rdp" id="rdPop" hidden>${rdPopH()}</div></span>
       <button class="btn sm pri" type="button" data-do="saveBtn" id="saveNow" hidden>${t('save')}</button>
       <span class="find" id="dFind" hidden aria-label="${t('findIn')}"></span>
     </div>
@@ -1850,7 +1938,7 @@ function renderDoc(){
     ${m!=='edit'?`<div class="pv" id="pv"></div>`:''}
   </div></div>`;
   const ta=$('#src'); if(ta) ta.value=f.content;
-  docFlags(); renderPreview(); markHits(true);
+  applyRead(); docFlags(); renderPreview(); markHits(true);
   if(ASK.on&&!ASK.msgs.length) renderAsk();
 }
 function docFlags(){
@@ -1883,6 +1971,8 @@ $('#doc').addEventListener('input',e=>{
   clearTimeout(edT); edT=setTimeout(()=>changed(f),350);
 });
 $('#doc').addEventListener('keydown',e=>{
+  if(e.target.id==='fmNewK'||(e.target.dataset&&e.target.dataset.fmi!=null)){ if(e.key==='Enter'){ e.preventDefault(); fmCommit(); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); S.fmEdit=null; renderPreview(); } return; }
+  if(e.target.id==='annTa'){ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){ e.preventDefault(); annAct(byPath.get(S.open),e.target.closest('.an1').querySelector('[data-ann="save"]')); } else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); S.annEdit=null; annRefresh(byPath.get(S.open)); } return; }
   if(e.target.id==='tagIn'&&e.key==='Enter'){ e.preventDefault(); const f=byPath.get(S.open), g=e.target.value.trim().toLowerCase().replace(/^#/,'').replace(/[\s,]+/g,'-'); if(!g) return; if(TC.dest==='file'){ if(f.fmTags.includes(g)) return; f.content=setFMTags(f.content,[...f.fmTags,g]); changed(f,true); } else { if('mis'.includes(f.tagSrc[g]||'x')) return; sideManual(f,g,true); tagsRefresh(); } const i=$('#tagIn'); if(i) i.focus(); }
   if(e.target.id==='src'&&e.key==='Tab'){ e.preventDefault(); wrapSel('  ','',true); }
 });
@@ -1904,6 +1994,14 @@ $('#doc').addEventListener('click',e=>{
     if(b.dataset.pin){ if(TC.dest==='file'){ f.content=setFMTags(f.content,[...f.fmTags,b.dataset.pin]); changed(f,true); } else { sideManual(f,b.dataset.pin,true); tagsRefresh(); } return; }
     if(b.dataset.unside){ sideManual(f,b.dataset.unside,false); tagsRefresh(); return; }
     if(id==='sum'){ docTask(f,'sum'); return; }
+    if(id==='rdBtn'){ const pp=$('#rdPop'); pp.hidden=!pp.hidden; b.setAttribute('aria-expanded',String(!pp.hidden)); return; }
+    if(b.dataset.rdp){ Object.assign(RD,RDP[b.dataset.rdp]); applyRead(); return; }
+    if(b.dataset.rdf){ RD.font=b.dataset.rdf; applyRead(); return; }
+    if(b.dataset.rdr){ Object.assign(RD,RDP.tech); applyRead(); return; }
+    if('mm' in b.dataset){ mmToggle(b.closest('.mm')); return; }
+    if(b.dataset.ann){ annAct(f,b); return; }
+    if(b.dataset.fmf){ toggleMeta(b.dataset.fmf); b.classList.toggle('on'); render(); return; }
+    if(b.dataset.fme){ S.fmEdit=b.dataset.fme; renderPreview(); return; }
     if(id==='aiTag'){ b.disabled=true; aiTagFile(f).then(c=>{ tagsRefresh(); toast(t('aiOneDone',c.map(x=>'#'+x).join(' '))); }).catch(err=>{ toast(err.message); if(S.open) docFlags(); }); return; }
     if(b.dataset.untag){ f.content=setFMTags(f.content,f.fmTags.filter(x=>x!==b.dataset.untag)); changed(f,true); return; }
     if(b.dataset.w){ wrapSel(b.dataset.w,b.dataset.w); return; }
@@ -2062,7 +2160,7 @@ function applyTheme(){
   const r=document.documentElement;
   if(S.theme==='auto'){ if(hostTheme) r.dataset.theme=hostTheme; else delete r.dataset.theme; } else r.dataset.theme=S.theme;
   document.querySelectorAll('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===S.theme?'true':'false'));
-  readCols(); kick();
+  readCols(); kick(); if(S.open&&document.querySelector('#pv .mm')) renderPreview();
 }
 $('#themeSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.theme=b.dataset.th; applyTheme(); store.set('prefs',{view:S.view,group:S.group,size:S.size,lang:LANG,theme:S.theme,gmode:S.gmode}); });
 $('#langSeg').addEventListener('click',e=>{
@@ -2077,6 +2175,121 @@ function nav(d){
   openFile(ids[i]); const el=document.querySelector('#list .cur'); if(el) el.scrollIntoView({block:'nearest'});
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ readCols(); kick(); });
+/* ---------- reading style ---------- */
+const RD={font:'mono',size:13.5,width:76,lh:1.75};
+const RDP={tech:{font:'mono',size:13.5,width:76,lh:1.75},clean:{font:'sans',size:15,width:74,lh:1.7},book:{font:'serif',size:17,width:68,lh:1.8}};
+const FONTS={mono:["var(--mono)","var(--display)"],sans:["'Inter',system-ui,-apple-system,'Segoe UI',sans-serif","'Inter',system-ui,-apple-system,'Segoe UI',sans-serif"],serif:["'Source Serif 4',Georgia,'Times New Roman',serif","'Source Serif 4',Georgia,'Times New Roman',serif"]};
+function rdPopH(){
+  const pb=k=>`<button type="button" data-rdp="${k}">${t('rd_'+k)}</button>`, fb=(k,n)=>`<button type="button" data-rdf="${k}" style="font-family:${FONTS[k][0]}">${n}</button>`;
+  return `<div class="lb">${t('rdPreset')}<div class="seg">${pb('tech')}${pb('clean')}${pb('book')}</div></div><div class="lb">${t('rdFont')}<div class="seg">${fb('mono','Mono')}${fb('sans','Sans')}${fb('serif','Serif')}</div></div><label>${t('rdSize')}<b id="rdV_size"></b><input type="range" data-rdk="size" min="11" max="24" step="0.5"></label><label>${t('rdWidth')}<b id="rdV_width"></b><input type="range" data-rdk="width" min="48" max="140" step="2"></label><label>${t('rdLh')}<b id="rdV_lh"></b><input type="range" data-rdk="lh" min="1.3" max="2.2" step="0.05"></label><div class="acts"><button class="btn sm" type="button" data-rdr="1">${t('rdReset')}</button></div>`;
+}
+function applyRead(){
+  if(!FONTS[RD.font]) RD.font='mono'; RD.size=Math.min(24,Math.max(11,+RD.size||13.5)); RD.width=Math.min(140,Math.max(48,+RD.width||76)); RD.lh=Math.min(2.2,Math.max(1.3,+RD.lh||1.75));
+  const d=$('#doc').style, F=FONTS[RD.font]; d.setProperty('--rd-font',F[0]); d.setProperty('--rd-head',F[1]); d.setProperty('--rd-size',RD.size+'px'); d.setProperty('--rd-wpx',Math.round(RD.width*RD.size*.6)+'px'); d.setProperty('--rd-lh',RD.lh);
+  const p=$('#rdPop'); if(p){ p.querySelectorAll('[data-rdf]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rdf===RD.font))); p.querySelectorAll('[data-rdp]').forEach(b=>{ const o=RDP[b.dataset.rdp]; b.setAttribute('aria-pressed',String(Object.keys(o).every(k=>o[k]===RD[k]))); }); p.querySelectorAll('[data-rdk]').forEach(i=>{ i.value=RD[i.dataset.rdk]; }); $('#rdV_size').textContent=RD.size+' px'; $('#rdV_width').textContent=RD.width; $('#rdV_lh').textContent=(+RD.lh).toFixed(2); }
+  store.set('read',RD);
+}
+$('#doc').addEventListener('input',e=>{ const k=e.target.dataset&&e.target.dataset.rdk; if(!k) return; RD[k]=+e.target.value; applyRead(); });
+document.addEventListener('click',e=>{ const p=$('#rdPop'); if(p&&!p.hidden&&!e.target.closest('.rdw')){ p.hidden=true; $('#rdBtn').setAttribute('aria-expanded','false'); } });
+$('#metaCol').addEventListener('change',e=>{ S.metaCol=e.target.value; renderList(); });
+
+/* ---------- frontmatter panel ---------- */
+function fmH(f){
+  const keys=Object.keys(f.fm), ed=S.fmEdit;
+  const row=k=>{ const vals=fmVals(f,k), long=!Array.isArray(f.fm[k])&&String(f.fm[k]).length>70;
+    const dd=ed===k?`<input class="fmi" data-fmi="${esc(k)}" value="${esc(vals.join(', '))}" aria-label="${esc(t('fmEdit',k))}">`:(long?esc(f.fm[k]):vals.map(v=>`<button type="button" class="lk fmv${S.meta.includes(k+'='+v)?' on':''}" data-fmf="${esc(k+'='+v)}" title="${esc(t('fmFilter',k+': '+v))}">${esc(v)}</button>`).join('<i>, </i>'))+`<button type="button" class="fme" data-fme="${esc(k)}" aria-label="${esc(t('fmEdit',k))}" title="${esc(t('fmEdit',k))}">✎</button>`;
+    return `<dt>${esc(k)}</dt><dd>${dd}</dd>`; };
+  const add=ed==='+'?`<dt><input class="fmi" id="fmNewK" placeholder="${t('fmKey')}" aria-label="${t('fmKey')}"></dt><dd><input class="fmi" data-fmi="+" placeholder="${t('fmVal')}" aria-label="${t('fmVal')}"></dd>`:'';
+  return (keys.length||add?`<dl class="fm">${keys.map(row).join('')}${add}</dl>`:'')+(ed==='+'?'':`<div class="fma"><button type="button" class="lk" data-fme="+">${t('fmAdd')}</button></div>`);
+}
+function setFM(c,key,val){
+  val=String(val).trim(); const yv=v=>/^\[.*\]$/.test(v)||!/[:#\[\]{}&*!|>'"%@`]|^-/.test(v)?v:'"'+v.replace(/"/g,"'")+'"', line=val?key+': '+yv(val):'';
+  const m=/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/.exec(c); if(!m) return line?'---\n'+line+'\n---\n\n'+c:c;
+  const out=[]; let skip=false, done=false;
+  m[1].split(/\r?\n/).forEach(l=>{ if(l.startsWith(key+':')){ skip=true; done=true; if(line) out.push(line); return; } if(skip&&/^\s*-\s+|^\s+\S/.test(l)) return; skip=false; out.push(l); });
+  if(!done&&line) out.push(line);
+  return (out.length?'---\n'+out.join('\n')+'\n---\n':'')+c.slice(m[0].length).replace(/^\n(?=\S)/,out.length?'\n':'');
+}
+function fmCommit(){
+  const f=byPath.get(S.open), inp=$('#pv [data-fmi]'); if(!f||!inp) return;
+  const key=inp.dataset.fmi==='+'?$('#fmNewK').value.trim().replace(/[^\w.-]/g,'_'):inp.dataset.fmi; if(!key||!/^[A-Za-z_]/.test(key)){ const k=$('#fmNewK'); if(k) k.focus(); return; }
+  let val=inp.value.trim(); if(Array.isArray(f.fm[key])&&val&&!/^\[.*\]$/.test(val)) val='['+val+']';
+  f.content=setFM(f.content,key,val); S.fmEdit=null; changed(f,true);
+}
+
+/* ---------- mermaid ---------- */
+let mmP=null, mmN=0;
+function loadMermaid(){
+  if(window.mermaid) return Promise.resolve(); if(mmP) return mmP;
+  const get=u=>new Promise((res,rej)=>{ const x=document.createElement('script'); x.src=u; x.onload=()=>window.mermaid?res():rej(new Error('mermaid')); x.onerror=()=>{ x.remove(); rej(new Error('mermaid')); }; document.head.appendChild(x); });
+  mmP=get('https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js').catch(()=>get('https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js')).catch(e=>{ mmP=null; throw e; });
+  return mmP;
+}
+const isDark=()=>{ const th=document.documentElement.dataset.theme; return th?th==='dark':!matchMedia('(prefers-color-scheme: light)').matches; };
+const mmBtn=k=>`<button type="button" class="mmt" data-mm>${t(k)}</button>`;
+function mmToggle(fig){ if(!fig) return; if(fig._svg){ fig.innerHTML=fig._svg+mmBtn('mmCode'); fig._svg=null; } else { const sv=fig.querySelector('svg'); if(!sv) return; fig._svg=sv.outerHTML; fig.innerHTML='<pre><code></code></pre>'+mmBtn('mmDia'); fig.querySelector('code').textContent=fig._src; } }
+function renderMermaid(pv){
+  const figs=[...pv.querySelectorAll('.md pre>code.language-mermaid')].map(c=>{ const fig=document.createElement('figure'); fig.className='mm'; fig._src=c.textContent; fig.innerHTML='<pre><code></code></pre>'; fig.querySelector('code').textContent=fig._src; c.parentNode.replaceWith(fig); return fig; });
+  if(!figs.length) return;
+  const note=(fig,msg)=>{ if(!fig.isConnected) return; const x=document.createElement('p'); x.className='an'; x.textContent=msg; fig.appendChild(x); };
+  loadMermaid().then(async()=>{
+    mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:isDark()?'dark':'neutral'});
+    for(const fig of figs){ if(!fig.isConnected) continue; const id='mmd'+(++mmN);
+      try{ await mermaid.parse(fig._src); const out=await mermaid.render(id,fig._src); if(fig.isConnected) fig.innerHTML=out.svg+mmBtn('mmCode'); }
+      catch(e){ note(fig,t('mmErr',String((e&&e.message)||e).split('\n')[0].slice(0,140))); }
+      ['d'+id,id].forEach(k=>{ const x=document.getElementById(k); if(x&&!x.closest('.mm')) x.remove(); }); }
+  },()=>figs.forEach(fig=>note(fig,t('mmOff'))));
+}
+
+/* ---------- highlights and comments ---------- */
+const saveNotes=()=>store.set('notes',NOTES);
+function annAdd(f,color){
+  const root=$('#pv .md'), sel=getSelection(); if(!root||!sel.rangeCount) return null; const r=sel.getRangeAt(0); if(!root.contains(r.startContainer)||!root.contains(r.endContainer)) return null;
+  const pre=document.createRange(); pre.selectNodeContents(root); pre.setEnd(r.startContainer,r.startOffset);
+  const a=pre.toString().length, q=r.toString().slice(0,1500); if(!q.trim()) return null;
+  const full=root.textContent; let n=0, i=-1; while((i=full.indexOf(q,i+1))>=0&&i<a) n++;
+  const an={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),quote:q,n,color:color||'g',note:'',at:new Date().toISOString()};
+  NOTES[sideKey(f.path)]=[...notesOf(f),an]; saveNotes(); return an;
+}
+function applyNotes(f){
+  const root=$('#pv .md'); if(!root) return;
+  root.querySelectorAll('.hlt').forEach(x=>{ const p=x.parentNode; while(x.firstChild) p.insertBefore(x.firstChild,x); x.remove(); p.normalize(); });
+  notesOf(f).forEach(an=>{
+    const full=root.textContent; let i=-1, k=0, at=-1; while((i=full.indexOf(an.quote,i+1))>=0){ if(at<0) at=i; if(k===an.n){ at=i; break; } k++; }
+    an.lost=at<0; if(at<0) return; const b=at+an.quote.length, w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT), parts=[]; let nd, pos=0;
+    while((nd=w.nextNode())){ const len=nd.nodeValue.length, x=Math.max(at,pos), y=Math.min(b,pos+len); if(x<y) parts.push([nd,x-pos,y-pos]); pos+=len; if(pos>=b) break; }
+    parts.forEach(([nd,x,y])=>{ if(!/\S/.test(nd.nodeValue.slice(x,y))||nd.parentElement.closest('svg,button')) return; const r=document.createRange(); r.setStart(nd,x); r.setEnd(nd,y); const sp=document.createElement('span'); sp.className='hlt c-'+an.color+(an.note?' has':''); sp.dataset.a=an.id; r.surroundContents(sp); });
+  });
+}
+function annH(f){
+  const ns=notesOf(f); if(!ns.length) return '';
+  return `<section class="ann"><div class="annh"><h4>${t('annT',ns.length)}</h4><button type="button" class="btn sm" data-ann="export">${t('annExport')}</button></div>${ns.map(an=>`<div class="an1 c-${an.color}" data-an="${an.id}"><button type="button" class="anq" data-ann="goto" title="${t('annGoto')}">${esc(an.quote.replace(/\s+/g,' ').slice(0,200))}${an.quote.length>200?'…':''}</button>${an.lost?`<span class="fl">${t('annLost')}</span>`:''}${S.annEdit===an.id?`<textarea class="ante" id="annTa" placeholder="${t('annPh')}" aria-label="${t('comment')}"></textarea><div class="aq"><button type="button" class="btn sm pri" data-ann="save">${t('save')}</button><button type="button" class="btn sm" data-ann="cancel">${t('cancel')}</button></div>`:`${an.note?`<div class="md">${mdHTML(an.note)}</div>`:''}<div class="aq anact">${['g','v','p','o'].map(c=>`<button type="button" class="sw c-${c}" data-ann="color" data-c="${c}" aria-label="${t('annColor')}" aria-pressed="${an.color===c}"></button>`).join('')}<button type="button" class="lk" data-ann="edit">${an.note?t('edit'):t('annAdd')}</button><button type="button" class="lk" data-ann="del">${t('annDel')}</button></div>`}</div>`).join('')}</section>`;
+}
+function annRefresh(f){
+  if(!f||!$('#pv')) return; applyNotes(f); const box=$('#annBox'); if(!box) return; box.innerHTML=annH(f);
+  const ta=$('#annTa'); if(ta){ const an=notesOf(f).find(x=>x.id===S.annEdit); ta.value=an?an.note:''; }
+  if(qtoks().length) markHits(false);
+}
+function annAct(f,b){
+  const card=b.closest('.an1'), id=card&&card.dataset.an, list=notesOf(f), an=list.find(x=>x.id===id), k=b.dataset.ann;
+  if(k==='export'){ annExport(f); return; }
+  if(!an) return;
+  if(k==='goto'){ const sp=document.querySelector('#pv .hlt[data-a="'+id+'"]'); if(sp){ sp.scrollIntoView({block:'center'}); sp.classList.remove('flash'); void sp.offsetWidth; sp.classList.add('flash'); } return; }
+  if(k==='edit'){ S.annEdit=id; annRefresh(f); const ta=$('#annTa'); if(ta) ta.focus(); return; }
+  if(k==='cancel'){ S.annEdit=null; annRefresh(f); return; }
+  if(k==='save'){ an.note=$('#annTa').value.trim(); S.annEdit=null; }
+  else if(k==='color') an.color=b.dataset.c;
+  else if(k==='del'){ NOTES[sideKey(f.path)]=list.filter(x=>x!==an); if(!NOTES[sideKey(f.path)].length) delete NOTES[sideKey(f.path)]; toast(t('annGone')); }
+  saveNotes(); annRefresh(f); if(k==='del') renderSide();
+}
+function annExport(f){
+  const ns=notesOf(f); if(!ns.length) return; const p=f.path.replace(MD,'')+'.notes.md', ttl=t('annFileT',f.title).replace(/"/g,"'");
+  const body=['---','title: "'+ttl+'"','source: '+f.path,'type: notes','---','','# '+ttl,'',t('annSrc')+': ['+f.name+']('+f.name.replace(/ /g,'%20')+')','']
+    .concat(ns.map((an,i)=>'## '+(i+1)+'\n\n'+an.quote.trim().split('\n').map(l=>'> '+l).join('\n')+'\n'+(an.note?'\n'+an.note+'\n':''))).join('\n');
+  let x=byPath.get(p); if(x){ x.content=body; analyze(x); } else { x=mkFile(p,body); x.orig=''; x.dirty=true; S.files.push(x); S.files.sort((a,b)=>a.path.localeCompare(b.path)); }
+  buildIndex(); computeTags(); render(); toast(t('annSaved',p));
+}
+
 /* ---------- section index: search by excerpt, related notes, to-dos ---------- */
 const ixTok=x=>(fold(x).match(/[a-z0-9_]{2,}/g)||[]);
 function fileChunks(f){
@@ -2236,10 +2449,12 @@ $('#askLog').addEventListener('click',e=>{
 /* selection toolbar inside the rendered document */
 let selT, SEL='';
 document.addEventListener('selectionchange',()=>{ clearTimeout(selT); selT=setTimeout(()=>{ const sel=getSelection(), bar=$('#selBar'), pv=$('#pv'), txt=sel&&!sel.isCollapsed?sel.toString().trim():'';
-  if(!pv||txt.length<20||!pv.contains(sel.anchorNode)||!pv.contains(sel.focusNode)){ bar.hidden=true; return; }
+  if(!pv||txt.length<3||!pv.contains(sel.anchorNode)||!pv.contains(sel.focusNode)){ bar.hidden=true; return; }
   SEL=txt.slice(0,4000); const r=sel.getRangeAt(0).getBoundingClientRect(); bar.hidden=false; bar.style.top=Math.max(8,r.top-44)+'px'; bar.style.left=Math.max(8,Math.min(innerWidth-bar.offsetWidth-8,r.left))+'px'; },280); });
 $('#selBar').addEventListener('mousedown',e=>e.preventDefault());
-$('#selBar').addEventListener('click',e=>{ const b=e.target.closest('[data-sel]'), f=byPath.get(S.open); if(!b||!f) return; $('#selBar').hidden=true; docTask(f,b.dataset.sel,SEL); getSelection().removeAllRanges(); });
+$('#selBar').addEventListener('click',e=>{ const b=e.target.closest('button'), f=byPath.get(S.open); if(!b||!f) return; $('#selBar').hidden=true;
+  if(b.dataset.hl||b.dataset.sel==='note'){ const an=annAdd(f,b.dataset.hl||'g'); getSelection().removeAllRanges(); if(!an){ toast(t('annFail')); return; } if(b.dataset.sel==='note') S.annEdit=an.id; annRefresh(f); renderSide(); const ta=$('#annTa'); if(ta){ ta.scrollIntoView({block:'center'}); ta.focus(); } return; }
+  docTask(f,b.dataset.sel,SEL); getSelection().removeAllRanges(); });
 document.addEventListener('scroll',()=>{ const b=$('#selBar'); if(b&&!b.hidden) b.hidden=true; },true);
 
 function setSide(off){ S.sideOff=!!off; $('#app').classList.toggle('side-off',S.sideOff); $('#sideBtn').setAttribute('aria-expanded',String(!S.sideOff)); store.set('side',S.sideOff); if(S.view==='graph') requestAnimationFrame(()=>window.dispatchEvent(new Event('resize'))); }
@@ -2258,7 +2473,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&S.open&&!(e.target.closest&&e.target.closest('button,a'))){ e.preventDefault(); S.max=!S.max; renderDoc(); }
   else if(e.key.toLowerCase()==='e'&&S.open){ e.preventDefault(); S.mode=S.mode==='read'?'split':'read'; renderDoc(); const ta=$('#src'); if(ta) ta.focus(); }
 });
-S.size=210; S.theme='auto'; S.gmode='tags'; LANG=/^es/i.test(navigator.language||'')?'es':'en';
+S.size=210; S.theme='auto'; S.gmode='tags'; S.meta=[]; S.annOnly=false; S.metaOpen=''; S.metaCol=''; S.fmKeys=new Map(); NOTES=store.get('notes',{})||{}; Object.assign(RD,store.get('read',{})||{}); LANG=/^es/i.test(navigator.language||'')?'es':'en';
 const pr=store.get('prefs',null); if(pr){ if(['cards','rows','table','graph','todos'].includes(pr.view)) S.view=pr.view; if(['tags','types','folders'].includes(pr.gmode)) S.gmode=pr.gmode; if(['folder','type','none'].includes(pr.group)) S.group=pr.group; if(pr.size>=160&&pr.size<=360) S.size=pr.size; if(pr.lang==='es'||pr.lang==='en') LANG=pr.lang; if(['auto','light','dark'].includes(pr.theme)) S.theme=pr.theme; }
 applyLang(); applyTheme(); loadTC(); loadAI(); chromeDetect(); setSide(store.get('side',false)); renderAsk();
 loadSample();
