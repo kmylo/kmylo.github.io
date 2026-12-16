@@ -105,6 +105,15 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) 
 .it .n{font-size:11px;color:var(--ink-3)}
 .it.on .n{color:var(--on)}
 .it.off .nm{text-decoration:line-through;color:var(--ink-3)}
+/* arbol de carpetas: nombre en la tipografia de titulos, dato chico en mono, guias de nivel y separador por raiz */
+.it.fo{padding-top:3px;padding-bottom:3px;gap:5px;background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12px);background-size:calc(var(--d)*12px) 100%;background-repeat:no-repeat;background-position:22px 0}
+.it.fo .nm{font-family:var(--display);font-size:15px;font-weight:500;letter-spacing:.01em;line-height:1.25}
+.it.fo.d0{margin-top:6px;padding-top:7px;border-top:1px solid var(--hair)}
+.it.fo.d0 .nm{font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.03em}
+.it.fo .n{font-family:var(--mono);font-size:10px;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:0}
+.it.fo.on{background-image:none}
+.tw{flex:none;width:14px;text-align:center;font-size:9px;color:var(--ink-3);line-height:1}
+.it.fo.on .tw{color:var(--on)} .tw:hover{color:var(--accent-t)}
 .it.drop{outline:2px dashed var(--accent-t);outline-offset:-2px;color:var(--ink)}
 .it.addk{font-size:11px;color:var(--accent-t)}
 .sec>span:last-child{display:flex;gap:10px}
@@ -359,7 +368,7 @@ main.det-off #cardInfo{display:none}
         <div id="empty">
           <h1 data-t="emptyT"></h1>
           <p data-t="emptyP"></p>
-          <div class="acts"><button class="btn pri" id="addBtn2" type="button" data-t="addFolder"></button><button class="btn" id="demoBtn" type="button" data-t="tryDemo"></button></div>
+          <div class="acts"><button class="btn pri" id="recBtn2" type="button" data-t="recBtn" hidden></button><button class="btn pri" id="addBtn2" type="button" data-t="addFolder"></button><button class="btn" id="demoBtn" type="button" data-t="tryDemo"></button></div>
         </div>
       </div>
       <div class="gridfoot">
@@ -410,6 +419,8 @@ main.det-off #cardInfo{display:none}
 <dialog class="dlg" id="tDlg"></dialog>
 <dialog class="dlg" id="lDlg"></dialog>
 <dialog class="dlg" id="aiDlg"></dialog>
+<dialog class="dlg" id="cDlg"></dialog>
+<input type="file" id="tcIn" accept=".json,application/json" hidden>
 <datalist id="tagList"></datalist>
 <input type="file" id="dirIn" webkitdirectory multiple hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
@@ -447,6 +458,9 @@ es: { brandSub: "Catálogo de imágenes", dark: "Oscuro", light: "Claro", addFol
   e_local: "Local, sin IA", e_localB: "Determinista", e_localD: "Color dominante, tono y formato leídos de la miniatura, más carpeta, año y palabras clave del archivo. Instantáneo, pero no reconoce qué hay en la foto.",
   e_chrome: "Chrome AI", e_chromeD: "Gemini Nano dentro de Chrome, con entrada de imagen. Gratis y privado: corre en tu computadora.", e_api: "API", e_apiB: "Gemini / OpenAI / Ollama", e_apiD: "Modelos con visión más capaces, con tu propia clave. La miniatura viaja solo al proveedor que elijas.",
   e_brg: "Prompt + JSON", e_brgB: "Copiar y pegar", e_brgD: "Sin claves ni modelos: copiás un prompt, lo pegás en cualquier asistente y traés el JSON. Trabaja con nombres y metadata, no ve las imágenes.",
+  tcats: "catálogos", cDlgT: "Catálogos de etiquetas", cDlgP: "Listas de etiquetas con nombre, por ejemplo Estilos, Sujetos o Clientes. Sirven en cualquier vault: aparecen como sugerencia al escribir una etiqueta y se le pueden dar a la IA como lista cerrada, para que solo elija de ahí. Se exportan e importan como JSON.",
+  cNew: "Nombre del catálogo nuevo", cFromVault: "Crear uno con mis etiquetas a mano", cTagsPh: "etiquetas separadas por coma o por línea", cCount: "{0} etiquetas", cImpDone: "Catálogos importados: {0}.", cImpBad: "Ese JSON no es un archivo de catálogos de Picsheet.", cEdit: "Editar catálogos de etiquetas",
+  vocL: "Vocabulario", vocFree: "Libre: el modelo propone las etiquetas", vocManual: "Sugerido: ve mis etiquetas puestas a mano", vocCat: "Cerrado: solo el catálogo {0} ({1})", aiColor: "Sumar los colores dominantes (se leen de los píxeles, sin modelo)",
   aiLocalPick: "Qué etiquetas escribe:", lc_color: "Colores dominantes (hasta 3)", lc_tone: "Tono: oscura o clara", lc_format: "Formato: horizontal, vertical, cuadrada, panorámica", lc_folder: "Nombre de la carpeta", lc_year: "Año de captura", lc_kw: "Palabras clave que ya trae el archivo",
   aiVocab: "Mostrarle al modelo mis etiquetas puestas a mano para que las reutilice (los modelos chicos tienden a abusar de esa lista)", aiHint: "Instrucción extra para esta pasada (opcional)", aiHintPh: "Ej.: solo las personas: cuántas, edad aproximada, expresión",
   aiClear: "Quitar las etiquetas de IA de {0} imágenes", aiClearAsk: "Tocá de nuevo para quitarlas", aiCleared: "Etiquetas de IA quitadas de {0} imágenes.",
@@ -463,7 +477,7 @@ es: { brandSub: "Catálogo de imágenes", dark: "Oscuro", light: "Claro", addFol
   detCollapse: "Plegar el detalle", detClose: "Cerrar el detalle", detOpen: "Abrir el detalle", detShow: "Mostrar u ocultar el panel de detalle (D)", browse: "Navegar", libs: "Bibliotecas", libNew: "+ nueva", libNewPh: "Nombre de la biblioteca", grpNewPh: "Nombre del grupo", addGroupHere: "+ grupo acá adentro",
   noLibs: "Creá una biblioteca para armar tus propios grupos y subgrupos.", lDlgT: "Bibliotecas y grupos", lDlgP: "Son tuyas: no salen de los archivos ni de su metadata, y las imágenes no se mueven de carpeta. Para sumar imágenes, arrastralas desde la grilla a un grupo del panel o usá el selector de grupos en el detalle. Una imagen puede estar en varios grupos.",
   kLib: "Biblioteca", kGrp: "Grupo", kSub: "Subgrupo", addSub: "+ sub", moveTo: "Mover a…", topLevel: "Nivel superior", addToGrp: "+ agregar a grupo…", newGroup: "Nuevo grupo", libAdded: "{0} imágenes agregadas a {1}.", libRm: "Quitar de {0}", libRmT: "Saca del grupo la selección, o la imagen enfocada si no hay selección (tecla Supr). El archivo no se borra.", libRemoved: "{0} imágenes quitadas de {1}.", moveUp: "Subir", moveDown: "Bajar",
-  all: "Todas", tags: "Etiquetas", organize: "organizar", untagged: "Sin etiquetas", noTags: "Todavía no hay etiquetas.", sideHint: "Acá vas a ver las carpetas del vault.",
+  readd: "Volver a agregar la carpeta", recT: "Reconectá tus carpetas", recBtn: "Reconectar", permDenied: "El navegador no dio el permiso. Tocá Reconectar otra vez o agregá la carpeta de nuevo.", scanSkipped: "{0} subcarpetas no se pudieron leer y quedaron afuera.", scanFail: "No pude leer {0}. Tocá Reconectar o agregala de nuevo.", foAll: "expandir", foNone: "colapsar", foAllT: "Expandir todas las carpetas", foNoneT: "Colapsar todas las carpetas", stIndexView: "Metadata de esta vista {0} / {1} (total {2} / {3})…", all: "Todas", tags: "Etiquetas", organize: "organizar", untagged: "Sin etiquetas", noTags: "Todavía no hay etiquetas.", sideHint: "Acá vas a ver las carpetas del vault.",
   nFolders: "{0} carpetas", countsNone: "sin imágenes", counts: "{0} de {1} visibles, {2} seleccionadas",
   stStart: "Agregá una carpeta de imágenes para empezar.", stReading: "Leyendo {0}: {1} imágenes…", stReady: "{0} imágenes en {1} carpetas.", stIndex: "Indexando metadata {0} / {1}…",
   stNoImages: "No encontré imágenes en esa carpeta.", stPicker: "Esperando al navegador: cuenta los archivos de la carpeta y después pide confirmar. Nada se sube.", waitT: "El navegador está contando los archivos de la carpeta. En carpetas grandes tarda unos segundos y después te pide confirmar. Aunque diga subir, nada sale de esta computadora.", stSorting: "Armando la lista de {0} archivos…", stThumbs: "Miniaturas {0} / {1}…", preload: "Precargar", preloadT: "Generar en segundo plano las miniaturas de todo lo filtrado, no solo lo que está en pantalla",
@@ -500,6 +514,9 @@ en: { brandSub: "Image catalog", dark: "Dark", light: "Light", addFolder: "Add f
   e_local: "Local, no AI", e_localB: "Deterministic", e_localD: "Dominant color, tone and format read from the thumbnail, plus folder, year and the keywords stored in the file. Instant, but it does not recognize what is in the photo.",
   e_chrome: "Chrome AI", e_chromeD: "Gemini Nano inside Chrome, with image input. Free and private: it runs on your computer.", e_api: "API", e_apiB: "Gemini / OpenAI / Ollama", e_apiD: "More capable vision models, with your own key. The thumbnail travels only to the provider you choose.",
   e_brg: "Prompt + JSON", e_brgB: "Copy and paste", e_brgD: "No keys or models: copy a prompt, paste it into any assistant and bring back the JSON. It works from names and metadata and does not see the images.",
+  tcats: "catalogs", cDlgT: "Tag catalogs", cDlgP: "Named lists of tags, for example Styles, Subjects or Clients. They work in every vault: they show up as suggestions when you type a tag and can be given to the AI as a closed list, so it only picks from there. They export and import as JSON.",
+  cNew: "New catalog name", cFromVault: "Create one from my hand-made tags", cTagsPh: "tags separated by commas or lines", cCount: "{0} tags", cImpDone: "Catalogs imported: {0}.", cImpBad: "That JSON is not a Picsheet tag catalog file.", cEdit: "Edit tag catalogs",
+  vocL: "Vocabulary", vocFree: "Free: the model proposes the tags", vocManual: "Suggested: it sees my hand-made tags", vocCat: "Closed: only the {0} catalog ({1})", aiColor: "Add dominant colors (read from the pixels, no model)",
   aiLocalPick: "Which tags it writes:", lc_color: "Dominant colors (up to 3)", lc_tone: "Tone: dark or bright", lc_format: "Format: horizontal, vertical, square, panorama", lc_folder: "Folder name", lc_year: "Capture year", lc_kw: "Keywords already stored in the file",
   aiVocab: "Show the model my hand-made tags so it reuses them (small models tend to overuse that list)", aiHint: "Extra instruction for this pass (optional)", aiHintPh: "E.g.: only the people: how many, approximate age, expression",
   aiClear: "Remove AI tags from {0} images", aiClearAsk: "Click again to remove them", aiCleared: "AI tags removed from {0} images.",
@@ -516,7 +533,7 @@ en: { brandSub: "Image catalog", dark: "Dark", light: "Light", addFolder: "Add f
   detCollapse: "Collapse the detail", detClose: "Close the detail", detOpen: "Open the detail", detShow: "Show or hide the detail panel (D)", browse: "Browse", libs: "Libraries", libNew: "+ new", libNewPh: "Library name", grpNewPh: "Group name", addGroupHere: "+ group inside here",
   noLibs: "Create a library to build your own groups and subgroups.", lDlgT: "Libraries and groups", lDlgP: "They are yours: they do not come from the files or their metadata, and images are not moved between folders. To add images, drag them from the grid onto a group in the panel or use the group selector in the detail. An image can be in several groups.",
   kLib: "Library", kGrp: "Group", kSub: "Subgroup", addSub: "+ sub", moveTo: "Move to…", topLevel: "Top level", addToGrp: "+ add to group…", newGroup: "New group", libAdded: "{0} images added to {1}.", libRm: "Remove from {0}", libRmT: "Takes the selection out of the group, or the focused image when nothing is selected (Delete key). The file is not deleted.", libRemoved: "{0} images removed from {1}.", moveUp: "Move up", moveDown: "Move down",
-  all: "All", tags: "Tags", organize: "organize", untagged: "Untagged", noTags: "No tags yet.", sideHint: "The vault folders will show up here.",
+  readd: "Add the folder again", recT: "Reconnect your folders", recBtn: "Reconnect", permDenied: "The browser did not grant permission. Press Reconnect again or add the folder once more.", scanSkipped: "{0} subfolders could not be read and were left out.", scanFail: "Could not read {0}. Press Reconnect or add it again.", foAll: "expand", foNone: "collapse", foAllT: "Expand all folders", foNoneT: "Collapse all folders", stIndexView: "Metadata for this view {0} / {1} (total {2} / {3})…", all: "All", tags: "Tags", organize: "organize", untagged: "Untagged", noTags: "No tags yet.", sideHint: "The vault folders will show up here.",
   nFolders: "{0} folders", countsNone: "no images", counts: "{0} of {1} visible, {2} selected",
   stStart: "Add a folder of images to start.", stReading: "Reading {0}: {1} images…", stReady: "{0} images in {1} folders.", stIndex: "Indexing metadata {0} / {1}…",
   stNoImages: "No images found in that folder.", stPicker: "Waiting for the browser: it counts the files in the folder and then asks to confirm. Nothing is uploaded.", waitT: "The browser is counting the files in the folder. Large folders take a few seconds, and then it asks you to confirm. Although it says upload, nothing leaves this computer.", stSorting: "Building the list from {0} files…", stThumbs: "Thumbnails {0} / {1}…", preload: "Preload", preloadT: "Build thumbnails in the background for everything in the current filter, not only what is on screen",
@@ -670,7 +687,7 @@ const S = {
   selected: new Set(), focused: -1, anchor: -1,
   q: "", folder: null, lib: null, libEdit: null, tags: [], untagged: false, minRating: 0, flag: "",
   view: "grid", group: "none", sort: "name", dir: 1, size: 200, cover: false, theme: "dark",
-  gen: 0, scanning: false, preload: true, dirCount: 0, detail: "open",
+  gen: 0, scanning: false, preload: true, dirCount: 0, tree: null, nFolders: 0, open: new Set(), openSeen: new Set(), detail: "open",
 };
 const cells = new Map();           // indice -> elemento, solo las visibles
 const thumbs = new Map();          // ruta -> object URL, en orden de uso
@@ -740,7 +757,12 @@ async function toggleSidecar() {
   saveVaults(); saveCat(); renderSide(); refresh(false); updateInfo(true);
 }
 function saveCat() { LP = null; clearTimeout(catTimer); if (S.vault && S.vault.sidecar) markSideDirty(); catTimer = setTimeout(() => { if (S.vault) db.put("kv", "cat:" + S.vault.id, S.cat).catch(noDb); }, 400); }
-function saveMeta(now) { if (!metaDirty) return; clearTimeout(metaTimer); metaTimer = setTimeout(() => { metaDirty = false; if (S.vault) db.put("kv", "meta:" + S.vault.id, S.meta).catch(() => {}); }, now ? 0 : 4000); }
+function saveMeta(now) {
+  if (!metaDirty) return;
+  const put = () => { metaTimer = 0; metaDirty = false; if (S.vault) db.put("kv", "meta:" + S.vault.id, S.meta).catch(() => {}); };
+  if (now) { clearTimeout(metaTimer); put(); return; }
+  if (!metaTimer) metaTimer = setTimeout(put, Math.max(5000, S.entries.length / 3));   // con bibliotecas grandes, cada tanto y no seguido
+}
 let noDbSaid = false;
 function noDb() { if (!noDbSaid) { noDbSaid = true; toast(t("stNoDb")); } }
 async function saveVaults() {
@@ -767,7 +789,7 @@ async function loadVault(id) {
   for (const r of S.vault.roots) {
     if (!r.handle) { S.live.set(r.name, "missing"); continue; }
     let st = "perm";
-    try { if ((await r.handle.queryPermission({ mode: rwMode() })) === "granted") st = "ok"; } catch (e) {}
+    try { if ((await r.handle.queryPermission({ mode: rwMode() })) === "granted" || (rwMode() === "readwrite" && (await r.handle.queryPermission({ mode: "read" })) === "granted")) st = "ok"; } catch (e) {}
     S.live.set(r.name, st);
   }
   rebuild();
@@ -780,17 +802,19 @@ function makeEntry(root, rel, getFile, file) {
   const e = { path, root, dir: path.slice(0, slash), name: fname.slice(0, dot), ext: fname.slice(dot + 1).toLowerCase(), getFile, file: file || null, size: 0, mtime: 0, meta: null, ix: false };
   if (file) { e.size = file.size; e.mtime = file.lastModified; }
   const m = S.meta[path];
-  if (m) { e.meta = m; if (!file) { e.size = m.s || 0; e.mtime = m.mt || 0; } }
+  if (m) { e.meta = m; if (!file) { e.size = m.s || 0; e.mtime = m.mt || 0; } if (m.v === META_V && (!file || (m.s === file.size && m.mt === file.lastModified))) e.ix = true; }
   return e;
 }
 async function walkHandle(dirHandle, rel, root, out) {
+  const subs = [];   // las subcarpetas se recorren a la vez, no una detras de otra
   for await (const [name, handle] of dirHandle.entries()) {
-    if (handle.kind === "directory") { if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walkHandle(handle, rel ? rel + "/" + name : name, root, out); }
+    if (handle.kind === "directory") { if (!SKIP_DIRS.has(name) && !name.startsWith(".")) subs.push(walkHandle(handle, rel ? rel + "/" + name : name, root, out).catch(() => { out.skipped = (out.skipped || 0) + 1; })); }
     else if (isImageName(name)) {
       out.push(makeEntry(root, rel ? rel + "/" + name : name, () => handle.getFile()));
       if (out.length % 400 === 0) setStatus(t("stReading", root, out.length), true);
     }
   }
+  await Promise.all(subs);
 }
 function walkEntry(entry, rel, root, out) {
   return new Promise((resolve) => {
@@ -827,7 +851,8 @@ async function scanRoot(r) {
   S.scanning = true; setStatus(t("stReading", r.name, 0), true);
   const out = [];
   try { await walkHandle(r.handle, "", r.name, out); }
-  catch (e) { S.live.set(r.name, "perm"); S.scanning = false; rebuild(); return; }
+  catch (e) { S.live.set(r.name, "perm"); S.scanning = false; rebuild(); toast(t("scanFail", r.name)); return; }
+  if (out.skipped) toast(t("scanSkipped", out.skipped));
   await readSidecar(r);
   S.scanning = false;
   setRootEntries(r.name, out);
@@ -866,12 +891,21 @@ $("dirIn").addEventListener("change", async (ev) => {
   setRootEntries(root, out);
 });
 async function reconnect() {
-  for (const r of S.vault.roots) {
-    if (S.live.get(r.name) !== "perm" || !r.handle) continue;
-    try { if ((await r.handle.requestPermission({ mode: rwMode() })) === "granted") { S.live.set(r.name, "ok"); await scanRoot(r); } } catch (e) {}
-  }
-  rebuild();
+  const need = S.vault.roots.filter((r) => r.handle && S.live.get(r.name) === "perm");
+  if (!need.length) return;
+  /* Todos los pedidos de permiso salen dentro del mismo clic. Si se pidieran de a uno, esperando la lectura
+     de cada carpeta, el navegador rechaza los siguientes porque el clic ya quedo lejos. */
+  const res = await Promise.all(need.map((r) => {
+    const mode = S.vault.sidecar && !r.noRw ? "readwrite" : "read";
+    return r.handle.requestPermission({ mode }).then((st) => { if (st !== "granted" && mode === "readwrite") r.noRw = true; return st; }, () => "denied");   // si no dio escritura, el proximo clic pide solo lectura
+  }));
+  const ok = need.filter((r, k) => res[k] === "granted");
+  for (const r of ok) S.live.set(r.name, "ok");
+  renderNotice();
+  if (!ok.length) { toast(t("permDenied")); return; }
+  for (const r of ok) await scanRoot(r);
 }
+$("recBtn2").onclick = reconnect;
 function removeRoot(name) {
   S.vault.roots = S.vault.roots.filter((r) => r.name !== name);
   S.entries = S.entries.filter((e) => e.root !== name); S.live.delete(name);
@@ -883,7 +917,7 @@ async function rescan() { for (const r of S.vault.roots) if (r.handle && S.live.
 /* Reconstruye todo lo que depende de la lista de entradas. */
 function rebuild() {
   S.byPath = new Map(S.entries.map((e, i) => [e.path, i]));
-  S.selected.clear(); S.focused = -1; S.anchor = -1; S.gen++; S.dirCount = new Set(S.entries.map((e) => e.dir)).size;
+  S.selected.clear(); S.focused = -1; S.anchor = -1; S.gen++; S.tree = null; S.dirCount = new Set(S.entries.map((e) => e.dir)).size;
   clearCells(); ixPos = 0; ixDone = S.entries.reduce((n, e) => n + (e.ix ? 1 : 0), 0); ixSaid = false;
   $("empty").hidden = S.entries.length > 0;
   renderNotice(); renderSide(); refresh(true); updateInfo();
@@ -894,8 +928,14 @@ function renderNotice() {
   const el = $("notice");
   el.hidden = !perm.length && !miss.length;
   el.innerHTML = "<b>" + esc(t("noticeT")) + "</b>" + (perm.length ? "<span>" + esc(t("noticePerm", perm.join(", "))) + '</span><button class="btn sm pri" id="recBtn" type="button">' + esc(t("reconnect")) + "</button>" : "")
-    + (miss.length ? "<span>" + esc(t("noticeMissing", miss.join(", "))) + "</span>" : "");
+    + (miss.length ? "<span>" + esc(t("noticeMissing", miss.join(", "))) + '</span><button class="btn sm pri" id="recAdd" type="button">' + esc(t("readd")) + "</button>" : "");
+  const b2 = $("recAdd"); if (b2) b2.onclick = addFolder;
   const b = $("recBtn"); if (b) b.onclick = reconnect;
+  // Sin imagenes a la vista, la pantalla vacia pasa a ser la de reconexion en vez de invitar a soltar carpetas.
+  const need = perm.length || miss.length, eh = $("empty").querySelector("h1"), ep = $("empty").querySelector("p");
+  eh.textContent = t(need ? "recT" : "emptyT");
+  ep.textContent = need ? [perm.length ? t("noticePerm", perm.join(", ")) : "", miss.length ? t("noticeMissing", miss.join(", ")) : ""].filter(Boolean).join(" ") : t("emptyP");
+  $("recBtn2").hidden = !perm.length; $("demoBtn").hidden = !!need; $("addBtn2").classList.toggle("pri", !perm.length); $("addBtn2").textContent = t(miss.length ? "readd" : "addFolder");
 }
 
 /* ====================== Imagenes de ejemplo ====================== */
@@ -989,7 +1029,7 @@ function refilter() {
   S.filtered = out;
 }
 function refresh(resetScroll) {
-  refilter(); bgPos = 0;
+  refilter(); bgPos = 0; ixFront = S.filtered; ixFrontPos = 0;
   if (S.focused >= 0 && !S.filtered.includes(S.focused)) S.focused = -1;
   if (S.focused < 0 && S.filtered.length) { S.focused = S.filtered[0]; updateInfo(); }
   if (resetScroll) grid.scrollTop = 0;
@@ -1027,7 +1067,7 @@ function subIds(n, set = new Set()) { set.add(n.id); for (const k of n.kids) sub
 function libPaths() { if (!LP) { LP = new Map(); walkLibs((n, d, tr) => LP.set(n.id, tr.join(" / "))); } return LP; }
 function libCounts() {
   const direct = new Map(), out = new Map();
-  S.entries.forEach((e, i) => { for (const g of (ud(e.path) || {}).g || []) { let a = direct.get(g); if (!a) direct.set(g, (a = [])); a.push(i); } });
+  for (const p in S.cat.items) { const gs = S.cat.items[p].g; if (!gs || !gs.length) continue; const i = S.byPath.get(p); if (i === undefined) continue; for (const g of gs) { let a = direct.get(g); if (!a) direct.set(g, (a = [])); a.push(i); } }
   const rec = (n) => { const set = new Set(direct.get(n.id) || []); for (const k of n.kids) for (const i of rec(k)) set.add(i); out.set(n.id, set.size); return set; };
   for (const n of libs()) rec(n);
   return out;
@@ -1099,18 +1139,33 @@ $("lDlg").addEventListener("change", (ev) => {
 
 /* ====================== Panel lateral ====================== */
 function tagCounts() {
-  const m = new Map(); let none = 0;
-  for (const e of S.entries) { const tg = (ud(e.path) || {}).t; if (!tg || !tg.length) { none++; continue; } for (const g of tg) m.set(g, (m.get(g) || 0) + 1); }
-  return { m, none };
+  const m = new Map(); let tagged = 0;
+  for (const p in S.cat.items) { const tg = S.cat.items[p].t; if (!tg || !tg.length || !S.byPath.has(p)) continue; tagged++; for (const g of tg) m.set(g, (m.get(g) || 0) + 1); }
+  return { m, none: S.entries.length - tagged };
 }
 function allTags() { const s = new Set(); for (const p in S.cat.items) for (const g of S.cat.items[p].t || []) s.add(g); return [...s].sort(COLL.compare); }
+/* Arbol de carpetas: se arma una vez por cambio de entradas y despues solo se dibuja lo que esta expandido. */
+function buildTree() {
+  const root = { kids: new Map() }, chains = new Map(); let n = 0;
+  const chainOf = (dir) => {
+    let c = chains.get(dir); if (c) return c;
+    c = []; let node = root, path = "";
+    for (const part of dir.split("/")) { path = path ? path + "/" + part : part; let k = node.kids.get(part); if (!k) { k = { name: part, path, count: 0, kids: new Map() }; node.kids.set(part, k); n++; } c.push(k); node = k; }
+    chains.set(dir, c); return c;
+  };
+  for (const e of S.entries) for (const k of chainOf(e.dir)) k.count++;
+  for (const r of S.vault ? S.vault.roots : []) chainOf(r.name);
+  const sort = (node) => { node.list = [...node.kids.values()].sort((a, b) => COLL.compare(a.name, b.name)); for (const k of node.list) sort(k); };
+  sort(root);
+  for (const k of root.list) if (!S.openSeen.has(k.path)) { S.openSeen.add(k.path); S.open.add(k.path); if (n <= 40) (function all(x) { S.open.add(x.path); x.list.forEach(all); })(k); }   // las raices arrancan abiertas
+  S.tree = root; S.nFolders = n;
+}
+function setAllFolders(open) { S.open.clear(); if (open) (function all(x) { for (const k of x.list) { if (k.list.length) S.open.add(k.path); all(k); } })(S.tree); renderSide(); }
 let sideTimer = 0;
 const renderSideSoon = () => { clearTimeout(sideTimer); sideTimer = setTimeout(renderSide, 120); };
 function renderSide() {
-  const counts = new Map();
-  for (const e of S.entries) { const parts = e.dir.split("/"); for (let k = 1; k <= parts.length; k++) { const d = parts.slice(0, k).join("/"); counts.set(d, (counts.get(d) || 0) + 1); } }
-  for (const r of S.vault ? S.vault.roots : []) if (!counts.has(r.name)) counts.set(r.name, 0);
-  $("sideInfo").textContent = S.vault && S.vault.roots.length ? t("nFolders", counts.size) : "";
+  if (!S.tree) buildTree();
+  $("sideInfo").textContent = S.vault && S.vault.roots.length ? t("nFolders", S.nFolders) : "";
   const item = (cls, attr, label, n, depth, title) => '<button type="button" class="it ' + cls + '" ' + attr + ' style="padding-left:' + (16 + depth * 12) + 'px" title="' + esc(title || label) + '"><span class="nm">' + esc(label) + '</span><span class="n">' + n + "</span></button>";
   const L0 = libs(), lc = L0.length ? libCounts() : null, ed = S.libEdit;
   const form = (depth, ph) => '<form class="libform" style="padding-left:' + (16 + depth * 12) + 'px"><input class="q" id="libIn" maxlength="60" placeholder="' + esc(t(ph)) + '" value="' + esc((ed && ed.value) || "") + '"></form>';
@@ -1122,17 +1177,22 @@ function renderSide() {
     else if (S.lib === n.id) h += '<button type="button" class="it addk" data-libadd="' + esc(n.id) + '" style="padding-left:' + (16 + (depth + 1) * 12) + 'px"><span class="nm">' + esc(t("addGroupHere")) + "</span></button>";
   });
   if (ed && ed.parent === null) h += form(0, "libNewPh");
-  h += '<div class="sec"><span>' + esc(t("folders")) + "</span></div>";
-  if (!counts.size) h += '<p class="note">' + esc(t("sideHint")) + "</p>";
+  h += '<div class="sec"><span>' + esc(t("folders")) + "</span>" + (S.nFolders > 1 ? '<span><button type="button" class="lk" id="foAll" title="' + esc(t("foAllT")) + '">' + esc(t("foAll")) + '</button><button type="button" class="lk" id="foNone" title="' + esc(t("foNoneT")) + '">' + esc(t("foNone")) + "</button></span>" : "") + "</div>";
+  if (!S.tree.list.length) h += '<p class="note">' + esc(t("sideHint")) + "</p>";
   else {
     h += item(S.folder === null ? "on" : "", 'data-folder=""', t("all"), S.entries.length, 0);
-    for (const d of [...counts.keys()].sort(COLL.compare)) {
-      const depth = d.split("/").length - 1, off = depth === 0 && S.live.get(d) !== "ok";
-      h += item((S.folder === d ? "on" : "") + (off ? " off" : ""), 'data-folder="' + esc(d) + '"', d.split("/").pop(), counts.get(d), depth, d);
-    }
+    const rows = [];
+    (function walk(node, depth) {
+      for (const k of node.list) {
+        const open = S.open.has(k.path), off = depth === 0 && S.live.get(k.path) !== "ok";
+        rows.push('<button type="button" class="it fo' + (depth ? "" : " d0") + (S.folder === k.path ? " on" : "") + (off ? " off" : "") + '" data-folder="' + esc(k.path) + '" style="--d:' + depth + ";padding-left:" + (14 + depth * 12) + 'px" title="' + esc(k.path) + '"><span class="tw"' + (k.list.length ? ' data-tw="' + esc(k.path) + '">' + (open ? "▾" : "▸") : ">") + '</span><span class="nm">' + esc(k.name) + '</span><span class="n">' + k.count + "</span></button>");
+        if (open) walk(k, depth + 1);
+      }
+    })(S.tree, 0);
+    h += rows.join("");
   }
   const { m, none } = tagCounts(), tags = allTags();
-  h += '<div class="sec"><span>' + esc(t("tags")) + "</span>" + (tags.length ? '<button type="button" class="lk" id="tagOrg">' + esc(t("organize")) + "</button>" : "") + "</div>";
+  h += '<div class="sec"><span>' + esc(t("tags")) + '</span><span><button type="button" class="lk" id="tagCats">' + esc(t("tcats")) + "</button>" + (tags.length ? '<button type="button" class="lk" id="tagOrg">' + esc(t("organize")) + "</button>" : "") + "</span></div>";
   if (!tags.length) h += '<p class="note">' + esc(t("noTags")) + "</p>";
   for (const g of tags) h += item(S.tags.includes(g) ? "on" : "", 'data-tag="' + esc(g) + '"', "#" + g, m.get(g) || 0, 0);
   if (S.entries.length) h += item(S.untagged ? "on" : "", "data-untagged", t("untagged"), none, 0);
@@ -1144,10 +1204,14 @@ function renderSide() {
     li.onkeydown = (ev) => { if (ev.key === "Escape") { S.libEdit = null; renderSide(); } };
     li.form.onsubmit = (ev) => { ev.preventDefault(); const e2 = S.libEdit; S.libEdit = null; const n = e2 && addLib(li.value, e2.parent); if (n && !e2.parent) { S.lib = n.id; S.folder = null; } renderSide(); refresh(false); updateInfo(true); };
   }
-  $("tagList").innerHTML = tags.map((g) => '<option value="' + esc(g) + '">').join("");
+  $("tagList").innerHTML = [...new Set([...tags, ...TCATS.flatMap((c) => c.tags)])].map((g) => '<option value="' + esc(g) + '">').join("");
 }
 $("side").addEventListener("click", (ev) => {
   if (ev.target.id === "tagOrg") { openTagDialog(); return; }
+  if (ev.target.id === "tagCats") { openCatDlg(); return; }
+  if (ev.target.id === "foAll" || ev.target.id === "foNone") { setAllFolders(ev.target.id === "foAll"); return; }
+  const tw = ev.target.closest("[data-tw]");
+  if (tw) { if (!S.open.delete(tw.dataset.tw)) S.open.add(tw.dataset.tw); renderSide(); return; }
   if (ev.target.id === "libOrg") { openLibDialog(); return; }
   if (ev.target.id === "libNew") { S.libEdit = { parent: null, value: "" }; renderSide(); return; }
   const b = ev.target.closest(".it"); if (!b) return;
@@ -1284,11 +1348,17 @@ new ResizeObserver(() => { cancelAnimationFrame(roRaf); roRaf = requestAnimation
    2. paso definitivo: decodifica el original, lo reduce a THUMB px y lo guarda en IndexedDB;
    3. metadata del resto de los archivos;
    4. con "Precargar", las miniaturas del resto de lo filtrado. */
+let ixFront = [], ixFrontPos = 0, heavy = 0;
 let tq = [], active = 0, ixPos = 0, ixDone = 0, ixSaid = false, ixTick = 0, lastSort = 0, bgPos = 0, thumbsFail = false;
 let tickTimer = 0;
 const lows = new Map();            // ruta -> object URL de la miniatura embebida
 const isDemo = (e) => !!S.vault.roots.find((r) => r.name === e.root && r.demo);
-async function fileOf(e) { const f = e.file || (await e.getFile()); e.size = f.size; e.mtime = f.lastModified; return f; }
+async function fileOf(e) {
+  const f = e.file || (await e.getFile()), m = e.meta;
+  e.size = f.size; e.mtime = f.lastModified;
+  if (e.ix && !e.ixp && m && m.s && (m.s !== f.size || m.mt !== f.lastModified)) { e.ix = false; ixDone--; }   // el archivo cambio desde que se indexo
+  return f;
+}
 async function decode(f) {
   try { return await createImageBitmap(f); } catch (err) { /* SVG y formatos que solo abre <img> */ }
   const url = URL.createObjectURL(f);
@@ -1375,7 +1445,7 @@ function indexOne(e) {
       const f = await fileOf(e), old = S.meta[e.path];
       if (old && old.v === META_V && old.s === f.size && old.mt === f.lastModified) e.meta = old;
       else {
-        const m = parseMeta(await f.slice(0, 262144).arrayBuffer(), e.ext), prev = old || e.meta;
+        const m = parseMeta(await f.slice(0, 131072).arrayBuffer(), e.ext), prev = old || e.meta;
         if (!m.w && prev && prev.w) { m.w = prev.w; m.h = prev.h; }
         m.v = META_V; m.s = f.size; m.mt = f.lastModified;
         e.meta = m;
@@ -1385,30 +1455,37 @@ function indexOne(e) {
     e.ix = true; e.ixp = null; ixDone++;
   })());
 }
+/* Dos clases de trabajo. Livianos (leer la cabecera de un archivo): hasta 8 a la vez. Pesados (decodificar
+   una imagen entera): hasta 4. La metadata de lo que se esta viendo va antes que la del resto del vault. */
 function nextJob() {
   for (let k = 0; k < tq.length; k++) {
     const j = tq[k], e = S.entries[j.i];
     if (j.gen !== S.gen || !e || !cells.has(j.i) || e.bad || thumbs.has(e.path)) { tq.splice(k--, 1); continue; }
-    if (!e.tb && !e.qk) return () => quickJob(j.i, j.gen);
+    if (!e.tb && !e.qk) return { fn: () => quickJob(j.i, j.gen) };
   }
-  for (let k = 0; k < tq.length; k++) { const j = tq[k]; if (S.entries[j.i].tb) continue; tq.splice(k, 1); return () => thumbJob(j.i, j.gen); }
+  if (heavy < 4) for (let k = 0; k < tq.length; k++) { const j = tq[k]; if (S.entries[j.i].tb) continue; tq.splice(k, 1); return { fn: () => thumbJob(j.i, j.gen), heavy: true }; }
   if (S.scanning) return null;
-  while (ixPos < S.entries.length) { const e = S.entries[ixPos++]; if (!e.ix && !e.ixp) return () => indexOne(e).then(tick); }
-  if (S.preload && !thumbsFail && active < 2) while (bgPos < S.filtered.length) { const e = S.entries[S.filtered[bgPos++]]; if (e && !e.done && !e.bad && !e.tb) return () => bgJob(e); }
+  while (ixFrontPos < ixFront.length) { const e = S.entries[ixFront[ixFrontPos++]]; if (e && !e.ix && !e.ixp) return { fn: () => indexOne(e).then(tick) }; }
+  while (ixPos < S.entries.length) { const e = S.entries[ixPos++]; if (!e.ix && !e.ixp) return { fn: () => indexOne(e).then(tick) }; }
+  if (S.preload && !thumbsFail && heavy < 2) while (bgPos < S.filtered.length) { const e = S.entries[S.filtered[bgPos++]]; if (e && !e.done && !e.bad && !e.tb) return { fn: () => bgJob(e), heavy: true }; }
   return null;
 }
 function pump() {
-  while (active < 4) {
+  while (active < 8) {
     const job = nextJob(); if (!job) break;
-    active++;
-    job().catch(() => {}).finally(() => { active--; pump(); });
+    active++; if (job.heavy) heavy++;
+    job.fn().catch(() => {}).finally(() => { active--; if (job.heavy) heavy--; pump(); });
   }
   if (!active) tick();
 }
 const META_SORT = () => ["date", "mtime", "size", "dims"].includes(S.sort) || S.group === "month" || S.group === "camera";
 function statusNow() {
   const N = S.entries.length; if (S.scanning || !N || AI.run) return;
-  if (ixDone < N) { setStatus(t("stIndex", ixDone, N), true); return; }
+  if (ixDone < N) {
+    let a = 0; const F = S.filtered.length;
+    if (F && F < N) for (const i of S.filtered) if (S.entries[i].ix) a++;
+    setStatus(F && F < N && a < F ? t("stIndexView", a, F, ixDone, N) : t("stIndex", ixDone, N), true); return;
+  }
   if (S.preload && !thumbsFail) {
     let a = 0; for (const i of S.filtered) { const e = S.entries[i]; if (e.done || e.bad) a++; }
     if (a < S.filtered.length) { setStatus(t("stThumbs", a, S.filtered.length), true); return; }
@@ -1424,7 +1501,7 @@ function tick() {
   statusNow();
   if (ixSaid || !N) return;
   saveMeta();
-  if (META_SORT() && grid.scrollTop === 0 && now - lastSort > 3000) { lastSort = now; refresh(false); }
+  if (META_SORT() && grid.scrollTop === 0 && now - lastSort > Math.max(3000, S.filtered.length / 4)) { lastSort = now; refresh(false); }
   else for (const [i, el] of cells) fillCell(el, i);
 }
 function indexDone() {
@@ -1717,7 +1794,7 @@ function renderVaultDialog() {
   if (!S.vault.roots.length) h += "<p>" + esc(t("vNoRoots")) + "</p>";
   for (const r of S.vault.roots) {
     const st = r.demo ? "ok" : S.live.get(r.name) || "missing";
-    h += '<div class="vrow"><span class="vn"><b>' + esc(r.name) + "</b><small>" + S.entries.filter((e) => e.root === r.name).length + " " + esc(t("images").toLowerCase()) + '</small></span><span class="st ' + (st === "ok" ? "ok" : "") + '">' + esc(t(r.demo ? "rDemo" : stTxt[st])) + '</span><span class="vact"><button type="button" class="lk dz" data-act="rmRoot" data-name="' + esc(r.name) + '">' + esc(t("remove")) + "</button></span></div>";
+    h += '<div class="vrow"><span class="vn"><b>' + esc(r.name) + "</b><small>" + S.entries.filter((e) => e.root === r.name).length + " " + esc(t("images").toLowerCase()) + '</small></span>' + (st === "ok" ? '<span class="st ok">' + esc(t(r.demo ? "rDemo" : "rOk")) + "</span>" : '<button type="button" class="btn sm pri" data-act="' + (st === "perm" ? "rec" : "readd") + '">' + esc(t(st === "perm" ? "recBtn" : "readd")) + "</button>") + '<span class="vact"><button type="button" class="lk dz" data-act="rmRoot" data-name="' + esc(r.name) + '">' + esc(t("remove")) + "</button></span></div>";
   }
   h += '<div class="acts"><button type="button" class="btn sm pri" data-act="add">' + esc(t("addFolder")) + "</button></div>";
   h += "<h3>" + esc(t("vCat")) + "</h3><p>" + esc(t("vCatP", Object.keys(S.cat.items).length)) + '</p><div class="acts"><button type="button" class="btn sm" data-act="dl">' + esc(t("expDl")) + '</button><button type="button" class="btn sm" data-act="copy">' + esc(t("expCopy")) + '</button><button type="button" class="btn sm" data-act="imp">' + esc(t("imp")) + "</button></div>"
@@ -1749,7 +1826,8 @@ $("vDlg").addEventListener("click", async (ev) => {
       await saveVaults(); toast(t("vaultDeleted"));
     }
   } else if (act === "rmRoot") removeRoot(b.dataset.name);
-  else if (act === "add") { $("vDlg").close(); addFolder(); return; }
+  else if (act === "add" || act === "readd") { $("vDlg").close(); addFolder(); return; }
+  else if (act === "rec") { $("vDlg").close(); reconnect(); return; }
   else if (act === "dl") { const name = "picsheet-" + S.vault.name.replace(/[^\w\-]+/g, "-") + ".json"; download(new Blob([catalogJson()], { type: "application/json" }), name); toast(t("dlDone", name)); }
   else if (act === "copy") { try { await navigator.clipboard.writeText(catalogJson()); toast(t("copied")); } catch (e) { toast(t("copyFail")); } }
   else if (act === "side") await toggleSidecar();
@@ -1782,11 +1860,11 @@ $("tDlg").addEventListener("change", (ev) => { const inp = ev.target.closest("in
 /* ====================== IA: etiquetas y descripcion ====================== */
 /* Mismo esquema que Marksheet: un motor elegido en un dialogo (Local sin modelo, Chrome AI, API propia)
    y un puente prompt + JSON. Aca el modelo recibe la miniatura de 360 px, nunca el original. */
-const AI = { eng: "local", provider: "gemini", model: "", key: "", endpoint: "", remember: false, skip: true, caption: true, vocab: false, hint: "", local: { color: true, tone: true, format: true, folder: true, year: true, kw: true }, run: false, stop: false, test: null, dl: -1,
+const AI = { eng: "local", provider: "gemini", model: "", key: "", endpoint: "", remember: false, skip: true, caption: true, voc: "", color: false, hint: "", local: { color: true, tone: true, format: true, folder: true, year: true, kw: true }, run: false, stop: false, test: null, dl: -1,
   chrome: { ok: false, state: "unavailable", why: "noapi", opts: null } };
 const AIDEF = { gemini: ["gemini-2.5-flash", ""], openai: ["gpt-4o-mini", "https://api.openai.com/v1/chat/completions"], ollama: ["llama3.2-vision", "http://localhost:11434/api/generate"] };
 function loadAI() {
-  try { const v = JSON.parse(localStorage.getItem("pcsh:ai")) || {}; for (const k of ["eng", "provider", "model", "key", "endpoint", "skip", "caption", "vocab", "hint"]) if (v[k] != null) AI[k] = v[k]; if (v.local && typeof v.local === "object") Object.assign(AI.local, v.local); } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem("pcsh:ai")) || {}; for (const k of ["eng", "provider", "model", "key", "endpoint", "skip", "caption", "voc", "color", "hint"]) if (v[k] != null) AI[k] = v[k]; if (v.vocab === true && v.voc == null) AI.voc = "manual"; if (v.local && typeof v.local === "object") Object.assign(AI.local, v.local); } catch (e) {}
   AI.remember = !!AI.key;
   if (!AI.key) { try { AI.key = sessionStorage.getItem("pcsh:aikey") || ""; } catch (e) {} }
   if (!["local", "chrome", "api"].includes(AI.eng)) AI.eng = "local";
@@ -1794,7 +1872,7 @@ function loadAI() {
 }
 function saveAI() {
   try {
-    localStorage.setItem("pcsh:ai", JSON.stringify({ eng: AI.eng, provider: AI.provider, model: AI.model, key: AI.remember ? AI.key : "", endpoint: AI.endpoint, skip: AI.skip, caption: AI.caption, vocab: AI.vocab, hint: AI.hint, local: AI.local }));
+    localStorage.setItem("pcsh:ai", JSON.stringify({ eng: AI.eng, provider: AI.provider, model: AI.model, key: AI.remember ? AI.key : "", endpoint: AI.endpoint, skip: AI.skip, caption: AI.caption, voc: AI.voc, color: AI.color, hint: AI.hint, local: AI.local }));
     if (AI.key && !AI.remember) sessionStorage.setItem("pcsh:aikey", AI.key); else sessionStorage.removeItem("pcsh:aikey");
   } catch (e) {}
 }
@@ -1885,18 +1963,18 @@ function cleanAiTags(raw, max) {
   for (const x of Array.isArray(raw) ? raw : []) { if (typeof x !== "string") continue; const g = normTag(x.replace(/[_-]+/g, " ").replace(/[.,;:!?"'()[\]{}]/g, "")); if (g.length >= 2 && !out.includes(g) && out.length < (max || 6)) out.push(g); }
   return out;
 }
-function parseAi(raw) {
+function parseAi(raw, max) {
   const x = String(raw).replace(/```(?:json)?/gi, "").trim(); let v;
   try { v = JSON.parse(x); } catch (e) { const m = x.match(/[\[{][\s\S]*[\]}]/); if (!m) throw new Error(t("aiBad")); try { v = JSON.parse(m[0]); } catch (e2) { throw new Error(t("aiBad")); } }
   const tags = Array.isArray(v) ? v : v && Array.isArray(v.tags) ? v.tags : Object.values(v || {}).find(Array.isArray) || [];
-  return { tags: cleanAiTags(tags), caption: v && typeof v.caption === "string" ? v.caption.replace(/\s+/g, " ").trim().slice(0, 240) : "" };
+  return { tags: cleanAiTags(tags, max), caption: v && typeof v.caption === "string" ? v.caption.replace(/\s+/g, " ").trim().slice(0, 240) : "" };
 }
 const thumbBlob = async (e) => { const f = await fileOf(e); return (await storedThumb(e, f)) || (await makeThumb(e, f)); };
 /* Sin modelo. Clasifica cada pixel de la miniatura en 12 colores (4 neutros y 8 tonos) y nombra los que
    ocupan una parte grande de la imagen; el resto sale de las dimensiones, la carpeta y la metadata. */
-async function aiLocal(e) {
+async function aiLocal(e, o = AI.local) {
   await indexOne(e);
-  const o = AI.local, es = LANG === "es", tags = [], m = e.meta || {};
+  const es = LANG === "es", tags = [], m = e.meta || {};
   if (o.color || o.tone) {
     const N = 48, bmp = await createImageBitmap(await thumbBlob(e)), c = document.createElement("canvas"); c.width = c.height = N;
     const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bmp, 0, 0, N, N); bmp.close();
@@ -1932,16 +2010,70 @@ function manualTags() {
   for (const p in S.cat.items) { const u = S.cat.items[p], ai = new Set(u.at || []); for (const g of u.t || []) if (!ai.has(g)) set.add(g); }
   return [...set].sort(COLL.compare).slice(0, 80);
 }
+/* ---- catalogos de etiquetas: listas con nombre, compartidas entre vaults, exportables ---- */
+let TCATS = [];
+async function loadTcats() { const v = await db.get("kv", "tagcats"); TCATS = Array.isArray(v) ? v.filter((c) => c && c.id && typeof c.name === "string").map((c) => ({ id: c.id, name: c.name, tags: Array.isArray(c.tags) ? c.tags : [] })) : []; }
+function saveTcats() { db.put("kv", "tagcats", TCATS).catch(noDb); renderSideSoon(); }
+const parseTagList = (txt) => [...new Set(String(txt).split(/[,\n]/).map(normTag).filter((g) => g.length >= 2))].slice(0, 300);
+const tcatsJson = () => JSON.stringify({ schema: "picsheet-tags-v1", exportedAt: new Date().toISOString(), catalogs: TCATS.map((c) => ({ name: c.name, tags: c.tags })) }, null, 2);
+function importTcats(text) {
+  let data; try { data = JSON.parse(text); } catch (e) { return -1; }
+  if (!data || data.schema !== "picsheet-tags-v1" || !Array.isArray(data.catalogs)) return -1;
+  let n = 0;
+  for (const c of data.catalogs) {
+    if (!c || typeof c.name !== "string" || !Array.isArray(c.tags)) continue;
+    const name = c.name.trim().slice(0, 40), tags = parseTagList(c.tags.join("\n")); if (!name) continue;
+    const old = TCATS.find((x) => fold(x.name) === fold(name));
+    if (old) old.tags = [...new Set([...old.tags, ...tags])].slice(0, 300); else TCATS.push({ id: uid(), name, tags });
+    n++;
+  }
+  saveTcats(); return n;
+}
+const aiCat = () => (AI.voc.startsWith("cat:") ? TCATS.find((c) => c.id === AI.voc.slice(4) && c.tags.length) : null) || null;
+const canonTag = (x) => fold(normTag(String(x).replace(/[_-]+/g, " ").replace(/[.,;:!?"'()[\]{}]/g, "")));
+let cAsk = null;
+function renderCatDlg() {
+  $("cDlg").innerHTML = '<div class="dlgh"><div><h2>' + esc(t("cDlgT")) + "</h2><p>" + esc(t("cDlgP")) + '</p></div><button type="button" class="btn sm" data-act="close">' + esc(t("close")) + '</button></div><div class="dlgb">'
+    + TCATS.map((c) => '<div class="engd"><div class="acts"><input class="q" data-cname="' + c.id + '" value="' + esc(c.name) + '" maxlength="40" style="flex:1;min-width:140px"><span class="lbl">' + esc(t("cCount", c.tags.length)) + '</span><button type="button" class="lk dz" data-act="del" data-id="' + c.id + '">' + esc(cAsk === c.id ? t("delAsk") : t("del")) + '</button></div><textarea class="ta" data-ctags="' + c.id + '" style="min-height:74px" placeholder="' + esc(t("cTagsPh")) + '">' + esc(c.tags.join(", ")) + "</textarea></div>").join("")
+    + '<form class="vrow" id="cNew"><input class="q" id="cNewName" maxlength="40" placeholder="' + esc(t("cNew")) + '"><button class="btn sm pri" type="submit">' + esc(t("create")) + '</button></form>'
+    + '<div class="acts"><button type="button" class="btn sm" data-act="fromVault">' + esc(t("cFromVault")) + '</button><button type="button" class="btn sm" data-act="dl">' + esc(t("expDl")) + '</button><button type="button" class="btn sm" data-act="copy">' + esc(t("expCopy")) + '</button><button type="button" class="btn sm" data-act="imp">' + esc(t("imp")) + "</button></div></div>";
+  $("cNew").onsubmit = (ev) => { ev.preventDefault(); const name = $("cNewName").value.trim(); if (!name) return; const c = { id: uid(), name, tags: [] }; TCATS.push(c); saveTcats(); renderCatDlg(); const ta = $("cDlg").querySelector('[data-ctags="' + c.id + '"]'); if (ta) ta.focus(); };
+}
+function openCatDlg() { cAsk = null; renderCatDlg(); $("cDlg").showModal(); }
+$("cDlg").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act !== "del") cAsk = null;
+  if (act === "close") { $("cDlg").close(); return; }
+  if (act === "del") { if (cAsk !== b.dataset.id) cAsk = b.dataset.id; else { cAsk = null; TCATS = TCATS.filter((c) => c.id !== b.dataset.id); if (AI.voc === "cat:" + b.dataset.id) { AI.voc = ""; saveAI(); } saveTcats(); } }
+  else if (act === "fromVault") { const tags = manualTags(); if (tags.length) { TCATS.push({ id: uid(), name: S.vault.name, tags }); saveTcats(); } else toast(t("noTags")); }
+  else if (act === "dl") { download(new Blob([tcatsJson()], { type: "application/json" }), "picsheet-tags.json"); toast(t("dlDone", "picsheet-tags.json")); }
+  else if (act === "copy") { try { await navigator.clipboard.writeText(tcatsJson()); toast(t("copied")); } catch (e) { toast(t("copyFail")); } }
+  else if (act === "imp") { $("tcIn").click(); return; }
+  renderCatDlg();
+});
+$("cDlg").addEventListener("change", (ev) => {
+  const nm = ev.target.dataset.cname, tg = ev.target.dataset.ctags, c = TCATS.find((x) => x.id === (nm || tg)); if (!c) return;
+  if (nm) { const v = ev.target.value.trim(); if (v) c.name = v; } else c.tags = parseTagList(ev.target.value);
+  saveTcats(); renderCatDlg();
+});
+$("cDlg").addEventListener("close", () => { if ($("aiDlg").open && D) renderAiDlg(); });
+$("tcIn").addEventListener("change", async (ev) => { const f = ev.target.files[0]; ev.target.value = ""; if (!f) return; const n = importTcats(await f.text()); toast(n < 0 ? t("cImpBad") : t("cImpDone", n)); renderCatDlg(); });
+
 async function aiTagEntry(e) {
   if (AI.eng === "local") return { tags: await aiLocal(e), caption: "" };
-  const lang = LANG === "es" ? "Spanish" : "English", vocab = AI.vocab ? manualTags() : [];
-  const sys = "You tag images for a personal catalog. Look at the image and write 3 to 6 short tags for its subject, setting and notable visual traits: lowercase, one or two words, no # sign. Tag only what is clearly visible in this image; never guess, and write fewer tags rather than a doubtful one."
-    + (vocab.length ? " Tags already used in this catalog are listed next. Reuse one only when it clearly applies to this image, and never just because it is listed: " + vocab.join(", ") + "." : "")
+  const lang = LANG === "es" ? "Spanish" : "English", cat = aiCat(), closed = cat ? cat.tags : null, vocab = !closed && AI.voc === "manual" ? manualTags() : [];
+  const sys = "You tag images for a personal catalog. "
+    + (closed ? "Classify the image using ONLY tags from this closed list, copied exactly as written. Pick every tag that clearly applies to what is visible and none that does not; return an empty list if nothing fits. Allowed tags: " + closed.join(", ") + "."
+      : "Look at the image and write 3 to 6 short tags for its subject, setting and notable visual traits: lowercase, one or two words, no # sign. Tag only what is clearly visible in this image; never guess, and write fewer tags rather than a doubtful one."
+        + (vocab.length ? " Tags already used in this catalog are listed next. Reuse one only when it clearly applies to this image, and never just because it is listed: " + vocab.join(", ") + "." : ""))
     + (AI.hint.trim() ? " Additional instruction from the user: " + AI.hint.trim().slice(0, 400) : "")
-    + " Write the tags" + (AI.caption ? " and a one-sentence caption under 20 words" : "") + " in " + lang
-    + '. Return ONLY a JSON object of the form {"tags": ["tag one", "tag two"]' + (AI.caption ? ', "caption": "..."' : "") + "}.";
-  const schema = { type: "object", properties: { tags: { type: "array", items: { type: "string" }, maxItems: 6 }, caption: { type: "string" } }, required: ["tags"] };
-  return parseAi(await aiAsk(sys, "File: " + e.path, await thumbBlob(e), schema));
+    + (closed ? (AI.caption ? " Also write a one-sentence caption under 20 words in " + lang + "." : "") : " Write the tags" + (AI.caption ? " and a one-sentence caption under 20 words" : "") + " in " + lang + ".")
+    + ' Return ONLY a JSON object of the form {"tags": ["tag one", "tag two"]' + (AI.caption ? ', "caption": "..."' : "") + "}.";
+  const schema = { type: "object", properties: { tags: { type: "array", items: closed ? { type: "string", enum: closed } : { type: "string" }, maxItems: closed ? 10 : 6 }, caption: { type: "string" } }, required: ["tags"] };
+  const res = parseAi(await aiAsk(sys, "File: " + e.path, await thumbBlob(e), schema), closed ? 10 : 6);
+  if (closed) { const map = new Map(closed.map((g) => [canonTag(g), g])); res.tags = [...new Set(res.tags.map((g) => map.get(canonTag(g))).filter(Boolean))]; res.closed = true; }   // lo que no esta en la lista se descarta
+  return res;
 }
 /* Las etiquetas de IA se guardan por motor en u.ax = { motor: [etiquetas] } y u.at es la union.
    Repetir un motor reemplaza solo las suyas; otro motor suma; las puestas a mano no se tocan. */
@@ -1964,7 +2096,7 @@ function clearAi(list) {
 }
 async function aiRun(list) {
   if (AI.run) { AI.stop = true; return; }
-  const label = aiLabel(), gen = S.gen;
+  const cat = AI.eng === "local" ? null : aiCat(), label = aiLabel() + (cat ? " / " + cat.name : ""), gen = S.gen, addColor = AI.color && AI.eng !== "local";
   let todo = (list || (S.selected.size ? [...S.selected] : S.filtered.slice())).map((i) => S.entries[i]).filter(Boolean);
   if (!list && AI.skip && AI.eng !== "local") todo = todo.filter((e) => !aiDoneBy(ud(e.path), label));
   if (!todo.length) { toast(t("aiNothing")); return; }
@@ -1974,7 +2106,12 @@ async function aiRun(list) {
   const worker = async () => {
     while (next < todo.length && !AI.stop && streak < 3 && gen === S.gen) {
       const e = todo[next++];
-      try { const r = await aiTagEntry(e); if (!r.tags.length && !r.caption) throw new Error(t("aiBad")); if (gen === S.gen) setAiTags(e, r, label); ok++; streak = 0; }
+      try {
+        const r = await aiTagEntry(e); if (!r.tags.length && !r.caption && !r.closed) throw new Error(t("aiBad"));
+        const colors = addColor ? await aiLocal(e, { color: true }) : null;
+        if (gen === S.gen) { if (colors) setAiTags(e, { tags: colors, caption: "" }, "Color"); setAiTags(e, r, label); }
+        ok++; streak = 0;
+      }
       catch (err) { bad++; streak++; last = e.name + ": " + (err.message || err); }
       done++; $("aiCta").textContent = t("aiStop") + " " + done + "/" + todo.length; setStatus(t("aiProg", done, todo.length, e.name), true);
     }
@@ -1999,7 +2136,7 @@ const bridgeList = () => (S.selected.size ? [...S.selected] : S.filtered).slice(
 function bridgePrompt() {
   const docs = bridgeList().map((e) => { const m = e.meta || {}, o = { path: e.path }; if (m.d) o.date = new Date(m.d).toISOString().slice(0, 10); if (camStr(m)) o.camera = camStr(m); if (m.kw) o.keywords = m.kw; return o; });
   return ["You are an image catalog assistant. You cannot see the images: work only from each file path, folder names and the metadata given.", "For each image in the JSON list below write 2 to 5 short tags: lowercase, one or two words, no # sign, in " + (LANG === "es" ? "Spanish" : "English") + ".",
-    AI.vocab && manualTags().length ? "You may reuse these existing tags only when they clearly apply: " + manualTags().join(", ") + "." : "", AI.hint.trim() ? "Additional instruction from the user: " + AI.hint.trim().slice(0, 400) : "", 'Answer ONLY with a valid JSON object where each key is exactly the "path" of an image and the value is its array of tags. No text outside the JSON.', "", "Expected format:", "{", '  "folder/example.jpg": ["tag one", "tag two"]', "}", "", "Images:", JSON.stringify(docs, null, 1)].filter((x) => x !== "").join("\n");
+    aiCat() ? "Use ONLY tags from this closed list, copied exactly: " + aiCat().tags.join(", ") + "." : AI.voc === "manual" && manualTags().length ? "You may reuse these existing tags only when they clearly apply: " + manualTags().join(", ") + "." : "", AI.hint.trim() ? "Additional instruction from the user: " + AI.hint.trim().slice(0, 400) : "", 'Answer ONLY with a valid JSON object where each key is exactly the "path" of an image and the value is its array of tags. No text outside the JSON.', "", "Expected format:", "{", '  "folder/example.jpg": ["tag one", "tag two"]', "}", "", "Images:", JSON.stringify(docs, null, 1)].filter((x) => x !== "").join("\n");
 }
 function applyBridge(text) {
   let obj; const x = String(text).replace(/```(?:json)?/gi, "").trim();
@@ -2012,7 +2149,7 @@ function applyBridge(text) {
 
 /* ---- dialogo del motor ---- */
 let D = null;
-const aiPick = (o) => ({ eng: o.eng, provider: o.provider, model: o.model, key: o.key, endpoint: o.endpoint, remember: o.remember, skip: o.skip, caption: o.caption, vocab: o.vocab, hint: o.hint || "", local: Object.assign({}, o.local) });
+const aiPick = (o) => ({ eng: o.eng, provider: o.provider, model: o.model, key: o.key, endpoint: o.endpoint, remember: o.remember, skip: o.skip, caption: o.caption, voc: o.voc || "", color: !!o.color, hint: o.hint || "", local: Object.assign({}, o.local) });
 function renderAiDlg() {
   const c = AI.chrome, tst = AI.test || {}, dlg = $("aiDlg"), old = dlg.querySelector(".dlgb"), y = old ? old.scrollTop : 0;
   const card = (k, name, badge, cls, desc) => '<button type="button" class="engc" data-eng="' + k + '" aria-pressed="' + (D.eng === k) + '"><span class="top"><b>' + esc(name) + '</b><span class="bd ' + cls + '">' + esc(badge) + '</span></span><span class="d">' + esc(desc) + "</span></button>";
@@ -2031,7 +2168,7 @@ function renderAiDlg() {
   dlg.innerHTML = '<div class="dlgh"><div><h2>' + esc(t("aiDlgT")) + "</h2><p>" + esc(t("aiDlgP")) + '</p></div><button type="button" class="btn sm" data-dg="close">' + esc(t("close")) + '</button></div><div class="dlgb"><div class="engs">'
     + card("local", t("e_local"), t("e_localB"), "", t("e_localD")) + card("chrome", t("e_chrome"), c.ok ? t(c.why === "ok" ? "aiReady" : "aiNeedDl") : t("aiOff"), c.why === "ok" ? "ok" : c.ok ? "wn" : "", t("e_chromeD")) + card("api", t("e_api"), t("e_apiB"), "", t("e_apiD")) + card("bridge", t("e_brg"), t("e_brgB"), "", t("e_brgD"))
     + '</div><div class="engd">' + det + "</div>"
-    + (real ? '<label class="chk"><input type="checkbox" data-dgf="caption"' + (D.caption ? " checked" : "") + "> " + esc(t("aiCaption")) + '</label><label class="chk"><input type="checkbox" data-dgf="skip"' + (D.skip ? " checked" : "") + "> " + esc(t("aiSkip")) + '</label><label class="chk"><input type="checkbox" data-dgf="vocab"' + (D.vocab ? " checked" : "") + "> " + esc(t("aiVocab")) + '</label><label class="f">' + esc(t("aiHint")) + '<textarea class="ta" data-dgf="hint" style="min-height:58px" placeholder="' + esc(t("aiHintPh")) + '">' + esc(D.hint || "") + "</textarea></label>" : "")
+    + (real ? '<label class="chk"><input type="checkbox" data-dgf="caption"' + (D.caption ? " checked" : "") + "> " + esc(t("aiCaption")) + '</label><label class="chk"><input type="checkbox" data-dgf="skip"' + (D.skip ? " checked" : "") + "> " + esc(t("aiSkip")) + '</label><label class="chk"><input type="checkbox" data-dgf="color"' + (D.color ? " checked" : "") + "> " + esc(t("aiColor")) + '</label><label class="f">' + esc(t("vocL")) + '<select class="sel" data-dgf="voc"><option value="">' + esc(t("vocFree")) + '</option><option value="manual"' + (D.voc === "manual" ? " selected" : "") + ">" + esc(t("vocManual")) + "</option>" + TCATS.filter((c) => c.tags.length).map((c) => '<option value="cat:' + c.id + '"' + (D.voc === "cat:" + c.id ? " selected" : "") + ">" + esc(t("vocCat", c.name, c.tags.length)) + "</option>").join("") + '</select></label><div class="acts"><button type="button" class="lk" data-dg="cats">' + esc(t("cEdit")) + '</button></div><label class="f">' + esc(t("aiHint")) + '<textarea class="ta" data-dgf="hint" style="min-height:58px" placeholder="' + esc(t("aiHintPh")) + '">' + esc(D.hint || "") + "</textarea></label>" : "")
     + (nAi ? '<div class="acts"><button type="button" class="lk dz" data-dg="clear">' + esc(D.clearAsk ? t("aiClearAsk") : t("aiClear", nAi)) + "</button></div>" : "")
     + '</div><div class="dlgf"><small>' + esc(t("aiDlgFoot")) + '</small><div><button type="button" class="btn sm" data-dg="close">' + esc(t("cancel")) + '</button><button type="button" class="btn sm pri" data-dg="apply"' + (tst.run || D.eng === "bridge" ? " disabled" : "") + ">" + esc(t("aiApply")) + "</button></div></div>";
   const nb = dlg.querySelector(".dlgb"); if (nb) nb.scrollTop = y;
@@ -2053,6 +2190,7 @@ $("aiDlg").addEventListener("click", async (ev) => {
   else if (k === "test") aiDlgTest();
   else if (k === "recheck") { AI.test = null; chromeDetect(); }
   else if (k === "apply") aiDlgApply();
+  else if (k === "cats") openCatDlg();
   else if (k === "clear") { if (!D.clearAsk) D.clearAsk = true; else { D.clearAsk = false; toast(t("aiCleared", clearAi(S.selected.size ? [...S.selected] : S.filtered.slice()))); } renderAiDlg(); }
   else if (k === "brgCopy") { try { await navigator.clipboard.writeText($("brgOut").value); toast(t("copied")); } catch (e) { $("brgOut").focus(); $("brgOut").select(); toast(t("copyFail")); } }
   else if (k === "brgApply") { const n = applyBridge($("brgIn").value); AI.test = n > 0 ? { ok: true, msg: t("brgDone", n) } : { ok: false, msg: t(n < 0 ? "brgBad" : "brgNone") }; if (n > 0) D.imp = ""; renderAiDlg(); }
@@ -2092,7 +2230,7 @@ async function init() {
   $("vinfo").hidden = false;
   setDetail(["rail", "off"].includes(p.detail) ? p.detail : "open");
 
-  await db.test();
+  await db.test(); await loadTcats();
   const saved = await db.get("kv", "vaults");
   S.vaults = Array.isArray(saved) && saved.length ? saved.map((v) => ({ id: v.id, name: v.name, created: v.created, sidecar: !!v.sidecar, roots: Array.isArray(v.roots) ? v.roots : [] })) : [{ id: uid(), name: t("vaultMain"), created: Date.now(), roots: [] }];
   await loadVault(await db.get("kv", "current"));
