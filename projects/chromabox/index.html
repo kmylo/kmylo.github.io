@@ -48,7 +48,7 @@ button,input,select{font:inherit;color:inherit}
 
 /* layout */
 .app{position:relative;height:100%;display:flex;flex-direction:column;--f:.667;--bh:260px;
-  padding:20px 0 0}
+  padding:calc(20px + env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)}
 .work{flex:1;min-height:0;display:flex}
 .app[data-side=left] .work{flex-direction:row}
 .dock{scrollbar-width:thin;scrollbar-color:#2a2a2e transparent;border-radius:18px}
@@ -3726,8 +3726,9 @@ async function vStep(d){
 }
 $('#bPrev').onclick=()=>vStep(-1); $('#bNext').onclick=()=>vStep(1);
 addEventListener('keydown',e=>{ if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='range') return; if(e.ctrlKey||e.metaKey||e.altKey) return; if(e.key==='[') vStep(-1); else if(e.key===']') vStep(1); });
-$('#bVault').onclick=()=>{ const d=$('#dlgVault'); if(!d.open) d.showModal(); psMount(); psSync(); };
+$('#bVault').onclick=()=>{ const d=$('#dlgVault'); if(!d.open) d.showModal(); psMount(); psSync(); try{ psFrame.contentWindow.psPause&&psFrame.contentWindow.psPause(false); }catch(e){} };
 $('#vtClose').onclick=()=>$('#dlgVault').close();
+$('#dlgVault').addEventListener('close',()=>{ try{ psFrame&&psFrame.contentWindow.psPause(true); }catch(e){} });
 $('#dlgVault').addEventListener('cancel',e=>{ try{ const d=psFrame&&psFrame.contentDocument; if(d&&(!d.getElementById('viewer').hidden||d.querySelector('dialog[open]'))) e.preventDefault(); }catch(err){} });
 
 /* ---------- export photo ---------- */
@@ -5394,7 +5395,9 @@ function indexOne(e) {
     e.ix = true; e.ixp = null; ixDone++;
   })());
 }
+let PAUSED = false;
 function nextJob() {
+  if (PAUSED) return null;
   for (let k = 0; k < tq.length; k++) {
     const j = tq[k], e = S.entries[j.i];
     if (j.gen !== S.gen || !e || !cells.has(j.i) || e.bad || thumbs.has(e.path)) { tq.splice(k--, 1); continue; }
@@ -5601,7 +5604,7 @@ function updateInfo(keepImage) {
     try {
       const f = await fileOf(e);
       if (!e.ix) { await indexOne(e); if (token === infoToken) updateInfo(true); }
-      if (token !== infoToken || VID_RE.test(e.ext)) return;
+      if (token !== infoToken || VID_RE.test(e.ext) || (HOST && !viewerOpen())) return;
       const url = URL.createObjectURL(f), old = fullUrl;
       fullUrl = url; pv.src = url; pv.hidden = false; $("pvNone").hidden = true;
       if (viewerOpen()) $("big").src = url;
@@ -5640,7 +5643,7 @@ function updateViewerMeta() {
 function setZoom(full) { $("vstage").classList.toggle("full", full); $("vZoom").setAttribute("aria-pressed", String(full)); if (full) { const s = $("vstage"), b = $("big"); requestAnimationFrame(() => { s.scrollLeft = (b.offsetWidth - s.clientWidth) / 2; s.scrollTop = (b.offsetHeight - s.clientHeight) / 2; }); } }
 function openViewer() {
   if (S.focused < 0) return;
-  $("viewer").hidden = false; setZoom(false);
+  $("viewer").hidden = false; setZoom(false); if (HOST) fullFor = null;
   $("big").src = fullUrl && fullFor === S.entries[S.focused] ? fullUrl : thumbs.get(S.entries[S.focused].path) || "";
   $("viewer").focus(); updateInfo(true);
 }
@@ -5654,6 +5657,21 @@ function editInHost() {
 }
 if (HOST) { $("editBtn").hidden = false; $("vEdit").hidden = false; }
 $("editBtn").onclick = $("vEdit").onclick = editInHost;
+window.psPause = (v) => {
+  if (v) {
+    PAUSED = true;
+    for (const u of thumbs.values()) URL.revokeObjectURL(u);
+    thumbs.clear();
+    for (const u of lows.values()) URL.revokeObjectURL(u);
+    lows.clear();
+    for (const e of S.entries) { e.done = false; e.qk = false; }
+    tq = []; bgPos = 0;
+    if (fullUrl) { URL.revokeObjectURL(fullUrl); fullUrl = ""; }
+    fullFor = null;
+    $("pv").removeAttribute("src"); $("big").removeAttribute("src");
+    clearCells();
+  } else if (PAUSED) { PAUSED = false; bgPos = 0; clearCells(); refresh(false); pump(); }
+};
 window.psSetHost = (lg, th) => {
   if (lg && lg !== LANG) { const b = document.querySelector('#langSeg [data-lg="' + lg + '"]'); if (b) b.click(); }
   if (th && th !== S.theme) { const b = document.querySelector('#themeSeg [data-th="' + th + '"]'); if (b) b.click(); }
