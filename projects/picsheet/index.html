@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picsheet</title>
+<meta name="claude:search" content="Picsheet is a single-page image catalog for folders of photos. You add folders to a vault, browse thumbnails in a grid or list, sort, group and filter them, rate, flag and tag images, and read their file and EXIF metadata. Everything runs in the browser and nothing is uploaded. Dark technical look with lime, violet and pink accents, in Spanish and English, same family as Lutsheet and Marksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tektur:wght@400..900&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Misma familia visual que Lutsheet y Marksheet: tarjetas con pestana sobre fondo punteado,
+   Tektur / Barlow Condensed / Space Mono, botones con esquinas cortadas y un acento por tarjeta. */
+:root{
+  --page:#000; --dot:rgba(255,255,255,.14); --bar:rgba(18,19,18,.85);
+  --card:#0b0c0b; --card-2:#161716; --card-3:#1f201f; --line:#2c2e2b; --hair:rgba(233,235,230,.08);
+  --ink:#E9EBE6; --ink-2:#A9ADA5; --ink-3:#6B6D68; --on:#0a0a0b;
+  --green:#C6F432; --yellow:#A99BFF; --pink:#ff2e63; --orange:#ff5a1f;
+  --green-t:#C6F432; --yellow-t:#A99BFF; --pink-t:#ff2e63; --orange-t:#ff5a1f; --glow:rgba(198,244,50,.35);
+  --rad:28px; --cut:9px;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --mono:'Space Mono',ui-monospace,Consolas,Menlo,monospace;
+  --tek:'Tektur','Barlow Condensed','Arial Narrow',sans-serif;
+  --accent:var(--green); --accent-t:var(--green-t);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --page:#D9DCD3; --dot:rgba(0,0,0,.2); --bar:rgba(233,235,230,.88);
+  --card:#F7F8F4; --card-2:#ECEEE7; --card-3:#E0E3DA; --line:#C6C9BF; --hair:rgba(18,19,18,.12);
+  --ink:#121312; --ink-2:#4A4D47; --ink-3:#82857D;
+  --green-t:#4C6800; --yellow-t:#5340D0; --pink-t:#CC1446; --orange-t:#B8400C; --glow:rgba(198,244,50,0);
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background-color:var(--page);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:30px 30px;color:var(--ink);font:13px/1.55 var(--mono);padding:0 16px 16px;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent-t);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.btn{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;background:var(--card-3);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:9px 14px;white-space:nowrap;transition:border-color .15s;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}
+.btn:hover:not(:disabled){border-color:var(--accent-t)}
+.btn.pri{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.btn.sm{padding:7px 10px;--cut:7px;font-size:10.5px}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.q,.sel{font-size:12px;background:var(--card-3);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:7px 10px;outline:none}
+.q:focus{border-color:var(--accent-t)}
+.sel{font-size:11px;letter-spacing:.06em;text-transform:uppercase;max-width:100%}
+input[type="range"],input[type="checkbox"]{accent-color:var(--accent)}
+.seg{display:inline-flex;background:var(--card-2);border:1px solid var(--line);padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 11px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.seg.lang{border-color:var(--hair);background:transparent;padding:0;gap:0}
+.seg.lang button{color:var(--ink-3);padding:8px 11px;letter-spacing:.16em}
+.seg.lang button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.lbl{color:var(--ink-2);font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+.lk{border:0;background:none;padding:0;font:inherit;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+.lk:hover{color:var(--ink)} .lk.dz{color:var(--pink-t)}
+
+.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;border-bottom:1px solid var(--hair);margin:0 -16px;padding:8px 16px;background:var(--bar);min-height:64px;flex:none}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .logo{font-family:var(--tek);font-weight:800;font-size:26px;letter-spacing:-.02em}
+.brand .logo i{font-style:normal;color:var(--green-t)}
+.brand b{display:block;font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.brand small{display:block;font-size:10.5px;letter-spacing:.18em;color:var(--ink-3);text-transform:uppercase;margin-top:3px}
+.util{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.strip{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;margin:0 -16px;padding:10px 16px;border-bottom:1px solid var(--hair);background:var(--bar);flex:none}
+.eng{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card-2);padding:0 11px;height:35px;color:var(--ink);border-radius:0;flex:none}
+.eng i{width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+.eng span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.eng b{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eng:hover{border-color:var(--accent-t)}
+#status{flex:1 1 160px;min-width:0;font-size:11px;letter-spacing:.06em;color:var(--ink-2);border:1px solid var(--hair);padding:8px 12px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#status::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 8px var(--green);vertical-align:1px}
+#status.work::before{background:var(--orange);box-shadow:0 0 8px var(--orange)}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) 380px;gap:22px;padding-top:18px}
+.card{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column}
+.card.yellow{--accent:var(--yellow);--accent-t:var(--yellow-t)}
+.card.pink{--accent:var(--pink);--accent-t:var(--pink-t)}
+.card-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex:none}
+.card-tab{position:relative;display:inline-flex;align-items:center;gap:10px;background:var(--card);border-radius:var(--rad) var(--rad) 0 0;padding:14px 22px 6px 18px;min-width:0}
+.card-tab::after{content:'';position:absolute;right:-28px;bottom:0;width:28px;height:28px;background:radial-gradient(circle at 100% 0,transparent 27.5px,var(--card) 28px)}
+.card-tab .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);flex:none}
+.card-tab h2{margin:0;font-family:var(--tek);font-weight:700;font-size:18px;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+.card-tab small{display:block;color:var(--ink-2);font-size:11px;min-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-side{display:flex;gap:8px;align-items:center;padding-bottom:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+.card-side label{display:inline-flex;align-items:center;gap:8px}
+.card-body{background:var(--card);border-radius:0 var(--rad) var(--rad) var(--rad);padding:14px;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* panel lateral */
+#cardSide>.card-body{padding:14px 0;overflow:hidden}
+.side{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);padding:14px 16px 5px}
+.sec:first-child{padding-top:2px}
+.sec .lk{font-size:10px;letter-spacing:.12em;color:var(--accent-t)}
+.it{display:flex;align-items:center;gap:7px;width:100%;border:0;background:transparent;text-align:left;padding:5px 16px;font-size:12px;color:var(--ink-2);min-width:0}
+.it:hover{color:var(--ink)}
+.it.on{background:var(--accent);color:var(--on);font-weight:700}
+.it .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .n{font-size:11px;color:var(--ink-3)}
+.it.on .n{color:var(--on)}
+.it.off .nm{text-decoration:line-through;color:var(--ink-3)}
+.it.drop{outline:2px dashed var(--accent-t);outline-offset:-2px;color:var(--ink)}
+.it.addk{font-size:11px;color:var(--accent-t)}
+.sec>span:last-child{display:flex;gap:10px}
+.sec .lk{white-space:nowrap}
+.libform{padding:4px 16px}
+.libform .q{width:100%}
+.chip.lib{border-left-color:var(--yellow-t)}
+.libadd{padding:3px 6px;text-transform:none;letter-spacing:0;font-size:11.5px;max-width:190px}
+.lrow .kind{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);min-width:74px}
+.lrow .sel{padding:5px 6px;text-transform:none;letter-spacing:0;font-size:11.5px;max-width:150px}
+.side .note{padding:0 16px;margin:0;font-size:12px;color:var(--ink-3)}
+
+/* grilla */
+.tools{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;flex:none;margin-bottom:10px}
+#q{width:190px}
+#size{width:110px}
+.notice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--card-2);border:1px dashed var(--orange-t);font-size:11.5px;color:var(--ink-2);margin-bottom:10px;flex:none}
+.notice b{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--orange-t)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-left:3px solid var(--accent-t);background:var(--card-3);padding:2px 8px;font-size:11.5px;color:var(--ink)}
+.chip button{border:0;background:none;padding:0 2px;color:var(--ink-2);font-size:17px;line-height:1}
+.chip button:hover{color:var(--pink-t)}
+.chip.kw{border-style:dashed;border-left-style:dashed;color:var(--ink-2)}
+#gridWrap{position:relative;flex:1;min-height:0}
+#grid{position:absolute;inset:0;overflow:auto;outline:none;padding:3px;scrollbar-gutter:stable}
+#thead,.cell.trow .frame{display:grid;grid-template-columns:var(--tcols);gap:10px;align-items:center;padding:0 10px}
+#thead{position:sticky;top:-3px;z-index:3;height:32px;background:var(--card);border-bottom:1px solid var(--line);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+#thead button{border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis}
+#thead button:hover{color:var(--ink)} #thead button.on{color:var(--accent-t)}
+.cell.trow .frame{height:34px;font-size:11px;color:var(--ink-2);background:transparent;border-bottom:1px solid var(--hair)}
+.cell.trow:hover .frame{background:var(--card-2)}
+.cell.trow .frame>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.trow .name{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--ink)}
+.cell.trow .thumb{height:28px}
+.cell.trow .frame::after{content:none!important}
+#sizer{position:relative}
+.gh{position:absolute;left:0;right:0;height:26px;display:flex;align-items:baseline;gap:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);border-bottom:1px solid var(--hair);overflow:hidden;white-space:nowrap}
+.gh span{color:var(--ink-3)}
+.gh b{position:sticky;left:4px}
+.cell{position:absolute;top:0;left:0;cursor:pointer}
+.frame{background:var(--card-2);position:relative}
+.thumb{display:grid;place-items:center;width:100%;background:var(--card-3);overflow:hidden;color:var(--ink-3);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.thumb img{display:block;width:100%;height:100%;object-fit:contain}
+body.cover .cell:not(.row) .thumb img{object-fit:cover}
+.thumb.failed{color:var(--pink-t)}
+.thumb.pending{animation:pend 1.1s ease-in-out infinite alternate}
+@keyframes pend{from{background:var(--card-3)}to{background:color-mix(in srgb,var(--accent) 16%,var(--card-3))}}
+.thumb img{transition:filter .35s}
+.thumb img.low{filter:blur(6px);transform:scale(1.08)}
+.cell.row img.low,.cell.trow img.low{filter:blur(1.5px)}
+:root[data-theme="light"] #empty h1{color:var(--yellow-t)}
+.rebate{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px}
+.name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--display);font-weight:500;font-size:15.5px;letter-spacing:.01em;line-height:1}
+.rt{flex:none;color:var(--accent-t);font-size:10px;letter-spacing:.05em}
+.tc{flex:none;color:var(--yellow-t);font-size:10px}
+.pick{flex:none;width:13px;height:13px;padding:0;background:transparent;border:1px solid var(--ink-3);border-radius:0}
+.cell[aria-selected="true"] .pick{background:var(--accent);border-color:var(--accent)}
+.cell[aria-selected="true"] .frame{outline:2px solid var(--accent)}
+.cell.focused .frame{outline:2px solid var(--ink)}
+.cell.focused[aria-selected="true"] .frame{outline:2px solid var(--ink);box-shadow:0 0 0 5px var(--accent)}
+.cell.focused .name{color:var(--accent-t);font-weight:700}
+.cell[data-flag="1"] .frame::after,.cell[data-flag="2"] .frame::after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--card)}
+.cell[data-flag="2"] .frame::after{background:var(--pink)}
+.cell[data-flag="2"] .thumb img{opacity:.35}
+.cell.row .frame{display:grid;grid-template-columns:13px 52px minmax(0,1.5fr) minmax(0,1fr) 148px 104px 72px 64px minmax(0,1fr);gap:10px;align-items:center;height:44px;padding:0 10px;font-size:11px;color:var(--ink-2)}
+.cell.row .thumb{height:36px}
+.cell.row .frame>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell.row .frame::after{top:17px;right:auto;left:70px}
+.gridfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px;flex:none}
+.gridfoot .lbl{margin-left:auto;text-align:right}
+#empty{position:absolute;inset:0;z-index:4;display:grid;align-content:center;justify-items:start;gap:16px;padding:4vw;overflow:auto;background:var(--card)}
+#empty h1{font-family:var(--tek);font-weight:900;font-size:clamp(40px,6vw,100px);line-height:.86;margin:0;color:var(--green-t);text-transform:uppercase;text-shadow:0 0 28px var(--glow)}
+#empty p{color:var(--ink-2);margin:0;max-width:58ch;font-size:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+body.waiting #gridWrap::after{content:attr(data-wait);position:absolute;inset:0;z-index:6;display:grid;place-items:center;text-align:center;padding:8%;font-family:var(--tek);font-weight:700;font-size:20px;line-height:1.3;text-transform:uppercase;color:var(--accent-t);background:color-mix(in srgb,var(--card) 92%,transparent);border:1px dashed var(--accent-t);animation:pend 1.1s ease-in-out infinite alternate}
+body.dragging #gridWrap::after{content:attr(data-drop);position:absolute;inset:0;z-index:5;display:grid;place-items:center;font-family:var(--tek);font-weight:800;font-size:26px;text-transform:uppercase;color:var(--green-t);background:color-mix(in srgb,var(--page) 88%,transparent);border:1px dashed var(--green-t)}
+
+/* detalle */
+#cardInfo>.card-body{overflow-y:auto}
+.stage{position:relative;background:var(--card-2);padding:8px;display:grid;place-items:center;min-height:120px;flex:none}
+.stage img{display:block;max-width:100%;max-height:42vh;cursor:zoom-in}
+.stage span{color:var(--ink-3);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.iname{margin:14px 0 0;font-family:var(--display);font-weight:600;font-size:24px;line-height:1.05;overflow-wrap:anywhere}
+.isub{color:var(--ink-2);font-size:11px;margin:4px 0 0;overflow-wrap:anywhere}
+.multi{margin-top:10px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--on);background:var(--accent);padding:3px 8px;display:inline-block}
+.rate{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:12px}
+.star{border:0;background:none;padding:0 1px;font-size:20px;line-height:1;color:var(--ink-3)}
+.star.on{color:var(--accent-t)}
+.rate .btn{margin-left:6px}
+.rate .btn.f1[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on)}
+.rate .btn.f2[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:#fff}
+.itags{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.tagin{width:130px;height:26px;border:1px dashed var(--ink-3);border-radius:0;background:none;padding:0 6px;font-size:11.5px;outline:none}
+.tagin:focus{border-color:var(--accent-t)}
+.meta{margin:14px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--line);background:var(--card-2);font-size:11.5px}
+.meta dt{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.meta dd{margin:0;padding:5px 10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.meta dt:nth-last-child(2),.meta dd:last-child{border-bottom:0}
+.meta a{color:var(--accent-t)}
+.kws{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:10px}
+
+/* visor */
+#viewer{position:fixed;inset:0;z-index:100;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background-color:var(--page);background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:30px 30px;--accent:var(--pink);--accent-t:var(--pink-t);outline:none}
+.vbar,.vfoot{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--hair);background:var(--bar)}
+.vfoot{border-bottom:0;border-top:1px solid var(--hair)}
+.vbar h2{margin:0;font-family:var(--tek);font-weight:700;font-size:20px;letter-spacing:.03em;line-height:1.05;overflow-wrap:anywhere}
+.vbar small{display:block;color:var(--ink-2);font-size:11px;overflow-wrap:anywhere}
+#vCount{font-family:var(--display);font-weight:300;font-size:24px;line-height:1;min-width:5em;text-align:right}
+.vmain{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+.vmain.info{grid-template-columns:minmax(0,1fr) 360px}
+#vstage{position:relative;min-height:0;min-width:0;margin:14px;overflow:hidden;display:grid;place-items:center}
+#vstage img{max-width:100%;max-height:100%;cursor:zoom-in;display:block}
+#vstage.full{overflow:auto;display:block;cursor:grab}
+#vstage.full img{max-width:none;max-height:none;cursor:zoom-out}
+#vinfo{background:var(--card);padding:16px;overflow-y:auto;border-left:1px solid var(--hair)}
+#vinfo .iname{margin-top:0}
+
+dialog.dlg{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(700px,94vw);max-height:min(88vh,800px);font-family:var(--mono);--accent:var(--yellow);--accent-t:var(--yellow-t)}
+dialog.dlg[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(0,0,0,.62)}
+.dlgh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 14px;border-bottom:1px solid var(--hair);flex:none}
+.dlgh h2{margin:0;font-family:var(--tek);font-size:22px;font-weight:800;text-transform:uppercase;line-height:1}
+.dlgh p{margin:6px 0 0;font-size:11.5px;color:var(--ink-2)}
+.dlgb{padding:16px 20px;overflow:auto;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.dlgb h3{margin:8px 0 0;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);font-weight:400}
+.dlgb p{margin:0;font-size:11.5px;color:var(--ink-2)}
+.vrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card-2);padding:8px 12px;min-width:0;flex-wrap:wrap}
+.vrow.on{border-color:var(--green-t);box-shadow:inset 0 0 0 1px var(--green-t)}
+.vrow .vn{flex:1;min-width:120px;border:0;background:none;text-align:left;padding:0;color:var(--ink)}
+.vrow .vn b{display:block;font-family:var(--tek);font-size:15px;font-weight:700;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .vn small{display:block;font-size:10.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vrow .cur{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--green-t);border:1px solid var(--green-t);padding:1px 6px}
+.vrow .st{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-t)}
+.vrow .st.ok{color:var(--green-t)}
+.vrow .q{flex:1;min-width:120px}
+.vact{display:flex;gap:14px;font-size:11px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:160;background:var(--card-3);color:var(--ink);border:1px solid var(--accent-t);padding:9px 14px;font-size:12px;max-width:min(580px,92vw)}
+
+@media (max-width:1180px){ main{grid-template-columns:minmax(0,1fr) 340px} #cardSide{display:none} }
+@media (max-width:820px){
+  html,body{height:auto} body{overflow:auto;display:block}
+  main{display:flex;flex-direction:column}
+  #cardSide{display:flex} #cardSide>.card-body{max-height:240px}
+  #cardGrid{height:76vh}
+  .vmain.info{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 40vh}
+  .cell.row .frame{grid-template-columns:13px 52px minmax(0,1fr) 64px}
+  .cell.row .frame>span:nth-child(n+4):not(.rt){display:none}
+}
+/* IA */
+.eng.ai{--accent:var(--yellow);--accent-t:var(--yellow-t)} .eng.ai i{background:var(--yellow)}
+.eng:disabled{opacity:.5;cursor:not-allowed}
+#aiCta{--accent:var(--yellow);--accent-t:var(--yellow-t)}
+.engs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.engc{text-align:left;border:1px solid var(--line);background:var(--card-2);padding:12px 13px;display:grid;gap:6px;border-radius:0;color:var(--ink);align-content:start}
+.engc:hover{border-color:var(--ink-3)}
+.engc[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card-2))}
+.engc .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.engc b{font-family:var(--tek);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.engc .bd{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:1px 6px;color:var(--ink-2);white-space:nowrap}
+.engc .bd.ok{color:var(--green-t);border-color:var(--green-t)} .engc .bd.wn{color:var(--orange-t);border-color:var(--orange-t)}
+.engc .d{font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.engd{border:1px solid var(--line);background:var(--card-2);padding:13px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.engd .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+label.f input,label.f select{width:100%;text-transform:none;letter-spacing:0;font-size:12px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--ink);cursor:pointer}
+.aidg{font-size:11.5px;border-left:2px solid var(--orange-t);padding-left:8px;color:var(--ink-2)!important}
+.aidg.ok{border-color:var(--green-t)}
+.prog{height:4px;background:var(--card-3)} .prog i{display:block;height:100%;width:0;background:var(--accent)}
+.ta{width:100%;min-height:130px;background:var(--card-3);border:1px solid var(--line);padding:10px;font:11.5px/1.5 var(--mono);color:var(--ink);resize:vertical;outline:none;border-radius:0}
+.ta:focus{border-color:var(--accent-t)}
+.dlgf{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;border-top:1px solid var(--hair);background:var(--card-2);flex:none}
+.dlgf small{font-size:10.5px;color:var(--ink-3);flex:1 1 180px} .dlgf div{display:flex;gap:8px}
+.chip.ai{border-style:dashed;border-left-style:solid;border-left-color:var(--yellow-t)}
+.cap{margin:8px 0 0;font-size:12px;line-height:1.5;color:var(--ink-2);font-style:italic}
+.aibtn{--accent:var(--yellow);--accent-t:var(--yellow-t)}
+@media (max-width:560px){ .engs,.engd .g2{grid-template-columns:minmax(0,1fr)} }
+/* miniaturas chicas: bajo 120 px queda solo el nombre, bajo 72 px solo la imagen */
+#grid.compact .rebate{height:18px;padding:0 3px;gap:0}
+#grid.compact .pick,#grid.compact .rt,#grid.compact .tc{display:none}
+#grid.compact .name{font-family:var(--mono);font-size:10px;font-weight:400;text-align:center;color:var(--ink-2)}
+#grid.compact .cell .frame::after{top:3px;right:3px;width:6px;height:6px;box-shadow:0 0 0 1px var(--card)}
+#grid.compact img.low{filter:blur(2px)}
+#grid.compact .thumb.failed{font-size:0}
+#grid.compact .cell[aria-selected="true"] .frame{outline-width:2px;box-shadow:0 0 0 2px var(--accent)}
+#grid.tiny .rebate{display:none}
+/* panel de detalle: abierto, plegado a un riel o cerrado */
+.wb{width:24px;height:24px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;background:var(--c);color:var(--on);flex:none}
+.wb svg{width:11px;height:11px;opacity:.75} .wb:hover svg{opacity:1}
+#detRail{display:none}
+#detRail .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+#detRail b{writing-mode:vertical-rl;font-family:var(--tek);font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+main.det-rail{grid-template-columns:240px minmax(0,1fr) 46px}
+main.det-rail #cardInfo>.card-head,main.det-rail #cardInfo>.card-body{display:none}
+main.det-rail #detRail{display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;gap:14px;padding:14px 0;border:0;background:var(--card);border-radius:var(--rad);color:var(--ink-2)}
+main.det-rail #detRail:hover{color:var(--ink)}
+main.det-off{grid-template-columns:240px minmax(0,1fr)}
+main.det-off #cardInfo{display:none}
+@media (max-width:1180px){ main.det-rail{grid-template-columns:minmax(0,1fr) 46px} main.det-off{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:820px){ main.det-rail #detRail{flex:none;flex-direction:row;padding:12px 18px} #detRail b{writing-mode:horizontal-tb} }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand"><span class="logo">&lt;{<i>C</i>}&gt;</span><div><b>Picsheet</b><small>PCSH-01 / <span data-t="brandSub"></span></small></div></div>
+  <div class="util">
+    <div class="seg lang" id="themeSeg" role="group"><button type="button" data-th="dark" data-t="dark"></button><button type="button" data-th="light" data-t="light"></button></div>
+    <div class="seg lang" id="langSeg" role="group"><button type="button" data-lg="es">ES</button><button type="button" data-lg="en">EN</button></div>
+  </div>
+</header>
+<div class="strip">
+  <button type="button" class="eng" id="vaultBtn" aria-haspopup="dialog"><i></i><span>Vault</span><b id="vaultName"></b></button>
+  <span id="status" aria-live="polite"></span>
+  <button type="button" class="eng ai" id="engBox" aria-haspopup="dialog" data-ta="aiCfg"><i></i><span data-t="aiEngLbl"></span><b id="engName"></b></button>
+  <button class="btn pri" id="aiCta" type="button"></button>
+  <button class="btn pri" id="addBtn" type="button" data-t="addFolder"></button>
+  <button class="btn" id="rescanBtn" type="button" data-t="rescan" data-ta="rescanT"></button>
+</div>
+
+<main>
+  <section class="card yellow" id="cardSide">
+    <header class="card-head"><div class="card-tab"><span class="dot"></span><div><h2 data-t="browse"></h2><small id="sideInfo"></small></div></div></header>
+    <div class="card-body"><nav class="side" id="side"></nav></div>
+  </section>
+
+  <section class="card" id="cardGrid">
+    <header class="card-head">
+      <div class="card-tab"><span class="dot"></span><div><h2 data-t="images"></h2><small id="counts"></small></div></div>
+      <div class="card-side">
+        <input class="q" id="q" type="search" autocomplete="off" data-tp="searchPh" data-ta="searchPh">
+        <button class="btn sm" id="detBtn" type="button" aria-pressed="true" data-t="detail" data-ta="detShow"></button>
+        <label><span class="lbl" data-t="size"></span><input id="size" type="range" min="48" max="420" step="4" value="200"></label>
+      </div>
+    </header>
+    <div class="card-body">
+      <div class="tools">
+        <div class="seg" id="viewSeg" role="group"><button type="button" data-v="grid" data-t="vGrid"></button><button type="button" data-v="list" data-t="vList"></button><button type="button" data-v="table" data-t="vTable"></button></div>
+        <span class="lbl" data-t="group"></span>
+        <select class="sel" id="group"><option value="none" data-t="gNone"></option><option value="folder" data-t="gFolder"></option><option value="month" data-t="gMonth"></option><option value="rating" data-t="gRating"></option><option value="type" data-t="gType"></option><option value="camera" data-t="gCamera"></option></select>
+        <span class="lbl" data-t="order"></span>
+        <select class="sel" id="sort"><option value="name" data-t="sName"></option><option value="path" data-t="sPath"></option><option value="date" data-t="sDate"></option><option value="mtime" data-t="sMtime"></option><option value="size" data-t="sSize"></option><option value="dims" data-t="sDims"></option><option value="rating" data-t="sRating"></option><option value="type" data-t="sType"></option></select>
+        <button class="btn sm" id="dirBtn" type="button" data-ta="dirT"></button>
+        <select class="sel" id="fRating" data-ta="fRatingT"><option value="0" data-t="anyRating"></option><option value="1">★ 1+</option><option value="2">★ 2+</option><option value="3">★ 3+</option><option value="4">★ 4+</option><option value="5">★ 5</option></select>
+        <select class="sel" id="fFlag" data-ta="fFlagT"><option value="" data-t="anyFlag"></option><option value="1" data-t="fPicked"></option><option value="2" data-t="fRejected"></option><option value="0" data-t="fUnflagged"></option></select>
+        <button class="btn sm" id="coverBtn" type="button" aria-pressed="false" data-t="cover" data-ta="coverT"></button>
+      </div>
+      <div class="notice" id="notice" hidden></div>
+      <div class="chips" id="chips" hidden></div>
+      <div id="gridWrap">
+        <div id="grid" tabindex="0" role="listbox" aria-multiselectable="true"><div id="thead" hidden></div><div id="sizer"></div></div>
+        <div id="empty">
+          <h1 data-t="emptyT"></h1>
+          <p data-t="emptyP"></p>
+          <div class="acts"><button class="btn pri" id="addBtn2" type="button" data-t="addFolder"></button><button class="btn" id="demoBtn" type="button" data-t="tryDemo"></button></div>
+        </div>
+      </div>
+      <div class="gridfoot">
+        <button class="btn sm" id="selAll" type="button" data-t="selVisible"></button>
+        <button class="btn sm" id="selNone" type="button" data-t="selClear"></button>
+        <button class="btn sm" id="libRm" type="button" hidden></button>
+        <button class="btn sm" id="preBtn" type="button" aria-pressed="true" data-t="preload" data-ta="preloadT"></button>
+        <span class="lbl" data-t="hint"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card pink" id="cardInfo">
+    <header class="card-head">
+      <div class="card-tab"><span class="dot"></span><div><h2 data-t="detail"></h2><small id="infoSub"></small></div></div>
+      <div class="card-side"><button class="btn sm" id="maxBtn" type="button" data-t="maximize" disabled></button>
+        <button type="button" class="wb" id="detCollapse" style="--c:var(--yellow)" data-ta="detCollapse"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2l4 4-4 4"/></svg></button>
+        <button type="button" class="wb" id="detClose" style="--c:var(--pink)" data-ta="detClose"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>
+    </header>
+    <button type="button" id="detRail" data-ta="detOpen"><span class="wb" style="--c:var(--yellow)"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 2 3.5 6l4 4"/></svg></span><span class="dot"></span><b data-t="detail"></b></button>
+    <div class="card-body">
+      <div class="stage"><img id="pv" alt="" hidden><span id="pvNone" data-t="noImage"></span></div>
+      <div id="info"></div>
+    </div>
+  </section>
+</main>
+
+<div id="viewer" hidden tabindex="-1" role="dialog" aria-modal="true">
+  <div class="vbar">
+    <div><h2 id="vName"></h2><small id="vSub"></small></div>
+    <div class="acts">
+      <span id="vCount"></span>
+      <button class="btn sm" id="vPrev" type="button" data-t="prev"></button>
+      <button class="btn sm" id="vNext" type="button" data-t="next"></button>
+      <button class="btn sm" id="vZoom" type="button" data-t="zoom" aria-pressed="false"></button>
+      <button class="btn sm" id="vInfoBtn" type="button" data-t="info" aria-pressed="true"></button>
+      <button class="btn sm pri" id="vClose" type="button" data-t="close"></button>
+    </div>
+  </div>
+  <div class="vmain info" id="vmain">
+    <div id="vstage"><img id="big" alt=""></div>
+    <aside id="vinfo"></aside>
+  </div>
+  <div class="vfoot"><span class="lbl" data-t="vHint"></span></div>
+</div>
+
+<dialog class="dlg" id="vDlg"></dialog>
+<dialog class="dlg" id="tDlg"></dialog>
+<dialog class="dlg" id="lDlg"></dialog>
+<dialog class="dlg" id="aiDlg"></dialog>
+<datalist id="tagList"></datalist>
+<input type="file" id="dirIn" webkitdirectory multiple hidden>
+<input type="file" id="jsonIn" accept=".json,application/json" hidden>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const COLL = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const IMG_RE = /\.(jpe?g|png|webp|avif|gif|bmp|svg|heic|heif|tiff?)$/i;
+const isImageName = (n) => IMG_RE.test(n) && !n.startsWith(".");
+const SKIP_DIRS = new Set(["node_modules", ".git", "$RECYCLE.BIN", "System Volume Information", ".Trash", "@eaDir"]);
+
+/* ====================== Textos ====================== */
+const L = {
+es: { brandSub: "Catálogo de imágenes", dark: "Oscuro", light: "Claro", addFolder: "Agregar carpeta", rescan: "Releer", rescanT: "Volver a leer las carpetas del vault",
+  folders: "Carpetas", images: "Imágenes", detail: "Detalle", searchPh: "Buscar nombre, ruta, etiqueta, cámara ( / )", size: "Tamaño",
+  vGrid: "Grilla", vList: "Lista", vTable: "Tabla", cFlag: "Marca", group: "Agrupar", gNone: "Nada", gFolder: "Carpeta", gMonth: "Mes", gRating: "Puntaje", gType: "Tipo", gCamera: "Cámara",
+  order: "Orden", sName: "Nombre", sPath: "Ruta", sDate: "Fecha de captura", sMtime: "Modificado", sSize: "Peso", sDims: "Dimensiones", sRating: "Puntaje", sType: "Tipo",
+  dirT: "Invertir el orden", asc: "Asc", desc: "Desc", anyRating: "Cualquier puntaje", fRatingT: "Filtrar por puntaje", anyFlag: "Todas las marcas", fFlagT: "Filtrar por marca",
+  fPicked: "Elegidas", fRejected: "Descartadas", fUnflagged: "Sin marca", cover: "Recortar", coverT: "Llenar la celda recortando la miniatura",
+  emptyT: "Soltá tus imágenes acá", emptyP: "Arrastrá una carpeta con fotos, con todas sus subcarpetas, o agregala con el botón. Todo se procesa en esta computadora: no se sube nada. Las etiquetas, puntajes y marcas se guardan en el vault, en este navegador, y tus archivos no se modifican.",
+  tryDemo: "Probar con imágenes de ejemplo", selVisible: "Seleccionar visibles", selClear: "Limpiar selección",
+  hint: "Flechas: moverse / Espacio: seleccionar / Enter: ver / 0 a 5: puntuar / P X U: marcar / T: etiquetar",
+  maximize: "Maximizar", noImage: "Sin imagen", prev: "Anterior", next: "Siguiente", zoom: "100%", info: "Info", close: "Cerrar",
+  vHint: "Flechas: cambiar de imagen / 0 a 5: puntuar / P X U: marcar / Z: zoom / I: info / Esc: cerrar",
+  aiEngLbl: "IA", aiCfg: "Elegir y configurar el motor de IA", aiCta: "Auto-etiquetar", aiCtaT: "Etiqueta con el motor de IA la selección o, si no hay, todo lo filtrado. Los archivos no se tocan.", aiStop: "Detener", aiOne: "Etiquetar con IA",
+  aiNothing: "Nada para etiquetar: esas imágenes ya pasaron por este motor. Desmarcá la opción de saltarlas en el diálogo de IA para repetir.", aiDone: "{0} de {1} imágenes etiquetadas.", aiDoneErr: "{0} de {1} etiquetadas, {2} con error. Último error: {3}", aiProg: "IA {0} / {1}: {2}", aiBad: "El modelo no devolvió etiquetas válidas.",
+  aiLoading: "Cargando el modelo…", aiDling: "Descargando el modelo {0}%", aiGesture: "Chrome pide un clic para descargar el modelo. Tocá Preparar modelo en el diálogo de IA.", aiNoKey: "Falta la clave de API.",
+  aiNet: "El navegador bloqueó el pedido. Dentro de la vista previa de Claude no hay salida a la red: abrí el archivo directo. Con Ollama, revisá que esté corriendo con OLLAMA_ORIGINS=\"*\".", aiHttp: "El proveedor respondió {0}. {1}",
+  aiDlgT: "Motor de IA", aiDlgP: "El motor elegido mira la miniatura de cada imagen y propone etiquetas y una descripción corta. Las etiquetas de IA se ven punteadas. Repetir un motor reemplaza solo las suyas, otro motor suma las propias, y las que pusiste a mano no se tocan.", aiDlgFoot: "Los archivos no se modifican: todo va al catálogo del vault.", aiApply: "Guardar y activar", aiActive: "Motor activo: {0}", cancel: "Cancelar",
+  e_local: "Local, sin IA", e_localB: "Determinista", e_localD: "Color dominante, tono y formato leídos de la miniatura, más carpeta, año y palabras clave del archivo. Instantáneo, pero no reconoce qué hay en la foto.",
+  e_chrome: "Chrome AI", e_chromeD: "Gemini Nano dentro de Chrome, con entrada de imagen. Gratis y privado: corre en tu computadora.", e_api: "API", e_apiB: "Gemini / OpenAI / Ollama", e_apiD: "Modelos con visión más capaces, con tu propia clave. La miniatura viaja solo al proveedor que elijas.",
+  e_brg: "Prompt + JSON", e_brgB: "Copiar y pegar", e_brgD: "Sin claves ni modelos: copiás un prompt, lo pegás en cualquier asistente y traés el JSON. Trabaja con nombres y metadata, no ve las imágenes.",
+  aiLocalPick: "Qué etiquetas escribe:", lc_color: "Colores dominantes (hasta 3)", lc_tone: "Tono: oscura o clara", lc_format: "Formato: horizontal, vertical, cuadrada, panorámica", lc_folder: "Nombre de la carpeta", lc_year: "Año de captura", lc_kw: "Palabras clave que ya trae el archivo",
+  aiVocab: "Mostrarle al modelo mis etiquetas puestas a mano para que las reutilice (los modelos chicos tienden a abusar de esa lista)", aiHint: "Instrucción extra para esta pasada (opcional)", aiHintPh: "Ej.: solo las personas: cuántas, edad aproximada, expresión",
+  aiClear: "Quitar las etiquetas de IA de {0} imágenes", aiClearAsk: "Tocá de nuevo para quitarlas", aiCleared: "Etiquetas de IA quitadas de {0} imágenes.",
+  aiLocalNote: "Sin modelo. Sirve para ordenar por color, tono, formato y año, y para sumar las palabras clave que ya trae el archivo. No escribe descripción.", aiOff: "no disponible", aiReady: "listo", aiNeedDl: "falta descargar",
+  aiWhy_ok: "Gemini Nano con visión está listo en este Chrome. Gratis y local: nada sale de tu computadora.", aiWhy_dl: "El modelo todavía no está en esta computadora. Tocá Preparar modelo: Chrome lo descarga una sola vez (son varios GB) y después queda local.",
+  aiWhy_insecure: "Chrome AI necesita un contexto seguro (HTTPS o http://localhost). Servilo con un servidor local o subilo a GitHub Pages.", aiWhy_iframe: "Dentro de la vista previa de Claude (un iframe) Chrome bloquea el modelo local. Abrí el archivo directo en Chrome, en localhost o en tu github.io.",
+  aiWhy_noapi: "Este navegador no expone la Prompt API. Hace falta Chrome de escritorio reciente.", aiWhy_noimg: "Chrome tiene el modelo de texto pero no acepta imágenes. Activá chrome://flags/#prompt-api-for-gemini-nano-multimodal-input y reiniciá Chrome.",
+  aiWhy_flags: "Chrome expone la API pero informa que no está disponible. Revisá chrome://flags/#optimization-guide-on-device-model y chrome://flags/#prompt-api-for-gemini-nano-multimodal-input, reiniciá Chrome y mirá chrome://on-device-internals. Necesita espacio en disco y GPU o RAM suficientes.",
+  aiPrep: "Preparar modelo", aiTest: "Probar motor", aiRecheck: "Volver a comprobar", aiTesting: "Probando…", aiTestOk: "Funciona. Vio una imagen roja de prueba y respondió en {0} ms: \"{1}\"", aiTestBad: "No funcionó: {0}",
+  aiProvL: "Proveedor", aiModelL: "Modelo", aiKeyL: "Clave de API", aiEndL: "Endpoint", aiRemember: "Recordar la clave en este navegador", aiKeyNote: "Sin marcar, la clave vive solo en esta pestaña. Al proveedor viaja la miniatura de 360 px de cada imagen, nunca el original. El modelo tiene que aceptar imágenes. Ollama necesita arrancar con OLLAMA_ORIGINS=\"*\".",
+  aiCaption: "Escribir también una descripción corta (sirve para buscar)", aiSkip: "Saltar las imágenes que ya etiquetó este motor",
+  brgNote: "Para cualquier chat de IA. Ese asistente no ve las imágenes: deduce las etiquetas de la ruta, las carpetas, la fecha y la cámara, así que rinde cuando los nombres dicen algo.", brg1: "Copiá este prompt con {0} imágenes (unos {1} tokens) y pegalo en el asistente.", brgCopy: "Copiar prompt", brg2: "Pegá acá el JSON que te devuelva.", brgApply: "Aplicar etiquetas",
+  brgDone: "Etiquetas aplicadas a {0} imágenes.", brgBad: "Ese texto no es un JSON válido.", brgNone: "El JSON es válido pero ninguna ruta coincide con las imágenes abiertas.", caption: "Descripción", aiTagT: "Etiqueta puesta por IA",
+  detCollapse: "Plegar el detalle", detClose: "Cerrar el detalle", detOpen: "Abrir el detalle", detShow: "Mostrar u ocultar el panel de detalle (D)", browse: "Navegar", libs: "Bibliotecas", libNew: "+ nueva", libNewPh: "Nombre de la biblioteca", grpNewPh: "Nombre del grupo", addGroupHere: "+ grupo acá adentro",
+  noLibs: "Creá una biblioteca para armar tus propios grupos y subgrupos.", lDlgT: "Bibliotecas y grupos", lDlgP: "Son tuyas: no salen de los archivos ni de su metadata, y las imágenes no se mueven de carpeta. Para sumar imágenes, arrastralas desde la grilla a un grupo del panel o usá el selector de grupos en el detalle. Una imagen puede estar en varios grupos.",
+  kLib: "Biblioteca", kGrp: "Grupo", kSub: "Subgrupo", addSub: "+ sub", moveTo: "Mover a…", topLevel: "Nivel superior", addToGrp: "+ agregar a grupo…", newGroup: "Nuevo grupo", libAdded: "{0} imágenes agregadas a {1}.", libRm: "Quitar de {0}", libRmT: "Saca del grupo la selección, o la imagen enfocada si no hay selección (tecla Supr). El archivo no se borra.", libRemoved: "{0} imágenes quitadas de {1}.", moveUp: "Subir", moveDown: "Bajar",
+  all: "Todas", tags: "Etiquetas", organize: "organizar", untagged: "Sin etiquetas", noTags: "Todavía no hay etiquetas.", sideHint: "Acá vas a ver las carpetas del vault.",
+  nFolders: "{0} carpetas", countsNone: "sin imágenes", counts: "{0} de {1} visibles, {2} seleccionadas",
+  stStart: "Agregá una carpeta de imágenes para empezar.", stReading: "Leyendo {0}: {1} imágenes…", stReady: "{0} imágenes en {1} carpetas.", stIndex: "Indexando metadata {0} / {1}…",
+  stNoImages: "No encontré imágenes en esa carpeta.", stPicker: "Esperando al navegador: cuenta los archivos de la carpeta y después pide confirmar. Nada se sube.", waitT: "El navegador está contando los archivos de la carpeta. En carpetas grandes tarda unos segundos y después te pide confirmar. Aunque diga subir, nada sale de esta computadora.", stSorting: "Armando la lista de {0} archivos…", stThumbs: "Miniaturas {0} / {1}…", preload: "Precargar", preloadT: "Generar en segundo plano las miniaturas de todo lo filtrado, no solo lo que está en pantalla",
+  sideOn: "Guardar el catálogo en la carpeta", sideP: "Con esta opción, las etiquetas, puntajes y marcas también se escriben en picsheet-catalog.json dentro de cada carpeta del vault, y ese archivo pasa a ser la fuente: se lee solo al abrir la carpeta, en cualquier navegador o computadora. Las imágenes no se tocan. Las miniaturas siguen en el navegador porque se pueden regenerar.",
+  sideNo: "Este navegador no deja escribir en la carpeta (hace falta Chrome o Edge, abriendo el archivo directo). Igual, si ponés un picsheet-catalog.json exportado en la raíz de la carpeta, se lee al agregarla.",
+  sideFail: "No pude escribir picsheet-catalog.json en {0}. Los cambios quedan guardados en el navegador.", sideLoaded: "Catálogo leído de {0}: {1} imágenes.", stNoDb: "Este navegador no deja guardar datos acá: el catálogo vive solo hasta cerrar la pestaña. Exportalo como JSON.",
+  applyTo: "Aplicar a {0} seleccionadas", pick: "Elegida", reject: "Descartada", addTag: "+ etiqueta", rmTag: "Quitar {0}", noSel: "Nada seleccionado", onFile: "{0} / {1}",
+  mFile: "Archivo", mFolder: "Carpeta", mType: "Tipo", mSize: "Peso", mDims: "Dimensiones", mMod: "Modificado", mShot: "Capturada", mCam: "Cámara", mLens: "Lente", mExp: "Exposición",
+  mSw: "Software", mArtist: "Autor", mCopy: "Copyright", mGps: "GPS", mKw: "Palabras clave del archivo", kwImport: "Importar como etiquetas", kwTitle: "Palabra clave guardada dentro del archivo", noPreview: "Sin vista previa", reading: "Leyendo…",
+  vDlgT: "Vaults", vDlgP: "Cada vault es un catálogo aparte: sus carpetas, etiquetas, puntajes y marcas. Se guarda en este navegador y tus archivos no se tocan.",
+  vCur: "actual", rename: "Renombrar", del: "Borrar", delAsk: "Tocá de nuevo para borrar", newVault: "Nombre del vault nuevo", create: "Crear", vRoots: "Carpetas de este vault", vNoRoots: "Este vault todavía no tiene carpetas.",
+  rOk: "conectada", rPerm: "falta permiso", rMissing: "volver a agregar", rDemo: "ejemplo", remove: "Quitar", reconnect: "Reconectar",
+  vCat: "Catálogo", vCatP: "{0} imágenes con etiquetas, puntaje o marca. El JSON sirve como respaldo y para llevar el catálogo a otro navegador.", expDl: "Descargar JSON", expCopy: "Copiar JSON", imp: "Importar JSON",
+  copied: "Copiado.", copyFail: "No pude copiar desde acá.", dlDone: "Se descarga {0}. Si no aparece, usá Copiar JSON.", impDone: "Catálogo importado: {0} imágenes.", impBad: "Ese JSON no tiene el formato de Picsheet.",
+  noticeT: "Reconectar", noticePerm: "El navegador pide permiso otra vez para leer: {0}.", noticeMissing: "Para ver de nuevo estas carpetas, agregalas otra vez con el mismo nombre: {0}. Las etiquetas se conservan.",
+  tDlgT: "Etiquetas", tDlgP: "Cambiar el nombre a uno que ya existe une las dos etiquetas.", tUses: "{0} imágenes", vaultMain: "Principal", loose: "Sueltas", demoRoot: "Ejemplo",
+  drop: "Soltá la carpeta acá", noDate: "Sin fecha", noCam: "Sin cámara", noRating: "Sin puntaje", vaultDeleted: "Vault borrado.", nSel: "{0} seleccionadas" },
+en: { brandSub: "Image catalog", dark: "Dark", light: "Light", addFolder: "Add folder", rescan: "Rescan", rescanT: "Read the vault folders again",
+  folders: "Folders", images: "Images", detail: "Detail", searchPh: "Search name, path, tag, camera ( / )", size: "Size",
+  vGrid: "Grid", vList: "List", vTable: "Table", cFlag: "Flag", group: "Group", gNone: "None", gFolder: "Folder", gMonth: "Month", gRating: "Rating", gType: "Type", gCamera: "Camera",
+  order: "Sort", sName: "Name", sPath: "Path", sDate: "Capture date", sMtime: "Modified", sSize: "File size", sDims: "Dimensions", sRating: "Rating", sType: "Type",
+  dirT: "Reverse the order", asc: "Asc", desc: "Desc", anyRating: "Any rating", fRatingT: "Filter by rating", anyFlag: "All flags", fFlagT: "Filter by flag",
+  fPicked: "Picked", fRejected: "Rejected", fUnflagged: "Unflagged", cover: "Crop", coverT: "Fill the cell by cropping the thumbnail",
+  emptyT: "Drop your images here", emptyP: "Drag a folder of photos, with all its subfolders, or add it with the button. Everything is processed on this computer: nothing is uploaded. Tags, ratings and flags are saved in the vault, in this browser, and your files are never modified.",
+  tryDemo: "Try with sample images", selVisible: "Select visible", selClear: "Clear selection",
+  hint: "Arrows: move / Space: select / Enter: view / 0 to 5: rate / P X U: flag / T: tag",
+  maximize: "Maximize", noImage: "No image", prev: "Previous", next: "Next", zoom: "100%", info: "Info", close: "Close",
+  vHint: "Arrows: change image / 0 to 5: rate / P X U: flag / Z: zoom / I: info / Esc: close",
+  aiEngLbl: "AI", aiCfg: "Choose and set up the AI engine", aiCta: "Auto-tag", aiCtaT: "Tags the selection with the AI engine or, with nothing selected, everything in the current filter. Files are untouched.", aiStop: "Stop", aiOne: "Tag with AI",
+  aiNothing: "Nothing to tag: those images already went through this engine. Untick the skip option in the AI dialog to run it again.", aiDone: "{0} of {1} images tagged.", aiDoneErr: "{0} of {1} tagged, {2} failed. Last error: {3}", aiProg: "AI {0} / {1}: {2}", aiBad: "The model did not return valid tags.",
+  aiLoading: "Loading the model…", aiDling: "Downloading the model {0}%", aiGesture: "Chrome needs a click to download the model. Press Prepare model in the AI dialog.", aiNoKey: "The API key is missing.",
+  aiNet: "The browser blocked the request. Inside the Claude preview there is no network access: open the file directly. With Ollama, check that it runs with OLLAMA_ORIGINS=\"*\".", aiHttp: "The provider answered {0}. {1}",
+  aiDlgT: "AI engine", aiDlgP: "The chosen engine looks at each image thumbnail and proposes tags and a short description. AI tags show with a dashed outline. Running an engine again replaces only its own tags, a different engine adds its own, and tags you added by hand are left alone.", aiDlgFoot: "Files are not modified: everything goes to the vault catalog.", aiApply: "Save and activate", aiActive: "Active engine: {0}", cancel: "Cancel",
+  e_local: "Local, no AI", e_localB: "Deterministic", e_localD: "Dominant color, tone and format read from the thumbnail, plus folder, year and the keywords stored in the file. Instant, but it does not recognize what is in the photo.",
+  e_chrome: "Chrome AI", e_chromeD: "Gemini Nano inside Chrome, with image input. Free and private: it runs on your computer.", e_api: "API", e_apiB: "Gemini / OpenAI / Ollama", e_apiD: "More capable vision models, with your own key. The thumbnail travels only to the provider you choose.",
+  e_brg: "Prompt + JSON", e_brgB: "Copy and paste", e_brgD: "No keys or models: copy a prompt, paste it into any assistant and bring back the JSON. It works from names and metadata and does not see the images.",
+  aiLocalPick: "Which tags it writes:", lc_color: "Dominant colors (up to 3)", lc_tone: "Tone: dark or bright", lc_format: "Format: horizontal, vertical, square, panorama", lc_folder: "Folder name", lc_year: "Capture year", lc_kw: "Keywords already stored in the file",
+  aiVocab: "Show the model my hand-made tags so it reuses them (small models tend to overuse that list)", aiHint: "Extra instruction for this pass (optional)", aiHintPh: "E.g.: only the people: how many, approximate age, expression",
+  aiClear: "Remove AI tags from {0} images", aiClearAsk: "Click again to remove them", aiCleared: "AI tags removed from {0} images.",
+  aiLocalNote: "No model. Good for sorting by color, tone, format and year, and for pulling in the keywords the file already carries. It writes no description.", aiOff: "unavailable", aiReady: "ready", aiNeedDl: "needs download",
+  aiWhy_ok: "Gemini Nano with vision is ready in this Chrome. Free and local: nothing leaves your computer.", aiWhy_dl: "The model is not on this computer yet. Press Prepare model: Chrome downloads it once (several GB) and then it stays local.",
+  aiWhy_insecure: "Chrome AI needs a secure context (HTTPS or http://localhost). Serve it from a local server or publish it on GitHub Pages.", aiWhy_iframe: "Inside the Claude preview (an iframe) Chrome blocks the local model. Open the file directly in Chrome, on localhost or on your github.io.",
+  aiWhy_noapi: "This browser does not expose the Prompt API. It needs a recent desktop Chrome.", aiWhy_noimg: "Chrome has the text model but does not accept images. Enable chrome://flags/#prompt-api-for-gemini-nano-multimodal-input and restart Chrome.",
+  aiWhy_flags: "Chrome exposes the API but reports it as unavailable. Check chrome://flags/#optimization-guide-on-device-model and chrome://flags/#prompt-api-for-gemini-nano-multimodal-input, restart Chrome and look at chrome://on-device-internals. It needs disk space and enough GPU or RAM.",
+  aiPrep: "Prepare model", aiTest: "Test engine", aiRecheck: "Check again", aiTesting: "Testing…", aiTestOk: "It works. It saw a red test image and answered in {0} ms: \"{1}\"", aiTestBad: "It failed: {0}",
+  aiProvL: "Provider", aiModelL: "Model", aiKeyL: "API key", aiEndL: "Endpoint", aiRemember: "Remember the key in this browser", aiKeyNote: "Unticked, the key lives only in this tab. The provider receives the 360 px thumbnail of each image, never the original. The model has to accept images. Ollama needs to start with OLLAMA_ORIGINS=\"*\".",
+  aiCaption: "Also write a short description (useful for search)", aiSkip: "Skip images this engine already tagged",
+  brgNote: "For any AI chat. That assistant does not see the images: it infers tags from the path, folders, date and camera, so it pays off when names are meaningful.", brg1: "Copy this prompt with {0} images (about {1} tokens) and paste it into the assistant.", brgCopy: "Copy prompt", brg2: "Paste the JSON it returns here.", brgApply: "Apply tags",
+  brgDone: "Tags applied to {0} images.", brgBad: "That text is not valid JSON.", brgNone: "The JSON is valid but no path matches the open images.", caption: "Description", aiTagT: "Tag added by AI",
+  detCollapse: "Collapse the detail", detClose: "Close the detail", detOpen: "Open the detail", detShow: "Show or hide the detail panel (D)", browse: "Browse", libs: "Libraries", libNew: "+ new", libNewPh: "Library name", grpNewPh: "Group name", addGroupHere: "+ group inside here",
+  noLibs: "Create a library to build your own groups and subgroups.", lDlgT: "Libraries and groups", lDlgP: "They are yours: they do not come from the files or their metadata, and images are not moved between folders. To add images, drag them from the grid onto a group in the panel or use the group selector in the detail. An image can be in several groups.",
+  kLib: "Library", kGrp: "Group", kSub: "Subgroup", addSub: "+ sub", moveTo: "Move to…", topLevel: "Top level", addToGrp: "+ add to group…", newGroup: "New group", libAdded: "{0} images added to {1}.", libRm: "Remove from {0}", libRmT: "Takes the selection out of the group, or the focused image when nothing is selected (Delete key). The file is not deleted.", libRemoved: "{0} images removed from {1}.", moveUp: "Move up", moveDown: "Move down",
+  all: "All", tags: "Tags", organize: "organize", untagged: "Untagged", noTags: "No tags yet.", sideHint: "The vault folders will show up here.",
+  nFolders: "{0} folders", countsNone: "no images", counts: "{0} of {1} visible, {2} selected",
+  stStart: "Add a folder of images to start.", stReading: "Reading {0}: {1} images…", stReady: "{0} images in {1} folders.", stIndex: "Indexing metadata {0} / {1}…",
+  stNoImages: "No images found in that folder.", stPicker: "Waiting for the browser: it counts the files in the folder and then asks to confirm. Nothing is uploaded.", waitT: "The browser is counting the files in the folder. Large folders take a few seconds, and then it asks you to confirm. Although it says upload, nothing leaves this computer.", stSorting: "Building the list from {0} files…", stThumbs: "Thumbnails {0} / {1}…", preload: "Preload", preloadT: "Build thumbnails in the background for everything in the current filter, not only what is on screen",
+  sideOn: "Save the catalog in the folder", sideP: "With this on, tags, ratings and flags are also written to picsheet-catalog.json inside each folder of the vault, and that file becomes the source: it is read automatically when the folder is opened, in any browser or computer. Images are untouched. Thumbnails stay in the browser because they can be rebuilt.",
+  sideNo: "This browser cannot write to the folder (it needs Chrome or Edge, opening the file directly). Still, an exported picsheet-catalog.json placed at the root of the folder is read when you add it.",
+  sideFail: "Could not write picsheet-catalog.json in {0}. Changes stay saved in the browser.", sideLoaded: "Catalog read from {0}: {1} images.", stNoDb: "This browser will not store data here: the catalog lasts only until the tab closes. Export it as JSON.",
+  applyTo: "Apply to {0} selected", pick: "Pick", reject: "Reject", addTag: "+ tag", rmTag: "Remove {0}", noSel: "Nothing selected", onFile: "{0} / {1}",
+  mFile: "File", mFolder: "Folder", mType: "Type", mSize: "File size", mDims: "Dimensions", mMod: "Modified", mShot: "Captured", mCam: "Camera", mLens: "Lens", mExp: "Exposure",
+  mSw: "Software", mArtist: "Artist", mCopy: "Copyright", mGps: "GPS", mKw: "Keywords in the file", kwImport: "Import as tags", kwTitle: "Keyword stored inside the file", noPreview: "No preview", reading: "Reading…",
+  vDlgT: "Vaults", vDlgP: "Each vault is a separate catalog: its folders, tags, ratings and flags. It is saved in this browser and your files are untouched.",
+  vCur: "current", rename: "Rename", del: "Delete", delAsk: "Click again to delete", newVault: "New vault name", create: "Create", vRoots: "Folders in this vault", vNoRoots: "This vault has no folders yet.",
+  rOk: "connected", rPerm: "needs permission", rMissing: "add again", rDemo: "sample", remove: "Remove", reconnect: "Reconnect",
+  vCat: "Catalog", vCatP: "{0} images with tags, a rating or a flag. The JSON works as a backup and to move the catalog to another browser.", expDl: "Download JSON", expCopy: "Copy JSON", imp: "Import JSON",
+  copied: "Copied.", copyFail: "Could not copy from here.", dlDone: "Downloading {0}. If nothing shows up, use Copy JSON.", impDone: "Catalog imported: {0} images.", impBad: "That JSON is not in the Picsheet format.",
+  noticeT: "Reconnect", noticePerm: "The browser asks for permission again to read: {0}.", noticeMissing: "To see these folders again, add them once more with the same name: {0}. Tags are kept.",
+  tDlgT: "Tags", tDlgP: "Renaming a tag to an existing name merges the two.", tUses: "{0} images", vaultMain: "Main", loose: "Loose", demoRoot: "Sample",
+  drop: "Drop the folder here", noDate: "No date", noCam: "No camera", noRating: "Unrated", vaultDeleted: "Vault deleted.", nSel: "{0} selected" } };
+let LANG = "es";
+const t = (k, ...a) => (L[LANG][k] ?? L.es[k] ?? k).replace(/\{(\d)\}/g, (_, n) => a[+n]);
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll("[data-tp]")) el.placeholder = t(el.dataset.tp);
+  for (const el of document.querySelectorAll("[data-ta]")) { el.title = t(el.dataset.ta); el.setAttribute("aria-label", t(el.dataset.ta)); }
+  $("gridWrap").dataset.drop = t("drop"); $("gridWrap").dataset.wait = t("waitT");
+  for (const b of $("langSeg").children) b.setAttribute("aria-pressed", String(b.dataset.lg === LANG));
+  $("dirBtn").textContent = S.dir > 0 ? t("asc") : t("desc");
+}
+
+/* ====================== Almacenamiento ====================== */
+const prefs = { get() { try { return JSON.parse(localStorage.getItem("pcsh:prefs")) || {}; } catch (e) { return {}; } },
+  set(o) { try { localStorage.setItem("pcsh:prefs", JSON.stringify(o)); } catch (e) {} } };
+const db = (() => {
+  let p = null;
+  const open = () => p || (p = new Promise((ok, ko) => {
+    try {
+      const r = indexedDB.open("picsheet", 1);
+      r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("thumbs"); };
+      r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); r.onblocked = () => ko(new Error("blocked"));
+    } catch (e) { ko(e); }
+  }));
+  const tx = (store, mode, fn) => open().then((d) => new Promise((ok, ko) => {
+    const x = d.transaction(store, mode), rq = fn(x.objectStore(store));
+    x.oncomplete = () => ok(rq && rq.result); x.onerror = x.onabort = () => ko(x.error);
+  }));
+  return {
+    ok: true,
+    get: (s, k) => tx(s, "readonly", (o) => o.get(k)).catch(() => undefined),
+    put(s, k, v) { return tx(s, "readwrite", (o) => o.put(v, k)).catch((e) => { if (s === "kv") this.ok = false; throw e; }); },
+    del: (s, k) => tx(s, "readwrite", (o) => o.delete(k)).catch(() => {}),
+    delPrefix: (s, pre) => tx(s, "readwrite", (o) => o.delete(IDBKeyRange.bound(pre, pre + "￿"))).catch(() => {}),
+    test() { return open().then(() => true, () => { this.ok = false; return false; }); },
+  };
+})();
+
+/* ====================== Metadata ====================== */
+/* Lee dimensiones, EXIF y palabras clave XMP de la cabecera del archivo, sin librerias. */
+function parseTiff(v, base, out) {
+  const N = v.byteLength; if (base + 8 > N) return;
+  const bo = v.getUint16(base), le = bo === 0x4949; if (!le && bo !== 0x4d4d) return;
+  const u16 = (o) => v.getUint16(o, le), u32 = (o) => v.getUint32(o, le), i32 = (o) => v.getInt32(o, le);
+  const SZ = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
+  const ifd = (rel) => {
+    const r = {}; let off = base + rel; if (!(rel > 0) || off + 2 > N) return r;
+    const n = u16(off);
+    for (let k = 0; k < n; k++) {
+      const p = off + 2 + k * 12; if (p + 12 > N) break;
+      const tag = u16(p), type = u16(p + 2), cnt = u32(p + 4), sz = SZ[type];
+      if (!sz || cnt > 4096) continue;
+      const tot = sz * cnt, vo = tot <= 4 ? p + 8 : base + u32(p + 8);
+      if (vo + tot > N) continue;
+      if (type === 2) { let s = ""; for (let j = 0; j < cnt; j++) { const c = v.getUint8(vo + j); if (!c) break; s += String.fromCharCode(c); } r[tag] = s.trim(); continue; }
+      const a = [];
+      for (let j = 0; j < Math.min(cnt, 8); j++) {
+        const q = vo + j * sz;
+        a.push(type === 3 ? u16(q) : type === 4 ? u32(q) : type === 9 ? i32(q) : type === 5 ? (u32(q + 4) ? u32(q) / u32(q + 4) : 0) : type === 10 ? (i32(q + 4) ? i32(q) / i32(q + 4) : 0) : v.getUint8(q));
+      }
+      r[tag] = cnt === 1 ? a[0] : a;
+    }
+    const nx = off + 2 + n * 12; r.next = nx + 4 <= N ? u32(nx) : 0;
+    return r;
+  };
+  const date = (s) => { const m = /^(\d{4})[:\-](\d\d)[:\-](\d\d)[ T](\d\d):(\d\d):(\d\d)/.exec(s || ""); if (!m) return 0; const d = new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime(); return d > 0 ? d : 0; };
+  const str = (x) => (typeof x === "string" && x ? x.slice(0, 120) : undefined);
+  const num = (x) => (typeof x === "number" && isFinite(x) && x > 0 ? x : undefined);
+  const a = ifd(u32(base + 4));
+  out.mk = str(a[0x010f]); out.md = str(a[0x0110]); out.sw = str(a[0x0131]); out.ar = str(a[0x013b]); out.cr = str(a[0x8298]);
+  if (typeof a[0x0112] === "number") out.o = a[0x0112];
+  if (a.next) {   // IFD1: la vista previa JPEG que guardan casi todas las camaras
+    const b = ifd(a.next), to = b[0x0201], tl = b[0x0202];
+    if (typeof to === "number" && typeof tl === "number" && tl > 600 && tl < 200000 && base + to + tl <= N) out.tb = [v.byteOffset + base + to, tl];
+  }
+  let d = date(a[0x0132]);
+  if (typeof a[0x8769] === "number") {
+    const x = ifd(a[0x8769]);
+    d = date(x[0x9003]) || date(x[0x9004]) || d;
+    out.ex = num(x[0x829a]); out.fn = num(x[0x829d]); out.fl = num(x[0x920a]); out.f35 = num(x[0xa405]);
+    out.iso = num(Array.isArray(x[0x8827]) ? x[0x8827][0] : x[0x8827]); out.ln = str(x[0xa434]);
+  }
+  if (d) out.d = d;
+  if (typeof a[0x8825] === "number") {
+    const g = ifd(a[0x8825]);
+    const deg = (v3, ref, neg) => (Array.isArray(v3) && v3.length >= 3 ? (v3[0] + v3[1] / 60 + v3[2] / 3600) * (ref === neg ? -1 : 1) : undefined);
+    const la = deg(g[2], g[1], "S"), lo = deg(g[4], g[3], "W");
+    if (la !== undefined && lo !== undefined && (la || lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180) { out.lat = +la.toFixed(6); out.lon = +lo.toFixed(6); }
+  }
+}
+function parseXmp(text, out) {
+  const sub = /<dc:subject>([\s\S]*?)<\/dc:subject>/.exec(text);
+  if (sub) {
+    const kw = [...sub[1].matchAll(/<rdf:li[^>]*>([^<]*)<\/rdf:li>/g)].map((m) => m[1].trim()).filter(Boolean);
+    if (kw.length) out.kw = kw.slice(0, 60);
+  }
+  const r = /xmp:Rating(?:="|>)(\d)/.exec(text);
+  if (r && +r[1] > 0) out.xr = Math.min(5, +r[1]);
+}
+function parseMeta(buf, ext) {
+  const v = new DataView(buf), N = v.byteLength, out = {};
+  try {
+    if (N > 4 && v.getUint16(0) === 0xffd8) {
+      let o = 2;
+      while (o + 4 <= N && v.getUint8(o) === 0xff) {
+        const mk = v.getUint8(o + 1);
+        if (mk === 0xda || mk === 0xd9) break;
+        const len = v.getUint16(o + 2), s = o + 4, e = Math.min(N, o + 2 + len);
+        if (mk === 0xe1 && e - s > 8) {
+          const head = new TextDecoder("latin1").decode(new Uint8Array(buf, s, Math.min(30, e - s)));
+          if (head.startsWith("Exif")) parseTiff(new DataView(buf, s + 6, e - s - 6), 0, out);
+          else if (head.startsWith("http://ns.adobe.com/xap/1.0/")) parseXmp(new TextDecoder().decode(new Uint8Array(buf, s + 29, e - s - 29)), out);
+        } else if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc && s + 5 <= N) { out.h = v.getUint16(s + 1); out.w = v.getUint16(s + 3); }
+        o += 2 + len;
+      }
+      if (out.o >= 5 && out.w) [out.w, out.h] = [out.h, out.w];
+    } else if (N > 24 && v.getUint32(0) === 0x89504e47) { out.w = v.getUint32(16); out.h = v.getUint32(20); }
+    else if (N > 10 && v.getUint32(0) === 0x47494638) { out.w = v.getUint16(6, true); out.h = v.getUint16(8, true); }
+    else if (N > 26 && v.getUint16(0) === 0x424d) { out.w = Math.abs(v.getInt32(18, true)); out.h = Math.abs(v.getInt32(22, true)); }
+    else if (N > 30 && v.getUint32(0) === 0x52494646 && v.getUint32(8) === 0x57454250 && v.getUint32(12) === 0x56503858) {
+      out.w = 1 + (v.getUint8(24) | (v.getUint8(25) << 8) | (v.getUint8(26) << 16)); out.h = 1 + (v.getUint8(27) | (v.getUint8(28) << 8) | (v.getUint8(29) << 16));
+    }
+  } catch (e) { /* cabecera rara: quedan los datos que se pudieron leer */ }
+  for (const k in out) if (out[k] === undefined) delete out[k];
+  return out;
+}
+
+/* ====================== Estado ====================== */
+const THUMB = 360, META_V = 2, HEAD = 34, SIDE = "picsheet-catalog.json";
+const S = {
+  vaults: [], vault: null, cat: { items: {} }, meta: {},
+  entries: [], byPath: new Map(), live: new Map(),     // live: raiz -> ok | perm | missing
+  filtered: [], gkeys: [], rows: [], cellRows: [], total: 0,
+  selected: new Set(), focused: -1, anchor: -1,
+  q: "", folder: null, lib: null, libEdit: null, tags: [], untagged: false, minRating: 0, flag: "",
+  view: "grid", group: "none", sort: "name", dir: 1, size: 200, cover: false, theme: "dark",
+  gen: 0, scanning: false, preload: true, dirCount: 0, detail: "open",
+};
+const cells = new Map();           // indice -> elemento, solo las visibles
+const thumbs = new Map();          // ruta -> object URL, en orden de uso
+const grid = $("grid"), sizer = $("sizer");
+const lay = { cols: 1, cellW: 200, imgH: 150, rowH: 178, pitch: 190, gap: 12, headH: 0 };
+/* Columnas de la vista tabla: etiqueta, ancho y, si se puede ordenar por ella, la clave de orden. */
+const TCOLS = [["", 13], ["", 44], ["mFile", 250, "name"], ["mFolder", 230, "path"], ["mType", 56, "type"], ["mDims", 110, "dims"], ["mSize", 80, "size"], ["mShot", 150, "date"], ["mMod", 150, "mtime"], ["sRating", 74, "rating"], ["cFlag", 92], ["tags", 190], ["mCam", 170], ["mLens", 170], ["mExp", 220], ["libs", 240], ["caption", 320]];
+const TW = TCOLS.reduce((n, c) => n + c[1], 0) + 10 * (TCOLS.length - 1) + 20;
+grid.style.setProperty("--tcols", TCOLS.map((c) => c[1] + "px").join(" "));
+function renderHead() {
+  $("thead").innerHTML = TCOLS.map(([k, , sort]) => sort ? '<button type="button" data-sort="' + sort + '"' + (S.sort === sort ? ' class="on"' : "") + ">" + esc(t(k)) + (S.sort === sort ? (S.dir > 0 ? " ↑" : " ↓") : "") + "</button>" : "<span>" + (k ? esc(t(k)) : "") + "</span>").join("");
+}
+
+function setStatus(text, work) { const el = $("status"); el.textContent = text; el.classList.toggle("work", !!work); }
+let toastTimer = 0;
+function toast(text) { const el = $("toast"); el.textContent = text; el.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 3200); }
+function savePrefs() { prefs.set({ lang: LANG, theme: S.theme, view: S.view, group: S.group, sort: S.sort, dir: S.dir, size: S.size, cover: S.cover, preload: S.preload, detail: S.detail }); }
+
+const ud = (path) => S.cat.items[path];
+function udw(path) { return S.cat.items[path] || (S.cat.items[path] = {}); }
+function cleanItem(path) { const u = S.cat.items[path]; if (u && !(u.t && u.t.length) && !u.r && !u.f && !u.c && !(u.g && u.g.length)) delete S.cat.items[path]; }
+let catTimer = 0, metaTimer = 0, metaDirty = false;
+const rwMode = () => (S.vault && S.vault.sidecar ? "readwrite" : "read");
+let catSideTimer = 0, sideSaid = false;
+/* Catalogo dentro de la carpeta. Mientras una escritura esta pendiente o fallo, la carpeta queda
+   anotada en cat.dirty para que al releerla no se pisen los cambios hechos en el navegador. */
+function markSideDirty() {
+  const v = S.vault, cat = S.cat, d = cat.dirty || (cat.dirty = {});
+  for (const r of v.roots) if (r.handle && !r.demo) d[r.name] = true;
+  clearTimeout(catSideTimer); catSideTimer = setTimeout(() => writeSidecars(v, cat), 1500);
+}
+async function writeSidecars(v, cat) {
+  if (!v.sidecar) return;
+  for (const r of v.roots) {
+    if (!r.handle || r.demo || !(cat.dirty && cat.dirty[r.name])) continue;
+    try {
+      const fh = await r.handle.getFileHandle(SIDE, { create: true }), w = await fh.createWritable();
+      await w.write(catalogJson(r.name, v, cat)); await w.close();
+      delete cat.dirty[r.name];
+    } catch (e) { if (!sideSaid) { sideSaid = true; toast(t("sideFail", r.name)); } }
+  }
+  db.put("kv", "cat:" + v.id, cat).catch(() => {});
+}
+async function readSidecar(r) {
+  let data; try { data = JSON.parse(await (await (await r.handle.getFileHandle(SIDE)).getFile()).text()); } catch (e) { return; }
+  applySidecar(r.name, data, true);
+}
+function applySidecar(root, data, fromHandle) {
+  if (!data || data.schema !== "picsheet-catalog-v1") return;
+  const pre = root + "/", has = Object.keys(S.cat.items).some((p) => p.startsWith(pre)), dirty = S.cat.dirty && S.cat.dirty[root];
+  if (fromHandle && S.vault.sidecar && !dirty) { for (const p in S.cat.items) if (p.startsWith(pre)) delete S.cat.items[p]; }   // el archivo es la fuente
+  else if (fromHandle && !S.vault.sidecar && has) return;                                                                        // manda lo del navegador
+  const n = mergeCatalog(data, root, false);
+  db.put("kv", "cat:" + S.vault.id, S.cat).catch(noDb);
+  if (dirty && S.vault.sidecar) markSideDirty();
+  if (n && !has) toast(t("sideLoaded", root, n));
+}
+async function toggleSidecar() {
+  const v = S.vault;
+  if (v.sidecar) { v.sidecar = false; saveVaults(); return; }
+  v.sidecar = true; sideSaid = false;
+  for (const r of v.roots) {
+    if (!r.handle || r.demo) continue;
+    try { await r.handle.requestPermission({ mode: "readwrite" }); } catch (e) {}
+    try { mergeCatalog(JSON.parse(await (await (await r.handle.getFileHandle(SIDE)).getFile()).text()), r.name, false); } catch (e) {}
+  }
+  saveVaults(); saveCat(); renderSide(); refresh(false); updateInfo(true);
+}
+function saveCat() { LP = null; clearTimeout(catTimer); if (S.vault && S.vault.sidecar) markSideDirty(); catTimer = setTimeout(() => { if (S.vault) db.put("kv", "cat:" + S.vault.id, S.cat).catch(noDb); }, 400); }
+function saveMeta(now) { if (!metaDirty) return; clearTimeout(metaTimer); metaTimer = setTimeout(() => { metaDirty = false; if (S.vault) db.put("kv", "meta:" + S.vault.id, S.meta).catch(() => {}); }, now ? 0 : 4000); }
+let noDbSaid = false;
+function noDb() { if (!noDbSaid) { noDbSaid = true; toast(t("stNoDb")); } }
+async function saveVaults() {
+  const plain = (keep) => S.vaults.map((v) => ({ id: v.id, name: v.name, created: v.created, sidecar: !!v.sidecar, roots: v.roots.filter((r) => !r.demo).map((r) => ({ name: r.name, handle: keep ? r.handle || null : null })) }));
+  try { await db.put("kv", "vaults", plain(true)); }
+  catch (e) { try { await db.put("kv", "vaults", plain(false)); } catch (e2) { noDb(); } }
+  if (S.vault) db.put("kv", "current", S.vault.id).catch(() => {});
+}
+
+/* ====================== Vaults y carpetas ====================== */
+async function loadVault(id) {
+  S.vault = S.vaults.find((v) => v.id === id) || S.vaults[0];
+  S.cat = (await db.get("kv", "cat:" + S.vault.id)) || { items: {} };
+  if (!S.cat.items) S.cat.items = {};
+  S.meta = (await db.get("kv", "meta:" + S.vault.id)) || {};
+  LP = null; S.entries = []; S.live.clear(); S.lib = null; S.libEdit = null; S.folder = null; S.tags = []; S.untagged = false; S.q = ""; $("q").value = "";
+  for (const u of thumbs.values()) URL.revokeObjectURL(u);
+  thumbs.clear();
+  for (const u of lows.values()) URL.revokeObjectURL(u);
+  lows.clear();
+  $("vaultName").textContent = S.vault.name;
+  db.put("kv", "current", S.vault.id).catch(() => {});
+  S.vault.roots = S.vault.roots.filter((r) => !r.demo);
+  for (const r of S.vault.roots) {
+    if (!r.handle) { S.live.set(r.name, "missing"); continue; }
+    let st = "perm";
+    try { if ((await r.handle.queryPermission({ mode: rwMode() })) === "granted") st = "ok"; } catch (e) {}
+    S.live.set(r.name, st);
+  }
+  rebuild();
+  for (const r of S.vault.roots) if (S.live.get(r.name) === "ok") await scanRoot(r);
+  if (!S.entries.length) setStatus(t("stStart"));
+}
+
+function makeEntry(root, rel, getFile, file) {
+  const path = root + "/" + rel, slash = path.lastIndexOf("/"), fname = path.slice(slash + 1), dot = fname.lastIndexOf(".");
+  const e = { path, root, dir: path.slice(0, slash), name: fname.slice(0, dot), ext: fname.slice(dot + 1).toLowerCase(), getFile, file: file || null, size: 0, mtime: 0, meta: null, ix: false };
+  if (file) { e.size = file.size; e.mtime = file.lastModified; }
+  const m = S.meta[path];
+  if (m) { e.meta = m; if (!file) { e.size = m.s || 0; e.mtime = m.mt || 0; } }
+  return e;
+}
+async function walkHandle(dirHandle, rel, root, out) {
+  for await (const [name, handle] of dirHandle.entries()) {
+    if (handle.kind === "directory") { if (!SKIP_DIRS.has(name) && !name.startsWith(".")) await walkHandle(handle, rel ? rel + "/" + name : name, root, out); }
+    else if (isImageName(name)) {
+      out.push(makeEntry(root, rel ? rel + "/" + name : name, () => handle.getFile()));
+      if (out.length % 400 === 0) setStatus(t("stReading", root, out.length), true);
+    }
+  }
+}
+function walkEntry(entry, rel, root, out) {
+  return new Promise((resolve) => {
+    if (entry.isFile) {
+      if (isImageName(entry.name)) out.push(makeEntry(root, rel ? rel + "/" + entry.name : entry.name, () => new Promise((ok, ko) => entry.file(ok, ko))));
+      resolve(); return;
+    }
+    if (SKIP_DIRS.has(entry.name)) { resolve(); return; }
+    const reader = entry.createReader(), jobs = [];
+    const next = () => reader.readEntries((batch) => {
+      if (!batch.length) { Promise.all(jobs).then(resolve); return; }
+      for (const e of batch) jobs.push(walkEntry(e, rel === null ? "" : (rel ? rel + "/" : "") + entry.name, root, out));
+      next();
+    }, () => resolve());
+    next();
+  });
+}
+function upsertRoot(name, handle, demo) {
+  let r = S.vault.roots.find((x) => x.name === name);
+  if (!r) { r = { name, handle: handle || null }; S.vault.roots.push(r); }
+  else if (handle) r.handle = handle;
+  if (demo) r.demo = true;
+  return r;
+}
+function setRootEntries(name, list) {
+  S.entries = S.entries.filter((e) => e.root !== name).concat(list);
+  S.live.set(name, "ok");
+  rebuild();
+  const dirs = new Set(S.entries.map((e) => e.dir)).size;
+  setStatus(list.length || S.entries.length ? t("stReady", S.entries.length, dirs) : t("stNoImages"));
+}
+async function scanRoot(r) {
+  if (!r.handle) return;
+  S.scanning = true; setStatus(t("stReading", r.name, 0), true);
+  const out = [];
+  try { await walkHandle(r.handle, "", r.name, out); }
+  catch (e) { S.live.set(r.name, "perm"); S.scanning = false; rebuild(); return; }
+  await readSidecar(r);
+  S.scanning = false;
+  setRootEntries(r.name, out);
+}
+async function addFolder() {
+  if (window.showDirectoryPicker) {
+    try {
+      const handle = await window.showDirectoryPicker({ id: "picsheet", mode: rwMode() });
+      const r = upsertRoot(handle.name, handle); saveVaults(); await scanRoot(r); return;
+    } catch (e) { if (e.name === "AbortError") return; /* contexto sin selector moderno: sigue el clasico */ }
+  }
+  // El selector clasico no avisa nada mientras el navegador recorre la carpeta: el aviso lo pone la pagina.
+  document.body.classList.add("waiting"); setStatus(t("stPicker"), true);
+  $("dirIn").click();
+}
+function stopWaiting() { if (!document.body.classList.contains("waiting")) return; document.body.classList.remove("waiting"); if (!S.entries.length) setStatus(t("stStart")); else statusNow(); }
+$("dirIn").addEventListener("cancel", stopWaiting);
+$("gridWrap").addEventListener("click", stopWaiting);
+$("dirIn").addEventListener("change", async (ev) => {
+  const files = [...ev.target.files]; ev.target.value = "";
+  if (!files.length) { stopWaiting(); return; }
+  setStatus(t("stSorting", files.length), true);
+  await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));   // deja pintar el aviso antes de filtrar y ordenar
+  document.body.classList.remove("waiting");
+  const root = (files[0].webkitRelativePath || "").split("/")[0] || t("loose");
+  const out = [];
+  for (const f of files) {
+    if (!isImageName(f.name)) continue;
+    const parts = (f.webkitRelativePath || f.name).split("/");
+    if (parts.slice(1, -1).some((p) => SKIP_DIRS.has(p) || p.startsWith("."))) continue;
+    out.push(makeEntry(root, parts.slice(1).join("/") || f.name, null, f));
+  }
+  upsertRoot(root, null); saveVaults();
+  const sc = files.find((f) => f.name === SIDE && (f.webkitRelativePath || "").split("/").length === 2);
+  if (sc) { try { applySidecar(root, JSON.parse(await sc.text()), false); } catch (e) {} }
+  setRootEntries(root, out);
+});
+async function reconnect() {
+  for (const r of S.vault.roots) {
+    if (S.live.get(r.name) !== "perm" || !r.handle) continue;
+    try { if ((await r.handle.requestPermission({ mode: rwMode() })) === "granted") { S.live.set(r.name, "ok"); await scanRoot(r); } } catch (e) {}
+  }
+  rebuild();
+}
+function removeRoot(name) {
+  S.vault.roots = S.vault.roots.filter((r) => r.name !== name);
+  S.entries = S.entries.filter((e) => e.root !== name); S.live.delete(name);
+  if (S.folder && (S.folder === name || S.folder.startsWith(name + "/"))) S.folder = null;
+  saveVaults(); rebuild();
+}
+async function rescan() { for (const r of S.vault.roots) if (r.handle && S.live.get(r.name) === "ok") await scanRoot(r); }
+
+/* Reconstruye todo lo que depende de la lista de entradas. */
+function rebuild() {
+  S.byPath = new Map(S.entries.map((e, i) => [e.path, i]));
+  S.selected.clear(); S.focused = -1; S.anchor = -1; S.gen++; S.dirCount = new Set(S.entries.map((e) => e.dir)).size;
+  clearCells(); ixPos = 0; ixDone = S.entries.reduce((n, e) => n + (e.ix ? 1 : 0), 0); ixSaid = false;
+  $("empty").hidden = S.entries.length > 0;
+  renderNotice(); renderSide(); refresh(true); updateInfo();
+}
+function renderNotice() {
+  const perm = [], miss = [];
+  for (const r of S.vault.roots) { const st = S.live.get(r.name); if (st === "perm") perm.push(r.name); else if (st === "missing") miss.push(r.name); }
+  const el = $("notice");
+  el.hidden = !perm.length && !miss.length;
+  el.innerHTML = "<b>" + esc(t("noticeT")) + "</b>" + (perm.length ? "<span>" + esc(t("noticePerm", perm.join(", "))) + '</span><button class="btn sm pri" id="recBtn" type="button">' + esc(t("reconnect")) + "</button>" : "")
+    + (miss.length ? "<span>" + esc(t("noticeMissing", miss.join(", "))) + "</span>" : "");
+  const b = $("recBtn"); if (b) b.onclick = reconnect;
+}
+
+/* ====================== Imagenes de ejemplo ====================== */
+async function loadDemo() {
+  const rnd = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+  const root = t("demoRoot"), out = [], kinds = [["paisajes", 8], ["abstractas", 7], ["texturas", 6]];
+  let k = 0;
+  for (const [dir, n] of kinds) for (let j = 0; j < n; j++, k++) {
+    const r = rnd(k * 977 + 13), tall = r() < 0.3, w = tall ? 800 : 1200, h = tall ? 1100 : [800, 675, 900][k % 3];
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d"), hue = Math.floor(r() * 360);
+    if (dir === "paisajes") {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, `hsl(${hue},70%,${30 + r() * 30}%)`); g.addColorStop(0.65, `hsl(${(hue + 40) % 360},80%,70%)`); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = "hsla(45,100%,85%,.9)"; x.beginPath(); x.arc(w * (0.2 + r() * 0.6), h * (0.25 + r() * 0.2), 40 + r() * 50, 0, 7); x.fill();
+      for (let l = 0; l < 4; l++) { x.fillStyle = `hsl(${(hue + 180) % 360},${30 + l * 8}%,${42 - l * 9}%)`; x.beginPath(); x.moveTo(0, h); const a = 30 + r() * 60, f = 0.003 + r() * 0.006, ph = r() * 7, y0 = h * (0.55 + l * 0.11); for (let px = 0; px <= w; px += 8) x.lineTo(px, y0 + Math.sin(px * f + ph) * a + Math.sin(px * f * 2.7 + ph) * a * 0.3); x.lineTo(w, h); x.fill(); }
+    } else if (dir === "abstractas") {
+      x.fillStyle = `hsl(${hue},25%,12%)`; x.fillRect(0, 0, w, h); x.globalCompositeOperation = "screen";
+      for (let q = 0; q < 14; q++) { x.fillStyle = `hsla(${(hue + q * 27) % 360},85%,55%,.55)`; x.beginPath(); x.arc(r() * w, r() * h, 60 + r() * 260, 0, 7); x.fill(); }
+    } else {
+      x.fillStyle = `hsl(${hue},35%,82%)`; x.fillRect(0, 0, w, h); const step = 18 + Math.floor(r() * 40);
+      x.strokeStyle = `hsl(${hue},45%,28%)`; x.lineWidth = 2 + r() * 8;
+      for (let p = -h; p < w + h; p += step) { x.beginPath(); x.moveTo(p, 0); x.lineTo(p + (j % 2 ? h : -h), h); x.stroke(); }
+      if (j % 3 === 0) for (let p = 0; p < h; p += step) { x.beginPath(); x.moveTo(0, p); x.lineTo(w, p); x.stroke(); }
+    }
+    const jpg = k % 4 !== 3;
+    const blob = await new Promise((ok) => c.toBlob(ok, jpg ? "image/jpeg" : "image/png", 0.86));
+    const name = dir.slice(0, -1) + "-" + String(j + 1).padStart(2, "0") + (jpg ? ".jpg" : ".png");
+    out.push(makeEntry(root, dir + "/" + name, null, new File([blob], name, { type: blob.type, lastModified: Date.now() - k * 86400000 * 9 })));
+  }
+  upsertRoot(root, null, true); setRootEntries(root, out);
+}
+
+/* ====================== Filtro, orden y grupos ====================== */
+const dateOf = (e) => (e.meta && e.meta.d) || e.mtime || 0;
+const camOf = (e) => (e.meta && (e.meta.md || e.meta.mk)) || "";
+function comparator() {
+  const E = S.entries, num = (f) => (a, b) => f(a) - f(b);
+  const base = {
+    name: (a, b) => COLL.compare(a.name, b.name), path: (a, b) => COLL.compare(a.path, b.path), type: (a, b) => COLL.compare(a.ext, b.ext),
+    date: num(dateOf), mtime: num((e) => e.mtime || 0), size: num((e) => e.size || 0),
+    dims: num((e) => (e.meta && e.meta.w ? e.meta.w * e.meta.h : 0)), rating: num((e) => (ud(e.path) || {}).r || 0),
+  }[S.sort];
+  return (x, y) => base(E[x], E[y]) * S.dir || COLL.compare(E[x].path, E[y].path);
+}
+function groupKey(e) {
+  switch (S.group) {
+    case "folder": return e.dir;
+    case "month": { const d = dateOf(e); if (!d) return ""; const x = new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0"); }
+    case "rating": return String((ud(e.path) || {}).r || 0);
+    case "type": return e.ext;
+    case "camera": return camOf(e);
+  }
+  return "";
+}
+function groupLabel(k) {
+  switch (S.group) {
+    case "month": { if (!k) return t("noDate"); const [y, m] = k.split("-"); return new Date(+y, m - 1, 1).toLocaleDateString(LANG, { month: "long", year: "numeric" }); }
+    case "rating": return +k ? "★".repeat(+k) : t("noRating");
+    case "type": return k.toUpperCase();
+    case "camera": return k || t("noCam");
+  }
+  return k;
+}
+function refilter() {
+  const lf = S.lib && findLib(S.lib), ls = lf ? subIds(lf.node) : null;
+  if (S.lib && !lf) S.lib = null;
+  const words = fold(S.q.trim()).split(/\s+/).filter(Boolean), f = S.folder, out = [];
+  S.entries.forEach((e, i) => {
+    if (f !== null && e.dir !== f && !e.dir.startsWith(f + "/")) return;
+    const u = ud(e.path) || {}, tg = u.t || [];
+    if (ls && !(u.g && u.g.some((x) => ls.has(x)))) return;
+    if (S.minRating && (u.r || 0) < S.minRating) return;
+    if (S.flag !== "" && String(u.f || 0) !== S.flag) return;
+    if (S.untagged && tg.length) return;
+    for (const g of S.tags) if (!tg.includes(g)) return;
+    if (words.length) {
+      const hay = (e.hay || (e.hay = fold(e.path))) + " " + fold(tg.join(" ") + " " + (u.c || "")) + (e.meta ? " " + fold([e.meta.mk, e.meta.md, e.meta.ln, (e.meta.kw || []).join(" ")].filter(Boolean).join(" ")) : "");
+      for (const w of words) if (!hay.includes(w)) return;
+    }
+    out.push(i);
+  });
+  const cmp = comparator();
+  if (S.group === "none") { out.sort(cmp); S.gkeys = []; }
+  else {
+    const keys = new Map(out.map((i) => [i, groupKey(S.entries[i])]));
+    const rev = S.group === "rating" || (S.group === "month" && !(S.sort === "date" && S.dir > 0));
+    const gc = (a, b) => (a === b ? 0 : a === "" ? 1 : b === "" ? -1 : COLL.compare(a, b) * (rev ? -1 : 1));
+    out.sort((x, y) => gc(keys.get(x), keys.get(y)) || cmp(x, y));
+    S.gkeys = out.map((i) => keys.get(i));
+  }
+  S.filtered = out;
+}
+function refresh(resetScroll) {
+  refilter(); bgPos = 0;
+  if (S.focused >= 0 && !S.filtered.includes(S.focused)) S.focused = -1;
+  if (S.focused < 0 && S.filtered.length) { S.focused = S.filtered[0]; updateInfo(); }
+  if (resetScroll) grid.scrollTop = 0;
+  renderHead(); layoutGrid(); renderChips(); updateCounts();
+}
+function updateCounts() {
+  $("counts").textContent = S.entries.length ? t("counts", S.filtered.length, S.entries.length, S.selected.size) : t("countsNone");
+  if (viewerOpen()) updateViewerMeta();
+}
+function renderChips() {
+  const el = $("chips"), parts = [];
+  if (S.lib && libPaths().has(S.lib)) parts.push(["lib", libPaths().get(S.lib)]);
+  if (S.folder !== null) parts.push(["folder", S.folder]);
+  for (const g of S.tags) parts.push(["tag", "#" + g, g]);
+  if (S.untagged) parts.push(["untagged", t("untagged")]);
+  const lb = $("libRm"), lf = S.lib && findLib(S.lib);
+  lb.hidden = !lf; if (lf) { lb.textContent = t("libRm", lf.node.name); lb.title = t("libRmT"); }
+  el.hidden = !parts.length;
+  el.innerHTML = parts.map(([k, label, v]) => '<span class="chip">' + esc(label) + '<button type="button" data-chip="' + k + '" data-v="' + esc(v || "") + '" aria-label="' + esc(t("rmTag", label)) + '">×</button></span>').join("");
+}
+$("chips").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-chip]"); if (!b) return;
+  if (b.dataset.chip === "lib") S.lib = null; else if (b.dataset.chip === "folder") S.folder = null; else if (b.dataset.chip === "untagged") S.untagged = false; else S.tags = S.tags.filter((g) => g !== b.dataset.v);
+  renderSide(); refresh(true);
+});
+
+/* ====================== Bibliotecas, grupos y subgrupos ====================== */
+/* Arbol propio del usuario, guardado en el catalogo del vault: cat.libs = [{ id, name, kids }].
+   El primer nivel son las bibliotecas. La pertenencia va en cada imagen: items[ruta].g = [ids]. */
+let LP = null;
+const libs = () => S.cat.libs || (S.cat.libs = []);
+function walkLibs(fn, list = libs(), depth = 0, trail = []) { for (const n of list) { const tr = trail.concat(n.name); fn(n, depth, tr); walkLibs(fn, n.kids, depth + 1, tr); } }
+function findLib(id, list = libs(), parent = null) { for (const n of list) { if (n.id === id) return { node: n, list, parent }; const r = findLib(id, n.kids, n); if (r) return r; } return null; }
+function subIds(n, set = new Set()) { set.add(n.id); for (const k of n.kids) subIds(k, set); return set; }
+function libPaths() { if (!LP) { LP = new Map(); walkLibs((n, d, tr) => LP.set(n.id, tr.join(" / "))); } return LP; }
+function libCounts() {
+  const direct = new Map(), out = new Map();
+  S.entries.forEach((e, i) => { for (const g of (ud(e.path) || {}).g || []) { let a = direct.get(g); if (!a) direct.set(g, (a = [])); a.push(i); } });
+  const rec = (n) => { const set = new Set(direct.get(n.id) || []); for (const k of n.kids) for (const i of rec(k)) set.add(i); out.set(n.id, set.size); return set; };
+  for (const n of libs()) rec(n);
+  return out;
+}
+function addLib(name, parentId) {
+  name = String(name).trim().slice(0, 60); if (!name) return null;
+  const n = { id: uid(), name, kids: [] }, p = parentId && findLib(parentId);
+  (p ? p.node.kids : libs()).push(n); saveCat(); return n;
+}
+function deleteLib(id) {
+  const f = findLib(id); if (!f) return;
+  const ids = subIds(f.node); f.list.splice(f.list.indexOf(f.node), 1);
+  for (const p in S.cat.items) { const u = S.cat.items[p]; if (u.g) { u.g = u.g.filter((x) => !ids.has(x)); cleanItem(p); } }
+  if (S.lib && ids.has(S.lib)) S.lib = null;
+  saveCat();
+}
+function moveLib(id, parentId) {
+  const f = findLib(id), p = parentId ? findLib(parentId) : null; if (!f || (parentId && (!p || subIds(f.node).has(parentId)))) return;
+  f.list.splice(f.list.indexOf(f.node), 1); (p ? p.node.kids : libs()).push(f.node); saveCat();
+}
+function shiftLib(id, d) { const f = findLib(id); if (!f) return; const k = f.list.indexOf(f.node), j = k + d; if (j < 0 || j >= f.list.length) return; f.list.splice(k, 1); f.list.splice(j, 0, f.node); saveCat(); }
+function addToLib(id, list) { if (!findLib(id) || !list.length) return; for (const i of list) { const u = udw(S.entries[i].path); u.g = [...new Set([...(u.g || []), id])]; } touched(list); }
+function removeFromLib(id) { const ts = targets(); for (const i of ts) { const u = ud(S.entries[i].path); if (u && u.g) u.g = u.g.filter((x) => x !== id); } touched(ts); }
+/* Saca lo seleccionado del grupo que se esta viendo, y de sus subgrupos, para que salga de la vista. */
+function removeFromView() {
+  const f = S.lib && findLib(S.lib), ts = targets(); if (!f || !ts.length) return;
+  const ids = subIds(f.node);
+  for (const i of ts) { const u = ud(S.entries[i].path); if (u && u.g) u.g = u.g.filter((x) => !ids.has(x)); }
+  S.selected.clear(); touched(ts); refresh(false); updateInfo(true);
+  toast(t("libRemoved", ts.length, f.node.name));
+}
+function mergeLibs(src, dst) {
+  for (const n of Array.isArray(src) ? src : []) {
+    if (!n || typeof n.id !== "string" || typeof n.name !== "string") continue;
+    const f = findLib(n.id); let m = f && f.node;
+    if (!m) { m = { id: n.id, name: n.name.slice(0, 60), kids: [] }; dst.push(m); }
+    mergeLibs(n.kids, m.kids);
+  }
+}
+let lAsk = null, lFocus = null;
+function openLibDialog() { lAsk = null; renderLibDialog(); $("lDlg").showModal(); }
+function renderLibDialog() {
+  const lc = libCounts(), lp = libPaths(); let rows = "";
+  walkLibs((n, depth) => {
+    const inside = subIds(n), opts = '<option value="">' + esc(t("moveTo")) + "</option>" + (depth ? '<option value="/">' + esc(t("topLevel")) + "</option>" : "") + [...lp].filter(([id]) => !inside.has(id)).map(([id, label]) => '<option value="' + esc(id) + '">' + esc(label) + "</option>").join("");
+    rows += '<div class="vrow lrow" style="margin-left:' + depth * 20 + 'px"><span class="kind">' + esc(t(depth === 0 ? "kLib" : depth === 1 ? "kGrp" : "kSub")) + '</span><input class="q" data-lib="' + esc(n.id) + '" value="' + esc(n.name) + '" maxlength="60"><span class="lbl">' + (lc.get(n.id) || 0) + '</span><span class="vact">'
+      + '<button type="button" class="lk" data-act="sub" data-id="' + esc(n.id) + '">' + esc(t("addSub")) + '</button><button type="button" class="lk" data-act="up" data-id="' + esc(n.id) + '" title="' + esc(t("moveUp")) + '" aria-label="' + esc(t("moveUp")) + '">↑</button><button type="button" class="lk" data-act="down" data-id="' + esc(n.id) + '" title="' + esc(t("moveDown")) + '" aria-label="' + esc(t("moveDown")) + '">↓</button>'
+      + '<select class="sel" data-move="' + esc(n.id) + '" aria-label="' + esc(t("moveTo")) + '">' + opts + '</select><button type="button" class="lk dz" data-act="del" data-id="' + esc(n.id) + '">' + esc(lAsk === n.id ? t("delAsk") : t("del")) + "</button></span></div>";
+  });
+  $("lDlg").innerHTML = '<div class="dlgh"><div><h2>' + esc(t("lDlgT")) + "</h2><p>" + esc(t("lDlgP")) + '</p></div><button type="button" class="btn sm" data-act="close">' + esc(t("close")) + '</button></div><div class="dlgb">' + rows
+    + '<form class="vrow" id="lNew"><input class="q" id="lNewName" maxlength="60" placeholder="' + esc(t("libNewPh")) + '"><button class="btn sm pri" type="submit">' + esc(t("create")) + "</button></form></div>";
+  $("lNew").onsubmit = (ev) => { ev.preventDefault(); if (addLib($("lNewName").value, null)) libChanged(); };
+  if (lFocus) { const inp = $("lDlg").querySelector('input[data-lib="' + lFocus + '"]'); lFocus = null; if (inp) { inp.focus(); inp.select(); } }
+}
+function libChanged() { renderSide(); refresh(false); updateInfo(true); if ($("lDlg").open) renderLibDialog(); }
+$("lDlg").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if (act === "close") { $("lDlg").close(); return; }
+  if (act === "del") { if (lAsk !== id) { lAsk = id; renderLibDialog(); return; } lAsk = null; deleteLib(id); }
+  else { lAsk = null; if (act === "sub") { const n = addLib(t("newGroup"), id); lFocus = n && n.id; } else shiftLib(id, act === "up" ? -1 : 1); }
+  libChanged();
+});
+$("lDlg").addEventListener("change", (ev) => {
+  const inp = ev.target.closest("input[data-lib]"), sel = ev.target.closest("select[data-move]");
+  if (inp) { const f = findLib(inp.dataset.lib), name = inp.value.trim().slice(0, 60); if (f && name) { f.node.name = name; saveCat(); libChanged(); } else if (f) inp.value = f.node.name; }
+  else if (sel && sel.value) { moveLib(sel.dataset.move, sel.value === "/" ? null : sel.value); libChanged(); }
+});
+
+/* ====================== Panel lateral ====================== */
+function tagCounts() {
+  const m = new Map(); let none = 0;
+  for (const e of S.entries) { const tg = (ud(e.path) || {}).t; if (!tg || !tg.length) { none++; continue; } for (const g of tg) m.set(g, (m.get(g) || 0) + 1); }
+  return { m, none };
+}
+function allTags() { const s = new Set(); for (const p in S.cat.items) for (const g of S.cat.items[p].t || []) s.add(g); return [...s].sort(COLL.compare); }
+let sideTimer = 0;
+const renderSideSoon = () => { clearTimeout(sideTimer); sideTimer = setTimeout(renderSide, 120); };
+function renderSide() {
+  const counts = new Map();
+  for (const e of S.entries) { const parts = e.dir.split("/"); for (let k = 1; k <= parts.length; k++) { const d = parts.slice(0, k).join("/"); counts.set(d, (counts.get(d) || 0) + 1); } }
+  for (const r of S.vault ? S.vault.roots : []) if (!counts.has(r.name)) counts.set(r.name, 0);
+  $("sideInfo").textContent = S.vault && S.vault.roots.length ? t("nFolders", counts.size) : "";
+  const item = (cls, attr, label, n, depth, title) => '<button type="button" class="it ' + cls + '" ' + attr + ' style="padding-left:' + (16 + depth * 12) + 'px" title="' + esc(title || label) + '"><span class="nm">' + esc(label) + '</span><span class="n">' + n + "</span></button>";
+  const L0 = libs(), lc = L0.length ? libCounts() : null, ed = S.libEdit;
+  const form = (depth, ph) => '<form class="libform" style="padding-left:' + (16 + depth * 12) + 'px"><input class="q" id="libIn" maxlength="60" placeholder="' + esc(t(ph)) + '" value="' + esc((ed && ed.value) || "") + '"></form>';
+  let h = '<div class="sec"><span>' + esc(t("libs")) + '</span><span><button type="button" class="lk" id="libNew">' + esc(t("libNew")) + "</button>" + (L0.length ? '<button type="button" class="lk" id="libOrg">' + esc(t("organize")) + "</button>" : "") + "</span></div>";
+  if (!L0.length && !ed) h += '<p class="note">' + esc(t("noLibs")) + "</p>";
+  walkLibs((n, depth, tr) => {
+    h += item(S.lib === n.id ? "on" : "", 'data-lib="' + esc(n.id) + '"', n.name, lc.get(n.id) || 0, depth, tr.join(" / "));
+    if (ed && ed.parent === n.id) h += form(depth + 1, "grpNewPh");
+    else if (S.lib === n.id) h += '<button type="button" class="it addk" data-libadd="' + esc(n.id) + '" style="padding-left:' + (16 + (depth + 1) * 12) + 'px"><span class="nm">' + esc(t("addGroupHere")) + "</span></button>";
+  });
+  if (ed && ed.parent === null) h += form(0, "libNewPh");
+  h += '<div class="sec"><span>' + esc(t("folders")) + "</span></div>";
+  if (!counts.size) h += '<p class="note">' + esc(t("sideHint")) + "</p>";
+  else {
+    h += item(S.folder === null ? "on" : "", 'data-folder=""', t("all"), S.entries.length, 0);
+    for (const d of [...counts.keys()].sort(COLL.compare)) {
+      const depth = d.split("/").length - 1, off = depth === 0 && S.live.get(d) !== "ok";
+      h += item((S.folder === d ? "on" : "") + (off ? " off" : ""), 'data-folder="' + esc(d) + '"', d.split("/").pop(), counts.get(d), depth, d);
+    }
+  }
+  const { m, none } = tagCounts(), tags = allTags();
+  h += '<div class="sec"><span>' + esc(t("tags")) + "</span>" + (tags.length ? '<button type="button" class="lk" id="tagOrg">' + esc(t("organize")) + "</button>" : "") + "</div>";
+  if (!tags.length) h += '<p class="note">' + esc(t("noTags")) + "</p>";
+  for (const g of tags) h += item(S.tags.includes(g) ? "on" : "", 'data-tag="' + esc(g) + '"', "#" + g, m.get(g) || 0, 0);
+  if (S.entries.length) h += item(S.untagged ? "on" : "", "data-untagged", t("untagged"), none, 0);
+  $("side").innerHTML = h;
+  const li = $("side").querySelector("#libIn");
+  if (li) {
+    li.focus(); li.setSelectionRange(li.value.length, li.value.length);
+    li.oninput = () => { if (S.libEdit) S.libEdit.value = li.value; };
+    li.onkeydown = (ev) => { if (ev.key === "Escape") { S.libEdit = null; renderSide(); } };
+    li.form.onsubmit = (ev) => { ev.preventDefault(); const e2 = S.libEdit; S.libEdit = null; const n = e2 && addLib(li.value, e2.parent); if (n && !e2.parent) { S.lib = n.id; S.folder = null; } renderSide(); refresh(false); updateInfo(true); };
+  }
+  $("tagList").innerHTML = tags.map((g) => '<option value="' + esc(g) + '">').join("");
+}
+$("side").addEventListener("click", (ev) => {
+  if (ev.target.id === "tagOrg") { openTagDialog(); return; }
+  if (ev.target.id === "libOrg") { openLibDialog(); return; }
+  if (ev.target.id === "libNew") { S.libEdit = { parent: null, value: "" }; renderSide(); return; }
+  const b = ev.target.closest(".it"); if (!b) return;
+  if (b.dataset.libadd !== undefined) { S.libEdit = { parent: b.dataset.libadd, value: "" }; renderSide(); return; }
+  if (b.dataset.lib !== undefined) { S.lib = S.lib === b.dataset.lib ? null : b.dataset.lib; S.folder = null; }
+  else if (b.dataset.folder !== undefined) { S.folder = b.dataset.folder === "" ? null : b.dataset.folder; S.lib = null; }
+  else if (b.dataset.tag !== undefined) { const g = b.dataset.tag; S.tags = S.tags.includes(g) ? S.tags.filter((x) => x !== g) : [...S.tags, g]; S.untagged = false; }
+  else { S.untagged = !S.untagged; if (S.untagged) S.tags = []; }
+  renderSide(); refresh(true);
+});
+
+/* ====================== Grilla virtual ====================== */
+function clearCells() { for (const el of cells.values()) el.remove(); cells.clear(); for (const el of sizer.querySelectorAll(".gh")) el.remove(); }
+function layoutGrid() {
+  const small = S.view === "grid" && S.size < 120, tiny = small && S.size < 72, lab = tiny ? 0 : small ? 18 : 28;
+  lay.gap = tiny ? 4 : small ? 8 : 12;
+  const avail = Math.max(120, grid.clientWidth - 6), g = lay.gap;
+  roW = grid.clientWidth;
+  const tb = S.view === "table";
+  $("thead").hidden = !tb; lay.headH = tb ? 32 : 0;
+  sizer.style.minWidth = $("thead").style.width = tb ? Math.max(avail, TW) + "px" : "";
+  if (tb) { lay.cols = 1; lay.cellW = Math.max(avail, TW); lay.imgH = 28; lay.rowH = 34; lay.pitch = 34; }
+  else if (S.view === "list") { lay.cols = 1; lay.cellW = avail; lay.imgH = 36; lay.rowH = 44; lay.pitch = 48; }
+  else {
+    lay.cols = Math.max(1, Math.floor((avail + g) / (S.size + g)));
+    lay.cellW = Math.floor((avail - g * (lay.cols - 1)) / lay.cols);
+    lay.imgH = Math.round(lay.cellW * 0.75); lay.rowH = lay.imgH + lab; lay.pitch = lay.rowH + g;
+  }
+  grid.classList.toggle("compact", S.view === "grid" && S.size < 120); grid.classList.toggle("tiny", S.view === "grid" && S.size < 72);
+  const rows = [], cellRows = [], n = S.filtered.length;
+  let y = 0;
+  const push = (a, b) => { for (let s = a; s < b; s += lay.cols) { cellRows.push(rows.length); rows.push({ y, s, e: Math.min(b, s + lay.cols) }); y += lay.pitch; } };
+  if (S.group === "none") push(0, n);
+  else for (let a = 0; a < n;) {
+    let b = a + 1; while (b < n && S.gkeys[b] === S.gkeys[a]) b++;
+    rows.push({ y, head: groupLabel(S.gkeys[a]), count: b - a, s: a, e: a }); y += HEAD;
+    push(a, b); y += 6; a = b;
+  }
+  S.rows = rows; S.cellRows = cellRows; S.total = y;
+  renderGrid();
+}
+function rowOfPos(pos) {
+  let lo = 0, hi = S.cellRows.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (S.rows[S.cellRows[mid]].s <= pos) lo = mid; else hi = mid - 1; }
+  return lo;   // indice dentro de cellRows
+}
+function makeCell(i) {
+  const e = S.entries[i], el = document.createElement("div"), table = S.view === "table", list = table || S.view === "list";
+  el.className = "cell" + (table ? " trow" : list ? " row" : ""); el.setAttribute("role", "option"); el.dataset.i = i; el.draggable = true; el.title = e.path;
+  const frame = document.createElement("div"); frame.className = "frame";
+  const mk = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls; if (text !== undefined) x.textContent = text; return x; };
+  const pick = mk("button", "pick"); pick.type = "button"; pick.tabIndex = -1; pick.setAttribute("aria-label", e.name);
+  el._th = mk("div", "thumb"); el._nm = mk("span", "name", e.name + (list ? "." + e.ext : "")); el._rt = mk("span", "rt");
+  if (table) {
+    frame.append(pick, el._th, el._nm); el._t = [];
+    for (let k = 0; k < 14; k++) { const sp = mk("span", k === 6 ? "rt" : k === 8 ? "tc" : ""); el._t.push(sp); frame.append(sp); }
+    el._rt = el._t[6]; el._tg = el._t[8]; el._t[0].textContent = e.dir; el._t[1].textContent = e.ext.toUpperCase();
+  } else if (list) { el._c = [mk("span", ""), mk("span", ""), mk("span", ""), mk("span", "")]; el._tg = mk("span", "tc"); frame.append(pick, el._th, el._nm, el._c[0], el._c[1], el._c[2], el._c[3], el._rt, el._tg); el._c[0].textContent = e.dir; }
+  else { const rb = mk("div", "rebate"); el._tg = mk("span", "tc"); rb.append(pick, el._nm, el._tg, el._rt); frame.append(el._th, rb); }
+  el.append(frame);
+  return el;
+}
+function fillCell(el, i) {
+  const e = S.entries[i], u = ud(e.path) || {}, tg = u.t || [];
+  el.classList.toggle("focused", i === S.focused);
+  el.setAttribute("aria-selected", String(S.selected.has(i)));
+  el.dataset.flag = u.f || "";
+  el._rt.textContent = u.r ? "★".repeat(u.r) : "";
+  if (el._t) {
+    const m = e.meta || {}, T = el._t;
+    T[2].textContent = m.w ? m.w + " × " + m.h : ""; T[3].textContent = e.size ? fmtSize(e.size) : ""; T[4].textContent = m.d ? fmtDate(m.d) : ""; T[5].textContent = e.mtime ? fmtDate(e.mtime) : "";
+    T[7].textContent = u.f === 1 ? t("pick") : u.f === 2 ? t("reject") : ""; T[8].textContent = tg.map((g) => "#" + g).join(" ");
+    T[9].textContent = camStr(m); T[10].textContent = m.ln || ""; T[11].textContent = expStr(m); T[12].textContent = (u.g || []).map((g) => libPaths().get(g)).filter(Boolean).join(", "); T[13].textContent = u.c || "";
+  } else if (el._c) {
+    const d = dateOf(e), m = e.meta;
+    el._c[1].textContent = d ? fmtDate(d) : ""; el._c[2].textContent = m && m.w ? m.w + " × " + m.h : ""; el._c[3].textContent = e.size ? fmtSize(e.size) : "";
+    el._tg.textContent = tg.map((g) => "#" + g).join(" ");
+  } else el._tg.textContent = tg.length ? "#" + tg.length : "";
+}
+function paintThumb(el, i) {
+  const e = S.entries[i], holder = el._th, url = thumbs.get(e.path), low = url ? null : lows.get(e.path);
+  if (!url && !low) {
+    if (e.bad) { holder.className = "thumb failed"; holder.textContent = t("noPreview"); return true; }
+    if (holder.firstChild) holder.replaceChildren();
+    holder.classList.add("pending"); return false;
+  }
+  holder.classList.remove("pending", "failed");
+  if (url) { thumbs.delete(e.path); thumbs.set(e.path, url); }
+  let img = holder.firstChild;
+  if (!img || img.tagName !== "IMG") {
+    img = document.createElement("img"); img.alt = ""; img.draggable = false; holder.replaceChildren(img);
+    img.onerror = () => { if (lows.get(e.path) === img.src) { lows.delete(e.path); holder.replaceChildren(); holder.classList.add("pending"); } };
+  }
+  const src = url || low;
+  if (img.src !== src) img.src = src;
+  img.classList.toggle("low", !url && !e.bad);   // la embebida se ve borrosa hasta que llega la definitiva
+  return !!url || !!e.bad;
+}
+function renderGrid() {
+  sizer.style.height = S.total + "px";
+  const top = grid.scrollTop, bottom = top + grid.clientHeight, rows = S.rows;
+  let lo = 0, hi = rows.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (rows[mid].y + lay.pitch < top - lay.pitch) lo = mid + 1; else hi = mid; }
+  const wanted = new Map();
+  for (const el of sizer.querySelectorAll(".gh")) el.remove();
+  for (let r = lo; r < rows.length && rows[r].y < bottom + lay.pitch; r++) {
+    const row = rows[r];
+    if (row.head !== undefined) {
+      const h = document.createElement("div"); h.className = "gh"; h.style.top = row.y + "px";
+      const b = document.createElement("b"), c = document.createElement("span"); b.textContent = row.head; c.textContent = row.count; h.append(b, c); sizer.append(h);
+    } else for (let p = row.s; p < row.e; p++) wanted.set(S.filtered[p], { x: (p - row.s) * (lay.cellW + lay.gap), y: row.y });
+  }
+  for (const [i, el] of cells) if (!wanted.has(i)) { el.remove(); cells.delete(i); }
+  tq = [];
+  for (const [i, pos] of wanted) {
+    let el = cells.get(i);
+    if (!el) { el = makeCell(i); cells.set(i, el); sizer.append(el); }
+    el.style.width = lay.cellW + "px"; el.style.transform = "translate(" + pos.x + "px," + pos.y + "px)";
+    el._th.style.height = lay.imgH + "px";
+    fillCell(el, i);
+    if (!paintThumb(el, i)) tq.push({ i, gen: S.gen });
+  }
+  pump();
+}
+grid.addEventListener("scroll", renderGrid, { passive: true });
+/* El recalculo va en el cuadro siguiente y solo si cambio el ancho: hacerlo dentro del aviso
+   del ResizeObserver cambia el alto del contenido y dispara el error de bucle. */
+let roW = -1, roRaf = 0;
+new ResizeObserver(() => { cancelAnimationFrame(roRaf); roRaf = requestAnimationFrame(() => { if (grid.clientWidth !== roW) layoutGrid(); else renderGrid(); }); }).observe(grid);
+
+/* ====================== Miniaturas e indexado en segundo plano ====================== */
+/* Orden de trabajo, siempre con lo que esta en pantalla primero:
+   1. paso rapido: la miniatura ya guardada en IndexedDB o, si no hay, la que trae el EXIF (se muestra borrosa);
+   2. paso definitivo: decodifica el original, lo reduce a THUMB px y lo guarda en IndexedDB;
+   3. metadata del resto de los archivos;
+   4. con "Precargar", las miniaturas del resto de lo filtrado. */
+let tq = [], active = 0, ixPos = 0, ixDone = 0, ixSaid = false, ixTick = 0, lastSort = 0, bgPos = 0, thumbsFail = false;
+let tickTimer = 0;
+const lows = new Map();            // ruta -> object URL de la miniatura embebida
+const isDemo = (e) => !!S.vault.roots.find((r) => r.name === e.root && r.demo);
+async function fileOf(e) { const f = e.file || (await e.getFile()); e.size = f.size; e.mtime = f.lastModified; return f; }
+async function decode(f) {
+  try { return await createImageBitmap(f); } catch (err) { /* SVG y formatos que solo abre <img> */ }
+  const url = URL.createObjectURL(f);
+  try { const img = new Image(); img.src = url; await img.decode(); if (!img.naturalWidth) throw new Error("vacia"); return img; }
+  finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+function noteDims(e, w, h) {
+  const m = e.meta || (e.meta = {});
+  if (m.w !== w || m.h !== h) { m.w = w; m.h = h; if (!isDemo(e)) { S.meta[e.path] = m; metaDirty = true; saveMeta(); } }
+}
+function evict(map, max, keep) { if (map.size > max) for (const [p, u] of map) { if (map.size <= keep) break; const j = S.byPath.get(p); if (j === undefined || !cells.has(j)) { URL.revokeObjectURL(u); map.delete(p); } } }
+function setThumb(e, blob) {
+  thumbs.set(e.path, URL.createObjectURL(blob)); e.done = true;
+  const lo = lows.get(e.path); if (lo) { lows.delete(e.path); setTimeout(() => URL.revokeObjectURL(lo), 2000); }
+  evict(thumbs, 2500, 2000);
+}
+async function storedThumb(e, f) { const rec = await db.get("thumbs", S.vault.id + "\n" + e.path); return rec && rec.blob && rec.sig === f.size + ":" + f.lastModified ? rec.blob : null; }
+async function makeThumb(e, f) {
+  const m = e.meta; let src = null, resized = false;
+  if (m && m.w && m.h && e.ext !== "svg") {   // con las dimensiones ya leidas, el navegador reduce fuera del hilo de la pagina
+    const s0 = Math.min(1, THUMB / Math.max(m.w, m.h));
+    try { src = await createImageBitmap(f, { resizeWidth: Math.max(1, Math.round(m.w * s0)), resizeHeight: Math.max(1, Math.round(m.h * s0)), resizeQuality: "high" }); resized = true; } catch (err) {}
+  }
+  if (!src) src = await decode(f);
+  const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight, s = resized ? 1 : Math.min(1, THUMB / Math.max(w0, h0));
+  const w = Math.max(1, Math.round(w0 * s)), h = Math.max(1, Math.round(h0 * s)), c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.fillStyle = "#1f201f"; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h);
+  if (src.close) src.close();
+  if (!resized) noteDims(e, w0, h0);
+  const blob = await new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("toBlob"))), "image/jpeg", 0.82));
+  if (!isDemo(e)) db.put("thumbs", S.vault.id + "\n" + e.path, { sig: f.size + ":" + f.lastModified, blob }).catch(() => { thumbsFail = true; });
+  return blob;
+}
+/* La miniatura embebida no trae su propia orientacion: se gira segun el EXIF de la foto. */
+async function orientBlob(blob, o) {
+  const bmp = await createImageBitmap(blob), w = bmp.width, h = bmp.height, c = document.createElement("canvas"), sw = o >= 5;
+  c.width = sw ? h : w; c.height = sw ? w : h;
+  const x = c.getContext("2d"), T = { 2: [-1, 0, 0, 1, w, 0], 3: [-1, 0, 0, -1, w, h], 4: [1, 0, 0, -1, 0, h], 5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, h, 0], 7: [0, -1, -1, 0, h, w], 8: [0, -1, 1, 0, 0, w] }[o];
+  if (T) x.transform(...T);
+  x.drawImage(bmp, 0, 0); bmp.close();
+  return new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("toBlob"))), "image/jpeg", 0.8));
+}
+function repaint(i, e) {
+  const el = cells.get(i);
+  if (S.entries[i] === e) { if (el) { fillCell(el, i); paintThumb(el, i); } if (i === S.focused) updateInfo(true); }
+  tick();
+}
+async function quickJob(i, gen) {
+  const e = S.entries[i]; if (!e || e.tb) return;
+  e.tb = true;
+  try {
+    const f = await fileOf(e), blob = await storedThumb(e, f);
+    if (blob) { if (gen === S.gen) setThumb(e, blob); }
+    else {
+      await indexOne(e);
+      const m = e.meta;
+      if (m && m.tb && gen === S.gen && !lows.has(e.path)) {
+        let b = f.slice(m.tb[0], m.tb[0] + m.tb[1], "image/jpeg");
+        if (m.o > 1) b = await orientBlob(b, m.o);
+        lows.set(e.path, URL.createObjectURL(b)); evict(lows, 1500, 1200);
+      }
+    }
+  } catch (err) { /* sin paso rapido: queda el definitivo */ }
+  e.qk = true; e.tb = false; repaint(i, e);
+}
+async function thumbJob(i, gen) {
+  const e = S.entries[i]; if (!e || e.tb) return;
+  e.tb = true;
+  try { const f = await fileOf(e), blob = (await storedThumb(e, f)) || (await makeThumb(e, f)); if (gen === S.gen) setThumb(e, blob); else e.done = true; }
+  catch (err) { e.bad = true; }
+  e.tb = false; repaint(i, e);
+}
+async function bgJob(e) {
+  if (e.tb) return;
+  e.tb = true;
+  try { const f = await fileOf(e); if (!(await storedThumb(e, f))) await makeThumb(e, f); e.done = true; } catch (err) { e.bad = true; }
+  e.tb = false; tick();
+}
+function indexOne(e) {
+  if (e.ix) return Promise.resolve();
+  return e.ixp || (e.ixp = (async () => {
+    try {
+      const f = await fileOf(e), old = S.meta[e.path];
+      if (old && old.v === META_V && old.s === f.size && old.mt === f.lastModified) e.meta = old;
+      else {
+        const m = parseMeta(await f.slice(0, 262144).arrayBuffer(), e.ext), prev = old || e.meta;
+        if (!m.w && prev && prev.w) { m.w = prev.w; m.h = prev.h; }
+        m.v = META_V; m.s = f.size; m.mt = f.lastModified;
+        e.meta = m;
+        if (!isDemo(e)) { S.meta[e.path] = m; metaDirty = true; }
+      }
+    } catch (err) { /* archivo ilegible: queda sin metadata */ }
+    e.ix = true; e.ixp = null; ixDone++;
+  })());
+}
+function nextJob() {
+  for (let k = 0; k < tq.length; k++) {
+    const j = tq[k], e = S.entries[j.i];
+    if (j.gen !== S.gen || !e || !cells.has(j.i) || e.bad || thumbs.has(e.path)) { tq.splice(k--, 1); continue; }
+    if (!e.tb && !e.qk) return () => quickJob(j.i, j.gen);
+  }
+  for (let k = 0; k < tq.length; k++) { const j = tq[k]; if (S.entries[j.i].tb) continue; tq.splice(k, 1); return () => thumbJob(j.i, j.gen); }
+  if (S.scanning) return null;
+  while (ixPos < S.entries.length) { const e = S.entries[ixPos++]; if (!e.ix && !e.ixp) return () => indexOne(e).then(tick); }
+  if (S.preload && !thumbsFail && active < 2) while (bgPos < S.filtered.length) { const e = S.entries[S.filtered[bgPos++]]; if (e && !e.done && !e.bad && !e.tb) return () => bgJob(e); }
+  return null;
+}
+function pump() {
+  while (active < 4) {
+    const job = nextJob(); if (!job) break;
+    active++;
+    job().catch(() => {}).finally(() => { active--; pump(); });
+  }
+  if (!active) tick();
+}
+const META_SORT = () => ["date", "mtime", "size", "dims"].includes(S.sort) || S.group === "month" || S.group === "camera";
+function statusNow() {
+  const N = S.entries.length; if (S.scanning || !N || AI.run) return;
+  if (ixDone < N) { setStatus(t("stIndex", ixDone, N), true); return; }
+  if (S.preload && !thumbsFail) {
+    let a = 0; for (const i of S.filtered) { const e = S.entries[i]; if (e.done || e.bad) a++; }
+    if (a < S.filtered.length) { setStatus(t("stThumbs", a, S.filtered.length), true); return; }
+  }
+  setStatus(t("stReady", N, S.dirCount));
+}
+function tick() {
+  const N = S.entries.length;
+  if (!ixSaid && N && ixDone >= N && !S.scanning) { indexDone(); return; }
+  const now = performance.now();
+  if (now - ixTick < 500) { clearTimeout(tickTimer); tickTimer = setTimeout(tick, 520); return; }   // el ultimo aviso no se pierde
+  ixTick = now;
+  statusNow();
+  if (ixSaid || !N) return;
+  saveMeta();
+  if (META_SORT() && grid.scrollTop === 0 && now - lastSort > 3000) { lastSort = now; refresh(false); }
+  else for (const [i, el] of cells) fillCell(el, i);
+}
+function indexDone() {
+  ixSaid = true; saveMeta(true);
+  if (META_SORT()) refresh(false); else for (const [i, el] of cells) fillCell(el, i);
+  if (S.focused >= 0) updateInfo(true);
+  statusNow();
+}
+
+/* ====================== Seleccion, foco y acciones ====================== */
+const viewerOpen = () => !$("viewer").hidden;
+function targets() { if (S.focused < 0 && !S.selected.size) return []; return !viewerOpen() && S.selected.size ? [...S.selected] : S.focused >= 0 ? [S.focused] : []; }
+function setFocus(i, scroll) {
+  if (i === S.focused || i === undefined) return;
+  S.focused = i;
+  for (const [k, el] of cells) el.classList.toggle("focused", k === i);
+  if (scroll) {
+    const pos = S.filtered.indexOf(i);
+    if (pos >= 0) {
+      const y = S.rows[S.cellRows[rowOfPos(pos)]].y;
+      if (y < grid.scrollTop + (S.group === "none" ? 0 : HEAD)) grid.scrollTop = Math.max(0, y - (S.group === "none" ? 0 : HEAD));
+      else if (y + lay.headH + lay.rowH > grid.scrollTop + grid.clientHeight - 20) grid.scrollTop = y + lay.headH + lay.rowH - grid.clientHeight + 20;
+    }
+  }
+  updateInfo();
+}
+function setSelected(i, on) {
+  if (on) S.selected.add(i); else S.selected.delete(i);
+  const el = cells.get(i); if (el) el.setAttribute("aria-selected", String(on));
+}
+function afterSelection() { updateCounts(); updateInfo(true); }
+function touched(list) {
+  for (const i of list) { cleanItem(S.entries[i].path); const el = cells.get(i); if (el) fillCell(el, i); }
+  saveCat(); renderSideSoon(); updateInfo(true);
+}
+function setRating(n) { const ts = targets(); if (!ts.length) return; for (const i of ts) udw(S.entries[i].path).r = n; touched(ts); }
+function setFlag(f) { const ts = targets(); if (!ts.length) return; for (const i of ts) udw(S.entries[i].path).f = f; touched(ts); }
+const normTag = (s) => String(s).toLowerCase().replace(/^#+/, "").replace(/\s+/g, " ").trim().slice(0, 40);
+function addTags(raw) {
+  const tags = [...new Set(raw.split(",").map(normTag).filter(Boolean))], ts = targets();
+  if (!tags.length || !ts.length) return;
+  for (const i of ts) { const u = udw(S.entries[i].path); u.t = [...new Set([...(u.t || []), ...tags])].sort(COLL.compare); axEdit(u, (a) => a.filter((g) => !tags.includes(g))); }
+  touched(ts);
+}
+function removeTag(g) { const ts = targets(); for (const i of ts) { const u = ud(S.entries[i].path); if (u && u.t) { u.t = u.t.filter((x) => x !== g); axEdit(u, (a) => a.filter((x) => x !== g)); } } touched(ts); }
+
+sizer.addEventListener("click", (ev) => {
+  const el = ev.target.closest(".cell"); if (!el) return;
+  const i = +el.dataset.i, pos = S.filtered.indexOf(i);
+  if (ev.shiftKey && S.anchor >= 0) {
+    const a = S.filtered.indexOf(S.anchor), lo = Math.min(a, pos), hi = Math.max(a, pos);
+    if (a >= 0) for (let p = lo; p <= hi; p++) setSelected(S.filtered[p], true);
+    setFocus(i, false); afterSelection(); return;
+  }
+  if (ev.target.closest(".pick") || ev.ctrlKey || ev.metaKey) { setSelected(i, !S.selected.has(i)); S.anchor = i; if (ev.target.closest(".pick")) { afterSelection(); return; } }
+  else S.anchor = i;
+  setFocus(i, false); afterSelection();
+});
+let dragItems = null;
+sizer.addEventListener("dragstart", (ev) => {
+  const el = ev.target.closest(".cell"); if (!el) return;
+  const i = +el.dataset.i; dragItems = S.selected.has(i) ? [...S.selected] : [i];
+  ev.dataTransfer.effectAllowed = "copy"; ev.dataTransfer.setData("text/plain", String(dragItems.length));
+});
+sizer.addEventListener("dragend", () => { dragItems = null; for (const x of $("side").querySelectorAll(".it.drop")) x.classList.remove("drop"); });
+$("side").addEventListener("dragover", (ev) => {
+  const b = dragItems && ev.target.closest("[data-lib]");
+  for (const x of $("side").querySelectorAll(".it.drop")) if (x !== b) x.classList.remove("drop");
+  if (!b) return;
+  ev.preventDefault(); ev.dataTransfer.dropEffect = "copy"; b.classList.add("drop");
+});
+$("side").addEventListener("drop", (ev) => {
+  const b = dragItems && ev.target.closest("[data-lib]"); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const list = dragItems; dragItems = null;
+  addToLib(b.dataset.lib, list); toast(t("libAdded", list.length, libPaths().get(b.dataset.lib)));
+});
+sizer.addEventListener("dblclick", (ev) => { const el = ev.target.closest(".cell"); if (el && !ev.target.closest(".pick")) { setFocus(+el.dataset.i, false); openViewer(); } });
+function stepFocus(delta, rowDelta) {
+  const n = S.filtered.length; if (!n) return;
+  const pos = Math.max(0, S.filtered.indexOf(S.focused));
+  let np = pos + delta;
+  if (rowDelta) {
+    const ci = rowOfPos(pos), ti = Math.min(S.cellRows.length - 1, Math.max(0, ci + rowDelta));
+    if (ti === ci) return;
+    const from = S.rows[S.cellRows[ci]], to = S.rows[S.cellRows[ti]];
+    np = Math.min(to.e - 1, to.s + (pos - from.s));
+  }
+  setFocus(S.filtered[Math.min(n - 1, Math.max(0, np))], true);
+}
+function rateKeys(ev) {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+  const k = ev.key.toLowerCase();
+  if (/^[0-5]$/.test(k)) setRating(+k);
+  else if (k === "p") setFlag(1); else if (k === "x") setFlag(2); else if (k === "u") setFlag(0);
+  else return false;
+  return true;
+}
+grid.addEventListener("keydown", (ev) => {
+  if (!S.filtered.length) return;
+  const k = ev.key;
+  if (k === "ArrowLeft") stepFocus(-1); else if (k === "ArrowRight") stepFocus(1); else if (k === "ArrowUp") stepFocus(0, -1); else if (k === "ArrowDown") stepFocus(0, 1);
+  else if (k === " " && S.focused >= 0) { setSelected(S.focused, !S.selected.has(S.focused)); S.anchor = S.focused; afterSelection(); }
+  else if (k === "Enter" && S.focused >= 0) openViewer();
+  else if (k === "Escape" && S.selected.size) { for (const i of [...S.selected]) setSelected(i, false); afterSelection(); }
+  else if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === "a") { for (const i of S.filtered) setSelected(i, true); afterSelection(); }
+  else if (k.toLowerCase() === "t" && !ev.ctrlKey && !ev.metaKey) { const inp = $("info").querySelector(".tagin"); if (inp) inp.focus(); }
+  else if ((k === "Delete" || k === "Backspace") && S.lib) removeFromView();
+  else if (k.toLowerCase() === "d" && !ev.ctrlKey && !ev.metaKey) $("detBtn").click();
+  else if (!rateKeys(ev)) return;
+  ev.preventDefault();
+});
+$("libRm").onclick = removeFromView;
+
+/* ====================== Detalle ====================== */
+const fmtSize = (b) => (b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B");
+const fmtDate = (ms) => new Date(ms).toLocaleString(LANG, { dateStyle: "medium", timeStyle: "short" });
+const camStr = (m) => [m.mk, m.md && m.mk && m.md.startsWith(m.mk) ? m.md.slice(m.mk.length).trim() : m.md].filter(Boolean).join(" ");
+const expStr = (m) => [m.ex ? (m.ex < 1 ? "1/" + Math.round(1 / m.ex) : +m.ex.toFixed(1)) + " s" : "", m.fn ? "f/" + +m.fn.toFixed(1) : "", m.iso ? "ISO " + m.iso : "", m.fl ? Math.round(m.fl) + " mm" + (m.f35 && Math.round(m.f35) !== Math.round(m.fl) ? " (" + m.f35 + " mm eq.)" : "") : ""].filter(Boolean).join(", ");
+function infoHTML(i, multi) {
+  const e = S.entries[i]; if (!e) return '<p class="isub">' + esc(t("noSel")) + "</p>";
+  const u = ud(e.path) || {}, m = e.meta || {}, r = u.r || 0, rows = [];
+  const row = (k, v) => { if (v) rows.push("<dt>" + esc(t(k)) + "</dt><dd>" + v + "</dd>"); };
+  let tagSet = u.t || [];
+  if (multi > 1) { const s = new Set(); for (const j of S.selected) for (const g of (ud(S.entries[j].path) || {}).t || []) s.add(g); tagSet = [...s].sort(COLL.compare); }
+  row("mFile", esc(e.name + "." + e.ext)); row("mFolder", esc(e.dir)); row("mType", esc(e.ext.toUpperCase()));
+  row("mSize", e.size ? fmtSize(e.size) : ""); row("mDims", m.w ? m.w + " × " + m.h + " px (" + ((m.w * m.h) / 1e6).toFixed(1) + " MP)" : "");
+  row("mShot", m.d ? esc(fmtDate(m.d)) : ""); row("mMod", e.mtime ? esc(fmtDate(e.mtime)) : "");
+  row("mCam", esc(camStr(m))); row("mLens", esc(m.ln || "")); row("mExp", esc(expStr(m)));
+  row("mGps", m.lat !== undefined ? '<a href="https://www.openstreetmap.org/?mlat=' + m.lat + "&mlon=" + m.lon + "#map=14/" + m.lat + "/" + m.lon + '" target="_blank" rel="noopener">' + m.lat + ", " + m.lon + "</a>" : "");
+  row("mSw", esc(m.sw || "")); row("mArtist", esc(m.ar || "")); row("mCopy", esc(m.cr || ""));
+  const lp = libPaths(); let gs = u.g || [];
+  if (multi > 1) { const set = new Set(); for (const j of S.selected) for (const g of (ud(S.entries[j].path) || {}).g || []) set.add(g); gs = [...set]; }
+  const libHtml = lp.size ? '<div class="itags">' + gs.filter((g) => lp.has(g)).map((g) => '<span class="chip lib">' + esc(lp.get(g)) + '<button type="button" data-rmlib="' + esc(g) + '" aria-label="' + esc(t("rmTag", lp.get(g))) + '">×</button></span>').join("")
+    + '<select class="sel libadd" aria-label="' + esc(t("addToGrp")) + '"><option value="">' + esc(t("addToGrp")) + "</option>" + [...lp].map(([id, label]) => '<option value="' + esc(id) + '">' + esc(label) + "</option>").join("") + "</select></div>" : "";
+  const kw = (m.kw || []).filter((k) => !tagSet.includes(normTag(k)));
+  return '<h3 class="iname">' + esc(e.name) + '</h3><div class="isub">' + esc(e.dir) + (e.ix ? "" : " / " + esc(t("reading"))) + "</div>"
+    + (multi > 1 ? '<div class="multi">' + esc(t("applyTo", multi)) + "</div>" : "")
+    + '<div class="rate">' + [1, 2, 3, 4, 5].map((n) => '<button type="button" class="star' + (n <= r ? " on" : "") + '" data-rate="' + n + '" aria-label="' + n + '">★</button>').join("")
+    + '<button type="button" class="btn sm f1" data-flag="1" aria-pressed="' + (u.f === 1) + '">' + esc(t("pick")) + '</button><button type="button" class="btn sm f2" data-flag="2" aria-pressed="' + (u.f === 2) + '">' + esc(t("reject")) + "</button></div>"
+    + (u.c ? '<p class="cap">' + esc(u.c) + "</p>" : "")
+    + '<div class="itags">' + tagSet.map((g) => '<span class="chip' + ((u.at || []).includes(g) ? ' ai" title="' + esc(t("aiTagT") + " (" + (Object.keys(u.ax || {}).filter((k) => u.ax[k].includes(g)).join(", ") || u.ai || "IA") + ")") : "") + '">#' + esc(g) + '<button type="button" data-rmtag="' + esc(g) + '" aria-label="' + esc(t("rmTag", g)) + '">×</button></span>').join("")
+    + '<input class="tagin" list="tagList" autocomplete="off" placeholder="' + esc(t("addTag")) + '" aria-label="' + esc(t("addTag")) + '"><button type="button" class="btn sm aibtn" data-ai="1" title="' + esc(t("aiCtaT")) + '">' + esc(t("aiOne")) + "</button></div>" + libHtml
+    + (kw.length ? '<div class="kws"><span class="lbl">' + esc(t("mKw")) + "</span>" + kw.map((k) => '<span class="chip kw" title="' + esc(t("kwTitle")) + '">' + esc(k) + "</span>").join("") + '<button type="button" class="lk" data-kw="1">' + esc(t("kwImport")) + "</button></div>" : "")
+    + '<dl class="meta">' + rows.join("") + "</dl>";
+}
+let fullUrl = "", fullFor = null, infoToken = 0;
+function updateInfo(keepImage) {
+  const i = S.focused, e = S.entries[i], multi = viewerOpen() ? 0 : S.selected.size;
+  const refocus = document.activeElement && document.activeElement.classList.contains("tagin") ? document.activeElement.closest("#info,#vinfo") : null;
+  $("info").innerHTML = infoHTML(i, multi);
+  $("infoSub").textContent = multi > 1 ? t("nSel", multi) : e ? e.ext.toUpperCase() + (e.meta && e.meta.w ? " / " + e.meta.w + " × " + e.meta.h : "") : "";
+  $("maxBtn").disabled = !e;
+  if (viewerOpen()) { $("vinfo").innerHTML = infoHTML(i, 0); updateViewerMeta(); }
+  if (refocus) { const inp = refocus.querySelector(".tagin"); if (inp) inp.focus(); }
+  if (keepImage && fullFor === e) return;
+  if (S.detail !== "open" && !viewerOpen()) { fullFor = null; return; }   // con el panel plegado o cerrado no se abre el original
+  const pv = $("pv"), token = ++infoToken;
+  fullFor = e || null;
+  if (!e) { pv.hidden = true; $("pvNone").hidden = false; $("pvNone").textContent = t("noImage"); return; }
+  const th = thumbs.get(e.path) || lows.get(e.path);
+  pv.hidden = !th; $("pvNone").hidden = !!th; $("pvNone").textContent = e.bad ? t("noPreview") : t("reading");
+  if (th) { pv.src = th; if (viewerOpen()) $("big").src = th; }
+  (async () => {
+    try {
+      const f = await fileOf(e);
+      if (!e.ix) { await indexOne(e); if (token === infoToken) updateInfo(true); }
+      if (token !== infoToken) return;
+      const url = URL.createObjectURL(f), old = fullUrl;
+      fullUrl = url; pv.src = url; pv.hidden = false; $("pvNone").hidden = true;
+      if (viewerOpen()) $("big").src = url;
+      if (old) setTimeout(() => URL.revokeObjectURL(old), 500);
+    } catch (err) { if (token === infoToken && !th) { pv.hidden = true; $("pvNone").hidden = false; $("pvNone").textContent = t("noPreview"); } }
+  })();
+}
+$("pv").addEventListener("error", () => { const e = S.entries[S.focused]; const th = e && thumbs.get(e.path); if (th && $("pv").src !== th) $("pv").src = th; });
+$("big").addEventListener("error", () => { const e = S.entries[S.focused]; const th = e && thumbs.get(e.path); if (th && $("big").src !== th) $("big").src = th; });
+for (const id of ["info", "vinfo"]) {
+  $(id).addEventListener("click", (ev) => {
+    const b = ev.target.closest("button"); if (!b) return;
+    const e = S.entries[S.focused], u = (e && ud(e.path)) || {};
+    if (b.dataset.rate) setRating(+b.dataset.rate === (u.r || 0) ? 0 : +b.dataset.rate);
+    else if (b.dataset.flag) setFlag(+b.dataset.flag === (u.f || 0) ? 0 : +b.dataset.flag);
+    else if (b.dataset.rmtag !== undefined) removeTag(b.dataset.rmtag);
+    else if (b.dataset.rmlib !== undefined) removeFromLib(b.dataset.rmlib);
+    else if (b.dataset.ai) aiRun(targets());
+    else if (b.dataset.kw && e && e.meta && e.meta.kw) { const keep = S.selected; if (!viewerOpen()) S.selected = new Set(); addTags(e.meta.kw.join(",")); S.selected = keep; updateInfo(true); }
+  });
+  $(id).addEventListener("change", (ev) => { if (ev.target.classList.contains("libadd") && ev.target.value) addToLib(ev.target.value, targets()); });
+  $(id).addEventListener("keydown", (ev) => {
+    if (!ev.target.classList.contains("tagin")) return;
+    ev.stopPropagation();
+    if (ev.key === "Enter" && ev.target.value.trim()) { ev.preventDefault(); addTags(ev.target.value); }
+    else if (ev.key === "Escape") { ev.target.blur(); (viewerOpen() ? $("viewer") : grid).focus(); }
+  });
+}
+$("pv").addEventListener("click", openViewer);
+
+/* ====================== Visor ====================== */
+function updateViewerMeta() {
+  const e = S.entries[S.focused], pos = S.filtered.indexOf(S.focused);
+  $("vName").textContent = e ? e.name + "." + e.ext : ""; $("vSub").textContent = e ? e.dir : "";
+  $("vCount").textContent = pos >= 0 ? t("onFile", pos + 1, S.filtered.length) : "";
+}
+function setZoom(full) { $("vstage").classList.toggle("full", full); $("vZoom").setAttribute("aria-pressed", String(full)); if (full) { const s = $("vstage"), b = $("big"); requestAnimationFrame(() => { s.scrollLeft = (b.offsetWidth - s.clientWidth) / 2; s.scrollTop = (b.offsetHeight - s.clientHeight) / 2; }); } }
+function openViewer() {
+  if (S.focused < 0) return;
+  $("viewer").hidden = false; setZoom(false);
+  $("big").src = fullUrl && fullFor === S.entries[S.focused] ? fullUrl : thumbs.get(S.entries[S.focused].path) || "";
+  $("viewer").focus(); updateInfo(true);
+}
+function closeViewer() { $("viewer").hidden = true; grid.focus(); updateInfo(true); }
+$("maxBtn").onclick = openViewer; $("vClose").onclick = closeViewer;
+$("vPrev").onclick = () => stepFocus(-1); $("vNext").onclick = () => stepFocus(1);
+$("vZoom").onclick = () => setZoom(!$("vstage").classList.contains("full"));
+$("vInfoBtn").onclick = () => { const on = !$("vmain").classList.contains("info"); $("vmain").classList.toggle("info", on); $("vinfo").hidden = !on; $("vInfoBtn").setAttribute("aria-pressed", String(on)); };
+{ // arrastrar para moverse en 100%, clic para alternar el zoom
+  const s = $("vstage"); let drag = null;
+  s.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX, y: ev.clientY, l: s.scrollLeft, t: s.scrollTop, moved: false }; s.setPointerCapture(ev.pointerId); });
+  s.addEventListener("pointermove", (ev) => { if (!drag) return; const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (s.classList.contains("full")) { s.scrollLeft = drag.l - dx; s.scrollTop = drag.t - dy; } });
+  s.addEventListener("pointerup", () => { if (drag && !drag.moved) setZoom(!s.classList.contains("full")); drag = null; });
+  s.addEventListener("pointercancel", () => { drag = null; });
+}
+document.addEventListener("keydown", (ev) => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName);
+  if (!viewerOpen()) {
+    if (ev.key === "/" && !typing && !document.querySelector("dialog[open]")) { ev.preventDefault(); $("q").focus(); }
+    return;
+  }
+  if (ev.key === "Escape") { ev.preventDefault(); closeViewer(); return; }
+  if (typing) return;
+  const k = ev.key.toLowerCase();
+  if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") stepFocus(-1);
+  else if (ev.key === "ArrowRight" || ev.key === "ArrowDown") stepFocus(1);
+  else if (k === "z") $("vZoom").click(); else if (k === "i") $("vInfoBtn").click();
+  else if (k === "t") { const inp = $("vinfo").querySelector(".tagin"); if (inp) inp.focus(); }
+  else if (!rateKeys(ev)) return;
+  ev.preventDefault();
+});
+
+/* ====================== Dialogos: vaults y etiquetas ====================== */
+function download(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
+function catalogJson(root, v = S.vault, cat = S.cat) {
+  const items = {}, pre = root ? root + "/" : "";
+  for (const p of Object.keys(cat.items).sort()) { const u = cat.items[p]; if (p.startsWith(pre) && ((u.t && u.t.length) || u.r || u.f || (u.g && u.g.length) || u.c)) { items[p] = { tags: u.t || [], rating: u.r || 0, flag: u.f === 1 ? "pick" : u.f === 2 ? "reject" : "", groups: u.g || [] }; if (u.c) items[p].caption = u.c; if (u.at && u.at.length) { items[p].aiTags = u.at; items[p].ai = u.ai || ""; if (u.ax) items[p].aiBy = u.ax; } } }
+  return JSON.stringify({ schema: "picsheet-catalog-v1", vault: v.name, exportedAt: new Date().toISOString(), folders: root ? [root] : v.roots.filter((r) => !r.demo).map((r) => r.name), libraries: cat.libs || [], items }, null, 2);
+}
+/* Suma un catalogo al del vault. Con root, las rutas se llevan a esa carpeta aunque le hayan cambiado
+   el nombre. Sin force, el puntaje y la marca que ya estan en el navegador se respetan. */
+function mergeCatalog(data, root, force) {
+  if (!data || data.schema !== "picsheet-catalog-v1" || typeof data.items !== "object" || !data.items) return -1;
+  let n = 0;
+  mergeLibs(data.libraries, libs()); LP = null;
+  for (const p in data.items) {
+    const src = data.items[p]; if (!src || typeof src !== "object") continue;
+    const key = root ? root + "/" + p.split("/").slice(1).join("/") : p;
+    const u = udw(key), tags = Array.isArray(src.tags) ? src.tags.map(normTag).filter(Boolean) : [];
+    u.t = [...new Set([...(u.t || []), ...tags])].sort(COLL.compare);
+    if (+src.rating >= 1 && +src.rating <= 5 && (force || !u.r)) u.r = Math.round(+src.rating);
+    if (force || !u.f) { if (src.flag === "pick") u.f = 1; else if (src.flag === "reject") u.f = 2; }
+    if (Array.isArray(src.groups)) { const ok = src.groups.filter((g) => findLib(g)); if (ok.length) u.g = [...new Set([...(u.g || []), ...ok])]; }
+    if (typeof src.caption === "string" && src.caption && (force || !u.c)) u.c = src.caption.slice(0, 240);
+    if (Array.isArray(src.aiTags)) { u.at = [...new Set([...(u.at || []), ...src.aiTags.map(normTag)])].filter((g) => u.t.includes(g)); if (typeof src.ai === "string" && src.ai) u.ai = src.ai; if (src.aiBy && typeof src.aiBy === "object") { const ax = axOf(u); for (const k in src.aiBy) if (Array.isArray(src.aiBy[k])) ax[k] = [...new Set([...(ax[k] || []), ...src.aiBy[k].map(normTag)])].filter((g) => u.t.includes(g)); } }
+    cleanItem(key); n++;
+  }
+  return n;
+}
+function importCatalog(text) {
+  let data; try { data = JSON.parse(text); } catch (e) { toast(t("impBad")); return; }
+  const n = mergeCatalog(data, null, true);
+  if (n < 0) { toast(t("impBad")); return; }
+  saveCat(); renderSide(); refresh(false); updateInfo(true); renderVaultDialog(); toast(t("impDone", n));
+}
+$("jsonIn").addEventListener("change", async (ev) => { const f = ev.target.files[0]; ev.target.value = ""; if (f) importCatalog(await f.text()); });
+let vEdit = null, vAsk = null;
+function renderVaultDialog() {
+  const d = $("vDlg"), stTxt = { ok: "rOk", perm: "rPerm", missing: "rMissing" };
+  let h = '<div class="dlgh"><div><h2>' + esc(t("vDlgT")) + "</h2><p>" + esc(t("vDlgP")) + '</p></div><button type="button" class="btn sm" data-act="close">' + esc(t("close")) + '</button></div><div class="dlgb">';
+  for (const v of S.vaults) {
+    const cur = v === S.vault;
+    h += '<div class="vrow' + (cur ? " on" : "") + '">';
+    if (vEdit === v.id) h += '<input class="q" id="vRen" value="' + esc(v.name) + '" maxlength="40"><button type="button" class="btn sm pri" data-act="renOk" data-id="' + v.id + '">OK</button>';
+    else h += '<button type="button" class="vn" data-act="use" data-id="' + v.id + '"><b>' + esc(v.name) + "</b><small>" + esc(v.roots.filter((r) => !r.demo).map((r) => r.name).join(", ") || t("vNoRoots")) + "</small></button>"
+      + (cur ? '<span class="cur">' + esc(t("vCur")) + "</span>" : "")
+      + '<span class="vact"><button type="button" class="lk" data-act="ren" data-id="' + v.id + '">' + esc(t("rename")) + '</button><button type="button" class="lk dz" data-act="delV" data-id="' + v.id + '">' + esc(vAsk === v.id ? t("delAsk") : t("del")) + "</button></span>";
+    h += "</div>";
+  }
+  h += '<form class="vrow" id="vNew"><input class="q" id="vNewName" maxlength="40" placeholder="' + esc(t("newVault")) + '"><button class="btn sm pri" type="submit">' + esc(t("create")) + "</button></form>";
+  h += "<h3>" + esc(t("vRoots")) + "</h3>";
+  if (!S.vault.roots.length) h += "<p>" + esc(t("vNoRoots")) + "</p>";
+  for (const r of S.vault.roots) {
+    const st = r.demo ? "ok" : S.live.get(r.name) || "missing";
+    h += '<div class="vrow"><span class="vn"><b>' + esc(r.name) + "</b><small>" + S.entries.filter((e) => e.root === r.name).length + " " + esc(t("images").toLowerCase()) + '</small></span><span class="st ' + (st === "ok" ? "ok" : "") + '">' + esc(t(r.demo ? "rDemo" : stTxt[st])) + '</span><span class="vact"><button type="button" class="lk dz" data-act="rmRoot" data-name="' + esc(r.name) + '">' + esc(t("remove")) + "</button></span></div>";
+  }
+  h += '<div class="acts"><button type="button" class="btn sm pri" data-act="add">' + esc(t("addFolder")) + "</button></div>";
+  h += "<h3>" + esc(t("vCat")) + "</h3><p>" + esc(t("vCatP", Object.keys(S.cat.items).length)) + '</p><div class="acts"><button type="button" class="btn sm" data-act="dl">' + esc(t("expDl")) + '</button><button type="button" class="btn sm" data-act="copy">' + esc(t("expCopy")) + '</button><button type="button" class="btn sm" data-act="imp">' + esc(t("imp")) + "</button></div>"
+    + "<p>" + esc(t(window.showDirectoryPicker ? "sideP" : "sideNo")) + '</p><div class="acts"><button type="button" class="btn sm" data-act="side" aria-pressed="' + !!S.vault.sidecar + '"' + (window.showDirectoryPicker ? "" : " disabled") + ">" + esc(t("sideOn")) + "</button></div></div>";
+  d.innerHTML = h;
+  const ren = $("vRen"); if (ren) { ren.focus(); ren.select(); ren.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); d.querySelector('[data-act="renOk"]').click(); } }; }
+  $("vNew").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const name = $("vNewName").value.trim(); if (!name) return;
+    const v = { id: uid(), name, created: Date.now(), roots: [] };
+    S.vaults.push(v); await loadVault(v.id); await saveVaults(); renderVaultDialog();
+  };
+}
+$("vDlg").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act, id = b.dataset.id, v = S.vaults.find((x) => x.id === id);
+  if (act !== "delV") vAsk = null;
+  if (act === "close") { $("vDlg").close(); return; }
+  if (act === "use") { if (v !== S.vault) await loadVault(id); $("vDlg").close(); return; }
+  if (act === "ren") vEdit = id;
+  else if (act === "renOk") { const name = $("vRen").value.trim(); if (name) v.name = name; vEdit = null; $("vaultName").textContent = S.vault.name; saveVaults(); }
+  else if (act === "delV") {
+    if (vAsk !== id) vAsk = id;
+    else {
+      vAsk = null; S.vaults = S.vaults.filter((x) => x.id !== id);
+      db.del("kv", "cat:" + id); db.del("kv", "meta:" + id); db.delPrefix("thumbs", id + "\n");
+      if (!S.vaults.length) S.vaults.push({ id: uid(), name: t("vaultMain"), created: Date.now(), roots: [] });
+      if (v === S.vault) await loadVault(S.vaults[0].id);
+      await saveVaults(); toast(t("vaultDeleted"));
+    }
+  } else if (act === "rmRoot") removeRoot(b.dataset.name);
+  else if (act === "add") { $("vDlg").close(); addFolder(); return; }
+  else if (act === "dl") { const name = "picsheet-" + S.vault.name.replace(/[^\w\-]+/g, "-") + ".json"; download(new Blob([catalogJson()], { type: "application/json" }), name); toast(t("dlDone", name)); }
+  else if (act === "copy") { try { await navigator.clipboard.writeText(catalogJson()); toast(t("copied")); } catch (e) { toast(t("copyFail")); } }
+  else if (act === "side") await toggleSidecar();
+  else if (act === "imp") { $("jsonIn").click(); return; }
+  renderVaultDialog();
+});
+$("vaultBtn").onclick = () => { vEdit = vAsk = null; renderVaultDialog(); $("vDlg").showModal(); };
+
+let tAsk = null;
+function openTagDialog() { tAsk = null; renderTagDialog(); $("tDlg").showModal(); }
+function renderTagDialog() {
+  const tags = allTags(), n = new Map();
+  for (const p in S.cat.items) for (const g of S.cat.items[p].t || []) n.set(g, (n.get(g) || 0) + 1);
+  $("tDlg").innerHTML = '<div class="dlgh"><div><h2>' + esc(t("tDlgT")) + "</h2><p>" + esc(t("tDlgP")) + '</p></div><button type="button" class="btn sm" data-act="close">' + esc(t("close")) + '</button></div><div class="dlgb">'
+    + (tags.length ? "" : "<p>" + esc(t("noTags")) + "</p>")
+    + tags.map((g) => '<div class="vrow"><input class="q" data-tag="' + esc(g) + '" value="' + esc(g) + '" maxlength="40"><span class="lbl">' + esc(t("tUses", n.get(g))) + '</span><span class="vact"><button type="button" class="lk dz" data-act="delT" data-tag="' + esc(g) + '">' + esc(tAsk === g ? t("delAsk") : t("del")) + "</button></span></div>").join("") + "</div>";
+}
+function renameTag(from, to) {
+  for (const p in S.cat.items) { const u = S.cat.items[p]; if (!u.t || !u.t.includes(from)) continue; u.t = [...new Set(u.t.filter((x) => x !== from).concat(to ? [to] : []))].sort(COLL.compare); axEdit(u, (a) => [...new Set(a.map((x) => (x === from ? to : x)).filter(Boolean))]); cleanItem(p); }
+  S.tags = [...new Set(S.tags.map((g) => (g === from ? to : g)).filter(Boolean))];
+  saveCat(); renderSide(); refresh(false); updateInfo(true); renderTagDialog();
+}
+$("tDlg").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-act]"); if (!b) return;
+  if (b.dataset.act === "close") $("tDlg").close();
+  else if (tAsk !== b.dataset.tag) { tAsk = b.dataset.tag; renderTagDialog(); } else { tAsk = null; renameTag(b.dataset.tag, ""); }
+});
+$("tDlg").addEventListener("change", (ev) => { const inp = ev.target.closest("input[data-tag]"); if (!inp) return; const to = normTag(inp.value); if (to && to !== inp.dataset.tag) renameTag(inp.dataset.tag, to); else inp.value = inp.dataset.tag; });
+
+/* ====================== IA: etiquetas y descripcion ====================== */
+/* Mismo esquema que Marksheet: un motor elegido en un dialogo (Local sin modelo, Chrome AI, API propia)
+   y un puente prompt + JSON. Aca el modelo recibe la miniatura de 360 px, nunca el original. */
+const AI = { eng: "local", provider: "gemini", model: "", key: "", endpoint: "", remember: false, skip: true, caption: true, vocab: false, hint: "", local: { color: true, tone: true, format: true, folder: true, year: true, kw: true }, run: false, stop: false, test: null, dl: -1,
+  chrome: { ok: false, state: "unavailable", why: "noapi", opts: null } };
+const AIDEF = { gemini: ["gemini-2.5-flash", ""], openai: ["gpt-4o-mini", "https://api.openai.com/v1/chat/completions"], ollama: ["llama3.2-vision", "http://localhost:11434/api/generate"] };
+function loadAI() {
+  try { const v = JSON.parse(localStorage.getItem("pcsh:ai")) || {}; for (const k of ["eng", "provider", "model", "key", "endpoint", "skip", "caption", "vocab", "hint"]) if (v[k] != null) AI[k] = v[k]; if (v.local && typeof v.local === "object") Object.assign(AI.local, v.local); } catch (e) {}
+  AI.remember = !!AI.key;
+  if (!AI.key) { try { AI.key = sessionStorage.getItem("pcsh:aikey") || ""; } catch (e) {} }
+  if (!["local", "chrome", "api"].includes(AI.eng)) AI.eng = "local";
+  if (!AIDEF[AI.provider]) AI.provider = "gemini";
+}
+function saveAI() {
+  try {
+    localStorage.setItem("pcsh:ai", JSON.stringify({ eng: AI.eng, provider: AI.provider, model: AI.model, key: AI.remember ? AI.key : "", endpoint: AI.endpoint, skip: AI.skip, caption: AI.caption, vocab: AI.vocab, hint: AI.hint, local: AI.local }));
+    if (AI.key && !AI.remember) sessionStorage.setItem("pcsh:aikey", AI.key); else sessionStorage.removeItem("pcsh:aikey");
+  } catch (e) {}
+}
+const aiLabel = () => (AI.eng === "chrome" ? "Chrome AI" : AI.eng === "api" ? { gemini: "Gemini", openai: "OpenAI", ollama: "Ollama" }[AI.provider] : "Local");
+const inFrame = () => { try { return self !== top; } catch (e) { return true; } };
+function syncAI() {
+  $("engName").textContent = aiLabel(); $("engBox").disabled = AI.run;
+  if (!AI.run) $("aiCta").textContent = t("aiCta");
+  $("aiCta").title = t("aiCtaT");
+}
+
+/* ---- Chrome AI (Gemini Nano con entrada de imagen) ---- */
+async function chromeDetect() {
+  const c = { ok: false, state: "unavailable", why: "noapi", opts: null };
+  try {
+    if (!isSecureContext) c.why = "insecure";
+    else if ("LanguageModel" in self && typeof self.LanguageModel.availability === "function") {
+      const img = { type: "image" }, txt = { type: "text", languages: ["en"] };
+      const tries = [{ expectedInputs: [txt, img], expectedOutputs: [{ type: "text", languages: [LANG] }] }, { expectedInputs: [txt, img], expectedOutputs: [{ type: "text", languages: ["en"] }] }, { expectedInputs: [img] }];
+      for (const o of tries) { let r; try { r = String(await self.LanguageModel.availability(o)); } catch (e) { r = "unavailable"; } if (r !== "unavailable") { c.state = r; c.opts = o; break; } }
+      c.ok = c.state !== "unavailable";
+      if (c.ok) c.why = c.state === "available" ? "ok" : "dl";
+      else { let plain = "unavailable"; try { plain = String(await self.LanguageModel.availability()); } catch (e) {} c.why = plain !== "unavailable" ? "noimg" : inFrame() ? "iframe" : "flags"; }
+    } else c.why = inFrame() ? "iframe" : "noapi";
+  } catch (e) { c.why = inFrame() ? "iframe" : "flags"; }
+  AI.chrome = c;
+  if ($("aiDlg").open) renderAiDlg();
+}
+function aiDl(p) {
+  AI.dl = p;
+  const w = $("aiDlWrap"), b = $("aiDlBar"); if (w) w.hidden = p < 0; if (b) b.style.width = Math.max(0, p) + "%";
+  if (p >= 0) setStatus(t("aiDling", p), true);
+}
+let chromeBase = null;
+function chromeSession() {
+  if (!chromeBase) {
+    if (!("LanguageModel" in self)) return Promise.reject(new Error(t("aiWhy_noapi")));
+    const real = AI.chrome.state !== "available";
+    const mon = { monitor(m) { m.addEventListener("downloadprogress", (e) => { const x = e.total && e.total > 1 ? e.loaded / e.total : e.loaded <= 1 ? e.loaded : e.loaded / 100; aiDl(real && x < 1 ? Math.round(x * 100) : -1); }); } };
+    const p = self.LanguageModel.create(Object.assign({}, AI.chrome.opts || { expectedInputs: [{ type: "image" }] }, mon)).then(
+      (ses) => { aiDl(-1); AI.chrome.state = "available"; AI.chrome.why = "ok"; AI.chrome.ok = true; return ses; },
+      (e) => { aiDl(-1); if (chromeBase === p) chromeBase = null; throw e && e.name === "NotAllowedError" ? new Error(t("aiGesture")) : e; });
+    chromeBase = p;
+  }
+  return chromeBase;
+}
+function chromeReset() { const p = chromeBase; chromeBase = null; if (p) p.then((ses) => { try { ses.destroy(); } catch (e) {} }, () => {}); }
+async function chromePrompt(text, blob, schema) {
+  const base = await chromeSession(), ses = base.clone ? await base.clone() : base;
+  try {
+    const msg = [{ role: "user", content: [{ type: "text", value: text }, { type: "image", value: blob }] }];
+    try { return await ses.prompt(msg, schema ? { responseConstraint: schema } : {}); }
+    catch (e) { if (schema && e && (e.name === "NotSupportedError" || e.name === "TypeError")) return await ses.prompt(msg); throw e; }
+  } catch (e) { if (e && /destroy|InvalidState/i.test(e.name + e.message)) chromeReset(); throw e; }
+  finally { if (ses !== base) { try { ses.destroy(); } catch (e) {} } else chromeReset(); }   // sin clone, la sesion no se reutiliza para no acumular contexto
+}
+
+/* ---- API propia: Gemini, OpenAI o compatible, Ollama ---- */
+async function blobB64(blob) { const b = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+async function aiPost(url, headers, body) {
+  let r; try { r = await fetch(url, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers), body: JSON.stringify(body) }); } catch (e) { throw new Error(t("aiNet")); }
+  if (!r.ok) { let d = ""; try { d = (await r.text()).replace(/\s+/g, " ").slice(0, 160); } catch (e) {} throw new Error(t("aiHttp", r.status, d)); }
+  return r.json();
+}
+/* Una pregunta sobre una imagen al motor activo. Devuelve el texto de la respuesta. */
+async function aiAsk(sys, user, blob, schema) {
+  if (AI.eng === "chrome") return chromePrompt(sys + "\n\n" + user, blob, schema);
+  const g = (o, ...ks) => ks.reduce((a, k) => (a == null ? a : a[k]), o), data = await blobB64(blob), mime = blob.type || "image/jpeg";
+  if (AI.provider === "gemini") {
+    if (!AI.key) throw new Error(t("aiNoKey"));
+    const d = await aiPost("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(AI.model || AIDEF.gemini[0]) + ":generateContent", { "x-goog-api-key": AI.key },
+      { systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: "user", parts: [{ text: user }, { inlineData: { mimeType: mime, data } }] }], generationConfig: Object.assign({ temperature: 0.2 }, schema ? { responseMimeType: "application/json" } : {}) });
+    return (g(d, "candidates", 0, "content", "parts") || []).map((x) => x.text || "").join("");
+  }
+  if (AI.provider === "openai") {
+    if (!AI.key) throw new Error(t("aiNoKey"));
+    const d = await aiPost(AI.endpoint || AIDEF.openai[1], { Authorization: "Bearer " + AI.key },
+      { model: AI.model || AIDEF.openai[0], temperature: 0.2, messages: [{ role: "system", content: sys }, { role: "user", content: [{ type: "text", text: user }, { type: "image_url", image_url: { url: "data:" + mime + ";base64," + data } }] }] });
+    return g(d, "choices", 0, "message", "content") || "";
+  }
+  const d = await aiPost(AI.endpoint || AIDEF.ollama[1], {}, Object.assign({ model: AI.model || AIDEF.ollama[0], system: sys, prompt: user, images: [data], stream: false }, schema ? { format: "json" } : {}));
+  return d.response || "";
+}
+
+/* ---- etiquetar ---- */
+function cleanAiTags(raw, max) {
+  const out = [];
+  for (const x of Array.isArray(raw) ? raw : []) { if (typeof x !== "string") continue; const g = normTag(x.replace(/[_-]+/g, " ").replace(/[.,;:!?"'()[\]{}]/g, "")); if (g.length >= 2 && !out.includes(g) && out.length < (max || 6)) out.push(g); }
+  return out;
+}
+function parseAi(raw) {
+  const x = String(raw).replace(/```(?:json)?/gi, "").trim(); let v;
+  try { v = JSON.parse(x); } catch (e) { const m = x.match(/[\[{][\s\S]*[\]}]/); if (!m) throw new Error(t("aiBad")); try { v = JSON.parse(m[0]); } catch (e2) { throw new Error(t("aiBad")); } }
+  const tags = Array.isArray(v) ? v : v && Array.isArray(v.tags) ? v.tags : Object.values(v || {}).find(Array.isArray) || [];
+  return { tags: cleanAiTags(tags), caption: v && typeof v.caption === "string" ? v.caption.replace(/\s+/g, " ").trim().slice(0, 240) : "" };
+}
+const thumbBlob = async (e) => { const f = await fileOf(e); return (await storedThumb(e, f)) || (await makeThumb(e, f)); };
+/* Sin modelo. Clasifica cada pixel de la miniatura en 12 colores (4 neutros y 8 tonos) y nombra los que
+   ocupan una parte grande de la imagen; el resto sale de las dimensiones, la carpeta y la metadata. */
+async function aiLocal(e) {
+  await indexOne(e);
+  const o = AI.local, es = LANG === "es", tags = [], m = e.meta || {};
+  if (o.color || o.tone) {
+    const N = 48, bmp = await createImageBitmap(await thumbBlob(e)), c = document.createElement("canvas"); c.width = c.height = N;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bmp, 0, 0, N, N); bmp.close();
+    const d = x.getImageData(0, 0, N, N).data, cnt = new Float32Array(12); let L = 0, chroma = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
+      L += l; let k;
+      if (dl < 0.12) k = l < 0.16 ? 0 : l > 0.84 ? 1 : 2;                       // negro, blanco, gris
+      else {
+        chroma++;
+        let h = mx === r ? ((g - b) / dl) % 6 : mx === g ? (b - r) / dl + 2 : (r - g) / dl + 4; h = (h * 60 + 360) % 360;
+        k = h >= 12 && h < 50 && l < 0.42 ? 3 : h < 15 || h >= 345 ? 4 : h < 45 ? 5 : h < 70 ? 6 : h < 165 ? 7 : h < 200 ? 8 : h < 255 ? 9 : h < 290 ? 10 : 11;   // 3 = marron
+      }
+      cnt[k]++;
+    }
+    const px = N * N; L /= px;
+    if (o.color) {
+      const names = es ? ["negro", "blanco", "gris", "marrón", "rojo", "naranja", "amarillo", "verde", "cian", "azul", "violeta", "rosa"] : ["black", "white", "gray", "brown", "red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"];
+      if (chroma / px < 0.03) tags.push(es ? "blanco y negro" : "black and white");
+      else for (const k of [...cnt.keys()].sort((a, b) => cnt[b] - cnt[a]).slice(0, 3)) if (cnt[k] / px >= 0.2) tags.push(names[k]);
+    }
+    if (o.tone) { if (L < 0.22) tags.push(es ? "oscura" : "dark"); else if (L > 0.75) tags.push(es ? "clara" : "bright"); }
+  }
+  if (o.format && m.w && m.h) { const r = m.w / m.h; tags.push(r > 2 ? (es ? "panorámica" : "panorama") : r > 1.08 ? "horizontal" : r < 0.92 ? "vertical" : es ? "cuadrada" : "square"); }
+  if (o.folder) for (const w of fold(e.dir.split("/").pop()).split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !/^\d+$/.test(w)).slice(0, 2)) tags.push(w);
+  if (o.year && m.d) tags.push(String(new Date(m.d).getFullYear()));
+  if (o.kw) for (const k of (m.kw || []).slice(0, 3)) tags.push(k);
+  return cleanAiTags(tags, 10);
+}
+/* Etiquetas que puso el usuario a mano, sin las de ningun motor: es el unico vocabulario que se le muestra al modelo. */
+function manualTags() {
+  const set = new Set();
+  for (const p in S.cat.items) { const u = S.cat.items[p], ai = new Set(u.at || []); for (const g of u.t || []) if (!ai.has(g)) set.add(g); }
+  return [...set].sort(COLL.compare).slice(0, 80);
+}
+async function aiTagEntry(e) {
+  if (AI.eng === "local") return { tags: await aiLocal(e), caption: "" };
+  const lang = LANG === "es" ? "Spanish" : "English", vocab = AI.vocab ? manualTags() : [];
+  const sys = "You tag images for a personal catalog. Look at the image and write 3 to 6 short tags for its subject, setting and notable visual traits: lowercase, one or two words, no # sign. Tag only what is clearly visible in this image; never guess, and write fewer tags rather than a doubtful one."
+    + (vocab.length ? " Tags already used in this catalog are listed next. Reuse one only when it clearly applies to this image, and never just because it is listed: " + vocab.join(", ") + "." : "")
+    + (AI.hint.trim() ? " Additional instruction from the user: " + AI.hint.trim().slice(0, 400) : "")
+    + " Write the tags" + (AI.caption ? " and a one-sentence caption under 20 words" : "") + " in " + lang
+    + '. Return ONLY a JSON object of the form {"tags": ["tag one", "tag two"]' + (AI.caption ? ', "caption": "..."' : "") + "}.";
+  const schema = { type: "object", properties: { tags: { type: "array", items: { type: "string" }, maxItems: 6 }, caption: { type: "string" } }, required: ["tags"] };
+  return parseAi(await aiAsk(sys, "File: " + e.path, await thumbBlob(e), schema));
+}
+/* Las etiquetas de IA se guardan por motor en u.ax = { motor: [etiquetas] } y u.at es la union.
+   Repetir un motor reemplaza solo las suyas; otro motor suma; las puestas a mano no se tocan. */
+function axOf(u) { if (!u.ax) u.ax = u.at && u.at.length ? { [u.ai || "IA"]: u.at.slice() } : {}; return u.ax; }
+function axEdit(u, fn) { if (!u.at) return; const ax = axOf(u); for (const k in ax) { ax[k] = fn(ax[k]); if (!ax[k].length) delete ax[k]; } u.at = [...new Set(Object.values(ax).flat())]; }
+const aiDoneBy = (u, label) => !!u && (u.ai === label || !!(u.ax && u.ax[label]));
+function setAiTags(e, res, label) {
+  const i = S.byPath.get(e.path); if (i === undefined) return;
+  const u = udw(e.path), ax = axOf(u), was = new Set(Object.values(ax).flat()), manual = (u.t || []).filter((g) => !was.has(g));
+  ax[label] = res.tags.filter((g) => !manual.includes(g)); if (!ax[label].length) delete ax[label];
+  u.at = [...new Set(Object.values(ax).flat())]; u.t = [...new Set([...manual, ...u.at])].sort(COLL.compare);
+  if (res.caption) u.c = res.caption;
+  u.ai = label; touched([i]);
+}
+function clearAi(list) {
+  const done = [];
+  for (const i of list) { const u = ud(S.entries[i].path); if (!u || !(u.at && u.at.length)) continue; const ai = new Set(u.at); u.t = (u.t || []).filter((g) => !ai.has(g)); delete u.at; delete u.ax; delete u.ai; done.push(i); }
+  if (done.length) touched(done);
+  return done.length;
+}
+async function aiRun(list) {
+  if (AI.run) { AI.stop = true; return; }
+  const label = aiLabel(), gen = S.gen;
+  let todo = (list || (S.selected.size ? [...S.selected] : S.filtered.slice())).map((i) => S.entries[i]).filter(Boolean);
+  if (!list && AI.skip && AI.eng !== "local") todo = todo.filter((e) => !aiDoneBy(ud(e.path), label));
+  if (!todo.length) { toast(t("aiNothing")); return; }
+  AI.run = true; AI.stop = false; syncAI();
+  if (AI.eng === "chrome") { try { setStatus(t("aiLoading"), true); await chromeSession(); } catch (e) { AI.run = false; syncAI(); statusNow(); toast(t("aiTestBad", e.message || e)); return; } }
+  let ok = 0, bad = 0, streak = 0, last = "", next = 0, done = 0;
+  const worker = async () => {
+    while (next < todo.length && !AI.stop && streak < 3 && gen === S.gen) {
+      const e = todo[next++];
+      try { const r = await aiTagEntry(e); if (!r.tags.length && !r.caption) throw new Error(t("aiBad")); if (gen === S.gen) setAiTags(e, r, label); ok++; streak = 0; }
+      catch (err) { bad++; streak++; last = e.name + ": " + (err.message || err); }
+      done++; $("aiCta").textContent = t("aiStop") + " " + done + "/" + todo.length; setStatus(t("aiProg", done, todo.length, e.name), true);
+    }
+  };
+  await Promise.all(Array.from({ length: AI.eng === "api" ? 3 : 1 }, worker));
+  AI.run = false; syncAI(); statusNow();
+  toast(bad ? t("aiDoneErr", ok, todo.length, bad, last) : t("aiDone", ok, todo.length));
+}
+async function aiTest() {
+  AI.test = { run: true }; renderAiDlg(); const t0 = performance.now();
+  try {
+    const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#d81e1e"; x.fillRect(0, 0, 64, 64);
+    const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.9));
+    const out = String(await aiAsk("Answer with a single word.", "What is the main color of this image?", blob, null)).replace(/\s+/g, " ").trim();
+    AI.test = { ok: true, msg: t("aiTestOk", Math.round(performance.now() - t0), out.slice(0, 40)) };
+  } catch (e) { AI.test = { ok: false, msg: t("aiTestBad", e.message || e) }; }
+  if (AI.eng === "chrome") await chromeDetect();
+}
+
+/* ---- puente prompt + JSON: para cualquier asistente, trabaja con nombres y metadata, no ve la imagen ---- */
+const bridgeList = () => (S.selected.size ? [...S.selected] : S.filtered).slice(0, 400).map((i) => S.entries[i]);
+function bridgePrompt() {
+  const docs = bridgeList().map((e) => { const m = e.meta || {}, o = { path: e.path }; if (m.d) o.date = new Date(m.d).toISOString().slice(0, 10); if (camStr(m)) o.camera = camStr(m); if (m.kw) o.keywords = m.kw; return o; });
+  return ["You are an image catalog assistant. You cannot see the images: work only from each file path, folder names and the metadata given.", "For each image in the JSON list below write 2 to 5 short tags: lowercase, one or two words, no # sign, in " + (LANG === "es" ? "Spanish" : "English") + ".",
+    AI.vocab && manualTags().length ? "You may reuse these existing tags only when they clearly apply: " + manualTags().join(", ") + "." : "", AI.hint.trim() ? "Additional instruction from the user: " + AI.hint.trim().slice(0, 400) : "", 'Answer ONLY with a valid JSON object where each key is exactly the "path" of an image and the value is its array of tags. No text outside the JSON.', "", "Expected format:", "{", '  "folder/example.jpg": ["tag one", "tag two"]', "}", "", "Images:", JSON.stringify(docs, null, 1)].filter((x) => x !== "").join("\n");
+}
+function applyBridge(text) {
+  let obj; const x = String(text).replace(/```(?:json)?/gi, "").trim();
+  try { obj = JSON.parse(x); } catch (e) { try { obj = JSON.parse(x.slice(x.indexOf("{"), x.lastIndexOf("}") + 1)); } catch (e2) { return -1; } }
+  if (!obj || typeof obj !== "object") return -1;
+  let n = 0;
+  for (const p in obj) { const i = S.byPath.get(p), tags = cleanAiTags(obj[p]); if (i === undefined || !tags.length) continue; setAiTags(S.entries[i], { tags, caption: "" }, "JSON"); n++; }
+  return n;
+}
+
+/* ---- dialogo del motor ---- */
+let D = null;
+const aiPick = (o) => ({ eng: o.eng, provider: o.provider, model: o.model, key: o.key, endpoint: o.endpoint, remember: o.remember, skip: o.skip, caption: o.caption, vocab: o.vocab, hint: o.hint || "", local: Object.assign({}, o.local) });
+function renderAiDlg() {
+  const c = AI.chrome, tst = AI.test || {}, dlg = $("aiDlg"), old = dlg.querySelector(".dlgb"), y = old ? old.scrollTop : 0;
+  const card = (k, name, badge, cls, desc) => '<button type="button" class="engc" data-eng="' + k + '" aria-pressed="' + (D.eng === k) + '"><span class="top"><b>' + esc(name) + '</b><span class="bd ' + cls + '">' + esc(badge) + '</span></span><span class="d">' + esc(desc) + "</span></button>";
+  const tstH = tst.msg ? '<p class="aidg' + (tst.ok ? " ok" : "") + '">' + esc(tst.msg) + "</p>" : "", tb = (lbl) => '<button type="button" class="btn sm" data-dg="test"' + (tst.run ? " disabled" : "") + ">" + esc(tst.run ? t("aiTesting") : lbl) + "</button>";
+  const fld = (k, lbl, val, ph, type) => '<label class="f">' + esc(lbl) + '<input class="q" ' + (type ? 'type="' + type + '" ' : "") + 'data-dgf="' + k + '" value="' + esc(val || "") + '" placeholder="' + esc(ph || "") + '" autocomplete="off" spellcheck="false"></label>';
+  let det;
+  if (D.eng === "chrome") det = '<p class="aidg' + (c.why === "ok" ? " ok" : "") + '">' + esc(t("aiWhy_" + c.why)) + '</p><div class="acts">' + (c.ok ? tb(c.why === "dl" ? t("aiPrep") : t("aiTest")) : "") + '<button type="button" class="btn sm" data-dg="recheck">' + esc(t("aiRecheck")) + '</button></div><div class="prog" id="aiDlWrap"' + (AI.dl < 0 ? " hidden" : "") + '><i id="aiDlBar" style="width:' + Math.max(0, AI.dl) + '%"></i></div>' + tstH;
+  else if (D.eng === "api") det = '<div class="g2"><label class="f">' + esc(t("aiProvL")) + '<select class="sel" data-dgf="provider">' + [["gemini", "Google Gemini"], ["openai", "OpenAI / compatible"], ["ollama", "Ollama local"]].map(([k, n]) => '<option value="' + k + '"' + (D.provider === k ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" + fld("model", t("aiModelL"), D.model, AIDEF[D.provider][0]) + "</div>"
+    + (D.provider !== "ollama" ? fld("key", t("aiKeyL"), D.key, "", "password") + '<label class="chk"><input type="checkbox" data-dgf="remember"' + (D.remember ? " checked" : "") + "> " + esc(t("aiRemember")) + "</label>" : "")
+    + (D.provider !== "gemini" ? fld("endpoint", t("aiEndL"), D.endpoint, AIDEF[D.provider][1]) : "") + "<p>" + esc(t("aiKeyNote")) + '</p><div class="acts">' + tb(t("aiTest")) + "</div>" + tstH;
+  else if (D.eng === "bridge") { const n = bridgeList().length, pr = bridgePrompt();
+    det = "<p>" + esc(t("brgNote")) + "</p><p><b>1.</b> " + esc(t("brg1", n, Math.ceil(pr.length / 4).toLocaleString(LANG))) + '</p><textarea class="ta" id="brgOut" readonly>' + esc(pr) + '</textarea><div class="acts"><button type="button" class="btn sm" data-dg="brgCopy">' + esc(t("brgCopy")) + "</button></div><p><b>2.</b> " + esc(t("brg2")) + '</p><textarea class="ta" id="brgIn" placeholder=\'{ "folder/file.jpg": ["tag one", "tag two"] }\'>' + esc(D.imp || "") + '</textarea><div class="acts"><button type="button" class="btn sm pri" data-dg="brgApply">' + esc(t("brgApply")) + "</button></div>" + tstH; }
+  else det = "<p>" + esc(t("aiLocalNote")) + "</p><p>" + esc(t("aiLocalPick")) + "</p>" + ["color", "tone", "format", "folder", "year", "kw"].map((k) => '<label class="chk"><input type="checkbox" data-dgl="' + k + '"' + (D.local[k] ? " checked" : "") + "> " + esc(t("lc_" + k)) + "</label>").join("");
+  const scope = S.selected.size ? [...S.selected] : S.filtered, nAi = scope.filter((i) => { const u = ud(S.entries[i].path); return u && u.at && u.at.length; }).length;
+  const real = D.eng === "chrome" || D.eng === "api";
+  dlg.innerHTML = '<div class="dlgh"><div><h2>' + esc(t("aiDlgT")) + "</h2><p>" + esc(t("aiDlgP")) + '</p></div><button type="button" class="btn sm" data-dg="close">' + esc(t("close")) + '</button></div><div class="dlgb"><div class="engs">'
+    + card("local", t("e_local"), t("e_localB"), "", t("e_localD")) + card("chrome", t("e_chrome"), c.ok ? t(c.why === "ok" ? "aiReady" : "aiNeedDl") : t("aiOff"), c.why === "ok" ? "ok" : c.ok ? "wn" : "", t("e_chromeD")) + card("api", t("e_api"), t("e_apiB"), "", t("e_apiD")) + card("bridge", t("e_brg"), t("e_brgB"), "", t("e_brgD"))
+    + '</div><div class="engd">' + det + "</div>"
+    + (real ? '<label class="chk"><input type="checkbox" data-dgf="caption"' + (D.caption ? " checked" : "") + "> " + esc(t("aiCaption")) + '</label><label class="chk"><input type="checkbox" data-dgf="skip"' + (D.skip ? " checked" : "") + "> " + esc(t("aiSkip")) + '</label><label class="chk"><input type="checkbox" data-dgf="vocab"' + (D.vocab ? " checked" : "") + "> " + esc(t("aiVocab")) + '</label><label class="f">' + esc(t("aiHint")) + '<textarea class="ta" data-dgf="hint" style="min-height:58px" placeholder="' + esc(t("aiHintPh")) + '">' + esc(D.hint || "") + "</textarea></label>" : "")
+    + (nAi ? '<div class="acts"><button type="button" class="lk dz" data-dg="clear">' + esc(D.clearAsk ? t("aiClearAsk") : t("aiClear", nAi)) + "</button></div>" : "")
+    + '</div><div class="dlgf"><small>' + esc(t("aiDlgFoot")) + '</small><div><button type="button" class="btn sm" data-dg="close">' + esc(t("cancel")) + '</button><button type="button" class="btn sm pri" data-dg="apply"' + (tst.run || D.eng === "bridge" ? " disabled" : "") + ">" + esc(t("aiApply")) + "</button></div></div>";
+  const nb = dlg.querySelector(".dlgb"); if (nb) nb.scrollTop = y;
+}
+function openAiDlg() { if (AI.run) return; D = aiPick(AI); AI.test = null; renderAiDlg(); if (!$("aiDlg").open) $("aiDlg").showModal(); chromeDetect(); }
+async function aiDlgTest() { const prev = aiPick(AI); Object.assign(AI, aiPick(D)); try { await aiTest(); } finally { Object.assign(AI, prev); if ($("aiDlg").open) renderAiDlg(); } return AI.test && AI.test.ok; }
+async function aiDlgApply() {
+  D.model = (D.model || "").trim(); D.key = (D.key || "").trim(); D.endpoint = (D.endpoint || "").trim();
+  if (D.eng === "api" && D.provider !== "ollama" && !D.key) { AI.test = { ok: false, msg: t("aiNoKey") }; renderAiDlg(); return; }
+  if (D.eng === "chrome") { if (!AI.chrome.ok) { AI.test = { ok: false, msg: t("aiWhy_" + AI.chrome.why) }; renderAiDlg(); return; } if (AI.chrome.why === "dl" && !(await aiDlgTest())) return; }
+  if (D.eng !== "chrome") chromeReset();
+  Object.assign(AI, aiPick(D)); AI.test = null; saveAI(); syncAI(); $("aiDlg").close(); toast(t("aiActive", aiLabel()));
+}
+$("aiDlg").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button"); if (!b || !D) return;
+  if (b.dataset.eng) { D.eng = b.dataset.eng; AI.test = null; renderAiDlg(); return; }
+  const k = b.dataset.dg;
+  if (k === "close") $("aiDlg").close();
+  else if (k === "test") aiDlgTest();
+  else if (k === "recheck") { AI.test = null; chromeDetect(); }
+  else if (k === "apply") aiDlgApply();
+  else if (k === "clear") { if (!D.clearAsk) D.clearAsk = true; else { D.clearAsk = false; toast(t("aiCleared", clearAi(S.selected.size ? [...S.selected] : S.filtered.slice()))); } renderAiDlg(); }
+  else if (k === "brgCopy") { try { await navigator.clipboard.writeText($("brgOut").value); toast(t("copied")); } catch (e) { $("brgOut").focus(); $("brgOut").select(); toast(t("copyFail")); } }
+  else if (k === "brgApply") { const n = applyBridge($("brgIn").value); AI.test = n > 0 ? { ok: true, msg: t("brgDone", n) } : { ok: false, msg: t(n < 0 ? "brgBad" : "brgNone") }; if (n > 0) D.imp = ""; renderAiDlg(); }
+});
+$("aiDlg").addEventListener("input", (ev) => { if (!D) return; if (ev.target.id === "brgIn") { D.imp = ev.target.value; return; } const k = ev.target.dataset.dgf; if (k && ev.target.type !== "checkbox" && k !== "provider") D[k] = ev.target.value; });
+$("aiDlg").addEventListener("change", (ev) => {
+  if (D && ev.target.dataset.dgl) { D.local[ev.target.dataset.dgl] = ev.target.checked; return; }
+  const k = ev.target.dataset.dgf; if (!k || !D) return;
+  if (ev.target.type === "checkbox") { D[k] = ev.target.checked; return; }
+  if (k === "provider") { D.provider = ev.target.value; D.model = ""; D.endpoint = ""; AI.test = null; renderAiDlg(); }
+});
+$("aiDlg").addEventListener("close", () => { D = null; });
+$("engBox").onclick = openAiDlg;
+$("aiCta").onclick = () => aiRun();
+
+/* ====================== Arranque y eventos ====================== */
+function setDetail(st) {
+  S.detail = st;
+  const m = document.querySelector("main");
+  m.classList.toggle("det-rail", st === "rail"); m.classList.toggle("det-off", st === "off");
+  $("detBtn").setAttribute("aria-pressed", String(st === "open"));
+  if (st === "open") updateInfo();
+}
+function setTheme(th) { S.theme = th; document.documentElement.dataset.theme = th; for (const b of $("themeSeg").children) b.setAttribute("aria-pressed", String(b.dataset.th === th)); }
+function setView(v) { S.view = v; for (const b of $("viewSeg").children) b.setAttribute("aria-pressed", String(b.dataset.v === v)); $("size").disabled = v !== "grid"; clearCells(); renderHead(); layoutGrid(); }
+async function init() {
+  const p = prefs.get();
+  LANG = p.lang === "en" || p.lang === "es" ? p.lang : (navigator.language || "es").startsWith("es") ? "es" : "en";
+  for (const k of ["group", "sort"]) if (typeof p[k] === "string" && $(k).querySelector('option[value="' + p[k] + '"]')) S[k] = p[k];
+  if (p.dir === -1) S.dir = -1;
+  if (p.size >= 48 && p.size <= 420) S.size = p.size;
+  S.cover = !!p.cover; S.preload = p.preload !== false; $("preBtn").setAttribute("aria-pressed", String(S.preload)); S.view = ["list", "table"].includes(p.view) ? p.view : "grid"; $("size").disabled = S.view !== "grid";
+  $("group").value = S.group; $("sort").value = S.sort; $("size").value = S.size;
+  document.body.classList.toggle("cover", S.cover); $("coverBtn").setAttribute("aria-pressed", String(S.cover));
+  loadAI(); setTheme(p.theme === "light" ? "light" : "dark"); applyI18n(); syncAI();
+  for (const b of $("viewSeg").children) b.setAttribute("aria-pressed", String(b.dataset.v === S.view));
+  $("vinfo").hidden = false;
+  setDetail(["rail", "off"].includes(p.detail) ? p.detail : "open");
+
+  await db.test();
+  const saved = await db.get("kv", "vaults");
+  S.vaults = Array.isArray(saved) && saved.length ? saved.map((v) => ({ id: v.id, name: v.name, created: v.created, sidecar: !!v.sidecar, roots: Array.isArray(v.roots) ? v.roots : [] })) : [{ id: uid(), name: t("vaultMain"), created: Date.now(), roots: [] }];
+  await loadVault(await db.get("kv", "current"));
+  if (!Array.isArray(saved) || !saved.length) saveVaults();   // el vault inicial queda guardado aunque todavia no tenga carpetas
+  if (!db.ok) setStatus(t("stNoDb"));
+
+  $("addBtn").onclick = $("addBtn2").onclick = addFolder;
+  $("rescanBtn").onclick = rescan;
+  $("demoBtn").onclick = loadDemo;
+  $("q").oninput = () => { S.q = $("q").value; refresh(true); };
+  $("size").oninput = () => { S.size = +$("size").value; layoutGrid(); savePrefs(); };
+  $("group").onchange = () => { S.group = $("group").value; refresh(true); savePrefs(); };
+  $("sort").onchange = () => { S.sort = $("sort").value; refresh(true); savePrefs(); };
+  $("dirBtn").onclick = () => { S.dir = -S.dir; $("dirBtn").textContent = S.dir > 0 ? t("asc") : t("desc"); refresh(true); savePrefs(); };
+  $("fRating").onchange = () => { S.minRating = +$("fRating").value; refresh(true); };
+  $("fFlag").onchange = () => { S.flag = $("fFlag").value; refresh(true); };
+  $("coverBtn").onclick = () => { S.cover = !S.cover; document.body.classList.toggle("cover", S.cover); $("coverBtn").setAttribute("aria-pressed", String(S.cover)); savePrefs(); };
+  $("thead").onclick = (ev) => {
+    const b = ev.target.closest("[data-sort]"); if (!b) return;
+    if (S.sort === b.dataset.sort) S.dir = -S.dir; else { S.sort = b.dataset.sort; S.dir = 1; }
+    $("sort").value = S.sort; $("dirBtn").textContent = S.dir > 0 ? t("asc") : t("desc"); refresh(true); savePrefs();
+  };
+  $("viewSeg").onclick = (ev) => { const b = ev.target.closest("[data-v]"); if (b) { setView(b.dataset.v); savePrefs(); } };
+  $("themeSeg").onclick = (ev) => { const b = ev.target.closest("[data-th]"); if (b) { setTheme(b.dataset.th); savePrefs(); } };
+  $("langSeg").onclick = (ev) => {
+    const b = ev.target.closest("[data-lg]"); if (!b) return;
+    LANG = b.dataset.lg; savePrefs(); applyI18n(); syncAI(); clearCells(); renderNotice(); renderSide(); refresh(false); updateInfo(true);
+    if (!S.entries.length) setStatus(t("stStart")); else statusNow();
+  };
+  $("detCollapse").onclick = () => { setDetail("rail"); savePrefs(); };
+  $("detClose").onclick = () => { setDetail("off"); savePrefs(); };
+  $("detRail").onclick = () => { setDetail("open"); savePrefs(); };
+  $("detBtn").onclick = () => { setDetail(S.detail === "open" ? "off" : "open"); savePrefs(); };
+  $("preBtn").onclick = () => { S.preload = !S.preload; $("preBtn").setAttribute("aria-pressed", String(S.preload)); savePrefs(); bgPos = 0; pump(); statusNow(); };
+  $("selAll").onclick = () => { for (const i of S.filtered) setSelected(i, true); afterSelection(); };
+  $("selNone").onclick = () => { for (const i of [...S.selected]) setSelected(i, false); afterSelection(); };
+
+  // Arrastrar carpetas o imagenes sueltas sobre la pagina.
+  let depth = 0;
+  addEventListener("dragenter", (ev) => { if (dragItems) return; ev.preventDefault(); depth++; document.body.classList.add("dragging"); });
+  addEventListener("dragleave", () => { if (--depth <= 0) { depth = 0; document.body.classList.remove("dragging"); } });
+  addEventListener("dragover", (ev) => ev.preventDefault());
+  addEventListener("drop", async (ev) => {
+    ev.preventDefault(); depth = 0; document.body.classList.remove("dragging");
+    if (dragItems) { dragItems = null; return; }
+    const items = [...(ev.dataTransfer.items || [])].filter((it) => it.kind === "file");
+    // Las dos formas se piden antes del primer await: despues el navegador vacia la lista.
+    const got = items.map((it) => ({ entry: it.webkitGetAsEntry ? it.webkitGetAsEntry() : null, handle: it.getAsFileSystemHandle ? it.getAsFileSystemHandle().catch(() => null) : null }));
+    const loose = [];
+    for (const g of got) {
+      const h = g.handle ? await g.handle : null;
+      if (h && h.kind === "directory") { const r = upsertRoot(h.name, h); S.live.set(r.name, "ok"); await scanRoot(r); }
+      else if (g.entry && g.entry.isDirectory) { const out = []; setStatus(t("stReading", g.entry.name, 0), true); await walkEntry(g.entry, null, g.entry.name, out); upsertRoot(g.entry.name, null); setRootEntries(g.entry.name, out); }
+      else if (h && h.kind === "file" && isImageName(h.name)) loose.push([h.name, () => h.getFile()]);
+      else if (g.entry && g.entry.isFile && isImageName(g.entry.name)) loose.push([g.entry.name, () => new Promise((ok, ko) => g.entry.file(ok, ko))]);
+    }
+    if (loose.length) {
+      const root = t("loose"), keep = S.entries.filter((e) => e.root === root && !loose.some(([n]) => root + "/" + n === e.path));
+      upsertRoot(root, null); setRootEntries(root, keep.concat(loose.map(([n, get]) => makeEntry(root, n, get))));
+    }
+    saveVaults();
+  });
+  addEventListener("pagehide", () => { if (metaDirty && S.vault) db.put("kv", "meta:" + S.vault.id, S.meta).catch(() => {}); });
+}
+init();
+</script>
+</body>
+</html>
