@@ -129,6 +129,13 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) 
 .tgr .vact .lk{text-transform:lowercase}
 .tmsg{font-size:11.5px;color:var(--accent-t)}
 #tDlg .dlgb>p{padding:16px 20px;margin:0}
+#pDlg{width:min(900px,96vw)} #pDlg .dlgb{display:block;padding:0}
+.pgr{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:14px;align-items:center;padding:8px 20px;border-bottom:1px solid var(--hair)}
+.pgr .fs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-width:0}.pgr .fs img{width:46px;height:46px;object-fit:cover;background:var(--card-3)}
+.pgr .fs small{font-size:10.5px;color:var(--ink-3);margin-left:6px}
+.pgr .q{width:100%} .pgr .lbl{display:block;margin-bottom:3px;font-size:10px}
+.prange{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--ink-2)}.prange input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+#pDlg .dlgb>p{padding:16px 20px;margin:0}
 #gDlg{width:min(480px,94vw)} #gDlg .err{color:var(--pink-t);font-size:11.5px;margin:0}
 .it.off .nm{text-decoration:line-through;color:var(--ink-3)}
 /* arbol de carpetas: nombre en la tipografia de titulos, dato chico en mono, guias de nivel y separador por raiz */
@@ -465,6 +472,7 @@ main.det-off #cardInfo{display:none}
 <dialog class="dlg" id="aiDlg"></dialog>
 <dialog class="dlg" id="cDlg"></dialog>
 <dialog class="dlg" id="gDlg"></dialog>
+<dialog class="dlg" id="pDlg"></dialog>
 <input type="file" id="tcIn" accept=".json,application/json" hidden>
 <datalist id="tagList"></datalist>
 <input type="file" id="dirIn" webkitdirectory multiple hidden>
@@ -509,6 +517,7 @@ es: { brandSub: "Catálogo de imágenes", dark: "Oscuro", light: "Claro", addFol
   stoT: "Almacenamiento", stoUse: "Este sitio ocupa {0} en el navegador, de {1} disponibles. Cuenta las miniaturas, el índice y las etiquetas de Picsheet, y también lo que guarden otras apps del mismo dominio.", stoOk: "Protegido: el navegador no los borra aunque falte espacio en disco.", stoNo: "Sin proteger: si el disco se queda sin espacio, el navegador puede borrarlos.", stoAsk: "Pedir que no se borren", stoYes: "Listo: el navegador no va a borrar estos datos por falta de espacio.", stoDenied: "El navegador no lo concedió. Chrome lo decide solo, sin preguntar: suele darlo si guardás la página en marcadores, la instalás como app o la usás seguido. Probá de nuevo después.", stoNA: "Este navegador no informa el estado del almacenamiento.",
   bigInfo: "Vistas grandes guardadas (HEIC decodificados y RAW girados): {0}, {1} de un tope de {2}. Al llegar al tope se descartan las que hace más que no abrís.", bigClear: "Vaciar vistas grandes", bigCleared: "Vistas grandes borradas. Se vuelven a generar al abrir cada imagen.",
   addFiles: "Agregar imágenes", addFilesT: "Elegí fotos sueltas, por ejemplo de la biblioteca del teléfono. Se copian al almacenamiento de este navegador para que sigan disponibles al volver.", impRoot: "Importadas", rOpfs: "copias en este navegador", impProg: "Copiando {0} / {1}…", impCopied: "{0} imágenes copiadas al vault.", impDup: "{0} ya estaban y no se repitieron.", impFull: "No queda espacio en el navegador: se copiaron {0} de {1}.", impFail: "No se pudieron copiar {0} imágenes.", impNoOpfs: "Este navegador no permite guardar copias. Usá Agregar carpeta.", impRm: "Borrar {0} copias importadas", impRmAsk: "¿Borrar {0} copias? Clic de nuevo", impRemoved: "{0} copias borradas. Las fotos originales no se tocaron.",
+  people: "personas", pDlgT: "Personas (prototipo)", pDlgP: "Agrupa por parecido las caras que encontró el motor Rostros. Poné un nombre a un grupo y sus fotos quedan etiquetadas con ese nombre. Para unir dos grupos, dales el mismo nombre. Los descriptores y los recortes de cara quedan solo en este navegador y no salen en ninguna exportación.", pNoFaces: "Todavía no hay caras detectadas. Elegí el motor Rostros y pasá Auto-etiquetar primero.", pState: "{0} caras con descriptor, {1} pendientes.", pCalc: "Calcular descriptores", pStop: "Detener", pProg: "Calculando {0} / {1} imágenes…", pLoading: "Cargando el modelo de caras (unos 9 MB la primera vez)…", pLoadBad: "No se pudo cargar el modelo de caras. Necesita conexión la primera vez.", pThr: "Parecido mínimo para juntar dos caras", pThrNote: "Más alto: grupos más chicos y más seguros. Más bajo: junta más, con más errores.", pGroups: "{0} grupos, {1} de una sola cara.", pHide1: "Ocultar los de una sola cara", pCount: "{0} caras en {1} fotos", pName: "Nombre", pSee: "ver fotos", pMore: "Y {0} grupos más. Subí el parecido mínimo o nombrá los primeros.", pOnly: "Grupo de caras", pWipe: "Borrar descriptores y nombres", pWipeAsk: "¿Borrar todo lo de Personas? Clic de nuevo", pWiped: "Descriptores, recortes y nombres borrados.", pFoot: "Prototipo: los grupos son una propuesta, revisalos antes de nombrar.",
   aiPar: "Pedidos a la vez", aiParNote: "El modelo corre en tu placa de video, así que más pedidos a la vez no siempre rinden más. Probá 2 y mirá los segundos por imagen en la barra de estado; si no bajan, volvé a 1.", aiBad: "El modelo no devolvió etiquetas válidas.",
   aiLoading: "Cargando el modelo…", aiDling: "Descargando el modelo {0}%", aiGesture: "Chrome pide un clic para descargar el modelo. Tocá Preparar modelo en el diálogo de IA.", aiNoKey: "Falta la clave de API.",
   aiNet: "El navegador bloqueó el pedido. Dentro de la vista previa de Claude no hay salida a la red: abrí el archivo directo. Con Ollama, revisá que esté corriendo con OLLAMA_ORIGINS=\"*\".", aiHttp: "El proveedor respondió {0}. {1}",
@@ -575,6 +584,7 @@ en: { brandSub: "Image catalog", dark: "Dark", light: "Light", addFolder: "Add f
   stoT: "Storage", stoUse: "This site takes {0} in the browser, out of {1} available. That counts Picsheet thumbnails, index and tags, plus whatever other apps on the same domain store.", stoOk: "Protected: the browser will not delete them even if disk space runs low.", stoNo: "Not protected: if the disk runs out of space, the browser may delete them.", stoAsk: "Ask to keep them", stoYes: "Done: the browser will not delete this data when space runs low.", stoDenied: "The browser did not grant it. Chrome decides on its own, without asking: it usually grants it if you bookmark the page, install it as an app or use it often. Try again later.", stoNA: "This browser does not report the storage state.",
   bigInfo: "Saved large views (decoded HEIC and rotated RAW): {0}, {1} of a {2} cap. At the cap, the ones you opened longest ago are dropped.", bigClear: "Clear large views", bigCleared: "Large views deleted. They are generated again when you open each image.",
   addFiles: "Add images", addFilesT: "Pick loose photos, for example from the phone photo library. They are copied into this browser's storage so they are still there when you come back.", impRoot: "Imported", rOpfs: "copies in this browser", impProg: "Copying {0} / {1}…", impCopied: "{0} images copied into the vault.", impDup: "{0} were already there and were not repeated.", impFull: "The browser is out of space: {0} of {1} were copied.", impFail: "{0} images could not be copied.", impNoOpfs: "This browser cannot keep copies. Use Add folder.", impRm: "Delete {0} imported copies", impRmAsk: "Delete {0} copies? Click again", impRemoved: "{0} copies deleted. The original photos were not touched.",
+  people: "people", pDlgT: "People (prototype)", pDlgP: "Groups by likeness the faces found by the Faces engine. Name a group and its photos get tagged with that name. To merge two groups, give them the same name. Descriptors and face crops stay in this browser only and never leave in any export.", pNoFaces: "No faces detected yet. Pick the Faces engine and run Auto-tag first.", pState: "{0} faces with a descriptor, {1} pending.", pCalc: "Compute descriptors", pStop: "Stop", pProg: "Computing {0} / {1} images…", pLoading: "Loading the face model (about 9 MB the first time)…", pLoadBad: "Could not load the face model. It needs a connection the first time.", pThr: "Minimum likeness to join two faces", pThrNote: "Higher: smaller, safer groups. Lower: joins more, with more mistakes.", pGroups: "{0} groups, {1} with a single face.", pHide1: "Hide single-face groups", pCount: "{0} faces in {1} photos", pName: "Name", pSee: "show photos", pMore: "And {0} more groups. Raise the minimum likeness or name the first ones.", pOnly: "Face group", pWipe: "Delete descriptors and names", pWipeAsk: "Delete everything in People? Click again", pWiped: "Descriptors, crops and names deleted.", pFoot: "Prototype: the groups are a proposal, check them before naming.",
   aiPar: "Requests at once", aiParNote: "The model runs on your graphics card, so more requests at once do not always go faster. Try 2 and watch the seconds per image in the status bar; if they do not drop, go back to 1.", aiBad: "The model did not return valid tags.",
   aiLoading: "Loading the model…", aiDling: "Downloading the model {0}%", aiGesture: "Chrome needs a click to download the model. Press Prepare model in the AI dialog.", aiNoKey: "The API key is missing.",
   aiNet: "The browser blocked the request. Inside the Claude preview there is no network access: open the file directly. With Ollama, check that it runs with OLLAMA_ORIGINS=\"*\".", aiHttp: "The provider answered {0}. {1}",
@@ -921,7 +931,7 @@ const S = {
   entries: [], byPath: new Map(), live: new Map(),     // live: raiz -> ok | perm | missing
   filtered: [], gkeys: [], rows: [], cellRows: [], total: 0,
   selected: new Set(), focused: -1, anchor: -1,
-  q: "", folder: null, lib: null, libEdit: null, checking: 0, tags: [], notTags: [], tagAny: false, tagQ: "", tagSort: "n", untagged: false, minRating: 0, flag: "",
+  q: "", folder: null, lib: null, libEdit: null, checking: 0, only: null, tags: [], notTags: [], tagAny: false, tagQ: "", tagSort: "n", untagged: false, minRating: 0, flag: "",
   view: "grid", group: "none", sort: "name", dir: 1, size: 200, cover: false, theme: "dark",
   gen: 0, scanning: false, preload: true, dirCount: 0, tree: null, nFolders: 0, open: new Set(), openSeen: new Set(), detail: "open",
 };
@@ -1055,7 +1065,7 @@ async function loadVault(id) {
   if (!S.cat.items) S.cat.items = {};
   metaChunks.clear(); metaLoads.clear(); metaDirtyDirs.clear(); catRev++; dirCache.clear(); bigCache.clear(); vq.length = 0; pq = [];
   await migrateMeta(S.vault.id);
-  LP = null; S.entries = []; S.live.clear(); S.lib = null; S.libEdit = null; S.folder = null; S.tags = []; S.notTags = []; S.tagQ = ""; S.untagged = false; S.q = ""; $("q").value = "";
+  LP = null; S.entries = []; S.live.clear(); S.lib = null; S.libEdit = null; S.folder = null; S.tags = []; S.notTags = []; S.tagQ = ""; S.untagged = false; S.only = null; S.q = ""; $("q").value = "";
   for (const u of thumbs.values()) URL.revokeObjectURL(u);
   thumbs.clear();
   for (const u of lows.values()) URL.revokeObjectURL(u);
@@ -1419,6 +1429,7 @@ function refilter() {
     if (S.minRating && (u.r || 0) < S.minRating) return;
     if (S.flag !== "" && String(u.f || 0) !== S.flag) return;
     if (S.untagged && tg.length) return;
+    if (S.only && !S.only.has(e.path)) return;
     if (S.tags.length) { if (S.tagAny) { if (!S.tags.some((g) => tg.includes(g))) return; } else for (const g of S.tags) if (!tg.includes(g)) return; }
     for (const g of S.notTags) if (tg.includes(g)) return;
     if (words.length) {
@@ -1458,6 +1469,7 @@ function renderChips() {
   for (const g of S.tags) parts.push(["tag", "#" + g, g]);
   for (const g of S.notTags) parts.push(["not", "\u2212#" + g, g]);
   if (S.untagged) parts.push(["untagged", t("untagged")]);
+  if (S.only) parts.push(["only", S.onlyName || t("pOnly")]);
   const lb = $("libRm"), lf = S.lib && findLib(S.lib);
   lb.hidden = !lf; if (lf) { lb.textContent = t("libRm", lf.node.name); lb.title = t("libRmT"); }
   el.hidden = !parts.length;
@@ -1465,7 +1477,7 @@ function renderChips() {
 }
 $("chips").addEventListener("click", (ev) => {
   const b = ev.target.closest("[data-chip]"); if (!b) return;
-  if (b.dataset.chip === "lib") S.lib = null; else if (b.dataset.chip === "folder") S.folder = null; else if (b.dataset.chip === "untagged") S.untagged = false; else if (b.dataset.chip === "not") S.notTags = S.notTags.filter((g) => g !== b.dataset.v); else if (b.dataset.chip === "mode") S.tagAny = !S.tagAny; else S.tags = S.tags.filter((g) => g !== b.dataset.v);
+  if (b.dataset.chip === "lib") S.lib = null; else if (b.dataset.chip === "folder") S.folder = null; else if (b.dataset.chip === "untagged") S.untagged = false; else if (b.dataset.chip === "only") S.only = null; else if (b.dataset.chip === "not") S.notTags = S.notTags.filter((g) => g !== b.dataset.v); else if (b.dataset.chip === "mode") S.tagAny = !S.tagAny; else S.tags = S.tags.filter((g) => g !== b.dataset.v);
   renderSide(); refresh(true);
 });
 
@@ -1676,7 +1688,7 @@ function renderSide() {
     h += rows.join("");
   }
   const { tags } = tagInfo();
-  h += '<div class="sec"><span>' + esc(t("tags")) + '</span><span><button type="button" class="lk" id="tagCats">' + esc(t("tcats")) + "</button>" + (tags.length ? '<button type="button" class="lk" id="tagOrg">' + esc(t("organize")) + "</button>" : "") + "</span></div>";
+  h += '<div class="sec"><span>' + esc(t("tags")) + '</span><span><button type="button" class="lk" id="tagPeople">' + esc(t("people")) + '</button><button type="button" class="lk" id="tagCats">' + esc(t("tcats")) + "</button>" + (tags.length ? '<button type="button" class="lk" id="tagOrg">' + esc(t("organize")) + "</button>" : "") + "</span></div>";
   if (!tags.length) h += '<p class="note">' + esc(t("noTags")) + "</p>";
   else if (tags.length > 8 || S.tagQ) h += '<div class="tagbar"><input class="q" id="tagQ" type="search" autocomplete="off" placeholder="' + esc(t("tagFind")) + '" aria-label="' + esc(t("tagFind")) + '" value="' + esc(S.tagQ) + '"><button type="button" class="lk" id="tagSort" title="' + esc(t("tagSortT")) + '">' + esc(t(S.tagSort === "n" ? "tagSortN" : "tagSortA")) + "</button></div>";
   h += '<div id="sideTags">' + tagListHTML() + "</div>";
@@ -1694,6 +1706,7 @@ function renderSide() {
 $("side").addEventListener("click", (ev) => {
   if (ev.target.id === "tagOrg") { openTagDialog(); return; }
   if (ev.target.id === "tagCats") { openCatDlg(); return; }
+  if (ev.target.id === "tagPeople") { openPeople(); return; }
   if (ev.target.id === "tagSort") { S.tagSort = S.tagSort === "n" ? "name" : "n"; ev.target.textContent = t(S.tagSort === "n" ? "tagSortN" : "tagSortA"); $("sideTags").innerHTML = tagListHTML(); paintTags(true); return; }
   if (ev.target.id === "foAll" || ev.target.id === "foNone") { setAllFolders(ev.target.id === "foAll"); return; }
   const tw = ev.target.closest("[data-tw]");
@@ -2113,7 +2126,7 @@ function nextJob() {
   while (ixFrontPos < ixFront.length) { const e = S.entries[ixFront[ixFrontPos++]]; if (e && !e.ix && !e.ixp) return { fn: () => indexOne(e).then(tick) }; }
   while (vq.length) { const e = vq.shift(); if (!e.vf && S.entries[S.byPath.get(e.path)] === e) return { fn: () => verifyThumb(e) }; }
   while (ixPos < S.entries.length) { const e = S.entries[ixPos++]; if (!e.ix && !e.ixp) return { fn: () => indexOne(e).then(tick) }; }
-  if (S.preload && !thumbsFail && heavy < 2 && !AI.run) while (bgPos < S.filtered.length) { const e = S.entries[S.filtered[bgPos++]]; if (e && !e.done && !e.bad && !e.tb) return { fn: () => bgJob(e), heavy: true }; }
+  if (S.preload && !thumbsFail && heavy < 2 && !AI.run && !PP.run) while (bgPos < S.filtered.length) { const e = S.entries[S.filtered[bgPos++]]; if (e && !e.done && !e.bad && !e.tb) return { fn: () => bgJob(e), heavy: true }; }
   return null;
 }
 function pump() {
@@ -2691,6 +2704,172 @@ async function aiFaces(e) {
   const r3 = (v) => Math.round(Math.max(0, Math.min(1, v)) * 1000) / 1000;
   return { tags, caption: "", closed: true, faces: faces.map((f) => [r3(f.x), r3(f.y), r3(f.w), r3(f.h)]) };
 }
+
+/* ---- Personas (prototipo) ----
+   A cada cara que encontro el motor Rostros se le calcula un descriptor (un vector de 1024 numeros) con la
+   libreria Human, y las caras se agrupan por parecido. Descriptores y recortes viven solo en IndexedDB.
+   Un grupo con nombre deja guardado su centro: asi el nombre sobrevive aunque se vuelva a agrupar. */
+const HUMAN_BASE = "https://cdn.jsdelivr.net/npm/@vladmandic/human@3.3.6/";
+const PP = { faces: [], vid: "", run: false, stop: false, done: 0, total: 0, T: 0.45, hide1: true, M: null, MN: 0, names: [], groups: [], urls: [], ask: false, msg: "" };
+let humanP = null;
+function humanLoad() {
+  if (!humanP) humanP = new Promise((ok, bad) => {
+    if (self.Human) { ok(); return; }
+    const sc = document.createElement("script"); sc.src = HUMAN_BASE + "dist/human.js"; sc.crossOrigin = "anonymous";
+    sc.onload = () => ok(); sc.onerror = () => { sc.remove(); bad(new Error(t("pLoadBad"))); }; document.head.appendChild(sc);
+  }).then(async () => {
+    const C = self.Human.Human || self.Human.default || self.Human;
+    const h = new C({ backend: "webgl", modelBasePath: HUMAN_BASE + "models/", cacheSensitivity: 0, debug: false, filter: { enabled: false },
+      face: { enabled: true, detector: { rotation: false, maxDetected: 1, minConfidence: 0.2, return: false }, mesh: { enabled: true }, iris: { enabled: false }, emotion: { enabled: false }, description: { enabled: true }, antispoof: { enabled: false }, liveness: { enabled: false }, attention: { enabled: false } },
+      body: { enabled: false }, hand: { enabled: false }, object: { enabled: false }, gesture: { enabled: false }, segmentation: { enabled: false } });
+    await h.load(); return h;
+  }).catch((e) => { humanP = null; throw e && e.message ? e : new Error(t("pLoadBad")); });
+  return humanP;
+}
+/* El mismo calculo de parecido que usa Human (distancia euclidea llevada a 0..1), para no depender de tenerla cargada. */
+function faceSim(a, b) { let sum = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; sum += d * d; } return Math.max(0, Math.min(1, (1 - Math.sqrt(25 * sum) / 100 - 0.2) / 0.6)); }
+const faceKey = (path) => S.vault.id + "\n" + path + "\u0000face";
+const faceList = () => { const out = []; S.entries.forEach((e, i) => { const u = ud(e.path); if (u && u.fc && u.fc.length) out.push(i); }); return out; };
+async function peopleLoad() {
+  const vid = S.vault.id, list = faceList(), faces = [], pend = [];
+  let recs = []; try { recs = await db.getMany("thumbs", list.map((i) => faceKey(S.entries[i].path))); } catch (e) {}
+  list.forEach((i, k) => {
+    const e = S.entries[i], sig = JSON.stringify(ud(e.path).fc), rec = recs[k];
+    if (!rec || rec.sig !== sig) { pend.push(i); return; }
+    rec.d.forEach((d, j) => { if (d) faces.push({ path: e.path, k: j, d, t: rec.t[j] }); });
+  });
+  if (vid !== S.vault.id) return [];
+  faces.sort((a, b) => COLL.compare(a.path, b.path) || a.k - b.k);
+  PP.faces = faces; PP.vid = vid; PP.M = null; PP.names = ((await db.get("kv", "people:" + vid)) || []).filter((n) => n && n.name && Array.isArray(n.m));
+  return pend;
+}
+async function peopleCompute(pend) {
+  if (PP.run) { PP.stop = true; return; }
+  PP.run = true; PP.stop = false; PP.done = 0; PP.total = pend.length; PP.msg = t("pLoading"); renderPeople();
+  let h; try { h = await humanLoad(); } catch (e) { PP.run = false; PP.msg = e.message || String(e); renderPeople(); return; }
+  const vid = S.vault.id, cv = document.createElement("canvas"), cx = cv.getContext("2d"), tv = document.createElement("canvas"), tx = tv.getContext("2d"); cv.width = cv.height = 288; tv.width = tv.height = 72;
+  const cut = (src, W, H, b, grow, ctx, N) => {   // recorte cuadrado centrado en la cara; lo que cae fuera de la foto queda negro
+    const side = Math.max(b[2] * W, b[3] * H) * grow, x0 = (b[0] + b[2] / 2) * W - side / 2, y0 = (b[1] + b[3] / 2) * H - side / 2;
+    const sx = Math.max(0, x0), sy = Math.max(0, y0), ex = Math.min(W, x0 + side), ey = Math.min(H, y0 + side), k = N / side;
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, N, N); if (ex > sx && ey > sy) ctx.drawImage(src, sx, sy, ex - sx, ey - sy, (sx - x0) * k, (sy - y0) * k, (ex - sx) * k, (ey - sy) * k);
+  };
+  for (const i of pend) {
+    if (PP.stop || vid !== S.vault.id) break;
+    const e = S.entries[i], u = e && ud(e.path); if (!u || !u.fc) { PP.done++; continue; }
+    try {
+      const f = await fileOf(e), src = await decode(await viewable(e, f, 2560)), W = src.naturalWidth || src.width, H = src.naturalHeight || src.height, d = [], tb = [];
+      try {
+        for (const b of u.fc) {
+          cut(src, W, H, b, 2.2, cx, 288);
+          const r = await h.detect(cv), em = r.face && r.face[0] && r.face[0].embedding;
+          d.push(em && em.length ? Float32Array.from(em) : null);
+          cut(src, W, H, b, 1.5, tx, 72); tb.push(await new Promise((ok) => tv.toBlob((x) => ok(x), "image/jpeg", 0.8)));
+        }
+      } finally { if (src.close) src.close(); }
+      await db.put("thumbs", faceKey(e.path), { sig: JSON.stringify(u.fc), d, t: tb });
+      d.forEach((x, j) => { if (x) PP.faces.push({ path: e.path, k: j, d: x, t: tb[j] }); }); PP.M = null;
+    } catch (err) { /* imagen ilegible: queda pendiente */ }
+    PP.done++; PP.msg = t("pProg", PP.done, PP.total);
+    if (PP.done % 5 === 0 || PP.done === PP.total) { peopleCluster(); renderPeople(); }
+  }
+  PP.run = false; PP.msg = ""; PP.faces.sort((a, b) => COLL.compare(a.path, b.path) || a.k - b.k); PP.M = null; peopleCluster(); renderPeople();
+}
+/* Agrupado jerarquico con enlace promedio: en cada paso se unen los dos grupos cuyo parecido medio entre todas
+   sus caras es el mas alto, hasta que ninguno llega al minimo. Un grupo no se "contagia" por una sola cara
+   parecida, que es lo que pasa si se compara contra un promedio. La matriz de parecidos se calcula una vez. */
+const PP_MAX = 3000;
+function peopleCluster() {
+  const F = PP.faces.slice(0, PP_MAX), N = F.length, T = PP.T;
+  if (!PP.M || PP.MN !== N) { const M = new Float32Array(N * N); for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) M[i * N + j] = M[j * N + i] = faceSim(F[i].d, F[j].d); PP.M = M; PP.MN = N; }
+  const M = Float32Array.from(PP.M), on = new Uint8Array(N).fill(1), size = new Float32Array(N).fill(1), mem = F.map((f, i) => [i]), best = new Int32Array(N).fill(-1);
+  const pick = (i) => { let b = -1, bs = -1; for (let j = 0; j < N; j++) if (on[j] && j !== i && M[i * N + j] > bs) { bs = M[i * N + j]; b = j; } best[i] = b; };
+  for (let i = 0; i < N; i++) pick(i);
+  for (;;) {
+    let a = -1, bs = T; for (let i = 0; i < N; i++) if (on[i] && best[i] >= 0 && M[i * N + best[i]] >= bs) { bs = M[i * N + best[i]]; a = i; }
+    if (a < 0) break;
+    const b = best[a], sa = size[a], sb = size[b];
+    for (let k = 0; k < N; k++) if (on[k] && k !== a && k !== b) M[a * N + k] = M[k * N + a] = (sa * M[a * N + k] + sb * M[b * N + k]) / (sa + sb);
+    on[b] = 0; size[a] = sa + sb; mem[a] = mem[a].concat(mem[b]); pick(a);
+    for (let k = 0; k < N; k++) if (on[k] && k !== a && (best[k] === a || best[k] === b)) pick(k);
+  }
+  const cl = [];
+  for (let i = 0; i < N; i++) if (on[i]) {
+    const f = mem[i].sort((x, y) => x - y).map((k) => F[k]), keys = new Set(f.map((x) => x.path + "#" + x.k)), c = { f, keys, name: "", src: -1, photos: new Set(f.map((x) => x.path)).size };
+    let top = 0; PP.names.forEach((n, k) => { let o = 0; for (const m of n.m) if (keys.has(m)) o++; if (o > top) { top = o; c.name = n.name; c.src = k; } });   // el nombre sigue a las caras que lo recibieron
+    cl.push(c);
+  }
+  cl.sort((a, b) => (b.name ? 1 : 0) - (a.name ? 1 : 0) || b.f.length - a.f.length || COLL.compare(a.f[0].path, b.f[0].path));
+  PP.groups = cl;
+}
+function peopleApply() {   // las fotos de cada grupo con nombre llevan ese nombre como etiqueta del motor People
+  const want = new Map(); for (const c of PP.groups) if (c.name) for (const f of c.f) { let st = want.get(f.path); if (!st) want.set(f.path, (st = new Set())); st.add(c.name); }
+  const ch = [];
+  for (const i of faceList()) {
+    const e = S.entries[i], u = udw(e.path), ax = axOf(u), names = [...(want.get(e.path) || [])].sort(COLL.compare), had = (ax.People || []).slice().sort(COLL.compare);
+    if (names.join("\n") === had.join("\n")) continue;
+    const was = new Set(Object.values(ax).flat()), manual = (u.t || []).filter((g) => !was.has(g));
+    ax.People = names.filter((g) => !manual.includes(g)); if (!ax.People.length) delete ax.People;
+    u.at = [...new Set(Object.values(ax).flat())]; u.t = [...new Set([...manual, ...u.at])].sort(COLL.compare); ch.push(i);
+  }
+  if (ch.length) touched(ch);
+}
+function peopleName(gi, name) {
+  const c = PP.groups[gi]; if (!c) return; name = name.trim().replace(/^#/, "").slice(0, 40);
+  for (const n of PP.names) n.m = n.m.filter((m) => !c.keys.has(m));   // estas caras dejan cualquier nombre anterior
+  PP.names = PP.names.filter((n) => n.m.length);
+  if (name) PP.names.push({ name, m: [...c.keys] });
+  db.put("kv", "people:" + S.vault.id, PP.names).catch(() => {});
+  peopleCluster(); peopleApply(); renderPeople();
+}
+async function peopleWipe() {
+  for (const i of faceList()) db.del("thumbs", faceKey(S.entries[i].path));
+  db.del("kv", "people:" + S.vault.id); PP.faces = []; PP.names = []; PP.groups = []; PP.M = null; peopleApply();
+}
+async function openPeople() {
+  PP.ask = false; PP.msg = ""; PP.pend = PP.run ? PP.pend : await peopleLoad(); peopleCluster(); renderPeople(); if (!$("pDlg").open) $("pDlg").showModal();
+}
+function renderPeople() {
+  const dlg = $("pDlg"); if (!dlg.open && !dlg.innerHTML) dlg.innerHTML = "";
+  for (const u of PP.urls) URL.revokeObjectURL(u); PP.urls = [];
+  const total = faceList().length, pend = PP.run ? PP.total - PP.done : (PP.pend || []).length, one = PP.groups.filter((c) => c.f.length === 1 && !c.name).length;
+  const shown = PP.groups.filter((c) => c.name || !PP.hide1 || c.f.length > 1), list = shown.slice(0, 80);
+  const foc = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.pn : undefined;
+  let h = '<div class="dlgh"><div><h2>' + esc(t("pDlgT")) + "</h2><p>" + esc(t("pDlgP")) + '</p></div><button type="button" class="btn sm" data-p="close">' + esc(t("close")) + "</button></div>";
+  if (!total) h += '<div class="dlgb"><p>' + esc(t("pNoFaces")) + "</p></div>";
+  else {
+    h += '<div class="dlgt"><div class="tbar"><span class="lbl">' + esc(PP.msg || t("pState", PP.faces.length, pend)) + '</span><button type="button" class="btn sm' + (pend && !PP.run ? " pri" : "") + '" data-p="calc"' + (pend || PP.run ? "" : " disabled") + ">" + esc(t(PP.run ? "pStop" : "pCalc")) + "</button></div>"
+      + '<div class="prange"><span>' + esc(t("pThr")) + '</span><input type="range" id="pThr" min="0.2" max="0.7" step="0.01" value="' + PP.T + '"><b id="pThrV">' + PP.T.toFixed(2) + "</b></div>"
+      + '<div class="tbar"><span class="lbl">' + esc(t("pGroups", PP.groups.length, one)) + '</span><label class="ck"><input type="checkbox" id="pHide"' + (PP.hide1 ? " checked" : "") + "> " + esc(t("pHide1")) + '</label><span class="sp">' + esc(t("pThrNote")) + "</span></div></div><div class=\"dlgb\">";
+    list.forEach((c) => {
+      const gi = PP.groups.indexOf(c);
+      h += '<div class="pgr"><div class="fs">' + c.f.slice(0, 10).map((f) => { const u = f.t ? URL.createObjectURL(f.t) : ""; if (u) PP.urls.push(u); return '<img alt="" src="' + u + '" title="' + esc(f.path) + '">'; }).join("") + (c.f.length > 10 ? "<small>+" + (c.f.length - 10) + "</small>" : "") + "</div>"
+        + '<div><span class="lbl">' + esc(t("pCount", c.f.length, c.photos)) + '</span><input class="q" data-pn="' + gi + '" maxlength="40" placeholder="' + esc(t("pName")) + '" value="' + esc(c.name) + '"></div>'
+        + '<button type="button" class="lk" data-p="see" data-g="' + gi + '">' + esc(t("pSee")) + "</button></div>";
+    });
+    if (!list.length && !PP.run) h += "<p>" + esc(t("pState", PP.faces.length, pend)) + "</p>";
+    if (shown.length > list.length) h += "<p>" + esc(t("pMore", shown.length - list.length)) + "</p>";
+    h += '</div><div class="dlgf"><small>' + esc(t("pFoot")) + '</small><button type="button" class="lk dz" data-p="wipe">' + esc(t(PP.ask ? "pWipeAsk" : "pWipe")) + "</button></div>";
+  }
+  const sc = dlg.querySelector(".dlgb"), top = sc ? sc.scrollTop : 0;
+  dlg.innerHTML = h;
+  const sc2 = dlg.querySelector(".dlgb"); if (sc2) sc2.scrollTop = top;
+  if (foc !== undefined) { const el = dlg.querySelector('[data-pn="' + foc + '"]'); if (el) el.focus(); }
+}
+$("pDlg").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-p]"); if (!b) return; const act = b.dataset.p;
+  if (act !== "wipe") PP.ask = false;
+  if (act === "close") $("pDlg").close();
+  else if (act === "calc") peopleCompute(PP.pend || []).then(async () => { if (!PP.run) { PP.pend = await peopleLoad(); peopleCluster(); renderPeople(); } });
+  else if (act === "see") { const c = PP.groups[+b.dataset.g]; if (!c) return; S.only = new Set(c.f.map((f) => f.path)); S.onlyName = c.name || t("pOnly"); S.folder = null; S.lib = null; S.tags = []; S.notTags = []; S.untagged = false; $("pDlg").close(); renderSide(); refresh(true); }
+  else if (act === "wipe") { if (!PP.ask) { PP.ask = true; renderPeople(); } else { PP.ask = false; await peopleWipe(); PP.pend = await peopleLoad(); peopleCluster(); renderPeople(); toast(t("pWiped")); } }
+});
+$("pDlg").addEventListener("input", (ev) => { if (ev.target.id === "pThr") $("pThrV").textContent = (+ev.target.value).toFixed(2); });
+$("pDlg").addEventListener("change", (ev) => {
+  const el = ev.target;
+  if (el.id === "pThr") { PP.T = +el.value; peopleCluster(); peopleApply(); renderPeople(); }
+  else if (el.id === "pHide") { PP.hide1 = el.checked; renderPeople(); }
+  else if (el.dataset.pn !== undefined) peopleName(+el.dataset.pn, el.value);
+});
 
 /* ---- API propia: Gemini, OpenAI o compatible, Ollama ---- */
 async function blobB64(blob) { const b = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
