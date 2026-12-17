@@ -371,6 +371,7 @@ main.det-off #cardInfo{display:none}
   <button type="button" class="eng ai" id="engBox" aria-haspopup="dialog" data-ta="aiCfg"><i></i><span data-t="aiEngLbl"></span><b id="engName"></b></button>
   <button class="btn pri" id="aiCta" type="button"></button>
   <button class="btn pri" id="addBtn" type="button" data-t="addFolder"></button>
+  <button class="btn" id="addFilesBtn" type="button" data-t="addFiles" data-ta="addFilesT"></button>
   <button class="btn" id="rescanBtn" type="button" data-t="rescan" data-ta="rescanT"></button>
 </div>
 
@@ -409,7 +410,7 @@ main.det-off #cardInfo{display:none}
         <div id="empty">
           <h1 data-t="emptyT"></h1>
           <p data-t="emptyP"></p>
-          <div class="acts"><button class="btn pri" id="recBtn2" type="button" data-t="recBtn" hidden></button><button class="btn pri" id="addBtn2" type="button" data-t="addFolder"></button><button class="btn" id="demoBtn" type="button" data-t="tryDemo"></button></div>
+          <div class="acts"><button class="btn pri" id="recBtn2" type="button" data-t="recBtn" hidden></button><button class="btn pri" id="addBtn2" type="button" data-t="addFolder"></button><button class="btn" id="addFilesBtn2" type="button" data-t="addFiles"></button><button class="btn" id="demoBtn" type="button" data-t="tryDemo"></button></div>
         </div>
       </div>
       <div class="gridfoot">
@@ -417,6 +418,7 @@ main.det-off #cardInfo{display:none}
         <button class="btn sm" id="selNone" type="button" data-t="selClear"></button>
         <button class="btn sm" id="libRm" type="button" hidden></button>
         <button class="btn sm" id="saveView" type="button" data-ta="saveViewT" hidden></button>
+        <button class="btn sm" id="impRm" type="button" hidden></button>
         <button class="btn sm" id="preBtn" type="button" aria-pressed="true" data-t="preload" data-ta="preloadT"></button>
         <span class="lbl" data-t="hint"></span>
       </div>
@@ -466,6 +468,7 @@ main.det-off #cardInfo{display:none}
 <input type="file" id="tcIn" accept=".json,application/json" hidden>
 <datalist id="tagList"></datalist>
 <input type="file" id="dirIn" webkitdirectory multiple hidden>
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -476,7 +479,9 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
 const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const COLL = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const IMG_RE = /\.(jpe?g|png|webp|avif|gif|bmp|svg|heic|heif|tiff?)$/i;
+const IMG_RE = /\.(jpe?g|png|webp|avif|gif|bmp|svg|heic|heif|tiff?|cr2|cr3|nef|nrw|arw|sr2|srf|dng|raf|orf|rw2|rwl|pef|srw|erf|3fr|iiq|mef|mos|kdc|x3f)$/i;
+const RAW_EXT = new Set("cr2 cr3 nef nrw arw sr2 srf dng raf orf rw2 rwl pef srw erf 3fr iiq mef mos kdc x3f".split(" "));
+const isRaw = (e) => RAW_EXT.has(e.ext), isHeic = (e) => e.ext === "heic" || e.ext === "heif", special = (e) => isRaw(e) || isHeic(e);   // formatos que Chrome no abre solo
 const isImageName = (n) => IMG_RE.test(n) && !n.startsWith(".");
 const SKIP_DIRS = new Set(["node_modules", ".git", "$RECYCLE.BIN", "System Volume Information", ".Trash", "@eaDir"]);
 
@@ -500,6 +505,10 @@ es: { brandSub: "Catálogo de imágenes", dark: "Oscuro", light: "Claro", addFol
   e_faces: "Rostros", e_facesB: "Detector local", e_facesD: "Encuentra caras y las cuenta: rostros, 1 rostro, 2 rostros, grupo, retrato. No reconoce de quién son. Corre en tu computadora.", fdNote: "Usa el detector de caras de MediaPipe (Google). La primera vez baja unos 7 MB desde cdn.jsdelivr.net y después queda en la caché del navegador. Lee el archivo original, no la miniatura, y lo recorre por partes para encontrar caras chicas. Ninguna imagen sale de tu computadora. Guarda dónde está cada cara, no de quién es.", fdDetail: "Detalle", fd_fast: "Rápido: caras medianas y grandes", fd_normal: "Normal: también caras chicas", fd_fine: "Fino: fotos de grupo y caras lejanas (más lento)", fdLoading: "Cargando el detector de rostros…", fdLoadBad: "No se pudo cargar el detector de rostros. Necesita conexión la primera vez.", fdTestOk: "Detector listo. Una pasada de prueba tardó {0} ms.",
   gDlgT: "Enviar a un grupo", gDest: "Destino", gNew: "Grupo nuevo", gEach: "Un grupo nuevo por cada etiqueta ({0})", gExist: "Agregar a un grupo que ya existe", gName: "Nombre del grupo", gInside: "Dentro de", gTagLib: "Biblioteca «Etiquetas»", gOk: "Crear grupo", gOkAdd: "Agregar al grupo", gOkEach: "Crear {0} grupos", gFoot: "Es una foto del momento: no se actualiza solo.", gDescView: "Lo que se ve ahora: {0} imágenes.", gDescSel: "La selección: {0} imágenes.", gDescTag: "Imágenes con #{0}: {1}.", gDescTags: "{0} etiquetas elegidas, {1} imágenes en total.", gNoName: "Poné un nombre para el grupo.",
   tSelN: "{0} elegidas", tSelPage: "Elegir las de esta página", tToGroup: "A grupo…", tDelSel: "Borrar", tDelSelAsk: "¿Borrar {0} etiquetas? Clic de nuevo", tPageOf: "{0} etiquetas · página {1} de {2}", tPrev: "‹ Anterior", tNext: "Siguiente ›", tPer: "{0} por página", tSortAZ: "A-Z", tSortMost: "Más usadas primero", tSortLeast: "Menos usadas primero", tDeleted: "{0} etiquetas borradas.", tColTag: "Etiqueta", tColN: "Imágenes", tSortL: "Orden",
+  stIndexLoad: "Cargando el índice guardado {0} / {1}", stChecking: "· comprobando cambios en la carpeta…", lsChanged: "{0} cambió desde la última vez: {1} nuevas, {2} quitadas.", heicLoadBad: "No se pudo cargar el decodificador HEIC. Necesita conexión la primera vez.",
+  stoT: "Almacenamiento", stoUse: "Este sitio ocupa {0} en el navegador, de {1} disponibles. Cuenta las miniaturas, el índice y las etiquetas de Picsheet, y también lo que guarden otras apps del mismo dominio.", stoOk: "Protegido: el navegador no los borra aunque falte espacio en disco.", stoNo: "Sin proteger: si el disco se queda sin espacio, el navegador puede borrarlos.", stoAsk: "Pedir que no se borren", stoYes: "Listo: el navegador no va a borrar estos datos por falta de espacio.", stoDenied: "El navegador no lo concedió. Chrome lo decide solo, sin preguntar: suele darlo si guardás la página en marcadores, la instalás como app o la usás seguido. Probá de nuevo después.", stoNA: "Este navegador no informa el estado del almacenamiento.",
+  bigInfo: "Vistas grandes guardadas (HEIC decodificados y RAW girados): {0}, {1} de un tope de {2}. Al llegar al tope se descartan las que hace más que no abrís.", bigClear: "Vaciar vistas grandes", bigCleared: "Vistas grandes borradas. Se vuelven a generar al abrir cada imagen.",
+  addFiles: "Agregar imágenes", addFilesT: "Elegí fotos sueltas, por ejemplo de la biblioteca del teléfono. Se copian al almacenamiento de este navegador para que sigan disponibles al volver.", impRoot: "Importadas", rOpfs: "copias en este navegador", impProg: "Copiando {0} / {1}…", impCopied: "{0} imágenes copiadas al vault.", impDup: "{0} ya estaban y no se repitieron.", impFull: "No queda espacio en el navegador: se copiaron {0} de {1}.", impFail: "No se pudieron copiar {0} imágenes.", impNoOpfs: "Este navegador no permite guardar copias. Usá Agregar carpeta.", impRm: "Borrar {0} copias importadas", impRmAsk: "¿Borrar {0} copias? Clic de nuevo", impRemoved: "{0} copias borradas. Las fotos originales no se tocaron.",
   aiPar: "Pedidos a la vez", aiParNote: "El modelo corre en tu placa de video, así que más pedidos a la vez no siempre rinden más. Probá 2 y mirá los segundos por imagen en la barra de estado; si no bajan, volvé a 1.", aiBad: "El modelo no devolvió etiquetas válidas.",
   aiLoading: "Cargando el modelo…", aiDling: "Descargando el modelo {0}%", aiGesture: "Chrome pide un clic para descargar el modelo. Tocá Preparar modelo en el diálogo de IA.", aiNoKey: "Falta la clave de API.",
   aiNet: "El navegador bloqueó el pedido. Dentro de la vista previa de Claude no hay salida a la red: abrí el archivo directo. Con Ollama, revisá que esté corriendo con OLLAMA_ORIGINS=\"*\".", aiHttp: "El proveedor respondió {0}. {1}",
@@ -562,6 +571,10 @@ en: { brandSub: "Image catalog", dark: "Dark", light: "Light", addFolder: "Add f
   e_faces: "Faces", e_facesB: "Local detector", e_facesD: "Finds faces and counts them: faces, 1 face, 2 faces, group, portrait. It does not recognize whose they are. Runs on your computer.", fdNote: "Uses the MediaPipe face detector (Google). The first time it downloads about 7 MB from cdn.jsdelivr.net and then stays in the browser cache. It reads the original file, not the thumbnail, and scans it in parts to find small faces. No image leaves your computer. It stores where each face is, not whose it is.", fdDetail: "Detail", fd_fast: "Fast: medium and large faces", fd_normal: "Normal: small faces too", fd_fine: "Fine: group photos and distant faces (slower)", fdLoading: "Loading the face detector…", fdLoadBad: "Could not load the face detector. It needs a connection the first time.", fdTestOk: "Detector ready. A test pass took {0} ms.",
   gDlgT: "Send to a group", gDest: "Destination", gNew: "New group", gEach: "A new group for each tag ({0})", gExist: "Add to an existing group", gName: "Group name", gInside: "Inside", gTagLib: "“Tags” library", gOk: "Create group", gOkAdd: "Add to group", gOkEach: "Create {0} groups", gFoot: "It is a snapshot: it does not update itself.", gDescView: "What is showing now: {0} images.", gDescSel: "The selection: {0} images.", gDescTag: "Images with #{0}: {1}.", gDescTags: "{0} tags chosen, {1} images in total.", gNoName: "Type a name for the group.",
   tSelN: "{0} chosen", tSelPage: "Choose the ones on this page", tToGroup: "To group…", tDelSel: "Delete", tDelSelAsk: "Delete {0} tags? Click again", tPageOf: "{0} tags · page {1} of {2}", tPrev: "‹ Previous", tNext: "Next ›", tPer: "{0} per page", tSortAZ: "A-Z", tSortMost: "Most used first", tSortLeast: "Least used first", tDeleted: "{0} tags deleted.", tColTag: "Tag", tColN: "Images", tSortL: "Order",
+  stIndexLoad: "Loading the saved index {0} / {1}", stChecking: "· checking the folder for changes…", lsChanged: "{0} changed since last time: {1} new, {2} removed.", heicLoadBad: "Could not load the HEIC decoder. It needs a connection the first time.",
+  stoT: "Storage", stoUse: "This site takes {0} in the browser, out of {1} available. That counts Picsheet thumbnails, index and tags, plus whatever other apps on the same domain store.", stoOk: "Protected: the browser will not delete them even if disk space runs low.", stoNo: "Not protected: if the disk runs out of space, the browser may delete them.", stoAsk: "Ask to keep them", stoYes: "Done: the browser will not delete this data when space runs low.", stoDenied: "The browser did not grant it. Chrome decides on its own, without asking: it usually grants it if you bookmark the page, install it as an app or use it often. Try again later.", stoNA: "This browser does not report the storage state.",
+  bigInfo: "Saved large views (decoded HEIC and rotated RAW): {0}, {1} of a {2} cap. At the cap, the ones you opened longest ago are dropped.", bigClear: "Clear large views", bigCleared: "Large views deleted. They are generated again when you open each image.",
+  addFiles: "Add images", addFilesT: "Pick loose photos, for example from the phone photo library. They are copied into this browser's storage so they are still there when you come back.", impRoot: "Imported", rOpfs: "copies in this browser", impProg: "Copying {0} / {1}…", impCopied: "{0} images copied into the vault.", impDup: "{0} were already there and were not repeated.", impFull: "The browser is out of space: {0} of {1} were copied.", impFail: "{0} images could not be copied.", impNoOpfs: "This browser cannot keep copies. Use Add folder.", impRm: "Delete {0} imported copies", impRmAsk: "Delete {0} copies? Click again", impRemoved: "{0} copies deleted. The original photos were not touched.",
   aiPar: "Requests at once", aiParNote: "The model runs on your graphics card, so more requests at once do not always go faster. Try 2 and watch the seconds per image in the status bar; if they do not drop, go back to 1.", aiBad: "The model did not return valid tags.",
   aiLoading: "Loading the model…", aiDling: "Downloading the model {0}%", aiGesture: "Chrome needs a click to download the model. Press Prepare model in the AI dialog.", aiNoKey: "The API key is missing.",
   aiNet: "The browser blocked the request. Inside the Claude preview there is no network access: open the file directly. With Ollama, check that it runs with OLLAMA_ORIGINS=\"*\".", aiHttp: "The provider answered {0}. {1}",
@@ -637,6 +650,11 @@ const db = (() => {
   return {
     ok: true,
     get: (s, k) => tx(s, "readonly", (o) => o.get(k)).catch(() => undefined),
+    getMany: (s, keys) => open().then((d) => new Promise((ok, ko) => {
+      const x = d.transaction(s, "readonly"), o = x.objectStore(s), out = new Array(keys.length);
+      keys.forEach((k, i) => { o.get(k).onsuccess = (ev) => { out[i] = ev.target.result; }; });
+      x.oncomplete = () => ok(out); x.onerror = x.onabort = () => ko(x.error);
+    })),
     put(s, k, v) { return tx(s, "readwrite", (o) => o.put(v, k)).catch((e) => { if (s === "kv") this.ok = false; throw e; }); },
     del: (s, k) => tx(s, "readwrite", (o) => o.delete(k)).catch(() => {}),
     putMany: (s, pairs) => tx(s, "readwrite", (o) => { let r; for (const [k, v] of pairs) r = o.put(v, k); return r; }),
@@ -647,7 +665,7 @@ const db = (() => {
 
 /* ====================== Metadata ====================== */
 /* Lee dimensiones, EXIF y palabras clave XMP de la cabecera del archivo, sin librerias. */
-function parseTiff(v, base, out) {
+function parseTiff(v, base, out, asExif) {
   const N = v.byteLength; if (base + 8 > N) return;
   const bo = v.getUint16(base), le = bo === 0x4949; if (!le && bo !== 0x4d4d) return;
   const u16 = (o) => v.getUint16(o, le), u32 = (o) => v.getUint32(o, le), i32 = (o) => v.getInt32(o, le);
@@ -688,8 +706,8 @@ function parseTiff(v, base, out) {
     if (typeof to === "number" && typeof tl === "number" && tl > 600 && tl < 200000 && base + to + tl <= N) out.tb = [v.byteOffset + base + to, tl];
   }
   let d = date(a[0x0132]);
-  if (typeof a[0x8769] === "number") {
-    const x = ifd(a[0x8769]);
+  if (asExif || typeof a[0x8769] === "number") {
+    const x = asExif ? a : ifd(a[0x8769]);
     d = date(x[0x9003]) || date(x[0x9004]) || d;
     out.ex = num(x[0x829a]); out.fn = num(x[0x829d]); out.fl = num(x[0x920a]); out.f35 = num(x[0xa405]);
     out.iso = num(Array.isArray(x[0x8827]) ? x[0x8827][0] : x[0x8827]); out.ln = str(x[0xa434]);
@@ -743,6 +761,159 @@ function parseMeta(buf, ext) {
   return out;
 }
 
+/* ---- RAW y HEIC ----
+   De un RAW no se revela el sensor: se usa el JPEG que la camara guarda adentro. De un HEIC se leen
+   aqui las dimensiones y el EXIF; los pixeles los decodifica libheif en un worker. */
+function jpegInfo(u, o0, needLen) {
+  const N = u.length; let o = o0; if (o + 4 > N || u[o] !== 0xff || u[o + 1] !== 0xd8 || u[o + 2] !== 0xff) return null; o += 2;
+  const r = { w: 0, h: 0, ok: false, o: 0, len: 0, exif: null };
+  while (o + 4 <= N) {
+    if (u[o] !== 0xff) return r.w ? r : null;
+    const mk = u[o + 1]; if (mk === 0xff) { o++; continue; }
+    if (mk === 0xd9) { r.len = o + 2 - o0; return r; }
+    const len = (u[o + 2] << 8) | u[o + 3]; if (len < 2) return r.w ? r : null;
+    if (mk >= 0xc0 && mk <= 0xcf && mk !== 0xc4 && mk !== 0xc8 && mk !== 0xcc) { if (o + 9 > N) return null; r.h = (u[o + 5] << 8) | u[o + 6]; r.w = (u[o + 7] << 8) | u[o + 8]; r.ok = mk <= 0xc2 && u[o + 4] === 8; }   // sin perdida (C3) no es una vista previa
+    else if (mk === 0xe1 && !r.exif && len > 16 && o + 2 + len <= N && u[o + 4] === 0x45 && u[o + 5] === 0x78) { const x = {}; try { parseTiff(new DataView(u.buffer, u.byteOffset + o + 10, len - 8), 0, x); } catch (e) {} delete x.tb; r.exif = x; r.o = x.o || 0; }
+    if (mk === 0xda) {
+      if (!needLen) return r;
+      o += 2 + len;
+      while (o + 1 < N) {   // datos comprimidos: se busca el fin de imagen
+        if (u[o] !== 0xff) { o++; continue; }
+        const m2 = u[o + 1];
+        if (m2 === 0xd9) { r.len = o + 2 - o0; return r; }
+        if (m2 === 0 || (m2 >= 0xd0 && m2 <= 0xd7)) o += 2; else if (m2 === 0xff) o++; else if (o + 4 <= N) o += 2 + ((u[o + 2] << 8) | u[o + 3]); else break;
+      }
+      return r;
+    }
+    o += 2 + len;
+  }
+  return r.w ? r : null;
+}
+function tiffWalk(u) {
+  const N = u.length, le = u[0] === 0x49, dv = new DataView(u.buffer, u.byteOffset, N), u16 = (o) => dv.getUint16(o, le), u32 = (o) => dv.getUint32(o, le);
+  const res = { W: 0, H: 0, c: [], beyond: false }, seen = new Set(), q = [N >= 8 ? u32(4) : 0];
+  while (q.length && seen.size < 40) {
+    const off = q.shift(); if (!off || seen.has(off)) continue; seen.add(off);
+    if (off + 2 > N) { res.beyond = true; continue; }
+    const n = u16(off); if (n > 600) continue;
+    if (off + 6 + n * 12 > N) { res.beyond = true; continue; }
+    const T = {};
+    for (let k = 0; k < n; k++) { const p = off + 2 + k * 12, type = u16(p + 2); T[u16(p)] = { type, cnt: u32(p + 4), v: type === 3 ? u16(p + 8) : u32(p + 8) }; }
+    const one = (tag) => (T[tag] && T[tag].cnt === 1 && (T[tag].type === 3 || T[tag].type === 4 || T[tag].type === 13) ? T[tag].v : 0);
+    for (const [tw, th] of [[0x100, 0x101], [0xa002, 0xa003]]) { const w = one(tw), h = one(th); if (w * h > res.W * res.H) { res.W = w; res.H = h; } }   // el tamano real suele estar en el bloque Exif
+    if (one(0x8769)) q.push(one(0x8769));
+    if (one(0x201) && one(0x202)) res.c.push([one(0x201), one(0x202)]);
+    const comp = one(0x103); if ((comp === 6 || comp === 7) && one(0x111) && one(0x117)) res.c.push([one(0x111), one(0x117)]);
+    if (T[0x2e] && T[0x2e].type === 7 && T[0x2e].cnt > 1000) res.c.push([T[0x2e].v, T[0x2e].cnt]);   // Panasonic: JpgFromRaw
+    const sub = T[0x14a];
+    if (sub) { if (sub.cnt === 1) q.push(sub.v); else if (sub.v + sub.cnt * 4 <= N) for (let j = 0; j < Math.min(sub.cnt, 8); j++) q.push(u32(sub.v + j * 4)); else res.beyond = true; }
+    q.push(u32(off + 2 + n * 12));
+  }
+  return res;
+}
+async function cr3Meta(f, out, cands, dims) {
+  const rd = async (o, n) => new Uint8Array(await f.slice(o, o + n).arrayBuffer());
+  const be32 = (u, o) => ((u[o] << 24) | (u[o + 1] << 16) | (u[o + 2] << 8) | u[o + 3]) >>> 0, cc = (u, o) => String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]);
+  const soi = (u, a, b) => { for (let j = a; j + 2 < b; j++) if (u[j] === 0xff && u[j + 1] === 0xd8 && u[j + 2] === 0xff) return j; return -1; };
+  const walk = (m, a, b, abs) => {
+    let p = a;
+    while (p + 8 <= b) {
+      const sz = be32(m, p), ty = cc(m, p + 4); if (sz < 8 || p + sz > b) break;
+      if (ty === "uuid") walk(m, p + 24, p + sz, abs);
+      else if (ty === "CMT1") { const tb = m.subarray(p + 8, p + sz); parseTiff(new DataView(tb.buffer, tb.byteOffset, tb.length), 0, out); delete out.tb; const r = tiffWalk(tb); dims(r.W, r.H); }
+      else if (ty === "CMT2") { const tb = m.subarray(p + 8, p + sz), x = {}; parseTiff(new DataView(tb.buffer, tb.byteOffset, tb.length), 0, x, true); for (const k of ["d", "ex", "fn", "fl", "f35", "iso", "ln"]) if (x[k] !== undefined) out[k] = x[k]; }
+      else if (ty === "THMB") { const j = soi(m, p + 8, Math.min(p + sz, p + 48)); if (j >= 0 && p + sz - j < 200000) out.tb = [abs + j, p + sz - j]; }
+      p += sz;
+    }
+  };
+  let o = 0;
+  for (let guard = 0; guard < 40 && o + 8 <= f.size; guard++) {
+    const h = await rd(o, 16); let size = be32(h, 0), hd = 8; const type = cc(h, 4);
+    if (size === 1) { size = be32(h, 8) * 4294967296 + be32(h, 12); hd = 16; } else if (size === 0) size = f.size - o;
+    if (size < hd) break;
+    if (type === "moov" && size < 8e6) { const m = await rd(o + hd, size - hd); walk(m, 0, m.length, o + hd); }
+    else if (type === "uuid") { const body = await rd(o + hd + 16, 96), j = soi(body, 0, body.length); if (j >= 0 && String.fromCharCode.apply(null, body.subarray(0, j)).includes("PRVW")) cands.push([o + hd + 16 + j, size - hd - 16 - j]); }
+    o += size;
+  }
+}
+async function rawMeta(f) {
+  const out = { x: 1 }; let cands = [], W = 0, H = 0, u = null;
+  try {
+    u = new Uint8Array(await f.slice(0, Math.min(f.size, 1 << 20)).arrayBuffer());
+    const tag = String.fromCharCode.apply(null, u.subarray(0, 16));
+    if (tag.startsWith("FUJIFILMCCD-RAW")) { const dv = new DataView(u.buffer); cands.push([dv.getUint32(84), dv.getUint32(88)]); }
+    else if (tag.slice(4, 8) === "ftyp") await cr3Meta(f, out, cands, (w, h) => { W = w; H = h; });
+    else if ((u[0] === 0x49 && u[1] === 0x49) || (u[0] === 0x4d && u[1] === 0x4d)) {
+      let r = tiffWalk(u);
+      if (r.beyond && u.length < f.size && f.size < 3e8) { u = new Uint8Array(await f.arrayBuffer()); r = tiffWalk(u); }   // directorios al final del archivo
+      parseTiff(new DataView(u.buffer), 0, out); W = r.W; H = r.H; cands = r.c;
+    }
+  } catch (e) { /* cabecera rara: se intenta igual con la busqueda de abajo */ }
+  const seen = new Set(), ok = [];
+  for (const [off, len] of cands) {
+    if (seen.has(off) || !(off > 0) || !(len > 2000) || off + len > f.size) continue; seen.add(off);
+    try { const j = jpegInfo(new Uint8Array(await f.slice(off, off + Math.min(len, 131072)).arrayBuffer()), 0, false); if (j && j.ok && j.w >= 120) ok.push([off, len, j.w, j.h, j.o, j.exif]); } catch (e) {}
+  }
+  if (!ok.length && u && f.size < 3e8) {   // sin punteros utiles: se busca un JPEG dentro del archivo
+    try {
+      if (u.length < f.size) u = new Uint8Array(await f.arrayBuffer());
+      for (let i = 0; i + 4 < u.length && ok.length < 6; i++) {
+        if (u[i] !== 0xff || u[i + 1] !== 0xd8 || u[i + 2] !== 0xff) continue;
+        const j = jpegInfo(u, i, true);
+        if (j && j.ok && j.len > 2000 && j.w >= 120) { ok.push([i, j.len, j.w, j.h, j.o, j.exif]); i += j.len - 1; }
+      }
+    } catch (e) {}
+  }
+  ok.sort((a, b) => a[2] * a[3] - b[2] * b[3]);
+  if (ok.length) {
+    const big = ok[ok.length - 1], ex = big[5];
+    if (ex) for (const k in ex) if (out[k] === undefined && ex[k] !== undefined && k !== "o") out[k] = ex[k];   // Fuji: el EXIF esta en el JPEG
+    if (!W) { W = big[2]; H = big[3]; if (big[4] >= 5) [W, H] = [H, W]; }
+    out.pj = ok.slice(-4).map((c) => c.slice(0, 5));
+  }
+  if (out.o >= 5 && W) [W, H] = [H, W];
+  if (W) { out.w = W; out.h = H; }
+  for (const k in out) if (out[k] === undefined) delete out[k];
+  return out;
+}
+async function heicMeta(f) {
+  const out = { x: 1 };
+  try {
+    const u = new Uint8Array(await f.slice(0, Math.min(f.size, 1 << 19)).arrayBuffer()), N = u.length;
+    const be = (o, n) => { let v = 0; for (let k = 0; k < n; k++) v = v * 256 + u[o + k]; return v; }, cc = (o) => String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]);
+    const kids = (a, b, fn) => { let p = a; while (p + 8 <= b) { let sz = be(p, 4), hd = 8; if (sz === 1) { sz = be(p + 8, 8); hd = 16; } else if (sz === 0) sz = b - p; if (sz < hd || p + sz > b) break; fn(cc(p + 4), p + hd, p + sz); p += sz; } };
+    let exifId = -1, loc = null, W = 0, H = 0, rot = 0;
+    kids(0, N, (ty, a, b) => {
+      if (ty !== "meta") return;
+      kids(a + 4, b, (t2, a2, b2) => {
+        if (t2 === "iinf") kids(a2 + (u[a2] ? 8 : 6), b2, (t3, a3) => { if (t3 !== "infe" || u[a3] < 2) return; const v3 = u[a3]; if (cc(a3 + (v3 === 2 ? 8 : 10)) === "Exif") exifId = v3 === 2 ? be(a3 + 4, 2) : be(a3 + 4, 4); });
+        else if (t2 === "iloc") loc = [a2, b2];
+        else if (t2 === "iprp") kids(a2, b2, (t3, a3, b3) => { if (t3 === "ipco") kids(a3, b3, (t4, a4) => { if (t4 === "ispe") { const w = be(a4 + 4, 4), h = be(a4 + 8, 4); if (w * h > W * H) { W = w; H = h; } } else if (t4 === "irot") rot = u[a4] & 3; }); });
+      });
+    });
+    if (rot & 1) [W, H] = [H, W];
+    if (W) { out.w = W; out.h = H; }
+    if (exifId >= 0 && loc) {
+      let p = loc[0]; const ver = u[p]; p += 4;
+      const os = u[p] >> 4, ls = u[p] & 15, bs = u[p + 1] >> 4, is = ver ? u[p + 1] & 15 : 0; p += 2;
+      const cnt = ver < 2 ? be(p, 2) : be(p, 4); p += ver < 2 ? 2 : 4;
+      for (let k = 0; k < cnt && p < loc[1]; k++) {
+        const id = ver < 2 ? be(p, 2) : be(p, 4); p += ver < 2 ? 2 : 4;
+        let cm = 0; if (ver) { cm = be(p, 2) & 15; p += 2; }
+        p += 2; const base = be(p, bs); p += bs; const ec = be(p, 2); p += 2; let eo = 0, el = 0;
+        for (let x = 0; x < ec; x++) { p += is; const o1 = be(p, os); p += os; const l1 = be(p, ls); p += ls; if (!x) { eo = o1; el = l1; } }
+        if (id !== exifId || cm !== 0 || el <= 12) continue;
+        const b = new Uint8Array(await f.slice(base + eo, base + eo + Math.min(el, 262144)).arrayBuffer()), sk = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0;
+        if (4 + sk + 8 < b.length) parseTiff(new DataView(b.buffer, 4 + sk), 0, out);
+        break;
+      }
+    }
+  } catch (e) { /* queda lo que se pudo leer */ }
+  delete out.o; delete out.tb;   // libheif ya entrega la imagen girada
+  for (const k in out) if (out[k] === undefined) delete out[k];
+  return out;
+}
+
 /* ====================== Estado ====================== */
 const THUMB = 360, META_V = 2, HEAD = 34, SIDE = "picsheet-catalog.json";
 const S = {
@@ -750,7 +921,7 @@ const S = {
   entries: [], byPath: new Map(), live: new Map(),     // live: raiz -> ok | perm | missing
   filtered: [], gkeys: [], rows: [], cellRows: [], total: 0,
   selected: new Set(), focused: -1, anchor: -1,
-  q: "", folder: null, lib: null, libEdit: null, tags: [], notTags: [], tagAny: false, tagQ: "", tagSort: "n", untagged: false, minRating: 0, flag: "",
+  q: "", folder: null, lib: null, libEdit: null, checking: 0, tags: [], notTags: [], tagAny: false, tagQ: "", tagSort: "n", untagged: false, minRating: 0, flag: "",
   view: "grid", group: "none", sort: "name", dir: 1, size: 200, cover: false, theme: "dark",
   gen: 0, scanning: false, preload: true, dirCount: 0, tree: null, nFolders: 0, open: new Set(), openSeen: new Set(), detail: "open",
 };
@@ -786,7 +957,7 @@ function attachMeta(dir, chunk) {
   for (const i of S.byDir.get(dir) || []) {
     const e = S.entries[i], m = chunk[fileKey(e)]; if (!m || e.meta) continue;
     e.meta = m; if (!e.file) { e.size = m.s || 0; e.mtime = m.mt || 0; }
-    if (!e.ix && !e.ixp && m.v === META_V && (!e.file || (m.s === e.file.size && m.mt === e.file.lastModified))) { e.ix = true; n++; }   // se confia en lo guardado
+    if (!e.ix && !e.ixp && m.v === META_V && (m.x || !special(e)) && (!e.file || (m.s === e.file.size && m.mt === e.file.lastModified))) { e.ix = true; n++; }   // se confia en lo guardado
   }
   ixDone += n;
 }
@@ -870,7 +1041,7 @@ function saveMeta(now) {
 let noDbSaid = false;
 function noDb() { if (!noDbSaid) { noDbSaid = true; toast(t("stNoDb")); } }
 async function saveVaults() {
-  const plain = (keep) => S.vaults.map((v) => ({ id: v.id, name: v.name, created: v.created, sidecar: !!v.sidecar, roots: v.roots.filter((r) => !r.demo).map((r) => ({ name: r.name, handle: keep ? r.handle || null : null })) }));
+  const plain = (keep) => S.vaults.map((v) => ({ id: v.id, name: v.name, created: v.created, sidecar: !!v.sidecar, roots: v.roots.filter((r) => !r.demo).map((r) => (r.opfs ? { name: r.name, handle: null, opfs: true } : { name: r.name, handle: keep ? r.handle || null : null })) }));
   try { await db.put("kv", "vaults", plain(true)); }
   catch (e) { try { await db.put("kv", "vaults", plain(false)); } catch (e2) { noDb(); } }
   if (S.vault) db.put("kv", "current", S.vault.id).catch(() => {});
@@ -882,7 +1053,7 @@ async function loadVault(id) {
   S.vault = S.vaults.find((v) => v.id === id) || S.vaults[0];
   S.cat = (await db.get("kv", "cat:" + S.vault.id)) || { items: {} };
   if (!S.cat.items) S.cat.items = {};
-  metaChunks.clear(); metaLoads.clear(); metaDirtyDirs.clear(); catRev++;
+  metaChunks.clear(); metaLoads.clear(); metaDirtyDirs.clear(); catRev++; dirCache.clear(); bigCache.clear(); vq.length = 0; pq = [];
   await migrateMeta(S.vault.id);
   LP = null; S.entries = []; S.live.clear(); S.lib = null; S.libEdit = null; S.folder = null; S.tags = []; S.notTags = []; S.tagQ = ""; S.untagged = false; S.q = ""; $("q").value = "";
   for (const u of thumbs.values()) URL.revokeObjectURL(u);
@@ -893,13 +1064,14 @@ async function loadVault(id) {
   db.put("kv", "current", S.vault.id).catch(() => {});
   S.vault.roots = S.vault.roots.filter((r) => !r.demo);
   for (const r of S.vault.roots) {
+    if (r.opfs) { r.handle = await opfsDir(S.vault.id, false); S.live.set(r.name, r.handle ? "ok" : "missing"); continue; }   // copias propias: no hay permiso que pedir
     if (!r.handle) { S.live.set(r.name, "missing"); continue; }
     let st = "perm";
     try { if ((await r.handle.queryPermission({ mode: rwMode() })) === "granted" || (rwMode() === "readwrite" && (await r.handle.queryPermission({ mode: "read" })) === "granted")) st = "ok"; } catch (e) {}
     S.live.set(r.name, st);
   }
   rebuild();
-  for (const r of S.vault.roots) if (S.live.get(r.name) === "ok") await scanRoot(r);
+  for (const r of S.vault.roots) if (S.live.get(r.name) === "ok") await openRoot(r);
   if (!S.entries.length) setStatus(t("stStart"));
 }
 
@@ -915,7 +1087,7 @@ async function walkHandle(dirHandle, rel, root, out) {
     if (handle.kind === "directory") { if (!SKIP_DIRS.has(name) && !name.startsWith(".")) subs.push(walkHandle(handle, rel ? rel + "/" + name : name, root, out).catch(() => { out.skipped = (out.skipped || 0) + 1; })); }
     else if (isImageName(name)) {
       out.push(makeEntry(root, rel ? rel + "/" + name : name, () => handle.getFile()));
-      if (out.length % 400 === 0) setStatus(t("stReading", root, out.length), true);
+      if (!out.quiet && out.length % 400 === 0) setStatus(t("stReading", root, out.length), true);
     }
   }
   await Promise.all(subs);
@@ -972,18 +1144,126 @@ async function scanRoot(r) {
   if (out.skipped) toast(t("scanSkipped", out.skipped));
   await readSidecar(r);
   S.scanning = false;
+  setRootEntries(r.name, out); saveListing(r, out);
+}
+/* La lista de archivos de cada carpeta queda guardada. Al reabrir, el catalogo se arma con esa lista sin
+   recorrer el disco, y la carpeta se compara despues en segundo plano: solo si aparecieron o desaparecieron
+   archivos se rehace la lista. Un archivo editado se detecta por tamano y fecha cuando se lo muestra. */
+const dirCache = new Map();
+const lsKey = (r) => "ls:" + S.vault.id + ":" + r.name;
+function saveListing(r, list) {
+  if (!r.handle) return; const dirs = {}, pre = r.name.length + 1;
+  for (const e of list) { const rel = e.path.slice(pre), k = rel.lastIndexOf("/"), d = k < 0 ? "" : rel.slice(0, k); (dirs[d] || (dirs[d] = [])).push(rel.slice(k + 1)); }
+  db.put("kv", lsKey(r), { v: 1, n: list.length, dirs }).catch(() => {});
+}
+function lazyFile(r, rel) {
+  return async () => {
+    const parts = rel.split("/"), name = parts.pop(); let d = Promise.resolve(r.handle), key = r.name;
+    for (const sub of parts) {
+      key += "/" + sub; let h = dirCache.get(key);
+      if (!h) { const par = d, k2 = key; h = par.then((x) => x.getDirectoryHandle(sub)); h.catch(() => dirCache.delete(k2)); dirCache.set(key, h); }
+      d = h;
+    }
+    return (await (await d).getFileHandle(name)).getFile();
+  };
+}
+async function openRoot(r) {
+  let ls = null; try { ls = await db.get("kv", lsKey(r)); } catch (e) {}
+  if (!r.handle || !ls || ls.v !== 1 || !ls.dirs) return scanRoot(r);
+  const out = [];
+  for (const d in ls.dirs) for (const n of ls.dirs[d]) { const rel = d ? d + "/" + n : n; out.push(makeEntry(r.name, rel, lazyFile(r, rel))); }
+  await readSidecar(r);
   setRootEntries(r.name, out);
+  checkRoot(r, out);   // no se espera: el catalogo ya se puede usar
+}
+async function checkRoot(r, shown) {
+  const vid = S.vault.id, out = []; out.quiet = true;
+  S.checking++; statusNow();
+  try { await walkHandle(r.handle, "", r.name, out); } catch (e) { out.fail = true; }
+  S.checking--;
+  if (out.fail || S.vault.id !== vid || !S.vault.roots.includes(r) || (shown.length && S.entries[S.byPath.get(shown[0].path)] !== shown[0])) { statusNow(); return; }   // sin acceso o ya se releyo: queda lo que hay
+  const now = new Map(out.map((e) => [e.path, e])); let same = out.length === shown.length;
+  if (same) for (const e of shown) if (!now.has(e.path)) { same = false; break; }
+  if (same) { for (const e of shown) e.getFile = now.get(e.path).getFile; statusNow(); return; }
+  const old = new Set(shown.map((e) => e.path)); let add = 0; for (const e of out) if (!old.has(e.path)) add++;
+  setRootEntries(r.name, out); saveListing(r, out); toast(t("lsChanged", r.name, add, shown.length - (out.length - add)));
 }
 async function addFolder() {
   if (window.showDirectoryPicker) {
     try {
       const handle = await window.showDirectoryPicker({ id: "picsheet", mode: rwMode() });
-      const r = await rootForHandle(handle); saveVaults(); await scanRoot(r); return;
+      const r = await rootForHandle(handle); saveVaults(); if (!STO.asked) storageState(true); await scanRoot(r); return;
     } catch (e) { if (e.name === "AbortError") return; /* contexto sin selector moderno: sigue el clasico */ }
   }
   // El selector clasico no avisa nada mientras el navegador recorre la carpeta: el aviso lo pone la pagina.
   document.body.classList.add("waiting"); setStatus(t("stPicker"), true);
   $("dirIn").click();
+}
+/* ---- Imagenes sueltas (telefono, biblioteca de fotos) ----
+   Un archivo elegido suelto no deja un permiso que dure: al recargar ya no se puede leer. Por eso se copia al
+   almacenamiento privado del navegador (OPFS) y el vault lo trata como una carpeta mas, con una subcarpeta por dia. */
+const opfsOk = () => !!(navigator.storage && navigator.storage.getDirectory);
+async function opfsDir(vid, create) { try { let d = await navigator.storage.getDirectory(); for (const s2 of ["picsheet", vid]) d = await d.getDirectoryHandle(s2, { create }); return d; } catch (e) { return null; } }
+async function opfsDrop(vid) { try { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle("picsheet"); await d.removeEntry(vid, { recursive: true }); } catch (e) {} }
+let opfsW = null, opfsN = 0; const opfsJobs = new Map();
+function opfsWorkerWrite(path, file) {   // Safari solo deja escribir en OPFS desde un worker
+  if (!opfsW) {
+    const src = 'onmessage = async (ev) => { const { id, path, file } = ev.data; try { let d = await navigator.storage.getDirectory(); for (const p of path.slice(0, -1)) d = await d.getDirectoryHandle(p, { create: true }); const fh = await d.getFileHandle(path[path.length - 1], { create: true }), h = await fh.createSyncAccessHandle(); try { h.truncate(0); h.write(new Uint8Array(await file.arrayBuffer()), { at: 0 }); h.flush(); } finally { h.close(); } postMessage({ id }); } catch (e) { postMessage({ id, err: String((e && e.name) || e) }); } };';
+    opfsW = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    opfsW.onmessage = (ev) => { const j = opfsJobs.get(ev.data.id); if (!j) return; opfsJobs.delete(ev.data.id); if (ev.data.err) { const e = new Error(ev.data.err); e.name = ev.data.err; j.ko(e); } else j.ok(); };
+    opfsW.onerror = () => { for (const j of opfsJobs.values()) j.ko(new Error("worker")); opfsJobs.clear(); opfsW = null; };
+  }
+  return new Promise((ok, ko) => { const id = ++opfsN; opfsJobs.set(id, { ok, ko }); opfsW.postMessage({ id, path, file }); });
+}
+async function opfsWrite(vid, dir, name, file) {
+  const fh = await dir.getFileHandle(name, { create: true });
+  if (!fh.createWritable) return opfsWorkerWrite(["picsheet", vid, dir.name, name], file);
+  const w = await fh.createWritable();
+  try { await w.write(file); await w.close(); } catch (e) { try { await w.abort(); } catch (e2) {} try { await dir.removeEntry(name); } catch (e2) {} throw e; }
+}
+const IMG_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic", "image/heif": "heif", "image/avif": "avif" };
+async function importFiles(files) {
+  files = [...files].filter((f) => isImageName(f.name) || IMG_TYPES[f.type]); if (!files.length) return;
+  const vid = S.vault.id, top = opfsOk() ? await opfsDir(vid, true) : null; if (!top) { toast(t("impNoOpfs")); return; }
+  let r = S.vault.roots.find((x) => x.opfs);
+  if (!r) { let name = t("impRoot"); for (let k = 2; S.vault.roots.some((x) => x.name === name); k++) name = t("impRoot") + " (" + k + ")"; r = { name, handle: top, opfs: true }; S.vault.roots.push(r); }
+  r.handle = top; S.live.set(r.name, "ok"); saveVaults(); storageState(true);   // ahora hay originales guardados: se pide que no se borren
+  const now = new Date(), sub = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  let ok = 0, dup = 0, bad = 0, full = false;
+  S.scanning = true; setStatus(t("impProg", 0, files.length), true);
+  try {
+    const dir = await top.getDirectoryHandle(sub, { create: true }), have = new Map();
+    for await (const [n, h] of dir.entries()) if (h.kind === "file") { try { have.set(n, (await h.getFile()).size); } catch (e) { have.set(n, -1); } }
+    for (let i = 0; i < files.length && !full; i++) {
+      const f = files[i];
+      let name = (f.name || "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim() || "imagen-" + (i + 1);
+      if (!isImageName(name)) name += "." + (IMG_TYPES[f.type] || "jpg");
+      if (have.get(name) === f.size) { dup++; continue; }                                    // misma foto elegida otra vez
+      if (have.has(name)) { const dot = name.lastIndexOf("."), base = name.slice(0, dot), ext = name.slice(dot); for (let k = 2; have.has(name); k++) name = base + " (" + k + ")" + ext; }
+      try { await opfsWrite(vid, dir, name, f); have.set(name, f.size); ok++; }
+      catch (e) { if (e && /Quota/i.test(e.name + " " + e.message)) full = true; else bad++; }
+      setStatus(t("impProg", i + 1, files.length), true);
+    }
+  } catch (e) { bad += files.length - ok - dup - bad; }
+  S.scanning = false;
+  if (S.vault.id !== vid) return;
+  await scanRoot(r);
+  if (ok) { S.folder = r.name + "/" + sub; S.lib = null; renderSide(); refresh(true); }
+  toast(full ? t("impFull", ok, files.length) : [t("impCopied", ok), dup ? t("impDup", dup) : "", bad ? t("impFail", bad) : ""].filter(Boolean).join(" "));
+}
+function pickFiles() { const el = $("fileIn"); el.value = ""; el.click(); }
+$("fileIn").addEventListener("change", (ev) => { const fs = [...ev.target.files]; ev.target.value = ""; importFiles(fs); });
+let impAsk = false;
+const impSel = () => { const r = S.vault && S.vault.roots.find((x) => x.opfs); return r ? [...S.selected].map((i) => S.entries[i]).filter((e) => e && e.root === r.name) : []; };
+async function removeImported() {
+  const list = impSel(), r = S.vault.roots.find((x) => x.opfs), vid = S.vault.id; if (!list.length || !r || !r.handle) return;
+  if (!impAsk) { impAsk = true; updateCounts(); setTimeout(() => { if (impAsk) { impAsk = false; updateCounts(); } }, 4000); return; }
+  impAsk = false;
+  for (const e of list) {
+    try { const parts = e.path.slice(r.name.length + 1).split("/"), name = parts.pop(); let d = r.handle; for (const p of parts) d = await d.getDirectoryHandle(p); await d.removeEntry(name); } catch (err) {}
+    delete S.cat.items[e.path]; db.del("thumbs", vid + "\n" + e.path); db.del("thumbs", vid + "\n" + e.path + "\u0000big");
+  }
+  saveCat(); await scanRoot(r); storageState(false); toast(t("impRemoved", list.length));
 }
 function stopWaiting() { if (!document.body.classList.contains("waiting")) return; document.body.classList.remove("waiting"); if (!S.entries.length) setStatus(t("stStart")); else statusNow(); }
 $("dirIn").addEventListener("cancel", stopWaiting);
@@ -1020,15 +1300,16 @@ async function reconnect() {
   for (const r of ok) S.live.set(r.name, "ok");
   renderNotice();
   if (!ok.length) { toast(t("permDenied")); return; }
-  for (const r of ok) await scanRoot(r);
+  for (const r of ok) await openRoot(r);
 }
 $("recBtn2").onclick = reconnect;
 function removeRoot(name) {
+  if (S.vault.roots.some((r) => r.name === name && r.opfs)) opfsDrop(S.vault.id);   // las copias importadas se borran con la carpeta
   S.vault.roots = S.vault.roots.filter((r) => r.name !== name);
   S.entries = S.entries.filter((e) => e.root !== name); S.live.delete(name);
   // Lo guardado de esa carpeta se borra: miniaturas y metadata leida. Las etiquetas del catalogo se conservan.
   const id = S.vault.id; dropUrls(name);
-  db.del("kv", "meta:" + id + ":" + name); db.delPrefix("kv", "meta:" + id + ":" + name + "/"); db.delPrefix("thumbs", id + "\n" + name + "/");
+  db.del("kv", "ls:" + id + ":" + name); db.del("kv", "meta:" + id + ":" + name); db.delPrefix("kv", "meta:" + id + ":" + name + "/"); db.delPrefix("thumbs", id + "\n" + name + "/");
   for (const d of [...metaChunks.keys()]) if (d === name || d.startsWith(name + "/")) { metaChunks.delete(d); metaDirtyDirs.delete(d); }
   if (S.folder && (S.folder === name || S.folder.startsWith(name + "/"))) S.folder = null;
   saveVaults(); rebuild();
@@ -1165,6 +1446,7 @@ function refresh(resetScroll) {
   renderHead(); layoutGrid(); renderChips(); updateCounts();
 }
 function updateCounts() {
+  const ir = $("impRm"), il = impSel().length; ir.hidden = !il; if (il) ir.textContent = t(impAsk ? "impRmAsk" : "impRm", il); else impAsk = false;
   const sv = $("saveView"); sv.hidden = !S.filtered.length; sv.textContent = t(S.selected.size ? "saveSel" : "saveView");
   $("counts").textContent = S.entries.length ? t("counts", S.filtered.length, S.entries.length, S.selected.size) : t("countsNone");
   if (viewerOpen()) updateViewerMeta();
@@ -1509,7 +1791,7 @@ function paintThumb(el, i) {
   if (!url && !low) {
     if (e.bad) { holder.className = "thumb failed"; holder.textContent = t("noPreview"); return true; }
     if (holder.firstChild) holder.replaceChildren();
-    holder.classList.add("pending"); return false;
+    holder.classList.toggle("pending", !!e.mk); return false;   // el pulso es solo para la que se esta generando
   }
   holder.classList.remove("pending", "failed");
   if (url) { thumbs.delete(e.path); thumbs.set(e.path, url); }
@@ -1553,6 +1835,13 @@ function renderGrid(fill) {
     fillCell(el, i);
     if (!paintThumb(el, i)) tq.push({ i, gen: S.gen });
   }
+  // lectura adelantada: las miniaturas guardadas de las pantallas vecinas se traen antes de llegar
+  pq = [];
+  if (!S.scanning && rows.length) {
+    const H = grid.clientHeight, up = top - H * 1.5, down = bottom + H * 2.5;
+    for (let r = lo; r < rows.length && rows[r].y < down && pq.length < 1500; r++) { const row = rows[r]; if (row.head === undefined) for (let p = row.s; p < row.e; p++) { const i = S.filtered[p], e = S.entries[i]; if (!wanted.has(i) && !e.ck && !e.bad && !thumbs.has(e.path)) pq.push(i); } }
+    for (let r = lo - 1; r >= 0 && rows[r].y > up && pq.length < 1500; r--) { const row = rows[r]; if (row.head === undefined) for (let p = row.s; p < row.e; p++) { const i = S.filtered[p], e = S.entries[i]; if (!e.ck && !e.bad && !thumbs.has(e.path)) pq.push(i); } }
+  }
   pump();
 }
 grid.addEventListener("scroll", () => renderGrid(false), { passive: true });
@@ -1591,42 +1880,162 @@ function noteDims(e, w, h) {
   const m = e.meta || (e.meta = {});
   if (m.w !== w || m.h !== h) { m.w = w; m.h = h; metaSet(e, m); saveMeta(); }
 }
-function evict(map, max, keep) { if (map.size > max) for (const [p, u] of map) { if (map.size <= keep) break; const j = S.byPath.get(p); if (j === undefined || !cells.has(j)) { URL.revokeObjectURL(u); map.delete(p); if (j !== undefined && map === thumbs) S.entries[j].qk = false; } } }   // vuelve a tener el paso rapido
+function evict(map, max, keep) { if (map.size > max) for (const [p, u] of map) { if (map.size <= keep) break; const j = S.byPath.get(p); if (j === undefined || !cells.has(j)) { URL.revokeObjectURL(u); map.delete(p); if (j !== undefined && map === thumbs) { S.entries[j].qk = false; S.entries[j].ck = false; } } } }   // vuelve a tener el paso rapido
 function setThumb(e, blob) {
   thumbs.set(e.path, URL.createObjectURL(blob)); e.done = true;
   const lo = lows.get(e.path); if (lo) { lows.delete(e.path); setTimeout(() => URL.revokeObjectURL(lo), 2000); }
-  evict(thumbs, 2500, 2000);
+  const cap = Math.min(12000, Math.max(2500, cells.size * 12)); evict(thumbs, cap, Math.round(cap * 0.8));   // con celdas chicas entran mas por pantalla
+}
+/* Miniaturas ya guardadas: se piden de a muchas en una sola lectura y se muestran sin abrir el archivo.
+   La comparacion con el archivo (tamano y fecha) se hace despues, en segundo plano; si cambio, se rehace. */
+const vq = []; let pq = [], ixRead = 0;
+async function cacheBatch(items, gen) {
+  const vid = S.vault.id, es = items.map((i) => S.entries[i]);
+  for (const e of es) e.tb = true;
+  let recs = []; try { recs = await db.getMany("thumbs", es.map((e) => vid + "\n" + e.path)); } catch (err) {}
+  es.forEach((e, k) => {
+    e.tb = false; e.ck = true;
+    const rec = recs[k], i = items[k];
+    if (gen !== S.gen || S.entries[i] !== e || !rec || !rec.blob || !(rec.a || !wantsAlpha(e)) || thumbs.has(e.path)) return;
+    setThumb(e, rec.blob); e.qk = true;
+    if (!e.vf) { e.sig = rec.sig; vq.push(e); }
+    const el = cells.get(i); if (el) paintThumb(el, i);
+    if (i === S.focused) updateInfo(true);
+  });
+  tick();
+}
+async function verifyThumb(e) {
+  e.vf = true;
+  try {
+    const f = await fileOf(e); if (e.sig === f.size + ":" + f.lastModified) return;
+    const u = thumbs.get(e.path); if (u) { URL.revokeObjectURL(u); thumbs.delete(e.path); }
+    for (const k of [...bigCache.keys()]) if (k.startsWith(e.path + "|")) bigCache.delete(k);
+    e.done = false; e.qk = false; await indexOne(e);
+    const i = S.byPath.get(e.path), el = i !== undefined && S.entries[i] === e ? cells.get(i) : null;
+    if (el) { tq.push({ i, gen: S.gen }); fillCell(el, i); paintThumb(el, i); }
+  } catch (err) { /* sin acceso al archivo: queda la guardada */ }
+}
+/* ---- lo que Chrome no abre solo: se convierte a algo que si ---- */
+const HEIF_URL = "https://cdn.jsdelivr.net/npm/libheif-js@1.23.7/libheif-wasm/libheif-bundle.js";
+const heic = { ws: [], jobs: new Map(), n: 0, nat: null, warned: false };
+function heicWorker() {
+  const src = 'let lib = null, bad = "";\ntry { importScripts(' + JSON.stringify(HEIF_URL) + '); } catch (e) { bad = String(e && e.message || e); }\n'
+    + 'onmessage = async (ev) => { const { id, buf, max, q } = ev.data; let imgs = [];\n  try {\n    if (bad) { postMessage({ id, err: bad, fatal: true }); return; }\n'
+    + '    if (!lib) lib = typeof libheif === "function" ? libheif() : libheif;\n    imgs = new lib.HeifDecoder().decode(new Uint8Array(buf)); if (!imgs.length) throw new Error("vacio");\n'
+    + '    const im = imgs.find((x) => x.is_primary && x.is_primary()) || imgs[0], w = im.get_width(), h = im.get_height();\n'
+    + '    const px = await new Promise((ok, ko) => im.display({ data: new Uint8ClampedArray(w * h * 4), width: w, height: h }, (d) => (d ? ok(d) : ko(new Error("decode")))));\n'
+    + '    const s = Math.min(1, max / Math.max(w, h)), ow = Math.max(1, Math.round(w * s)), oh = Math.max(1, Math.round(h * s));\n'
+    + '    const bmp = await createImageBitmap(new ImageData(px.data, w, h), s < 1 ? { resizeWidth: ow, resizeHeight: oh, resizeQuality: "high" } : {});\n'
+    + '    const c = new OffscreenCanvas(ow, oh); c.getContext("2d").drawImage(bmp, 0, 0); bmp.close();\n'
+    + '    postMessage({ id, blob: await c.convertToBlob({ type: "image/jpeg", quality: q }), w, h });\n'
+    + '  } catch (e) { postMessage({ id, err: String(e && e.message || e) }); }\n  finally { for (const i of imgs) { try { i.free(); } catch (e) {} } }\n};\n';
+  const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" }))); w.busy = 0;
+  const fail = (msg, fatal) => { for (const [id, j] of heic.jobs) if (j.w === w) { heic.jobs.delete(id); j.ko(new Error(msg)); } if (fatal) { heic.ws = heic.ws.filter((x) => x !== w); w.terminate(); if (!heic.warned) { heic.warned = true; toast(t("heicLoadBad")); } } };
+  w.onmessage = (ev) => { const d = ev.data, j = heic.jobs.get(d.id); if (d.fatal) { fail(t("heicLoadBad"), true); return; } if (!j) return; heic.jobs.delete(d.id); w.busy--; if (d.err) j.ko(new Error(d.err)); else j.ok(d); };
+  w.onerror = () => fail(t("heicLoadBad"), true);
+  return w;
+}
+async function heicBlob(f, max) {
+  if (heic.nat !== false) { try { const b = await createImageBitmap(f); b.close(); heic.nat = true; return f; } catch (e) { heic.nat = false; } }   // Safari lo abre solo
+  const buf = await f.arrayBuffer();
+  if (heic.ws.length < 2 && (!heic.ws.length || heic.ws.every((x) => x.busy))) heic.ws.push(heicWorker());
+  const w = heic.ws.reduce((a, b) => (b.busy < a.busy ? b : a)), id = ++heic.n;
+  const r = await new Promise((ok, ko) => { heic.jobs.set(id, { ok, ko, w }); w.busy++; w.postMessage({ id, buf, max, q: max > 1000 ? 0.9 : 0.85 }, [buf]); });
+  return r.blob;
+}
+/* Vistas grandes ya convertidas (HEIC decodificado, vista previa de RAW girada). Quedan en IndexedDB junto a las
+   miniaturas, con un tope de espacio por vault: al pasarlo se descartan las que hace mas que no se abren.
+   La vista previa de un RAW que no hay que girar es un trozo del archivo y no se guarda. */
+let BIG_CAP = 500 * 1048576, bigIx = null, bigIxFor = "", bigTimer = 0;   // bigIx: clave -> [bytes, ultimo uso]
+const bigKey = (e) => S.vault.id + "\n" + e.path + "\u0000big";
+async function bigIndex() {
+  const vid = S.vault.id;
+  if (bigIxFor !== vid) { bigIxFor = vid; bigIx = null; }
+  if (!bigIx) { const x = (await db.get("kv", "big:" + vid)) || {}; if (bigIxFor === vid && !bigIx) bigIx = x; }
+  return bigIx || {};
+}
+function bigSave() { clearTimeout(bigTimer); const vid = bigIxFor, ix = bigIx; bigTimer = setTimeout(() => db.put("kv", "big:" + vid, ix).catch(() => {}), 1200); }
+async function bigGet(e, sig) {
+  try {
+    const ix = await bigIndex(), k = bigKey(e); if (!ix[k]) return null;
+    const rec = await db.get("thumbs", k);
+    if (rec && rec.blob && rec.sig === sig) { ix[k] = [rec.blob.size, Date.now()]; bigSave(); return rec.blob; }
+    delete ix[k]; bigSave();
+  } catch (err) {}
+  return null;
+}
+async function bigPut(e, sig, blob) {
+  if (isDemo(e) || thumbsFail) return;
+  try {
+    const ix = await bigIndex(), k = bigKey(e);
+    await db.put("thumbs", k, { sig, blob }); ix[k] = [blob.size, Date.now()];
+    let tot = 0; for (const x in ix) tot += ix[x][0];
+    if (tot > BIG_CAP) for (const x of Object.keys(ix).sort((a, b) => ix[a][1] - ix[b][1])) { if (tot <= BIG_CAP * 0.8) break; if (x === k) continue; tot -= ix[x][0]; delete ix[x]; db.del("thumbs", x); }
+    bigSave();
+  } catch (err) { /* sin espacio: queda sin guardar */ }
+}
+async function bigClear() { const ix = await bigIndex(); for (const k in ix) { db.del("thumbs", k); delete ix[k]; } bigCache.clear(); bigSave(); }
+const bigStats = () => { let n = 0, b = 0; if (bigIx && bigIxFor === S.vault.id) for (const k in bigIx) { n++; b += bigIx[k][0]; } return [n, b]; };
+/* El navegador puede borrar lo guardado si falta disco, salvo que marque el sitio como persistente. */
+const STO = { ok: null, use: 0, quota: 0, asked: false };
+async function storageState(ask) {
+  try {
+    const st = navigator.storage;
+    if (st && st.persisted) { STO.ok = await st.persisted(); if (!STO.ok && ask && st.persist) { STO.asked = true; STO.ok = await st.persist(); } }
+    if (st && st.estimate) { const q = await st.estimate(); STO.use = q.usage || 0; STO.quota = q.quota || 0; }
+  } catch (err) {}
+  return STO.ok;
+}
+const fmtBig = (b) => (b >= 1073741824 ? (b / 1073741824).toFixed(b >= 10737418240 ? 0 : 1) + " GB" : fmtSize(b));
+const bigCache = new Map();   // las ultimas vistas grandes ya convertidas, para no repetir el trabajo al volver
+async function viewable(e, f, max) {
+  if (!special(e)) return f;
+  const big = max > 1000, key = e.path + "|" + f.size + ":" + f.lastModified, hit = big && bigCache.get(key);
+  if (hit) { bigCache.delete(key); bigCache.set(key, hit); return hit; }
+  const sig = f.size + ":" + f.lastModified; let blob = big ? await bigGet(e, sig) : null, made = false;
+  if (blob) { bigCache.set(key, blob); if (bigCache.size > 10) bigCache.delete(bigCache.keys().next().value); return blob; }
+  if (isHeic(e)) { blob = await heicBlob(f, max); made = blob !== f; }
+  else {
+    if (!e.ix) await indexOne(e);
+    const pj = e.meta && e.meta.pj; if (!pj || !pj.length) throw new Error("sin vista previa");
+    const c = big ? pj[pj.length - 1] : pj.find((x) => Math.max(x[2], x[3]) >= max) || pj[pj.length - 1];
+    blob = f.slice(c[0], c[0] + c[1], "image/jpeg");
+    if (!c[4] && e.meta.o > 1) { blob = await orientBlob(blob, e.meta.o, big ? 0.92 : 0.85); made = true; }   // la vista previa no sabe como se sostuvo la camara
+  }
+  if (big && made) bigPut(e, sig, blob);
+  if (big) { bigCache.set(key, blob); if (bigCache.size > 10) bigCache.delete(bigCache.keys().next().value); }
+  return blob;
 }
 async function storedThumb(e, f) { const rec = await db.get("thumbs", S.vault.id + "\n" + e.path); return rec && rec.blob && rec.sig === f.size + ":" + f.lastModified && (rec.a || !wantsAlpha(e)) ? rec.blob : null; }
 const WEBP_OK = (() => { try { return document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"); } catch (e) { return false; } })();
 const ALPHA_EXT = new Set(["png", "webp", "svg", "gif", "avif"]);
 const wantsAlpha = (e) => WEBP_OK && ALPHA_EXT.has(e.ext);   // formatos que pueden traer transparencia
 async function makeThumb(e, f) {
-  const vid = S.vault.id, alpha = wantsAlpha(e);
+  const vid = S.vault.id, alpha = wantsAlpha(e), sp = special(e), vf = sp ? await viewable(e, f, THUMB * 2) : f;
   const m = e.meta; let src = null, resized = false;
-  if (m && m.w && m.h && e.ext !== "svg") {   // con las dimensiones ya leidas, el navegador reduce fuera del hilo de la pagina
+  if (m && m.w && m.h && e.ext !== "svg" && !sp) {   // con las dimensiones ya leidas, el navegador reduce fuera del hilo de la pagina
     const s0 = Math.min(1, THUMB / Math.max(m.w, m.h));
     try { src = await createImageBitmap(f, { resizeWidth: Math.max(1, Math.round(m.w * s0)), resizeHeight: Math.max(1, Math.round(m.h * s0)), resizeQuality: "high" }); resized = true; } catch (err) {}
   }
-  if (!src) src = await decode(f);
+  if (!src) src = await decode(vf);
   const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight, s = resized ? 1 : Math.min(1, THUMB / Math.max(w0, h0));
   const w = Math.max(1, Math.round(w0 * s)), h = Math.max(1, Math.round(h0 * s)), c = document.createElement("canvas");
   c.width = w; c.height = h;
   const x = c.getContext("2d"); if (!alpha) { x.fillStyle = "#1f201f"; x.fillRect(0, 0, w, h); } x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h);
   if (src.close) src.close();
-  if (!resized) noteDims(e, w0, h0);
+  if (!resized && !sp) noteDims(e, w0, h0);
   const blob = await new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("toBlob"))), alpha ? "image/webp" : "image/jpeg", 0.82));
   if (!isDemo(e)) db.put("thumbs", vid + "\n" + e.path, alpha ? { sig: f.size + ":" + f.lastModified, blob, a: 1 } : { sig: f.size + ":" + f.lastModified, blob }).catch(() => { thumbsFail = true; });
   return blob;
 }
 /* La miniatura embebida no trae su propia orientacion: se gira segun el EXIF de la foto. */
-async function orientBlob(blob, o) {
+async function orientBlob(blob, o, q = 0.8) {
   const bmp = await createImageBitmap(blob), w = bmp.width, h = bmp.height, c = document.createElement("canvas"), sw = o >= 5;
   c.width = sw ? h : w; c.height = sw ? w : h;
   const x = c.getContext("2d"), T = { 2: [-1, 0, 0, 1, w, 0], 3: [-1, 0, 0, -1, w, h], 4: [1, 0, 0, -1, 0, h], 5: [0, 1, 1, 0, 0, 0], 6: [0, 1, -1, 0, h, 0], 7: [0, -1, -1, 0, h, w], 8: [0, -1, 1, 0, 0, w] }[o];
   if (T) x.transform(...T);
   x.drawImage(bmp, 0, 0); bmp.close();
-  return new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("toBlob"))), "image/jpeg", 0.8));
+  return new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("toBlob"))), "image/jpeg", q));
 }
 function repaint(i, e) {
   const el = cells.get(i);
@@ -1637,14 +2046,15 @@ async function quickJob(i, gen) {
   const e = S.entries[i]; if (!e || e.tb) return;
   e.tb = true;
   try {
-    const f = await fileOf(e), blob = await storedThumb(e, f);
+    const f = await fileOf(e), blob = e.ck ? null : await storedThumb(e, f);
+    e.vf = true;
     if (blob) { if (gen === S.gen) setThumb(e, blob); }
     else {
       await indexOne(e);
-      const m = e.meta;
-      if (m && m.tb && gen === S.gen && !lows.has(e.path)) {
-        let b = f.slice(m.tb[0], m.tb[0] + m.tb[1], "image/jpeg");
-        if (m.o > 1) b = await orientBlob(b, m.o);
+      const m = e.meta, lo = m && (m.tb || (m.pj && m.pj[0][1] < 400000 && m.pj[0]));   // en un RAW sirve tambien su vista previa chica
+      if (lo && gen === S.gen && !lows.has(e.path)) {
+        let b = f.slice(lo[0], lo[0] + lo[1], "image/jpeg");
+        if (m.o > 1 && !lo[4]) b = await orientBlob(b, m.o);
         lows.set(e.path, URL.createObjectURL(b)); evict(lows, 1500, 1200);
       }
     }
@@ -1654,9 +2064,13 @@ async function quickJob(i, gen) {
 async function thumbJob(i, gen) {
   const e = S.entries[i]; if (!e || e.tb) return;
   e.tb = true;
-  try { const f = await fileOf(e), blob = (await storedThumb(e, f)) || (await makeThumb(e, f)); if (gen === S.gen) setThumb(e, blob); else e.done = true; }
+  try {
+    const f = await fileOf(e); let blob = await storedThumb(e, f); e.vf = true;
+    if (!blob) { e.mk = true; const el = cells.get(i); if (el && S.entries[i] === e) paintThumb(el, i); blob = await makeThumb(e, f); }
+    if (gen === S.gen) setThumb(e, blob); else e.done = true;
+  }
   catch (err) { e.bad = true; }
-  e.tb = false; repaint(i, e);
+  e.mk = false; e.tb = false; repaint(i, e);
 }
 async function bgJob(e) {
   if (e.tb) return;
@@ -1670,9 +2084,10 @@ function indexOne(e) {
     try {
       const w = ensureMeta(e.dir); if (w) await w;
       const old = (metaChunks.get(e.dir) || {})[fileKey(e)];
-      if (old && old.v === META_V && (!e.file || (old.s === e.file.size && old.mt === e.file.lastModified))) { e.meta = old; if (!e.file) { e.size = old.s || 0; e.mtime = old.mt || 0; } }   // ya indexada: no se abre el archivo
+      if (old && old.v === META_V && (old.x || !special(e)) && (!e.file || (old.s === e.file.size && old.mt === e.file.lastModified))) { e.meta = old; if (!e.file) { e.size = old.s || 0; e.mtime = old.mt || 0; } }   // ya indexada: no se abre el archivo
       else {
-        const f = await fileOf(e), m = parseMeta(await f.slice(0, 131072).arrayBuffer(), e.ext), prev = old || e.meta;
+        const f = await fileOf(e), m = isRaw(e) ? await rawMeta(f) : isHeic(e) ? await heicMeta(f) : parseMeta(await f.slice(0, 131072).arrayBuffer(), e.ext), prev = old || e.meta;
+        ixRead++;
         if (!m.w && prev && prev.w) { m.w = prev.w; m.h = prev.h; }
         m.v = META_V; m.s = f.size; m.mt = f.lastModified;
         e.meta = m; metaSet(e, m);
@@ -1684,14 +2099,19 @@ function indexOne(e) {
 /* Dos clases de trabajo. Livianos (leer la cabecera de un archivo): hasta 8 a la vez. Pesados (decodificar
    una imagen entera): hasta 4. La metadata de lo que se esta viendo va antes que la del resto del vault. */
 function nextJob() {
+  let batch = null;
   for (let k = 0; k < tq.length; k++) {
     const j = tq[k], e = S.entries[j.i];
     if (j.gen !== S.gen || !e || !cells.has(j.i) || e.bad || thumbs.has(e.path)) { tq.splice(k--, 1); continue; }
-    if (!e.tb && !e.qk) return { fn: () => quickJob(j.i, j.gen) };
+    if (!e.tb && !e.ck) (batch || (batch = [])).push(j.i);
   }
+  if (batch) return { fn: () => cacheBatch(batch, S.gen) };                    // lo que se ve: primero lo guardado, en una sola lectura
+  for (const j of tq) { const e = S.entries[j.i]; if (!e.tb && !e.qk) return { fn: () => quickJob(j.i, j.gen) }; }
   if (heavy < 4) for (let k = 0; k < tq.length; k++) { const j = tq[k]; if (S.entries[j.i].tb) continue; tq.splice(k, 1); return { fn: () => thumbJob(j.i, j.gen), heavy: true }; }
+  if (pq.length) { const b = pq.filter((i) => { const e = S.entries[i]; return e && !e.tb && !e.ck && !e.bad && !thumbs.has(e.path); }); pq = []; if (b.length) return { fn: () => cacheBatch(b, S.gen) }; }
   if (S.scanning) return null;
   while (ixFrontPos < ixFront.length) { const e = S.entries[ixFront[ixFrontPos++]]; if (e && !e.ix && !e.ixp) return { fn: () => indexOne(e).then(tick) }; }
+  while (vq.length) { const e = vq.shift(); if (!e.vf && S.entries[S.byPath.get(e.path)] === e) return { fn: () => verifyThumb(e) }; }
   while (ixPos < S.entries.length) { const e = S.entries[ixPos++]; if (!e.ix && !e.ixp) return { fn: () => indexOne(e).then(tick) }; }
   if (S.preload && !thumbsFail && heavy < 2 && !AI.run) while (bgPos < S.filtered.length) { const e = S.entries[S.filtered[bgPos++]]; if (e && !e.done && !e.bad && !e.tb) return { fn: () => bgJob(e), heavy: true }; }
   return null;
@@ -1710,13 +2130,13 @@ function statusNow() {
   if (ixDone < N) {
     let a = 0; const F = S.filtered.length;
     if (F && F < N) for (const i of S.filtered) if (S.entries[i].ix) a++;
-    setStatus(F && F < N && a < F ? t("stIndexView", a, F, ixDone, N) : t("stIndex", ixDone, N), true); return;
+    setStatus(F && F < N && a < F && ixRead ? t("stIndexView", a, F, ixDone, N) : t(ixRead ? "stIndex" : "stIndexLoad", ixDone, N), true); return;
   }
   if (S.preload && !thumbsFail) {
     let a = 0; for (const i of S.filtered) { const e = S.entries[i]; if (e.done || e.bad) a++; }
     if (a < S.filtered.length) { setStatus(t("stThumbs", a, S.filtered.length), true); return; }
   }
-  setStatus(t("stReady", N, S.dirCount));
+  setStatus(t("stReady", N, S.dirCount) + (S.checking ? " " + t("stChecking") : ""), S.checking > 0);
 }
 function tick() {
   const N = S.entries.length;
@@ -1897,7 +2317,8 @@ function updateInfo(keepImage) {
       const f = await fileOf(e);
       if (!e.ix) { await indexOne(e); if (token === infoToken) updateInfo(true); }
       if (token !== infoToken) return;
-      const url = URL.createObjectURL(f), old = fullUrl;
+      const vf = await viewable(e, f, 4096); if (token !== infoToken) return;
+      const url = URL.createObjectURL(vf), old = fullUrl;
       fullUrl = url; pv.src = url; pv.hidden = false; $("pvNone").hidden = true;
       if (viewerOpen()) $("big").src = url;
       if (old) setTimeout(() => URL.revokeObjectURL(old), 500);
@@ -2030,11 +2451,15 @@ function renderVaultDialog() {
   if (!S.vault.roots.length) h += "<p>" + esc(t("vNoRoots")) + "</p>";
   for (const r of S.vault.roots) {
     const st = r.demo ? "ok" : S.live.get(r.name) || "missing";
-    h += '<div class="vrow"><span class="vn"><b>' + esc(r.name) + "</b><small>" + S.entries.filter((e) => e.root === r.name).length + " " + esc(t("images").toLowerCase()) + '</small></span>' + (st === "ok" ? '<span class="st ok">' + esc(t(r.demo ? "rDemo" : "rOk")) + "</span>" : '<button type="button" class="btn sm pri" data-act="' + (st === "perm" ? "rec" : "readd") + '">' + esc(t(st === "perm" ? "recBtn" : "readd")) + "</button>") + '<span class="vact"><button type="button" class="lk dz" data-act="rmRoot" data-name="' + esc(r.name) + '">' + esc(t("remove")) + "</button></span></div>";
+    h += '<div class="vrow"><span class="vn"><b>' + esc(r.name) + "</b><small>" + S.entries.filter((e) => e.root === r.name).length + " " + esc(t("images").toLowerCase()) + '</small></span>' + (st === "ok" ? '<span class="st ok">' + esc(t(r.demo ? "rDemo" : r.opfs ? "rOpfs" : "rOk")) + "</span>" : '<button type="button" class="btn sm pri" data-act="' + (st === "perm" ? "rec" : "readd") + '">' + esc(t(st === "perm" ? "recBtn" : "readd")) + "</button>") + '<span class="vact"><button type="button" class="lk dz" data-act="rmRoot" data-name="' + esc(r.name) + '">' + esc(t("remove")) + "</button></span></div>";
   }
-  h += '<div class="acts"><button type="button" class="btn sm pri" data-act="add">' + esc(t("addFolder")) + "</button></div>";
+  h += '<div class="acts"><button type="button" class="btn sm pri" data-act="add">' + esc(t("addFolder")) + '</button><button type="button" class="btn sm" data-act="addFiles">' + esc(t("addFiles")) + "</button></div>";
   h += "<h3>" + esc(t("vCat")) + "</h3><p>" + esc(t("vCatP", Object.keys(S.cat.items).length)) + '</p><div class="acts"><button type="button" class="btn sm" data-act="dl">' + esc(t("expDl")) + '</button><button type="button" class="btn sm" data-act="copy">' + esc(t("expCopy")) + '</button><button type="button" class="btn sm" data-act="imp">' + esc(t("imp")) + "</button></div>"
-    + "<p>" + esc(t(window.showDirectoryPicker ? "sideP" : "sideNo")) + '</p><div class="acts"><button type="button" class="btn sm" data-act="side" aria-pressed="' + !!S.vault.sidecar + '"' + (window.showDirectoryPicker ? "" : " disabled") + ">" + esc(t("sideOn")) + "</button></div></div>";
+    + "<p>" + esc(t(window.showDirectoryPicker ? "sideP" : "sideNo")) + '</p><div class="acts"><button type="button" class="btn sm" data-act="side" aria-pressed="' + !!S.vault.sidecar + '"' + (window.showDirectoryPicker ? "" : " disabled") + ">" + esc(t("sideOn")) + "</button></div>";
+  const [bn, bb] = bigStats();
+  h += "<h3>" + esc(t("stoT")) + "</h3><p>" + esc(STO.quota ? t("stoUse", fmtBig(STO.use), fmtBig(STO.quota)) : t("stoNA")) + " " + esc(STO.ok === null ? "" : t(STO.ok ? "stoOk" : "stoNo")) + "</p>"
+    + (STO.ok === false ? '<div class="acts"><button type="button" class="btn sm" data-act="persist">' + esc(t("stoAsk")) + "</button></div>" : "")
+    + "<p>" + esc(t("bigInfo", bn, fmtBig(bb), fmtBig(BIG_CAP))) + '</p><div class="acts"><button type="button" class="btn sm" data-act="bigClear"' + (bn ? "" : " disabled") + ">" + esc(t("bigClear")) + "</button></div></div>";
   d.innerHTML = h;
   const ren = $("vRen"); if (ren) { ren.focus(); ren.select(); ren.onkeydown = (ev) => { if (ev.key === "Enter") { ev.preventDefault(); d.querySelector('[data-act="renOk"]').click(); } }; }
   $("vNew").onsubmit = async (ev) => {
@@ -2056,21 +2481,24 @@ $("vDlg").addEventListener("click", async (ev) => {
     if (vAsk !== id) vAsk = id;
     else {
       vAsk = null; S.vaults = S.vaults.filter((x) => x.id !== id);
-      db.del("kv", "cat:" + id); db.del("kv", "meta:" + id); db.delPrefix("kv", "meta:" + id + ":"); db.delPrefix("thumbs", id + "\n");
+      db.del("kv", "cat:" + id); db.del("kv", "big:" + id); db.del("kv", "meta:" + id); db.delPrefix("kv", "meta:" + id + ":"); db.delPrefix("kv", "ls:" + id + ":"); db.delPrefix("thumbs", id + "\n"); opfsDrop(id);
       if (!S.vaults.length) S.vaults.push({ id: uid(), name: t("vaultMain"), created: Date.now(), roots: [] });
       if (v === S.vault) await loadVault(S.vaults[0].id);
       await saveVaults(); toast(t("vaultDeleted"));
     }
   } else if (act === "rmRoot") removeRoot(b.dataset.name);
   else if (act === "add" || act === "readd") { $("vDlg").close(); addFolder(); return; }
+  else if (act === "addFiles") { $("vDlg").close(); pickFiles(); return; }
   else if (act === "rec") { $("vDlg").close(); reconnect(); return; }
   else if (act === "dl") { const name = "picsheet-" + S.vault.name.replace(/[^\w\-]+/g, "-") + ".json"; download(new Blob([catalogJson()], { type: "application/json" }), name); toast(t("dlDone", name)); }
   else if (act === "copy") { try { await navigator.clipboard.writeText(catalogJson()); toast(t("copied")); } catch (e) { toast(t("copyFail")); } }
   else if (act === "side") await toggleSidecar();
+  else if (act === "persist") { const ok = await storageState(true); toast(t(ok ? "stoYes" : "stoDenied")); }
+  else if (act === "bigClear") { await bigClear(); await storageState(false); toast(t("bigCleared")); }
   else if (act === "imp") { $("jsonIn").click(); return; }
   renderVaultDialog();
 });
-$("vaultBtn").onclick = () => { vEdit = vAsk = null; renderVaultDialog(); $("vDlg").showModal(); };
+$("vaultBtn").onclick = () => { vEdit = vAsk = null; renderVaultDialog(); $("vDlg").showModal(); Promise.all([storageState(false), bigIndex()]).then(() => { if ($("vDlg").open) renderVaultDialog(); }); };
 
 let tAsk = null, tQ = "", tSort = "n", tPage = 0, tSize = 50, tMsg = "", tCnt = null; const tSel = new Set();
 function openTagDialog() { tAsk = null; tQ = ""; tPage = 0; tMsg = ""; tSel.clear(); $("tDlg").innerHTML = ""; renderTagDialog(); $("tDlg").showModal(); }
@@ -2251,7 +2679,7 @@ async function fdScan(fd, src, W, H, mode) {
   return keep;
 }
 async function aiFaces(e) {
-  const fd = await fdLoad(), src = await decode(await fileOf(e)), W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
+  const fd = await fdLoad(), f0 = await fileOf(e), src = await decode(await viewable(e, f0, 2560)), W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
   let faces;
   try { const job = fdLock.then(() => fdScan(fd, src, W, H, AI.fdet)); fdLock = job.catch(() => {}); faces = await job; }   // un solo detector: las imagenes pasan de a una
   finally { if (src.close) src.close(); }
@@ -2595,6 +3023,7 @@ async function init() {
   if (!db.ok) setStatus(t("stNoDb"));
 
   $("addBtn").onclick = $("addBtn2").onclick = addFolder;
+  $("addFilesBtn").onclick = $("addFilesBtn2").onclick = pickFiles; $("impRm").onclick = removeImported;
   $("rescanBtn").onclick = rescan;
   $("demoBtn").onclick = loadDemo;
   let qTimer = 0;
