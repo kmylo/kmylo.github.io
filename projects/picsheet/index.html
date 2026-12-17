@@ -104,6 +104,32 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:240px minmax(0,1fr) 
 .it .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .it .n{font-size:11px;color:var(--ink-3)}
 .it.on .n{color:var(--on)}
+.it.not .nm{text-decoration:line-through;color:var(--pink-t)}
+.tagbar{display:flex;gap:10px;align-items:center;padding:2px 16px 6px}
+.tagbar .q{flex:1;min-width:0;height:26px;font-size:11.5px;padding:0 8px}
+.tagbar .lk{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-t);white-space:nowrap}
+.chip.modeb{border-left-color:var(--yellow);font:inherit;font-size:11.5px;border-radius:0}
+#tagWin{position:relative;overflow:hidden}
+#tagRows .it{height:27px;padding-top:0;padding-bottom:0}
+.sec{flex-wrap:wrap}
+.dlgt{flex:none;display:grid;gap:8px;padding:12px 20px;border-bottom:1px solid var(--hair);background:var(--card-2)}
+.tbar{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}.tbar .q{flex:1;min-width:160px}
+.tbar .sel{text-transform:none;letter-spacing:0;font-size:11.5px}
+.tbar .sp{margin-left:auto;font-size:11px;color:var(--ink-2)}
+.tbar label.ck{display:inline-flex;gap:7px;align-items:center;font-size:11.5px;color:var(--ink-2)}
+#tDlg{width:min(780px,94vw)} #tDlg .dlgb{padding:0;gap:0;display:block}
+.tgr{display:grid;grid-template-columns:18px minmax(0,1fr) 78px auto;gap:12px;align-items:center;padding:0 20px;height:34px;border-bottom:1px solid var(--hair);font-size:12px}
+.tgr:hover,.tgr.on{background:var(--card-2)}
+.tgr.hd{height:28px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);position:sticky;top:0;background:var(--card);z-index:1}
+.tgr .q{height:26px;padding:0 8px;border-color:transparent;background:transparent;min-width:0;width:100%;font-size:12px}
+.tgr .q:hover{border-color:var(--line)} .tgr .q:focus{border-color:var(--accent-t);background:var(--card-3)}
+.tgr .n{text-align:right;font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.tgr .vact{gap:12px;opacity:.55}.tgr:hover .vact,.tgr:focus-within .vact{opacity:1}
+.tgr input[type=checkbox]{margin:0}
+.tgr .vact .lk{text-transform:lowercase}
+.tmsg{font-size:11.5px;color:var(--accent-t)}
+#tDlg .dlgb>p{padding:16px 20px;margin:0}
+#gDlg{width:min(480px,94vw)} #gDlg .err{color:var(--pink-t);font-size:11.5px;margin:0}
 .it.off .nm{text-decoration:line-through;color:var(--ink-3)}
 /* arbol de carpetas: nombre en la tipografia de titulos, dato chico en mono, guias de nivel y separador por raiz */
 .it.fo{padding-top:3px;padding-bottom:3px;gap:5px;background-image:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12px);background-size:calc(var(--d)*12px) 100%;background-repeat:no-repeat;background-position:22px 0}
@@ -224,10 +250,12 @@ body.dragging #gridWrap::after{content:attr(data-drop);position:absolute;inset:0
 #vCount{font-family:var(--display);font-weight:300;font-size:24px;line-height:1;min-width:5em;text-align:right}
 .vmain{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
 .vmain.info{grid-template-columns:minmax(0,1fr) 360px}
-#vstage{position:relative;min-height:0;min-width:0;margin:14px;overflow:hidden;display:grid;place-items:center}
-#vstage img{max-width:100%;max-height:100%;cursor:zoom-in;display:block}
-#vstage.full{overflow:auto;display:block;cursor:grab}
-#vstage.full img{max-width:none;max-height:none;cursor:zoom-out}
+/* En modo ajustar la imagen va posicionada contra el contenedor: asi max-height:100% se mide contra su alto real.
+   Dentro de una grilla ese porcentaje no tenia contra que medirse y la imagen se salia por abajo. */
+#vstage{position:relative;min-height:0;min-width:0;margin:14px;overflow:hidden}
+#vstage img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;cursor:zoom-in;display:block}
+#vstage.full{overflow:auto;cursor:grab}
+#vstage.full img{position:static;margin:0 auto;max-width:none;max-height:none;cursor:zoom-out}
 #vinfo{background:var(--card);padding:16px;overflow-y:auto;border-left:1px solid var(--hair)}
 #vinfo .iname{margin-top:0}
 
@@ -314,6 +342,18 @@ main.det-off{grid-template-columns:240px minmax(0,1fr)}
 main.det-off #cardInfo{display:none}
 @media (max-width:1180px){ main.det-rail{grid-template-columns:minmax(0,1fr) 46px} main.det-off{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:820px){ main.det-rail #detRail{flex:none;flex-direction:row;padding:12px 18px} #detRail b{writing-mode:horizontal-tb} }
+/* foco visible: el recorte de esquinas de .btn tapa el contorno normal, asi que va por dentro */
+.btn:focus-visible{outline:none;border-color:var(--accent-t);box-shadow:inset 0 0 0 2px var(--accent-t)}
+.btn.pri:focus-visible,.btn[aria-pressed="true"]:focus-visible{box-shadow:inset 0 0 0 2px var(--on)}
+/* entre 821 y 1180 px el panel de navegacion se oculta: este boton lo trae de vuelta */
+#navBtn{display:none}
+@media (min-width:821px) and (max-width:1180px){
+  #navBtn{display:inline-block}
+  main.nav-on #cardSide{display:flex}
+  main.nav-on{grid-template-columns:220px minmax(0,1fr) 340px}
+  main.nav-on.det-rail{grid-template-columns:220px minmax(0,1fr) 46px}
+  main.nav-on.det-off{grid-template-columns:220px minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -345,6 +385,7 @@ main.det-off #cardInfo{display:none}
       <div class="card-tab"><span class="dot"></span><div><h2 data-t="images"></h2><small id="counts"></small></div></div>
       <div class="card-side">
         <input class="q" id="q" type="search" autocomplete="off" data-tp="searchPh" data-ta="searchPh">
+        <button class="btn sm" id="navBtn" type="button" aria-pressed="false" data-t="browse"></button>
         <button class="btn sm" id="detBtn" type="button" aria-pressed="true" data-t="detail" data-ta="detShow"></button>
         <label><span class="lbl" data-t="size"></span><input id="size" type="range" min="48" max="420" step="4" value="200"></label>
       </div>
@@ -375,6 +416,7 @@ main.det-off #cardInfo{display:none}
         <button class="btn sm" id="selAll" type="button" data-t="selVisible"></button>
         <button class="btn sm" id="selNone" type="button" data-t="selClear"></button>
         <button class="btn sm" id="libRm" type="button" hidden></button>
+        <button class="btn sm" id="saveView" type="button" data-ta="saveViewT" hidden></button>
         <button class="btn sm" id="preBtn" type="button" aria-pressed="true" data-t="preload" data-ta="preloadT"></button>
         <span class="lbl" data-t="hint"></span>
       </div>
@@ -420,6 +462,7 @@ main.det-off #cardInfo{display:none}
 <dialog class="dlg" id="lDlg"></dialog>
 <dialog class="dlg" id="aiDlg"></dialog>
 <dialog class="dlg" id="cDlg"></dialog>
+<dialog class="dlg" id="gDlg"></dialog>
 <input type="file" id="tcIn" accept=".json,application/json" hidden>
 <datalist id="tagList"></datalist>
 <input type="file" id="dirIn" webkitdirectory multiple hidden>
@@ -430,7 +473,7 @@ main.det-off #cardInfo{display:none}
 "use strict";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const fold = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const COLL = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const IMG_RE = /\.(jpe?g|png|webp|avif|gif|bmp|svg|heic|heif|tiff?)$/i;
@@ -451,7 +494,13 @@ es: { brandSub: "Catálogo de imágenes", dark: "Oscuro", light: "Claro", addFol
   maximize: "Maximizar", noImage: "Sin imagen", prev: "Anterior", next: "Siguiente", zoom: "100%", info: "Info", close: "Cerrar",
   vHint: "Flechas: cambiar de imagen / 0 a 5: puntuar / P X U: marcar / Z: zoom / I: info / Esc: cerrar",
   aiEngLbl: "IA", aiCfg: "Elegir y configurar el motor de IA", aiCta: "Auto-etiquetar", aiCtaT: "Etiqueta con el motor de IA la selección o, si no hay, todo lo filtrado. Los archivos no se tocan.", aiStop: "Detener", aiOne: "Etiquetar con IA",
-  aiNothing: "Nada para etiquetar: esas imágenes ya pasaron por este motor. Desmarcá la opción de saltarlas en el diálogo de IA para repetir.", aiDone: "{0} de {1} imágenes etiquetadas.", aiDoneErr: "{0} de {1} etiquetadas, {2} con error. Último error: {3}", aiProg: "IA {0} / {1}: {2}", aiBad: "El modelo no devolvió etiquetas válidas.",
+  aiNothing: "Nada para etiquetar: esas imágenes ya pasaron por este motor. Desmarcá la opción de saltarlas en el diálogo de IA para repetir.", aiDone: "{0} de {1} imágenes etiquetadas.", aiDoneErr: "{0} de {1} etiquetadas, {2} con error. Último error: {3}", aiProg: "IA {0} / {1}, {2} s por imagen, faltan unos {3}", tagFind: "Buscar etiqueta", tagSortN: "por uso", tagSortA: "A-Z", tagSortT: "Cambiar el orden de la lista", tagTip: "#{0}: clic para filtrar, Shift + clic para excluir", tagNoMatch: "Ninguna etiqueta coincide.", tagMore: "Y {0} más. Usá el buscador para encontrarlas.", tagAll: "con todas", tagAny: "con cualquiera", tagModeT: "Cambia entre imágenes que tienen todas las etiquetas elegidas o cualquiera de ellas",
+  saveView: "Guardar vista como grupo", saveSel: "Guardar selección como grupo", saveViewT: "Crea un grupo con las imágenes seleccionadas o, si no hay selección, con todas las que se ven ahora. Es una foto del momento: no se actualiza solo.", viewName: "Vista {0}", selName: "Selección de {0}", viewSaved: "Grupo «{0}» creado con {1} imágenes. Se renombra y se mueve desde Organizar.",
+  tagLib: "Etiquetas", tFilter: "filtrar", tGroup: "a grupo", tGroupT: "Crea un grupo con las imágenes que tienen esta etiqueta, dentro de la biblioteca Etiquetas", tagGrouped: "Grupo «{0}» con {1} imágenes en la biblioteca Etiquetas.", tGroupAll: "Un grupo por cada etiqueta listada ({0})", tGroupAllAsk: "¿Crear {0} grupos? Clic de nuevo para confirmar", tGroupedAll: "{0} grupos creados en la biblioteca Etiquetas.", tMore: "Se muestran {0} de {1}. Buscá para acotar.", tByUse: "Ordenar por uso", tByName: "Ordenar A-Z",
+  e_faces: "Rostros", e_facesB: "Detector local", e_facesD: "Encuentra caras y las cuenta: rostros, 1 rostro, 2 rostros, grupo, retrato. No reconoce de quién son. Corre en tu computadora.", fdNote: "Usa el detector de caras de MediaPipe (Google). La primera vez baja unos 7 MB desde cdn.jsdelivr.net y después queda en la caché del navegador. Lee el archivo original, no la miniatura, y lo recorre por partes para encontrar caras chicas. Ninguna imagen sale de tu computadora. Guarda dónde está cada cara, no de quién es.", fdDetail: "Detalle", fd_fast: "Rápido: caras medianas y grandes", fd_normal: "Normal: también caras chicas", fd_fine: "Fino: fotos de grupo y caras lejanas (más lento)", fdLoading: "Cargando el detector de rostros…", fdLoadBad: "No se pudo cargar el detector de rostros. Necesita conexión la primera vez.", fdTestOk: "Detector listo. Una pasada de prueba tardó {0} ms.",
+  gDlgT: "Enviar a un grupo", gDest: "Destino", gNew: "Grupo nuevo", gEach: "Un grupo nuevo por cada etiqueta ({0})", gExist: "Agregar a un grupo que ya existe", gName: "Nombre del grupo", gInside: "Dentro de", gTagLib: "Biblioteca «Etiquetas»", gOk: "Crear grupo", gOkAdd: "Agregar al grupo", gOkEach: "Crear {0} grupos", gFoot: "Es una foto del momento: no se actualiza solo.", gDescView: "Lo que se ve ahora: {0} imágenes.", gDescSel: "La selección: {0} imágenes.", gDescTag: "Imágenes con #{0}: {1}.", gDescTags: "{0} etiquetas elegidas, {1} imágenes en total.", gNoName: "Poné un nombre para el grupo.",
+  tSelN: "{0} elegidas", tSelPage: "Elegir las de esta página", tToGroup: "A grupo…", tDelSel: "Borrar", tDelSelAsk: "¿Borrar {0} etiquetas? Clic de nuevo", tPageOf: "{0} etiquetas · página {1} de {2}", tPrev: "‹ Anterior", tNext: "Siguiente ›", tPer: "{0} por página", tSortAZ: "A-Z", tSortMost: "Más usadas primero", tSortLeast: "Menos usadas primero", tDeleted: "{0} etiquetas borradas.", tColTag: "Etiqueta", tColN: "Imágenes", tSortL: "Orden",
+  aiPar: "Pedidos a la vez", aiParNote: "El modelo corre en tu placa de video, así que más pedidos a la vez no siempre rinden más. Probá 2 y mirá los segundos por imagen en la barra de estado; si no bajan, volvé a 1.", aiBad: "El modelo no devolvió etiquetas válidas.",
   aiLoading: "Cargando el modelo…", aiDling: "Descargando el modelo {0}%", aiGesture: "Chrome pide un clic para descargar el modelo. Tocá Preparar modelo en el diálogo de IA.", aiNoKey: "Falta la clave de API.",
   aiNet: "El navegador bloqueó el pedido. Dentro de la vista previa de Claude no hay salida a la red: abrí el archivo directo. Con Ollama, revisá que esté corriendo con OLLAMA_ORIGINS=\"*\".", aiHttp: "El proveedor respondió {0}. {1}",
   aiDlgT: "Motor de IA", aiDlgP: "El motor elegido mira la miniatura de cada imagen y propone etiquetas y una descripción corta. Las etiquetas de IA se ven punteadas. Repetir un motor reemplaza solo las suyas, otro motor suma las propias, y las que pusiste a mano no se tocan.", aiDlgFoot: "Los archivos no se modifican: todo va al catálogo del vault.", aiApply: "Guardar y activar", aiActive: "Motor activo: {0}", cancel: "Cancelar",
@@ -480,7 +529,7 @@ es: { brandSub: "Catálogo de imágenes", dark: "Oscuro", light: "Claro", addFol
   readd: "Volver a agregar la carpeta", recT: "Reconectá tus carpetas", recBtn: "Reconectar", permDenied: "El navegador no dio el permiso. Tocá Reconectar otra vez o agregá la carpeta de nuevo.", scanSkipped: "{0} subcarpetas no se pudieron leer y quedaron afuera.", scanFail: "No pude leer {0}. Tocá Reconectar o agregala de nuevo.", foAll: "expandir", foNone: "colapsar", foAllT: "Expandir todas las carpetas", foNoneT: "Colapsar todas las carpetas", stIndexView: "Metadata de esta vista {0} / {1} (total {2} / {3})…", all: "Todas", tags: "Etiquetas", organize: "organizar", untagged: "Sin etiquetas", noTags: "Todavía no hay etiquetas.", sideHint: "Acá vas a ver las carpetas del vault.",
   nFolders: "{0} carpetas", countsNone: "sin imágenes", counts: "{0} de {1} visibles, {2} seleccionadas",
   stStart: "Agregá una carpeta de imágenes para empezar.", stReading: "Leyendo {0}: {1} imágenes…", stReady: "{0} imágenes en {1} carpetas.", stIndex: "Indexando metadata {0} / {1}…",
-  stNoImages: "No encontré imágenes en esa carpeta.", stPicker: "Esperando al navegador: cuenta los archivos de la carpeta y después pide confirmar. Nada se sube.", waitT: "El navegador está contando los archivos de la carpeta. En carpetas grandes tarda unos segundos y después te pide confirmar. Aunque diga subir, nada sale de esta computadora.", stSorting: "Armando la lista de {0} archivos…", stThumbs: "Miniaturas {0} / {1}…", preload: "Precargar", preloadT: "Generar en segundo plano las miniaturas de todo lo filtrado, no solo lo que está en pantalla",
+  stMigrate: "Actualizando el catálogo guardado, una sola vez…", stNoImages: "No encontré imágenes en esa carpeta.", stPicker: "Esperando al navegador: cuenta los archivos de la carpeta y después pide confirmar. Nada se sube.", waitT: "El navegador está contando los archivos de la carpeta. En carpetas grandes tarda unos segundos y después te pide confirmar. Aunque diga subir, nada sale de esta computadora.", stSorting: "Armando la lista de {0} archivos…", stThumbs: "Miniaturas {0} / {1}…", preload: "Precargar", preloadT: "Generar en segundo plano las miniaturas de todo lo filtrado, no solo lo que está en pantalla",
   sideOn: "Guardar el catálogo en la carpeta", sideP: "Con esta opción, las etiquetas, puntajes y marcas también se escriben en picsheet-catalog.json dentro de cada carpeta del vault, y ese archivo pasa a ser la fuente: se lee solo al abrir la carpeta, en cualquier navegador o computadora. Las imágenes no se tocan. Las miniaturas siguen en el navegador porque se pueden regenerar.",
   sideNo: "Este navegador no deja escribir en la carpeta (hace falta Chrome o Edge, abriendo el archivo directo). Igual, si ponés un picsheet-catalog.json exportado en la raíz de la carpeta, se lee al agregarla.",
   sideFail: "No pude escribir picsheet-catalog.json en {0}. Los cambios quedan guardados en el navegador.", sideLoaded: "Catálogo leído de {0}: {1} imágenes.", stNoDb: "Este navegador no deja guardar datos acá: el catálogo vive solo hasta cerrar la pestaña. Exportalo como JSON.",
@@ -507,7 +556,13 @@ en: { brandSub: "Image catalog", dark: "Dark", light: "Light", addFolder: "Add f
   maximize: "Maximize", noImage: "No image", prev: "Previous", next: "Next", zoom: "100%", info: "Info", close: "Close",
   vHint: "Arrows: change image / 0 to 5: rate / P X U: flag / Z: zoom / I: info / Esc: close",
   aiEngLbl: "AI", aiCfg: "Choose and set up the AI engine", aiCta: "Auto-tag", aiCtaT: "Tags the selection with the AI engine or, with nothing selected, everything in the current filter. Files are untouched.", aiStop: "Stop", aiOne: "Tag with AI",
-  aiNothing: "Nothing to tag: those images already went through this engine. Untick the skip option in the AI dialog to run it again.", aiDone: "{0} of {1} images tagged.", aiDoneErr: "{0} of {1} tagged, {2} failed. Last error: {3}", aiProg: "AI {0} / {1}: {2}", aiBad: "The model did not return valid tags.",
+  aiNothing: "Nothing to tag: those images already went through this engine. Untick the skip option in the AI dialog to run it again.", aiDone: "{0} of {1} images tagged.", aiDoneErr: "{0} of {1} tagged, {2} failed. Last error: {3}", aiProg: "AI {0} / {1}, {2} s per image, about {3} left", tagFind: "Find a tag", tagSortN: "by use", tagSortA: "A-Z", tagSortT: "Change the list order", tagTip: "#{0}: click to filter, Shift + click to exclude", tagNoMatch: "No tag matches.", tagMore: "And {0} more. Use the search box to find them.", tagAll: "with all", tagAny: "with any", tagModeT: "Switch between images that have all the chosen tags or any of them",
+  saveView: "Save view as group", saveSel: "Save selection as group", saveViewT: "Creates a group with the selected images or, with no selection, with everything showing now. It is a snapshot: it does not update itself.", viewName: "View {0}", selName: "Selection of {0}", viewSaved: "Group “{0}” created with {1} images. Rename or move it from Organize.",
+  tagLib: "Tags", tFilter: "filter", tGroup: "to group", tGroupT: "Creates a group with the images that have this tag, inside the Tags library", tagGrouped: "Group “{0}” with {1} images in the Tags library.", tGroupAll: "One group per listed tag ({0})", tGroupAllAsk: "Create {0} groups? Click again to confirm", tGroupedAll: "{0} groups created in the Tags library.", tMore: "Showing {0} of {1}. Search to narrow down.", tByUse: "Sort by use", tByName: "Sort A-Z",
+  e_faces: "Faces", e_facesB: "Local detector", e_facesD: "Finds faces and counts them: faces, 1 face, 2 faces, group, portrait. It does not recognize whose they are. Runs on your computer.", fdNote: "Uses the MediaPipe face detector (Google). The first time it downloads about 7 MB from cdn.jsdelivr.net and then stays in the browser cache. It reads the original file, not the thumbnail, and scans it in parts to find small faces. No image leaves your computer. It stores where each face is, not whose it is.", fdDetail: "Detail", fd_fast: "Fast: medium and large faces", fd_normal: "Normal: small faces too", fd_fine: "Fine: group photos and distant faces (slower)", fdLoading: "Loading the face detector…", fdLoadBad: "Could not load the face detector. It needs a connection the first time.", fdTestOk: "Detector ready. A test pass took {0} ms.",
+  gDlgT: "Send to a group", gDest: "Destination", gNew: "New group", gEach: "A new group for each tag ({0})", gExist: "Add to an existing group", gName: "Group name", gInside: "Inside", gTagLib: "“Tags” library", gOk: "Create group", gOkAdd: "Add to group", gOkEach: "Create {0} groups", gFoot: "It is a snapshot: it does not update itself.", gDescView: "What is showing now: {0} images.", gDescSel: "The selection: {0} images.", gDescTag: "Images with #{0}: {1}.", gDescTags: "{0} tags chosen, {1} images in total.", gNoName: "Type a name for the group.",
+  tSelN: "{0} chosen", tSelPage: "Choose the ones on this page", tToGroup: "To group…", tDelSel: "Delete", tDelSelAsk: "Delete {0} tags? Click again", tPageOf: "{0} tags · page {1} of {2}", tPrev: "‹ Previous", tNext: "Next ›", tPer: "{0} per page", tSortAZ: "A-Z", tSortMost: "Most used first", tSortLeast: "Least used first", tDeleted: "{0} tags deleted.", tColTag: "Tag", tColN: "Images", tSortL: "Order",
+  aiPar: "Requests at once", aiParNote: "The model runs on your graphics card, so more requests at once do not always go faster. Try 2 and watch the seconds per image in the status bar; if they do not drop, go back to 1.", aiBad: "The model did not return valid tags.",
   aiLoading: "Loading the model…", aiDling: "Downloading the model {0}%", aiGesture: "Chrome needs a click to download the model. Press Prepare model in the AI dialog.", aiNoKey: "The API key is missing.",
   aiNet: "The browser blocked the request. Inside the Claude preview there is no network access: open the file directly. With Ollama, check that it runs with OLLAMA_ORIGINS=\"*\".", aiHttp: "The provider answered {0}. {1}",
   aiDlgT: "AI engine", aiDlgP: "The chosen engine looks at each image thumbnail and proposes tags and a short description. AI tags show with a dashed outline. Running an engine again replaces only its own tags, a different engine adds its own, and tags you added by hand are left alone.", aiDlgFoot: "Files are not modified: everything goes to the vault catalog.", aiApply: "Save and activate", aiActive: "Active engine: {0}", cancel: "Cancel",
@@ -536,7 +591,7 @@ en: { brandSub: "Image catalog", dark: "Dark", light: "Light", addFolder: "Add f
   readd: "Add the folder again", recT: "Reconnect your folders", recBtn: "Reconnect", permDenied: "The browser did not grant permission. Press Reconnect again or add the folder once more.", scanSkipped: "{0} subfolders could not be read and were left out.", scanFail: "Could not read {0}. Press Reconnect or add it again.", foAll: "expand", foNone: "collapse", foAllT: "Expand all folders", foNoneT: "Collapse all folders", stIndexView: "Metadata for this view {0} / {1} (total {2} / {3})…", all: "All", tags: "Tags", organize: "organize", untagged: "Untagged", noTags: "No tags yet.", sideHint: "The vault folders will show up here.",
   nFolders: "{0} folders", countsNone: "no images", counts: "{0} of {1} visible, {2} selected",
   stStart: "Add a folder of images to start.", stReading: "Reading {0}: {1} images…", stReady: "{0} images in {1} folders.", stIndex: "Indexing metadata {0} / {1}…",
-  stNoImages: "No images found in that folder.", stPicker: "Waiting for the browser: it counts the files in the folder and then asks to confirm. Nothing is uploaded.", waitT: "The browser is counting the files in the folder. Large folders take a few seconds, and then it asks you to confirm. Although it says upload, nothing leaves this computer.", stSorting: "Building the list from {0} files…", stThumbs: "Thumbnails {0} / {1}…", preload: "Preload", preloadT: "Build thumbnails in the background for everything in the current filter, not only what is on screen",
+  stMigrate: "Updating the saved catalog, one time only…", stNoImages: "No images found in that folder.", stPicker: "Waiting for the browser: it counts the files in the folder and then asks to confirm. Nothing is uploaded.", waitT: "The browser is counting the files in the folder. Large folders take a few seconds, and then it asks you to confirm. Although it says upload, nothing leaves this computer.", stSorting: "Building the list from {0} files…", stThumbs: "Thumbnails {0} / {1}…", preload: "Preload", preloadT: "Build thumbnails in the background for everything in the current filter, not only what is on screen",
   sideOn: "Save the catalog in the folder", sideP: "With this on, tags, ratings and flags are also written to picsheet-catalog.json inside each folder of the vault, and that file becomes the source: it is read automatically when the folder is opened, in any browser or computer. Images are untouched. Thumbnails stay in the browser because they can be rebuilt.",
   sideNo: "This browser cannot write to the folder (it needs Chrome or Edge, opening the file directly). Still, an exported picsheet-catalog.json placed at the root of the folder is read when you add it.",
   sideFail: "Could not write picsheet-catalog.json in {0}. Changes stay saved in the browser.", sideLoaded: "Catalog read from {0}: {1} images.", stNoDb: "This browser will not store data here: the catalog lasts only until the tab closes. Export it as JSON.",
@@ -584,7 +639,8 @@ const db = (() => {
     get: (s, k) => tx(s, "readonly", (o) => o.get(k)).catch(() => undefined),
     put(s, k, v) { return tx(s, "readwrite", (o) => o.put(v, k)).catch((e) => { if (s === "kv") this.ok = false; throw e; }); },
     del: (s, k) => tx(s, "readwrite", (o) => o.delete(k)).catch(() => {}),
-    delPrefix: (s, pre) => tx(s, "readwrite", (o) => o.delete(IDBKeyRange.bound(pre, pre + "￿"))).catch(() => {}),
+    putMany: (s, pairs) => tx(s, "readwrite", (o) => { let r; for (const [k, v] of pairs) r = o.put(v, k); return r; }),
+    delPrefix: (s, pre) => tx(s, "readwrite", (o) => o.delete(IDBKeyRange.bound(pre, pre + "\uffff"))).catch(() => {}),
     test() { return open().then(() => true, () => { this.ok = false; return false; }); },
   };
 })();
@@ -605,7 +661,12 @@ function parseTiff(v, base, out) {
       if (!sz || cnt > 4096) continue;
       const tot = sz * cnt, vo = tot <= 4 ? p + 8 : base + u32(p + 8);
       if (vo + tot > N) continue;
-      if (type === 2) { let s = ""; for (let j = 0; j < cnt; j++) { const c = v.getUint8(vo + j); if (!c) break; s += String.fromCharCode(c); } r[tag] = s.trim(); continue; }
+      if (type === 2) {   // texto: UTF-8 si es valido, si no Latin-1
+        let end = 0; while (end < cnt && v.getUint8(vo + end)) end++;
+        const bytes = new Uint8Array(v.buffer, v.byteOffset + vo, end); let str;
+        try { str = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { str = new TextDecoder("latin1").decode(bytes); }
+        r[tag] = str.trim(); continue;
+      }
       const a = [];
       for (let j = 0; j < Math.min(cnt, 8); j++) {
         const q = vo + j * sz;
@@ -656,6 +717,7 @@ function parseMeta(buf, ext) {
     if (N > 4 && v.getUint16(0) === 0xffd8) {
       let o = 2;
       while (o + 4 <= N && v.getUint8(o) === 0xff) {
+        while (o + 4 <= N && v.getUint8(o + 1) === 0xff) o++;   // bytes de relleno antes del marcador
         const mk = v.getUint8(o + 1);
         if (mk === 0xda || mk === 0xd9) break;
         const len = v.getUint16(o + 2), s = o + 4, e = Math.min(N, o + 2 + len);
@@ -670,8 +732,11 @@ function parseMeta(buf, ext) {
     } else if (N > 24 && v.getUint32(0) === 0x89504e47) { out.w = v.getUint32(16); out.h = v.getUint32(20); }
     else if (N > 10 && v.getUint32(0) === 0x47494638) { out.w = v.getUint16(6, true); out.h = v.getUint16(8, true); }
     else if (N > 26 && v.getUint16(0) === 0x424d) { out.w = Math.abs(v.getInt32(18, true)); out.h = Math.abs(v.getInt32(22, true)); }
-    else if (N > 30 && v.getUint32(0) === 0x52494646 && v.getUint32(8) === 0x57454250 && v.getUint32(12) === 0x56503858) {
-      out.w = 1 + (v.getUint8(24) | (v.getUint8(25) << 8) | (v.getUint8(26) << 16)); out.h = 1 + (v.getUint8(27) | (v.getUint8(28) << 8) | (v.getUint8(29) << 16));
+    else if (N > 30 && v.getUint32(0) === 0x52494646 && v.getUint32(8) === 0x57454250) {
+      const cc = v.getUint32(12);
+      if (cc === 0x56503858) { out.w = 1 + (v.getUint8(24) | (v.getUint8(25) << 8) | (v.getUint8(26) << 16)); out.h = 1 + (v.getUint8(27) | (v.getUint8(28) << 8) | (v.getUint8(29) << 16)); }   // VP8X
+      else if (cc === 0x56503820 && v.getUint8(23) === 0x9d && v.getUint8(24) === 0x01 && v.getUint8(25) === 0x2a) { out.w = v.getUint16(26, true) & 0x3fff; out.h = v.getUint16(28, true) & 0x3fff; }   // VP8 con perdida
+      else if (cc === 0x5650384c && v.getUint8(20) === 0x2f) { const b = v.getUint32(21, true); out.w = (b & 0x3fff) + 1; out.h = ((b >>> 14) & 0x3fff) + 1; }   // VP8L sin perdida
     }
   } catch (e) { /* cabecera rara: quedan los datos que se pudieron leer */ }
   for (const k in out) if (out[k] === undefined) delete out[k];
@@ -681,11 +746,11 @@ function parseMeta(buf, ext) {
 /* ====================== Estado ====================== */
 const THUMB = 360, META_V = 2, HEAD = 34, SIDE = "picsheet-catalog.json";
 const S = {
-  vaults: [], vault: null, cat: { items: {} }, meta: {},
+  vaults: [], vault: null, cat: { items: {} }, byDir: new Map(),
   entries: [], byPath: new Map(), live: new Map(),     // live: raiz -> ok | perm | missing
   filtered: [], gkeys: [], rows: [], cellRows: [], total: 0,
   selected: new Set(), focused: -1, anchor: -1,
-  q: "", folder: null, lib: null, libEdit: null, tags: [], untagged: false, minRating: 0, flag: "",
+  q: "", folder: null, lib: null, libEdit: null, tags: [], notTags: [], tagAny: false, tagQ: "", tagSort: "n", untagged: false, minRating: 0, flag: "",
   view: "grid", group: "none", sort: "name", dir: 1, size: 200, cover: false, theme: "dark",
   gen: 0, scanning: false, preload: true, dirCount: 0, tree: null, nFolders: 0, open: new Set(), openSeen: new Set(), detail: "open",
 };
@@ -708,25 +773,60 @@ function savePrefs() { prefs.set({ lang: LANG, theme: S.theme, view: S.view, gro
 
 const ud = (path) => S.cat.items[path];
 function udw(path) { return S.cat.items[path] || (S.cat.items[path] = {}); }
-function cleanItem(path) { const u = S.cat.items[path]; if (u && !(u.t && u.t.length) && !u.r && !u.f && !u.c && !(u.g && u.g.length)) delete S.cat.items[path]; }
-let catTimer = 0, metaTimer = 0, metaDirty = false;
+function cleanItem(path) { const u = S.cat.items[path]; if (u && !(u.t && u.t.length) && !u.r && !u.f && !u.c && !u.fc && !(u.g && u.g.length)) delete S.cat.items[path]; }
+let catTimer = 0, metaTimer = 0;
+/* La metadata leida de los archivos se guarda en un registro por carpeta ("meta:vault:carpeta" -> { archivo: datos })
+   y se trae de a una carpeta, cuando hace falta. Antes era un solo registro con todo el vault. */
+const metaChunks = new Map();      // carpeta -> registro ya cargado
+const metaLoads = new Map();       // carpeta -> carga en curso
+const metaDirtyDirs = new Set();   // carpetas con cambios sin guardar
+const fileKey = (e) => e.path.slice(e.dir.length + 1);
+function attachMeta(dir, chunk) {
+  let n = 0;
+  for (const i of S.byDir.get(dir) || []) {
+    const e = S.entries[i], m = chunk[fileKey(e)]; if (!m || e.meta) continue;
+    e.meta = m; if (!e.file) { e.size = m.s || 0; e.mtime = m.mt || 0; }
+    if (!e.ix && !e.ixp && m.v === META_V && (!e.file || (m.s === e.file.size && m.mt === e.file.lastModified))) { e.ix = true; n++; }   // se confia en lo guardado
+  }
+  ixDone += n;
+}
+/* Devuelve null si la carpeta ya esta cargada, o la promesa de su carga. */
+function ensureMeta(dir) {
+  if (metaChunks.has(dir)) return null;
+  let p = metaLoads.get(dir);
+  if (!p) {
+    const vid = S.vault.id;
+    p = db.get("kv", "meta:" + vid + ":" + dir).then((c) => { if (vid !== S.vault.id) return; metaLoads.delete(dir); const chunk = c && typeof c === "object" ? c : {}; metaChunks.set(dir, chunk); attachMeta(dir, chunk); });
+    metaLoads.set(dir, p);
+  }
+  return p;
+}
+function metaSet(e, m) { const c = metaChunks.get(e.dir); if (!c || isDemo(e) || S.entries[S.byPath.get(e.path)] !== e) return; c[fileKey(e)] = m; metaDirtyDirs.add(e.dir); }
+/* Vaults de versiones anteriores: parte el registro unico en uno por carpeta, una sola vez. */
+async function migrateMeta(id) {
+  const legacy = await db.get("kv", "meta:" + id); if (!legacy || typeof legacy !== "object") return;
+  setStatus(t("stMigrate"), true);
+  const by = new Map();
+  for (const p in legacy) { const k = p.lastIndexOf("/"); if (k < 0) continue; const dir = p.slice(0, k); let c = by.get(dir); if (!c) by.set(dir, (c = {})); c[p.slice(k + 1)] = legacy[p]; }
+  try { await db.putMany("kv", [...by].map(([dir, c]) => ["meta:" + id + ":" + dir, c])); await db.del("kv", "meta:" + id); } catch (e) { /* queda el registro viejo y se reintenta la proxima vez */ }
+}
 const rwMode = () => (S.vault && S.vault.sidecar ? "readwrite" : "read");
-let catSideTimer = 0, sideSaid = false;
+let catSideTimer = 0, sideSaid = false, sideRev = 0, sideChain = Promise.resolve();
 /* Catalogo dentro de la carpeta. Mientras una escritura esta pendiente o fallo, la carpeta queda
    anotada en cat.dirty para que al releerla no se pisen los cambios hechos en el navegador. */
 function markSideDirty() {
   const v = S.vault, cat = S.cat, d = cat.dirty || (cat.dirty = {});
-  for (const r of v.roots) if (r.handle && !r.demo) d[r.name] = true;
-  clearTimeout(catSideTimer); catSideTimer = setTimeout(() => writeSidecars(v, cat), 1500);
+  for (const r of v.roots) if (r.handle && !r.demo) d[r.name] = ++sideRev;
+  clearTimeout(catSideTimer); catSideTimer = setTimeout(() => { sideChain = sideChain.then(() => writeSidecars(v, cat)).catch(() => {}); }, 1500);   // nunca dos escrituras a la vez
 }
 async function writeSidecars(v, cat) {
   if (!v.sidecar) return;
   for (const r of v.roots) {
     if (!r.handle || r.demo || !(cat.dirty && cat.dirty[r.name])) continue;
     try {
-      const fh = await r.handle.getFileHandle(SIDE, { create: true }), w = await fh.createWritable();
+      const rev = cat.dirty[r.name], fh = await r.handle.getFileHandle(SIDE, { create: true }), w = await fh.createWritable();
       await w.write(catalogJson(r.name, v, cat)); await w.close();
-      delete cat.dirty[r.name];
+      if (cat.dirty[r.name] === rev) delete cat.dirty[r.name];   // si hubo cambios durante la escritura, sigue pendiente
     } catch (e) { if (!sideSaid) { sideSaid = true; toast(t("sideFail", r.name)); } }
   }
   db.put("kv", "cat:" + v.id, cat).catch(() => {});
@@ -740,7 +840,7 @@ function applySidecar(root, data, fromHandle) {
   const pre = root + "/", has = Object.keys(S.cat.items).some((p) => p.startsWith(pre)), dirty = S.cat.dirty && S.cat.dirty[root];
   if (fromHandle && S.vault.sidecar && !dirty) { for (const p in S.cat.items) if (p.startsWith(pre)) delete S.cat.items[p]; }   // el archivo es la fuente
   else if (fromHandle && !S.vault.sidecar && has) return;                                                                        // manda lo del navegador
-  const n = mergeCatalog(data, root, false);
+  const n = mergeCatalog(data, root, false); catRev++;
   db.put("kv", "cat:" + S.vault.id, S.cat).catch(noDb);
   if (dirty && S.vault.sidecar) markSideDirty();
   if (n && !has) toast(t("sideLoaded", root, n));
@@ -756,12 +856,16 @@ async function toggleSidecar() {
   }
   saveVaults(); saveCat(); renderSide(); refresh(false); updateInfo(true);
 }
-function saveCat() { LP = null; clearTimeout(catTimer); if (S.vault && S.vault.sidecar) markSideDirty(); catTimer = setTimeout(() => { if (S.vault) db.put("kv", "cat:" + S.vault.id, S.cat).catch(noDb); }, 400); }
+function saveCat() { LP = null; catRev++; clearTimeout(catTimer); if (S.vault && S.vault.sidecar) markSideDirty(); catTimer = setTimeout(() => { if (S.vault) db.put("kv", "cat:" + S.vault.id, S.cat).catch(noDb); }, 400); }
 function saveMeta(now) {
-  if (!metaDirty) return;
-  const put = () => { metaTimer = 0; metaDirty = false; if (S.vault) db.put("kv", "meta:" + S.vault.id, S.meta).catch(() => {}); };
+  if (!metaDirtyDirs.size) return;
+  const put = () => {
+    metaTimer = 0; if (!S.vault) return;
+    const pairs = [...metaDirtyDirs].map((dir) => ["meta:" + S.vault.id + ":" + dir, metaChunks.get(dir)]).filter((x) => x[1]);
+    metaDirtyDirs.clear(); if (pairs.length) db.putMany("kv", pairs).catch(() => {});   // solo las carpetas que cambiaron
+  };
   if (now) { clearTimeout(metaTimer); put(); return; }
-  if (!metaTimer) metaTimer = setTimeout(put, Math.max(5000, S.entries.length / 3));   // con bibliotecas grandes, cada tanto y no seguido
+  if (!metaTimer) metaTimer = setTimeout(put, 5000);
 }
 let noDbSaid = false;
 function noDb() { if (!noDbSaid) { noDbSaid = true; toast(t("stNoDb")); } }
@@ -774,11 +878,13 @@ async function saveVaults() {
 
 /* ====================== Vaults y carpetas ====================== */
 async function loadVault(id) {
+  if (S.vault) saveMeta(true);
   S.vault = S.vaults.find((v) => v.id === id) || S.vaults[0];
   S.cat = (await db.get("kv", "cat:" + S.vault.id)) || { items: {} };
   if (!S.cat.items) S.cat.items = {};
-  S.meta = (await db.get("kv", "meta:" + S.vault.id)) || {};
-  LP = null; S.entries = []; S.live.clear(); S.lib = null; S.libEdit = null; S.folder = null; S.tags = []; S.untagged = false; S.q = ""; $("q").value = "";
+  metaChunks.clear(); metaLoads.clear(); metaDirtyDirs.clear(); catRev++;
+  await migrateMeta(S.vault.id);
+  LP = null; S.entries = []; S.live.clear(); S.lib = null; S.libEdit = null; S.folder = null; S.tags = []; S.notTags = []; S.tagQ = ""; S.untagged = false; S.q = ""; $("q").value = "";
   for (const u of thumbs.values()) URL.revokeObjectURL(u);
   thumbs.clear();
   for (const u of lows.values()) URL.revokeObjectURL(u);
@@ -801,8 +907,6 @@ function makeEntry(root, rel, getFile, file) {
   const path = root + "/" + rel, slash = path.lastIndexOf("/"), fname = path.slice(slash + 1), dot = fname.lastIndexOf(".");
   const e = { path, root, dir: path.slice(0, slash), name: fname.slice(0, dot), ext: fname.slice(dot + 1).toLowerCase(), getFile, file: file || null, size: 0, mtime: 0, meta: null, ix: false };
   if (file) { e.size = file.size; e.mtime = file.lastModified; }
-  const m = S.meta[path];
-  if (m) { e.meta = m; if (!file) { e.size = m.s || 0; e.mtime = m.mt || 0; } if (m.v === META_V && (!file || (m.s === file.size && m.mt === file.lastModified))) e.ix = true; }
   return e;
 }
 async function walkHandle(dirHandle, rel, root, out) {
@@ -839,7 +943,20 @@ function upsertRoot(name, handle, demo) {
   if (demo) r.demo = true;
   return r;
 }
+function dropUrls(name) { const pre = name + "/"; for (const map of [thumbs, lows]) for (const [p, u] of map) if (p.startsWith(pre)) { URL.revokeObjectURL(u); map.delete(p); } }
+async function rootForHandle(h) {
+  let name = h.name;
+  for (let k = 2; ; k++) {
+    const r = S.vault.roots.find((x) => x.name === name);
+    if (!r || !r.handle) break;                              // nombre libre, o una carpeta que se esta volviendo a agregar
+    let same = true; try { same = await r.handle.isSameEntry(h); } catch (e) {}
+    if (same) break;
+    name = h.name + " (" + k + ")";
+  }
+  return upsertRoot(name, h);
+}
 function setRootEntries(name, list) {
+  dropUrls(name);   // al releer, las miniaturas se vuelven a comparar contra el archivo
   S.entries = S.entries.filter((e) => e.root !== name).concat(list);
   S.live.set(name, "ok");
   rebuild();
@@ -861,7 +978,7 @@ async function addFolder() {
   if (window.showDirectoryPicker) {
     try {
       const handle = await window.showDirectoryPicker({ id: "picsheet", mode: rwMode() });
-      const r = upsertRoot(handle.name, handle); saveVaults(); await scanRoot(r); return;
+      const r = await rootForHandle(handle); saveVaults(); await scanRoot(r); return;
     } catch (e) { if (e.name === "AbortError") return; /* contexto sin selector moderno: sigue el clasico */ }
   }
   // El selector clasico no avisa nada mientras el navegador recorre la carpeta: el aviso lo pone la pagina.
@@ -909,6 +1026,10 @@ $("recBtn2").onclick = reconnect;
 function removeRoot(name) {
   S.vault.roots = S.vault.roots.filter((r) => r.name !== name);
   S.entries = S.entries.filter((e) => e.root !== name); S.live.delete(name);
+  // Lo guardado de esa carpeta se borra: miniaturas y metadata leida. Las etiquetas del catalogo se conservan.
+  const id = S.vault.id; dropUrls(name);
+  db.del("kv", "meta:" + id + ":" + name); db.delPrefix("kv", "meta:" + id + ":" + name + "/"); db.delPrefix("thumbs", id + "\n" + name + "/");
+  for (const d of [...metaChunks.keys()]) if (d === name || d.startsWith(name + "/")) { metaChunks.delete(d); metaDirtyDirs.delete(d); }
   if (S.folder && (S.folder === name || S.folder.startsWith(name + "/"))) S.folder = null;
   saveVaults(); rebuild();
 }
@@ -917,6 +1038,8 @@ async function rescan() { for (const r of S.vault.roots) if (r.handle && S.live.
 /* Reconstruye todo lo que depende de la lista de entradas. */
 function rebuild() {
   S.byPath = new Map(S.entries.map((e, i) => [e.path, i]));
+  S.byDir = new Map(); S.entries.forEach((e, i) => { let a = S.byDir.get(e.dir); if (!a) S.byDir.set(e.dir, (a = [])); a.push(i); });
+  for (const [dir, chunk] of metaChunks) attachMeta(dir, chunk);   // entradas nuevas de carpetas ya cargadas
   S.selected.clear(); S.focused = -1; S.anchor = -1; S.gen++; S.tree = null; S.dirCount = new Set(S.entries.map((e) => e.dir)).size;
   clearCells(); ixPos = 0; ixDone = S.entries.reduce((n, e) => n + (e.ix ? 1 : 0), 0); ixSaid = false;
   $("empty").hidden = S.entries.length > 0;
@@ -999,6 +1122,11 @@ function groupLabel(k) {
   }
   return k;
 }
+/* Texto de busqueda ya normalizado: el de etiquetas y descripcion vale hasta el proximo cambio del catalogo
+   (catRev), el de metadata hasta que cambie el objeto de metadata de la imagen. */
+let catRev = 0;
+function userHay(e, u) { if (e.uhRev !== catRev) { e.uh = fold((u.t || []).join(" ") + " " + (u.c || "")); e.uhRev = catRev; } return e.uh; }
+function metaHay(e) { const m = e.meta; if (!m) return ""; if (e.mhFor !== m) { e.mh = fold([m.mk, m.md, m.ln, (m.kw || []).join(" ")].filter(Boolean).join(" ")); e.mhFor = m; } return e.mh; }
 function refilter() {
   const lf = S.lib && findLib(S.lib), ls = lf ? subIds(lf.node) : null;
   if (S.lib && !lf) S.lib = null;
@@ -1010,9 +1138,10 @@ function refilter() {
     if (S.minRating && (u.r || 0) < S.minRating) return;
     if (S.flag !== "" && String(u.f || 0) !== S.flag) return;
     if (S.untagged && tg.length) return;
-    for (const g of S.tags) if (!tg.includes(g)) return;
+    if (S.tags.length) { if (S.tagAny) { if (!S.tags.some((g) => tg.includes(g))) return; } else for (const g of S.tags) if (!tg.includes(g)) return; }
+    for (const g of S.notTags) if (tg.includes(g)) return;
     if (words.length) {
-      const hay = (e.hay || (e.hay = fold(e.path))) + " " + fold(tg.join(" ") + " " + (u.c || "")) + (e.meta ? " " + fold([e.meta.mk, e.meta.md, e.meta.ln, (e.meta.kw || []).join(" ")].filter(Boolean).join(" ")) : "");
+      const hay = (e.hay || (e.hay = fold(e.path))) + " " + userHay(e, u) + " " + metaHay(e);
       for (const w of words) if (!hay.includes(w)) return;
     }
     out.push(i);
@@ -1036,6 +1165,7 @@ function refresh(resetScroll) {
   renderHead(); layoutGrid(); renderChips(); updateCounts();
 }
 function updateCounts() {
+  const sv = $("saveView"); sv.hidden = !S.filtered.length; sv.textContent = t(S.selected.size ? "saveSel" : "saveView");
   $("counts").textContent = S.entries.length ? t("counts", S.filtered.length, S.entries.length, S.selected.size) : t("countsNone");
   if (viewerOpen()) updateViewerMeta();
 }
@@ -1044,15 +1174,16 @@ function renderChips() {
   if (S.lib && libPaths().has(S.lib)) parts.push(["lib", libPaths().get(S.lib)]);
   if (S.folder !== null) parts.push(["folder", S.folder]);
   for (const g of S.tags) parts.push(["tag", "#" + g, g]);
+  for (const g of S.notTags) parts.push(["not", "\u2212#" + g, g]);
   if (S.untagged) parts.push(["untagged", t("untagged")]);
   const lb = $("libRm"), lf = S.lib && findLib(S.lib);
   lb.hidden = !lf; if (lf) { lb.textContent = t("libRm", lf.node.name); lb.title = t("libRmT"); }
   el.hidden = !parts.length;
-  el.innerHTML = parts.map(([k, label, v]) => '<span class="chip">' + esc(label) + '<button type="button" data-chip="' + k + '" data-v="' + esc(v || "") + '" aria-label="' + esc(t("rmTag", label)) + '">×</button></span>').join("");
+  el.innerHTML = (S.tags.length > 1 ? '<button type="button" class="chip modeb" data-chip="mode" title="' + esc(t("tagModeT")) + '">' + esc(t(S.tagAny ? "tagAny" : "tagAll")) + "</button>" : "") + parts.map(([k, label, v]) => '<span class="chip">' + esc(label) + '<button type="button" data-chip="' + k + '" data-v="' + esc(v || "") + '" aria-label="' + esc(t("rmTag", label)) + '">×</button></span>').join("");
 }
 $("chips").addEventListener("click", (ev) => {
   const b = ev.target.closest("[data-chip]"); if (!b) return;
-  if (b.dataset.chip === "lib") S.lib = null; else if (b.dataset.chip === "folder") S.folder = null; else if (b.dataset.chip === "untagged") S.untagged = false; else S.tags = S.tags.filter((g) => g !== b.dataset.v);
+  if (b.dataset.chip === "lib") S.lib = null; else if (b.dataset.chip === "folder") S.folder = null; else if (b.dataset.chip === "untagged") S.untagged = false; else if (b.dataset.chip === "not") S.notTags = S.notTags.filter((g) => g !== b.dataset.v); else if (b.dataset.chip === "mode") S.tagAny = !S.tagAny; else S.tags = S.tags.filter((g) => g !== b.dataset.v);
   renderSide(); refresh(true);
 });
 
@@ -1161,13 +1292,84 @@ function buildTree() {
   S.tree = root; S.nFolders = n;
 }
 function setAllFolders(open) { S.open.clear(); if (open) (function all(x) { for (const k of x.list) { if (k.list.length) S.open.add(k.path); all(k); } })(S.tree); renderSide(); }
+let tagCache = null, libCache = null, dlLast = "", tcRev = 0;
+function tagInfo() { const key = catRev + "|" + S.gen; if (!tagCache || tagCache.key !== key) tagCache = Object.assign({ key }, tagCounts(), { tags: allTags() }); return tagCache; }
+function libInfo() { const key = catRev + "|" + S.gen; if (!libCache || libCache.key !== key) libCache = { key, m: libCounts() }; return libCache.m; }
 let sideTimer = 0;
 const renderSideSoon = () => { clearTimeout(sideTimer); sideTimer = setTimeout(renderSide, 120); };
+/* Un grupo a partir de lo que se ve (o de la seleccion). Es una foto del momento, no una busqueda guardada. */
+function viewName() {
+  const p = [];
+  if (S.tags.length) p.push(S.tags.join(S.tagAny ? " / " : " + "));
+  if (S.q.trim()) p.push(S.q.trim());
+  if (S.folder !== null) p.push(S.folder.split("/").pop());
+  if (S.minRating) p.push(S.minRating + "\u2605");
+  return p.join(", ") || t("viewName", new Date().toLocaleDateString(LANG));
+}
+function resolveParent(p) { if (p === "+tags") { const name = t("tagLib"); return (libs().find((x) => x.name === name) || addLib(name, null)).id; } return p && findLib(p) ? p : null; }
+function childGroup(parentId, name) { name = String(name).trim().slice(0, 60); const f = parentId && findLib(parentId), list = f ? f.node.kids : libs(); return list.find((x) => x.name === name) || addLib(name, f ? parentId : null); }   // mismo nombre en el mismo lugar: se reutiliza
+async function saveView() {
+  const sel = S.selected.size > 0, list = sel ? [...S.selected] : S.filtered.slice(); if (!list.length) return;
+  const r = await askGroup({ desc: t(sel ? "gDescSel" : "gDescView", list.length), name: sel ? t("selName", list.length) : viewName() }); if (!r) return;
+  const f = r.mode === "exist" && findLib(r.id), g = f ? f.node : childGroup(resolveParent(r.parent), r.name); if (!g) return;
+  addToLib(g.id, list); renderSide(); updateInfo(true); toast(t("libAdded", list.length, libPaths().get(g.id)));
+}
+/* ---- elegir destino: grupo nuevo, uno por etiqueta o uno que ya existe ---- */
+let G = null;
+function askGroup(o) {
+  return new Promise((done) => {
+    G = Object.assign({ mode: o.each > 1 ? "each" : "new", parent: o.each > 1 ? "+tags" : S.lib && findLib(S.lib) ? S.lib : "", err: "", done }, o);
+    renderGroupDlg(); $("gDlg").showModal(); const i = $("gName"); if (i) { i.focus(); i.select(); }
+  });
+}
+function renderGroupDlg() {
+  const lp = [...libPaths()], exist = G.mode.startsWith("id:");
+  const opts = (pre, sel) => lp.map(([id, label]) => '<option value="' + pre + esc(id) + '"' + (sel === pre + id ? " selected" : "") + ">" + esc(label) + "</option>").join("");
+  $("gDlg").innerHTML = '<div class="dlgh"><div><h2>' + esc(t("gDlgT")) + "</h2><p>" + esc(G.desc) + '</p></div><button type="button" class="btn sm" data-g="close">' + esc(t("close")) + '</button></div><div class="dlgb">'
+    + '<label class="f">' + esc(t("gDest")) + '<select class="sel" id="gMode"><option value="new"' + (G.mode === "new" ? " selected" : "") + ">" + esc(t("gNew")) + "</option>" + (G.each > 1 ? '<option value="each"' + (G.mode === "each" ? " selected" : "") + ">" + esc(t("gEach", G.each)) + "</option>" : "") + (lp.length ? '<optgroup label="' + esc(t("gExist")) + '">' + opts("id:", G.mode) + "</optgroup>" : "") + "</select></label>"
+    + (G.mode === "new" ? '<label class="f">' + esc(t("gName")) + '<input class="q" id="gName" maxlength="60" autocomplete="off" value="' + esc(G.name || "") + '"></label>' : "")
+    + (exist ? "" : '<label class="f">' + esc(t("gInside")) + '<select class="sel" id="gParent"><option value="">' + esc(t("topLevel")) + "</option>" + (G.tagLib ? '<option value="+tags"' + (G.parent === "+tags" ? " selected" : "") + ">" + esc(t("gTagLib")) + "</option>" : "") + opts("", G.parent) + "</select></label>")
+    + (G.err ? '<p class="err">' + esc(G.err) + "</p>" : "")
+    + '</div><div class="dlgf"><small>' + esc(t("gFoot")) + '</small><div><button type="button" class="btn sm" data-g="close">' + esc(t("cancel")) + '</button><button type="button" class="btn sm pri" data-g="ok">' + esc(exist ? t("gOkAdd") : G.mode === "each" ? t("gOkEach", G.each) : t("gOk")) + "</button></div></div>";
+}
+function groupDlgOk() {
+  if (!G) return;
+  if (G.mode === "new" && !String(G.name || "").trim()) { G.err = t("gNoName"); renderGroupDlg(); $("gName").focus(); return; }
+  const res = G.mode.startsWith("id:") ? { mode: "exist", id: G.mode.slice(3) } : { mode: G.mode, name: G.name, parent: G.parent }, d = G.done;
+  G = null; $("gDlg").close(); d(res);
+}
+$("gDlg").addEventListener("click", (ev) => { const b = ev.target.closest("[data-g]"); if (!b) return; if (b.dataset.g === "ok") groupDlgOk(); else $("gDlg").close(); });
+$("gDlg").addEventListener("input", (ev) => { if (G && ev.target.id === "gName") { G.name = ev.target.value; G.err = ""; } });
+$("gDlg").addEventListener("change", (ev) => { if (!G) return; if (ev.target.id === "gMode") { G.mode = ev.target.value; G.err = ""; renderGroupDlg(); } else if (ev.target.id === "gParent") G.parent = ev.target.value; });
+$("gDlg").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && ev.target.id === "gName") { ev.preventDefault(); groupDlgOk(); } });
+$("gDlg").addEventListener("close", () => { if (G) { const d = G.done; G = null; d(null); } });
+const sideItem = (cls, attr, label, n, depth, title) => '<button type="button" class="it ' + cls + '" ' + attr + ' style="padding-left:' + (16 + depth * 12) + 'px" title="' + esc(title || label) + '"><span class="nm">' + esc(label) + '</span><span class="n">' + n + "</span></button>";
+/* La lista de etiquetas puede tener miles: se reserva el alto completo y solo se dibujan las filas
+   que caen en la parte visible del panel (mas un margen). */
+const TAG_H = 27; let tagView = { list: [], m: new Map() }, tagWinKey = "";
+function tagListHTML() {
+  const { m, none, tags } = tagInfo(), q = fold(S.tagQ.trim());
+  const list = q ? tags.filter((g) => fold(g).includes(q)) : tags.slice();
+  if (S.tagSort === "n") list.sort((a, b) => (m.get(b) || 0) - (m.get(a) || 0) || COLL.compare(a, b));
+  tagView = { list, m }; tagWinKey = "";
+  let h = "";
+  if (S.entries.length && !q) h += sideItem(S.untagged ? "on" : "", "data-untagged", t("untagged"), none, 0);
+  if (q && !list.length) h += '<p class="note">' + esc(t("tagNoMatch")) + "</p>";
+  return h + '<div id="tagWin" style="height:' + list.length * TAG_H + 'px"><div id="tagRows"></div></div>';
+}
+function paintTags(force) {
+  const box = $("tagWin"); if (!box) return;
+  const sc = $("side"), y = sc.getBoundingClientRect().top - box.getBoundingClientRect().top, { list, m } = tagView;
+  const a = Math.max(0, Math.min(list.length, Math.floor(y / TAG_H) - 12)), b = Math.max(a, Math.min(list.length, Math.ceil((y + sc.clientHeight) / TAG_H) + 12)), key = a + ":" + b;
+  if (key === tagWinKey && !force) return; tagWinKey = key;
+  let h = ""; for (let i = a; i < b; i++) { const g = list[i]; h += sideItem(S.tags.includes(g) ? "on" : S.notTags.includes(g) ? "not" : "", 'data-tag="' + esc(g) + '"', "#" + g, m.get(g) || 0, 0, t("tagTip", g)); }
+  const rows = $("tagRows"); rows.style.transform = "translateY(" + a * TAG_H + "px)"; rows.innerHTML = h;
+}
 function renderSide() {
   if (!S.tree) buildTree();
   $("sideInfo").textContent = S.vault && S.vault.roots.length ? t("nFolders", S.nFolders) : "";
   const item = (cls, attr, label, n, depth, title) => '<button type="button" class="it ' + cls + '" ' + attr + ' style="padding-left:' + (16 + depth * 12) + 'px" title="' + esc(title || label) + '"><span class="nm">' + esc(label) + '</span><span class="n">' + n + "</span></button>";
-  const L0 = libs(), lc = L0.length ? libCounts() : null, ed = S.libEdit;
+  const L0 = libs(), lc = L0.length ? libInfo() : null, ed = S.libEdit;
   const form = (depth, ph) => '<form class="libform" style="padding-left:' + (16 + depth * 12) + 'px"><input class="q" id="libIn" maxlength="60" placeholder="' + esc(t(ph)) + '" value="' + esc((ed && ed.value) || "") + '"></form>';
   let h = '<div class="sec"><span>' + esc(t("libs")) + '</span><span><button type="button" class="lk" id="libNew">' + esc(t("libNew")) + "</button>" + (L0.length ? '<button type="button" class="lk" id="libOrg">' + esc(t("organize")) + "</button>" : "") + "</span></div>";
   if (!L0.length && !ed) h += '<p class="note">' + esc(t("noLibs")) + "</p>";
@@ -1191,12 +1393,12 @@ function renderSide() {
     })(S.tree, 0);
     h += rows.join("");
   }
-  const { m, none } = tagCounts(), tags = allTags();
+  const { tags } = tagInfo();
   h += '<div class="sec"><span>' + esc(t("tags")) + '</span><span><button type="button" class="lk" id="tagCats">' + esc(t("tcats")) + "</button>" + (tags.length ? '<button type="button" class="lk" id="tagOrg">' + esc(t("organize")) + "</button>" : "") + "</span></div>";
   if (!tags.length) h += '<p class="note">' + esc(t("noTags")) + "</p>";
-  for (const g of tags) h += item(S.tags.includes(g) ? "on" : "", 'data-tag="' + esc(g) + '"', "#" + g, m.get(g) || 0, 0);
-  if (S.entries.length) h += item(S.untagged ? "on" : "", "data-untagged", t("untagged"), none, 0);
-  $("side").innerHTML = h;
+  else if (tags.length > 8 || S.tagQ) h += '<div class="tagbar"><input class="q" id="tagQ" type="search" autocomplete="off" placeholder="' + esc(t("tagFind")) + '" aria-label="' + esc(t("tagFind")) + '" value="' + esc(S.tagQ) + '"><button type="button" class="lk" id="tagSort" title="' + esc(t("tagSortT")) + '">' + esc(t(S.tagSort === "n" ? "tagSortN" : "tagSortA")) + "</button></div>";
+  h += '<div id="sideTags">' + tagListHTML() + "</div>";
+  $("side").innerHTML = h; paintTags(true);
   const li = $("side").querySelector("#libIn");
   if (li) {
     li.focus(); li.setSelectionRange(li.value.length, li.value.length);
@@ -1204,11 +1406,13 @@ function renderSide() {
     li.onkeydown = (ev) => { if (ev.key === "Escape") { S.libEdit = null; renderSide(); } };
     li.form.onsubmit = (ev) => { ev.preventDefault(); const e2 = S.libEdit; S.libEdit = null; const n = e2 && addLib(li.value, e2.parent); if (n && !e2.parent) { S.lib = n.id; S.folder = null; } renderSide(); refresh(false); updateInfo(true); };
   }
-  $("tagList").innerHTML = [...new Set([...tags, ...TCATS.flatMap((c) => c.tags)])].map((g) => '<option value="' + esc(g) + '">').join("");
+  const dlKey = catRev + "|" + tcRev;
+  if (dlKey !== dlLast) dlLast = dlKey, $("tagList").innerHTML = [...new Set([...tags, ...TCATS.flatMap((c) => c.tags)])].map((g) => '<option value="' + esc(g) + '">').join("");
 }
 $("side").addEventListener("click", (ev) => {
   if (ev.target.id === "tagOrg") { openTagDialog(); return; }
   if (ev.target.id === "tagCats") { openCatDlg(); return; }
+  if (ev.target.id === "tagSort") { S.tagSort = S.tagSort === "n" ? "name" : "n"; ev.target.textContent = t(S.tagSort === "n" ? "tagSortN" : "tagSortA"); $("sideTags").innerHTML = tagListHTML(); paintTags(true); return; }
   if (ev.target.id === "foAll" || ev.target.id === "foNone") { setAllFolders(ev.target.id === "foAll"); return; }
   const tw = ev.target.closest("[data-tw]");
   if (tw) { if (!S.open.delete(tw.dataset.tw)) S.open.add(tw.dataset.tw); renderSide(); return; }
@@ -1218,13 +1422,22 @@ $("side").addEventListener("click", (ev) => {
   if (b.dataset.libadd !== undefined) { S.libEdit = { parent: b.dataset.libadd, value: "" }; renderSide(); return; }
   if (b.dataset.lib !== undefined) { S.lib = S.lib === b.dataset.lib ? null : b.dataset.lib; S.folder = null; }
   else if (b.dataset.folder !== undefined) { S.folder = b.dataset.folder === "" ? null : b.dataset.folder; S.lib = null; }
-  else if (b.dataset.tag !== undefined) { const g = b.dataset.tag; S.tags = S.tags.includes(g) ? S.tags.filter((x) => x !== g) : [...S.tags, g]; S.untagged = false; }
-  else { S.untagged = !S.untagged; if (S.untagged) S.tags = []; }
+  else if (b.dataset.tag !== undefined) {
+    const g = b.dataset.tag, no = ev.shiftKey || ev.altKey, a = no ? "notTags" : "tags", o = no ? "tags" : "notTags";   // Shift + clic excluye
+    S[a] = S[a].includes(g) ? S[a].filter((x) => x !== g) : [...S[a], g]; S[o] = S[o].filter((x) => x !== g); S.untagged = false;
+  }
+  else { S.untagged = !S.untagged; if (S.untagged) { S.tags = []; S.notTags = []; } }
   renderSide(); refresh(true);
 });
 
+$("side").addEventListener("input", (ev) => { if (ev.target.id !== "tagQ") return; S.tagQ = ev.target.value; $("sideTags").innerHTML = tagListHTML(); paintTags(true); });
+$("side").addEventListener("scroll", () => paintTags(), { passive: true });
+addEventListener("resize", () => paintTags());
+$("saveView").onclick = saveView;
+
 /* ====================== Grilla virtual ====================== */
-function clearCells() { for (const el of cells.values()) el.remove(); cells.clear(); for (const el of sizer.querySelectorAll(".gh")) el.remove(); }
+const heads = new Map();   // fila -> encabezado de grupo montado
+function clearCells() { for (const el of cells.values()) el.remove(); cells.clear(); for (const el of heads.values()) el.remove(); heads.clear(); }
 function layoutGrid() {
   const small = S.view === "grid" && S.size < 120, tiny = small && S.size < 72, lab = tiny ? 0 : small ? 18 : 28;
   lay.gap = tiny ? 4 : small ? 8 : 12;
@@ -1310,24 +1523,30 @@ function paintThumb(el, i) {
   img.classList.toggle("low", !url && !e.bad);   // la embebida se ve borrosa hasta que llega la definitiva
   return !!url || !!e.bad;
 }
-function renderGrid() {
+/* Con fill en false (el caso del scroll) las celdas y encabezados que ya estan montados no se tocan:
+   solo se quitan los que salieron de pantalla y se crean los que entraron. */
+function renderGrid(fill) {
+  fill = fill !== false;
   sizer.style.height = S.total + "px";
   const top = grid.scrollTop, bottom = top + grid.clientHeight, rows = S.rows;
   let lo = 0, hi = rows.length - 1;
   while (lo < hi) { const mid = (lo + hi) >> 1; if (rows[mid].y + lay.pitch < top - lay.pitch) lo = mid + 1; else hi = mid; }
-  const wanted = new Map();
-  for (const el of sizer.querySelectorAll(".gh")) el.remove();
+  const wanted = new Map(), wantHead = new Set();
+  if (fill) { for (const el of heads.values()) el.remove(); heads.clear(); }   // las filas pudieron cambiar
   for (let r = lo; r < rows.length && rows[r].y < bottom + lay.pitch; r++) {
     const row = rows[r];
     if (row.head !== undefined) {
+      wantHead.add(r); if (heads.has(r)) continue;
       const h = document.createElement("div"); h.className = "gh"; h.style.top = row.y + "px";
-      const b = document.createElement("b"), c = document.createElement("span"); b.textContent = row.head; c.textContent = row.count; h.append(b, c); sizer.append(h);
+      const b = document.createElement("b"), c = document.createElement("span"); b.textContent = row.head; c.textContent = row.count; h.append(b, c); sizer.append(h); heads.set(r, h);
     } else for (let p = row.s; p < row.e; p++) wanted.set(S.filtered[p], { x: (p - row.s) * (lay.cellW + lay.gap), y: row.y });
   }
+  for (const [r, el] of heads) if (!wantHead.has(r)) { el.remove(); heads.delete(r); }
   for (const [i, el] of cells) if (!wanted.has(i)) { el.remove(); cells.delete(i); }
   tq = [];
   for (const [i, pos] of wanted) {
     let el = cells.get(i);
+    if (el && !fill) { const e = S.entries[i]; if (!e.bad && !thumbs.has(e.path)) tq.push({ i, gen: S.gen }); continue; }
     if (!el) { el = makeCell(i); cells.set(i, el); sizer.append(el); }
     el.style.width = lay.cellW + "px"; el.style.transform = "translate(" + pos.x + "px," + pos.y + "px)";
     el._th.style.height = lay.imgH + "px";
@@ -1336,7 +1555,9 @@ function renderGrid() {
   }
   pump();
 }
-grid.addEventListener("scroll", renderGrid, { passive: true });
+grid.addEventListener("scroll", () => renderGrid(false), { passive: true });
+function firstVisiblePos() { const cr = S.cellRows; if (!cr.length) return 0; let lo = 0, hi = cr.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (S.rows[cr[mid]].y + lay.rowH <= grid.scrollTop) lo = mid + 1; else hi = mid; } return S.rows[cr[lo]].s; }
+function scrollToPos(pos) { if (S.cellRows.length) grid.scrollTop = Math.max(0, S.rows[S.cellRows[rowOfPos(pos)]].y - (S.group === "none" ? 0 : HEAD)); }
 /* El recalculo va en el cuadro siguiente y solo si cambio el ancho: hacerlo dentro del aviso
    del ResizeObserver cambia el alto del contenido y dispara el error de bucle. */
 let roW = -1, roRaf = 0;
@@ -1354,6 +1575,7 @@ let tickTimer = 0;
 const lows = new Map();            // ruta -> object URL de la miniatura embebida
 const isDemo = (e) => !!S.vault.roots.find((r) => r.name === e.root && r.demo);
 async function fileOf(e) {
+  const w = ensureMeta(e.dir); if (w) await w;   // la metadata de la carpeta se trae antes de tocar el archivo
   const f = e.file || (await e.getFile()), m = e.meta;
   e.size = f.size; e.mtime = f.lastModified;
   if (e.ix && !e.ixp && m && m.s && (m.s !== f.size || m.mt !== f.lastModified)) { e.ix = false; ixDone--; }   // el archivo cambio desde que se indexo
@@ -1367,16 +1589,20 @@ async function decode(f) {
 }
 function noteDims(e, w, h) {
   const m = e.meta || (e.meta = {});
-  if (m.w !== w || m.h !== h) { m.w = w; m.h = h; if (!isDemo(e)) { S.meta[e.path] = m; metaDirty = true; saveMeta(); } }
+  if (m.w !== w || m.h !== h) { m.w = w; m.h = h; metaSet(e, m); saveMeta(); }
 }
-function evict(map, max, keep) { if (map.size > max) for (const [p, u] of map) { if (map.size <= keep) break; const j = S.byPath.get(p); if (j === undefined || !cells.has(j)) { URL.revokeObjectURL(u); map.delete(p); } } }
+function evict(map, max, keep) { if (map.size > max) for (const [p, u] of map) { if (map.size <= keep) break; const j = S.byPath.get(p); if (j === undefined || !cells.has(j)) { URL.revokeObjectURL(u); map.delete(p); if (j !== undefined && map === thumbs) S.entries[j].qk = false; } } }   // vuelve a tener el paso rapido
 function setThumb(e, blob) {
   thumbs.set(e.path, URL.createObjectURL(blob)); e.done = true;
   const lo = lows.get(e.path); if (lo) { lows.delete(e.path); setTimeout(() => URL.revokeObjectURL(lo), 2000); }
   evict(thumbs, 2500, 2000);
 }
-async function storedThumb(e, f) { const rec = await db.get("thumbs", S.vault.id + "\n" + e.path); return rec && rec.blob && rec.sig === f.size + ":" + f.lastModified ? rec.blob : null; }
+async function storedThumb(e, f) { const rec = await db.get("thumbs", S.vault.id + "\n" + e.path); return rec && rec.blob && rec.sig === f.size + ":" + f.lastModified && (rec.a || !wantsAlpha(e)) ? rec.blob : null; }
+const WEBP_OK = (() => { try { return document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp"); } catch (e) { return false; } })();
+const ALPHA_EXT = new Set(["png", "webp", "svg", "gif", "avif"]);
+const wantsAlpha = (e) => WEBP_OK && ALPHA_EXT.has(e.ext);   // formatos que pueden traer transparencia
 async function makeThumb(e, f) {
+  const vid = S.vault.id, alpha = wantsAlpha(e);
   const m = e.meta; let src = null, resized = false;
   if (m && m.w && m.h && e.ext !== "svg") {   // con las dimensiones ya leidas, el navegador reduce fuera del hilo de la pagina
     const s0 = Math.min(1, THUMB / Math.max(m.w, m.h));
@@ -1386,11 +1612,11 @@ async function makeThumb(e, f) {
   const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight, s = resized ? 1 : Math.min(1, THUMB / Math.max(w0, h0));
   const w = Math.max(1, Math.round(w0 * s)), h = Math.max(1, Math.round(h0 * s)), c = document.createElement("canvas");
   c.width = w; c.height = h;
-  const x = c.getContext("2d"); x.fillStyle = "#1f201f"; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h);
+  const x = c.getContext("2d"); if (!alpha) { x.fillStyle = "#1f201f"; x.fillRect(0, 0, w, h); } x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, w, h);
   if (src.close) src.close();
   if (!resized) noteDims(e, w0, h0);
-  const blob = await new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("toBlob"))), "image/jpeg", 0.82));
-  if (!isDemo(e)) db.put("thumbs", S.vault.id + "\n" + e.path, { sig: f.size + ":" + f.lastModified, blob }).catch(() => { thumbsFail = true; });
+  const blob = await new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error("toBlob"))), alpha ? "image/webp" : "image/jpeg", 0.82));
+  if (!isDemo(e)) db.put("thumbs", vid + "\n" + e.path, alpha ? { sig: f.size + ":" + f.lastModified, blob, a: 1 } : { sig: f.size + ":" + f.lastModified, blob }).catch(() => { thumbsFail = true; });
   return blob;
 }
 /* La miniatura embebida no trae su propia orientacion: se gira segun el EXIF de la foto. */
@@ -1442,17 +1668,17 @@ function indexOne(e) {
   if (e.ix) return Promise.resolve();
   return e.ixp || (e.ixp = (async () => {
     try {
-      const f = await fileOf(e), old = S.meta[e.path];
-      if (old && old.v === META_V && old.s === f.size && old.mt === f.lastModified) e.meta = old;
+      const w = ensureMeta(e.dir); if (w) await w;
+      const old = (metaChunks.get(e.dir) || {})[fileKey(e)];
+      if (old && old.v === META_V && (!e.file || (old.s === e.file.size && old.mt === e.file.lastModified))) { e.meta = old; if (!e.file) { e.size = old.s || 0; e.mtime = old.mt || 0; } }   // ya indexada: no se abre el archivo
       else {
-        const m = parseMeta(await f.slice(0, 131072).arrayBuffer(), e.ext), prev = old || e.meta;
+        const f = await fileOf(e), m = parseMeta(await f.slice(0, 131072).arrayBuffer(), e.ext), prev = old || e.meta;
         if (!m.w && prev && prev.w) { m.w = prev.w; m.h = prev.h; }
         m.v = META_V; m.s = f.size; m.mt = f.lastModified;
-        e.meta = m;
-        if (!isDemo(e)) { S.meta[e.path] = m; metaDirty = true; }
+        e.meta = m; metaSet(e, m);
       }
     } catch (err) { /* archivo ilegible: queda sin metadata */ }
-    e.ix = true; e.ixp = null; ixDone++;
+    e.ix = true; e.ixp = null; if (S.entries[S.byPath.get(e.path)] === e) ixDone++;   // la entrada pudo salir del vault mientras tanto
   })());
 }
 /* Dos clases de trabajo. Livianos (leer la cabecera de un archivo): hasta 8 a la vez. Pesados (decodificar
@@ -1467,7 +1693,7 @@ function nextJob() {
   if (S.scanning) return null;
   while (ixFrontPos < ixFront.length) { const e = S.entries[ixFront[ixFrontPos++]]; if (e && !e.ix && !e.ixp) return { fn: () => indexOne(e).then(tick) }; }
   while (ixPos < S.entries.length) { const e = S.entries[ixPos++]; if (!e.ix && !e.ixp) return { fn: () => indexOne(e).then(tick) }; }
-  if (S.preload && !thumbsFail && heavy < 2) while (bgPos < S.filtered.length) { const e = S.entries[S.filtered[bgPos++]]; if (e && !e.done && !e.bad && !e.tb) return { fn: () => bgJob(e), heavy: true }; }
+  if (S.preload && !thumbsFail && heavy < 2 && !AI.run) while (bgPos < S.filtered.length) { const e = S.entries[S.filtered[bgPos++]]; if (e && !e.done && !e.bad && !e.tb) return { fn: () => bgJob(e), heavy: true }; }
   return null;
 }
 function pump() {
@@ -1618,7 +1844,8 @@ $("libRm").onclick = removeFromView;
 
 /* ====================== Detalle ====================== */
 const fmtSize = (b) => (b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B");
-const fmtDate = (ms) => new Date(ms).toLocaleString(LANG, { dateStyle: "medium", timeStyle: "short" });
+let dtf = null, dtfLang = "";
+const fmtDate = (ms) => { if (dtfLang !== LANG) { dtfLang = LANG; dtf = new Intl.DateTimeFormat(LANG, { dateStyle: "medium", timeStyle: "short" }); } return dtf.format(ms); };
 const camStr = (m) => [m.mk, m.md && m.mk && m.md.startsWith(m.mk) ? m.md.slice(m.mk.length).trim() : m.md].filter(Boolean).join(" ");
 const expStr = (m) => [m.ex ? (m.ex < 1 ? "1/" + Math.round(1 / m.ex) : +m.ex.toFixed(1)) + " s" : "", m.fn ? "f/" + +m.fn.toFixed(1) : "", m.iso ? "ISO " + m.iso : "", m.fl ? Math.round(m.fl) + " mm" + (m.f35 && Math.round(m.f35) !== Math.round(m.fl) ? " (" + m.f35 + " mm eq.)" : "") : ""].filter(Boolean).join(", ");
 function infoHTML(i, multi) {
@@ -1706,7 +1933,11 @@ function updateViewerMeta() {
   $("vName").textContent = e ? e.name + "." + e.ext : ""; $("vSub").textContent = e ? e.dir : "";
   $("vCount").textContent = pos >= 0 ? t("onFile", pos + 1, S.filtered.length) : "";
 }
-function setZoom(full) { $("vstage").classList.toggle("full", full); $("vZoom").setAttribute("aria-pressed", String(full)); if (full) { const s = $("vstage"), b = $("big"); requestAnimationFrame(() => { s.scrollLeft = (b.offsetWidth - s.clientWidth) / 2; s.scrollTop = (b.offsetHeight - s.clientHeight) / 2; }); } }
+function setZoom(full, fx = 0.5, fy = 0.5) {
+  const st = $("vstage"), b = $("big");
+  st.classList.toggle("full", full); $("vZoom").setAttribute("aria-pressed", String(full));
+  if (full) requestAnimationFrame(() => { st.scrollLeft = fx * b.offsetWidth - st.clientWidth / 2; st.scrollTop = fy * b.offsetHeight - st.clientHeight / 2; });   // el punto tocado queda al centro
+}
 function openViewer() {
   if (S.focused < 0) return;
   $("viewer").hidden = false; setZoom(false);
@@ -1720,9 +1951,9 @@ $("vZoom").onclick = () => setZoom(!$("vstage").classList.contains("full"));
 $("vInfoBtn").onclick = () => { const on = !$("vmain").classList.contains("info"); $("vmain").classList.toggle("info", on); $("vinfo").hidden = !on; $("vInfoBtn").setAttribute("aria-pressed", String(on)); };
 { // arrastrar para moverse en 100%, clic para alternar el zoom
   const s = $("vstage"); let drag = null;
-  s.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX, y: ev.clientY, l: s.scrollLeft, t: s.scrollTop, moved: false }; s.setPointerCapture(ev.pointerId); });
+  s.addEventListener("pointerdown", (ev) => { if (ev.target !== $("big")) return; drag = { x: ev.clientX, y: ev.clientY, l: s.scrollLeft, t: s.scrollTop, moved: false }; s.setPointerCapture(ev.pointerId); });   // las barras de scroll no cuentan como clic
   s.addEventListener("pointermove", (ev) => { if (!drag) return; const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (s.classList.contains("full")) { s.scrollLeft = drag.l - dx; s.scrollTop = drag.t - dy; } });
-  s.addEventListener("pointerup", () => { if (drag && !drag.moved) setZoom(!s.classList.contains("full")); drag = null; });
+  s.addEventListener("pointerup", (ev) => { if (drag && !drag.moved) { const r = $("big").getBoundingClientRect(); setZoom(!s.classList.contains("full"), (ev.clientX - r.left) / (r.width || 1), (ev.clientY - r.top) / (r.height || 1)); } drag = null; });
   s.addEventListener("pointercancel", () => { drag = null; });
 }
 document.addEventListener("keydown", (ev) => {
@@ -1732,6 +1963,11 @@ document.addEventListener("keydown", (ev) => {
     return;
   }
   if (ev.key === "Escape") { ev.preventDefault(); closeViewer(); return; }
+  if (ev.key === "Tab") {
+    const f = [...$("viewer").querySelectorAll("button, input, select, a[href]")].filter((x) => !x.disabled && x.offsetParent !== null); if (!f.length) return;
+    const i = f.indexOf(document.activeElement), n = ev.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : i < 0 || i === f.length - 1 ? 0 : i + 1;
+    ev.preventDefault(); f[n].focus(); return;
+  }
   if (typing) return;
   const k = ev.key.toLowerCase();
   if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") stepFocus(-1);
@@ -1820,7 +2056,7 @@ $("vDlg").addEventListener("click", async (ev) => {
     if (vAsk !== id) vAsk = id;
     else {
       vAsk = null; S.vaults = S.vaults.filter((x) => x.id !== id);
-      db.del("kv", "cat:" + id); db.del("kv", "meta:" + id); db.delPrefix("thumbs", id + "\n");
+      db.del("kv", "cat:" + id); db.del("kv", "meta:" + id); db.delPrefix("kv", "meta:" + id + ":"); db.delPrefix("thumbs", id + "\n");
       if (!S.vaults.length) S.vaults.push({ id: uid(), name: t("vaultMain"), created: Date.now(), roots: [] });
       if (v === S.vault) await loadVault(S.vaults[0].id);
       await saveVaults(); toast(t("vaultDeleted"));
@@ -1836,47 +2072,83 @@ $("vDlg").addEventListener("click", async (ev) => {
 });
 $("vaultBtn").onclick = () => { vEdit = vAsk = null; renderVaultDialog(); $("vDlg").showModal(); };
 
-let tAsk = null;
-function openTagDialog() { tAsk = null; renderTagDialog(); $("tDlg").showModal(); }
-function renderTagDialog() {
-  const tags = allTags(), n = new Map();
-  for (const p in S.cat.items) for (const g of S.cat.items[p].t || []) n.set(g, (n.get(g) || 0) + 1);
-  $("tDlg").innerHTML = '<div class="dlgh"><div><h2>' + esc(t("tDlgT")) + "</h2><p>" + esc(t("tDlgP")) + '</p></div><button type="button" class="btn sm" data-act="close">' + esc(t("close")) + '</button></div><div class="dlgb">'
-    + (tags.length ? "" : "<p>" + esc(t("noTags")) + "</p>")
-    + tags.map((g) => '<div class="vrow"><input class="q" data-tag="' + esc(g) + '" value="' + esc(g) + '" maxlength="40"><span class="lbl">' + esc(t("tUses", n.get(g))) + '</span><span class="vact"><button type="button" class="lk dz" data-act="delT" data-tag="' + esc(g) + '">' + esc(tAsk === g ? t("delAsk") : t("del")) + "</button></span></div>").join("") + "</div>";
+let tAsk = null, tQ = "", tSort = "n", tPage = 0, tSize = 50, tMsg = "", tCnt = null; const tSel = new Set();
+function openTagDialog() { tAsk = null; tQ = ""; tPage = 0; tMsg = ""; tSel.clear(); $("tDlg").innerHTML = ""; renderTagDialog(); $("tDlg").showModal(); }
+function tagRows() {
+  if (!tCnt || tCnt.rev !== catRev) { const n = new Map(); for (const p in S.cat.items) for (const g of S.cat.items[p].t || []) n.set(g, (n.get(g) || 0) + 1); tCnt = { rev: catRev, n, all: [...n.keys()].sort(COLL.compare) }; }
+  const q = fold(tQ.trim()), n = tCnt.n; let tags = q ? tCnt.all.filter((g) => fold(g).includes(q)) : tCnt.all.slice();
+  if (tSort !== "name") { const k = tSort === "n" ? -1 : 1; tags.sort((a, b) => (n.get(a) - n.get(b)) * k || COLL.compare(a, b)); }
+  return { tags, n };
 }
-function renameTag(from, to) {
+function renderTagDialog() {
+  const dlg = $("tDlg");
+  if (!dlg.querySelector("#tRows")) dlg.innerHTML = '<div class="dlgh"><div><h2>' + esc(t("tDlgT")) + "</h2><p>" + esc(t("tDlgP")) + '</p></div><button type="button" class="btn sm" data-act="close">' + esc(t("close")) + '</button></div>'
+    + '<div class="dlgt"><div class="tbar"><input class="q" id="tQ" type="search" autocomplete="off" placeholder="' + esc(t("tagFind")) + '" aria-label="' + esc(t("tagFind")) + '"><select class="sel" id="tSort" aria-label="' + esc(t("tSortL")) + '">' + [["n", "tSortMost"], ["n1", "tSortLeast"], ["name", "tSortAZ"]].map(([k, l]) => '<option value="' + k + '"' + (tSort === k ? " selected" : "") + ">" + esc(t(l)) + "</option>").join("") + '</select></div><div class="tbar" id="tBulk"></div></div>'
+    + '<div class="dlgb"><div id="tRows"></div></div><div class="dlgf" id="tFoot"></div>';
+  const { tags, n } = tagRows(), pages = Math.max(1, Math.ceil(tags.length / tSize)); tPage = Math.max(0, Math.min(pages - 1, tPage));
+  const show = tags.slice(tPage * tSize, (tPage + 1) * tSize), have = new Set(tCnt.all); for (const g of [...tSel]) if (!have.has(g)) tSel.delete(g);
+  const allOn = show.length > 0 && show.every((g) => tSel.has(g));
+  dlg.querySelector("#tBulk").innerHTML = '<label class="ck"><input type="checkbox" id="tAll"' + (allOn ? " checked" : "") + (show.length ? "" : " disabled") + "> " + esc(t("tSelPage")) + '</label><span class="lbl">' + esc(t("tSelN", tSel.size)) + '</span><button type="button" class="btn sm" data-act="gSel"' + (tSel.size ? "" : " disabled") + ">" + esc(t("tToGroup")) + '</button><button type="button" class="btn sm" data-act="dSel"' + (tSel.size ? "" : " disabled") + ">" + esc(tAsk === "*del" ? t("tDelSelAsk", tSel.size) : t("tDelSel")) + "</button>" + (tMsg ? '<span class="tmsg">' + esc(tMsg) + "</span>" : "");
+  dlg.querySelector("#tRows").innerHTML = (tags.length ? '<div class="tgr hd"><span></span><span>' + esc(t("tColTag")) + '</span><span class="n">' + esc(t("tColN")) + "</span><span></span></div>" : "<p>" + esc(t(tQ ? "tagNoMatch" : "noTags")) + "</p>")
+    + show.map((g) => '<div class="tgr' + (tSel.has(g) ? " on" : "") + '"><input type="checkbox" data-sel="' + esc(g) + '"' + (tSel.has(g) ? " checked" : "") + ' aria-label="' + esc(g) + '"><input class="q" data-tag="' + esc(g) + '" value="' + esc(g) + '" maxlength="40"><span class="n">' + n.get(g) + '</span><span class="vact"><button type="button" class="lk" data-act="fT" data-tag="' + esc(g) + '">' + esc(t("tFilter")) + '</button><button type="button" class="lk" data-act="gT" data-tag="' + esc(g) + '">' + esc(t("tGroup")) + '</button><button type="button" class="lk dz" data-act="delT" data-tag="' + esc(g) + '">' + esc(tAsk === g ? t("delAsk") : t("del")) + "</button></span></div>").join("");
+  dlg.querySelector("#tFoot").innerHTML = "<small>" + esc(t("tPageOf", tags.length, tPage + 1, pages)) + '</small><div class="acts"><select class="sel" id="tSize">' + [50, 100, 200].map((k) => '<option value="' + k + '"' + (tSize === k ? " selected" : "") + ">" + esc(t("tPer", k)) + "</option>").join("") + '</select><button type="button" class="btn sm" data-act="prev"' + (tPage ? "" : " disabled") + ">" + esc(t("tPrev")) + '</button><button type="button" class="btn sm" data-act="next"' + (tPage < pages - 1 ? "" : " disabled") + ">" + esc(t("tNext")) + "</button></div>";
+}
+function retag(from, to) {
   for (const p in S.cat.items) { const u = S.cat.items[p]; if (!u.t || !u.t.includes(from)) continue; u.t = [...new Set(u.t.filter((x) => x !== from).concat(to ? [to] : []))].sort(COLL.compare); axEdit(u, (a) => [...new Set(a.map((x) => (x === from ? to : x)).filter(Boolean))]); cleanItem(p); }
-  S.tags = [...new Set(S.tags.map((g) => (g === from ? to : g)).filter(Boolean))];
-  saveCat(); renderSide(); refresh(false); updateInfo(true); renderTagDialog();
+  S.tags = [...new Set(S.tags.map((g) => (g === from ? to : g)).filter(Boolean))]; S.notTags = [...new Set(S.notTags.map((g) => (g === from ? to : g)).filter(Boolean))];
+}
+function tagsChanged() { saveCat(); renderSide(); refresh(false); updateInfo(true); renderTagDialog(); }
+function renameTag(from, to) { retag(from, to); if (tSel.delete(from) && to) tSel.add(to); tagsChanged(); }
+async function tagsToGroup(tags) {
+  const imgs = (list) => { const set = new Set(list), out = []; S.entries.forEach((e, i) => { const u = ud(e.path); if (u && u.t && u.t.some((g) => set.has(g))) out.push(i); }); return out; };
+  const all = imgs(tags);
+  const r = await askGroup({ desc: tags.length === 1 ? t("gDescTag", tags[0], all.length) : t("gDescTags", tags.length, all.length), name: tags.length === 1 ? tags[0] : tags.slice(0, 3).join(" + "), each: tags.length, tagLib: true }); if (!r) return;
+  if (r.mode === "each") { const par = resolveParent(r.parent); for (const g of tags) addToLib(childGroup(par, g).id, imgs([g])); tMsg = t("tGroupedAll", tags.length); }
+  else { const f = r.mode === "exist" && findLib(r.id), g = f ? f.node : childGroup(resolveParent(r.parent), r.name); if (!g) return; addToLib(g.id, all); tMsg = t("libAdded", all.length, libPaths().get(g.id)); }
+  tSel.clear(); renderSide(); updateInfo(true); renderTagDialog(); toast(tMsg);
 }
 $("tDlg").addEventListener("click", (ev) => {
   const b = ev.target.closest("[data-act]"); if (!b) return;
-  if (b.dataset.act === "close") $("tDlg").close();
-  else if (tAsk !== b.dataset.tag) { tAsk = b.dataset.tag; renderTagDialog(); } else { tAsk = null; renameTag(b.dataset.tag, ""); }
+  const act = b.dataset.act, g = b.dataset.tag; if (act !== "delT" && act !== "dSel") tAsk = null;
+  if (act === "close") $("tDlg").close();
+  else if (act === "prev" || act === "next") { tPage += act === "next" ? 1 : -1; renderTagDialog(); $("tDlg").querySelector(".dlgb").scrollTop = 0; }
+  else if (act === "fT") { S.tags = [g]; S.notTags = []; S.untagged = false; $("tDlg").close(); renderSide(); refresh(true); }
+  else if (act === "gT") tagsToGroup([g]);
+  else if (act === "gSel") tagsToGroup([...tSel]);
+  else if (act === "dSel") { if (tAsk !== "*del") { tAsk = "*del"; renderTagDialog(); } else { tAsk = null; const k = tSel.size; for (const x of tSel) retag(x, ""); tSel.clear(); tMsg = t("tDeleted", k); tagsChanged(); } }
+  else if (act === "delT") { if (tAsk !== g) { tAsk = g; renderTagDialog(); } else { tAsk = null; renameTag(g, ""); } }
+});
+$("tDlg").addEventListener("input", (ev) => { if (ev.target.id !== "tQ") return; tQ = ev.target.value; tAsk = null; tPage = 0; renderTagDialog(); });
+$("tDlg").addEventListener("change", (ev) => {
+  const el = ev.target;
+  if (el.id === "tSort") { tSort = el.value; tPage = 0; renderTagDialog(); }
+  else if (el.id === "tSize") { tSize = +el.value || 50; tPage = 0; renderTagDialog(); }
+  else if (el.id === "tAll") { const { tags } = tagRows(); for (const g of tags.slice(tPage * tSize, (tPage + 1) * tSize)) el.checked ? tSel.add(g) : tSel.delete(g); tAsk = null; renderTagDialog(); }
+  else if (el.dataset.sel !== undefined) { el.checked ? tSel.add(el.dataset.sel) : tSel.delete(el.dataset.sel); tAsk = null; renderTagDialog(); }
 });
 $("tDlg").addEventListener("change", (ev) => { const inp = ev.target.closest("input[data-tag]"); if (!inp) return; const to = normTag(inp.value); if (to && to !== inp.dataset.tag) renameTag(inp.dataset.tag, to); else inp.value = inp.dataset.tag; });
 
 /* ====================== IA: etiquetas y descripcion ====================== */
 /* Mismo esquema que Marksheet: un motor elegido en un dialogo (Local sin modelo, Chrome AI, API propia)
    y un puente prompt + JSON. Aca el modelo recibe la miniatura de 360 px, nunca el original. */
-const AI = { eng: "local", provider: "gemini", model: "", key: "", endpoint: "", remember: false, skip: true, caption: true, voc: "", color: false, hint: "", local: { color: true, tone: true, format: true, folder: true, year: true, kw: true }, run: false, stop: false, test: null, dl: -1,
+const AI = { eng: "local", provider: "gemini", model: "", key: "", endpoint: "", remember: false, skip: true, caption: true, voc: "", color: false, par: 1, fdet: "normal", hint: "", local: { color: true, tone: true, format: true, folder: true, year: true, kw: true }, run: false, stop: false, test: null, dl: -1,
   chrome: { ok: false, state: "unavailable", why: "noapi", opts: null } };
 const AIDEF = { gemini: ["gemini-2.5-flash", ""], openai: ["gpt-4o-mini", "https://api.openai.com/v1/chat/completions"], ollama: ["llama3.2-vision", "http://localhost:11434/api/generate"] };
 function loadAI() {
-  try { const v = JSON.parse(localStorage.getItem("pcsh:ai")) || {}; for (const k of ["eng", "provider", "model", "key", "endpoint", "skip", "caption", "voc", "color", "hint"]) if (v[k] != null) AI[k] = v[k]; if (v.vocab === true && v.voc == null) AI.voc = "manual"; if (v.local && typeof v.local === "object") Object.assign(AI.local, v.local); } catch (e) {}
+  try { const v = JSON.parse(localStorage.getItem("pcsh:ai")) || {}; for (const k of ["eng", "provider", "model", "key", "endpoint", "skip", "caption", "voc", "color", "par", "fdet", "hint"]) if (v[k] != null) AI[k] = v[k]; if (v.vocab === true && v.voc == null) AI.voc = "manual"; if (v.local && typeof v.local === "object") Object.assign(AI.local, v.local); } catch (e) {}
   AI.remember = !!AI.key;
   if (!AI.key) { try { AI.key = sessionStorage.getItem("pcsh:aikey") || ""; } catch (e) {} }
-  if (!["local", "chrome", "api"].includes(AI.eng)) AI.eng = "local";
+  if (!["local", "chrome", "api", "faces"].includes(AI.eng)) AI.eng = "local";
+  if (!["fast", "normal", "fine"].includes(AI.fdet)) AI.fdet = "normal";
   if (!AIDEF[AI.provider]) AI.provider = "gemini";
 }
 function saveAI() {
   try {
-    localStorage.setItem("pcsh:ai", JSON.stringify({ eng: AI.eng, provider: AI.provider, model: AI.model, key: AI.remember ? AI.key : "", endpoint: AI.endpoint, skip: AI.skip, caption: AI.caption, voc: AI.voc, color: AI.color, hint: AI.hint, local: AI.local }));
+    localStorage.setItem("pcsh:ai", JSON.stringify({ eng: AI.eng, provider: AI.provider, model: AI.model, key: AI.remember ? AI.key : "", endpoint: AI.endpoint, skip: AI.skip, caption: AI.caption, voc: AI.voc, color: AI.color, par: AI.par, fdet: AI.fdet, hint: AI.hint, local: AI.local }));
     if (AI.key && !AI.remember) sessionStorage.setItem("pcsh:aikey", AI.key); else sessionStorage.removeItem("pcsh:aikey");
   } catch (e) {}
 }
-const aiLabel = () => (AI.eng === "chrome" ? "Chrome AI" : AI.eng === "api" ? { gemini: "Gemini", openai: "OpenAI", ollama: "Ollama" }[AI.provider] : "Local");
+const aiLabel = () => (AI.eng === "faces" ? t("e_faces") : AI.eng === "chrome" ? "Chrome AI" : AI.eng === "api" ? { gemini: "Gemini", openai: "OpenAI", ollama: "Ollama" }[AI.provider] : "Local");
 const inFrame = () => { try { return self !== top; } catch (e) { return true; } };
 function syncAI() {
   $("engName").textContent = aiLabel(); $("engBox").disabled = AI.run;
@@ -1906,40 +2178,107 @@ function aiDl(p) {
   const w = $("aiDlWrap"), b = $("aiDlBar"); if (w) w.hidden = p < 0; if (b) b.style.width = Math.max(0, p) + "%";
   if (p >= 0) setStatus(t("aiDling", p), true);
 }
-let chromeBase = null;
-function chromeSession() {
+/* La sesion base lleva las instrucciones como prompt de sistema: el modelo las procesa una sola vez y cada
+   imagen usa una copia (clone) a la que solo se le manda el nombre del archivo y la imagen. */
+let chromeBase = null, chromeSys = null;
+function chromeSession(sys) {
+  sys = sys || null;
+  if (chromeBase && chromeSys !== sys) chromeReset();
   if (!chromeBase) {
     if (!("LanguageModel" in self)) return Promise.reject(new Error(t("aiWhy_noapi")));
+    chromeSys = sys;
     const real = AI.chrome.state !== "available";
     const mon = { monitor(m) { m.addEventListener("downloadprogress", (e) => { const x = e.total && e.total > 1 ? e.loaded / e.total : e.loaded <= 1 ? e.loaded : e.loaded / 100; aiDl(real && x < 1 ? Math.round(x * 100) : -1); }); } };
-    const p = self.LanguageModel.create(Object.assign({}, AI.chrome.opts || { expectedInputs: [{ type: "image" }] }, mon)).then(
+    const base = Object.assign({}, AI.chrome.opts || { expectedInputs: [{ type: "image" }] }, mon);
+    const make = () => (sys
+      ? self.LanguageModel.create(Object.assign({ initialPrompts: [{ role: "system", content: sys }] }, base)).catch((e) => { if (e && e.name === "NotAllowedError") throw e; return self.LanguageModel.create(base).then((ses) => { ses.noSys = true; return ses; }); })   // si no acepta prompt de sistema, va como antes
+      : self.LanguageModel.create(base));
+    const p = make().then(
       (ses) => { aiDl(-1); AI.chrome.state = "available"; AI.chrome.why = "ok"; AI.chrome.ok = true; return ses; },
       (e) => { aiDl(-1); if (chromeBase === p) chromeBase = null; throw e && e.name === "NotAllowedError" ? new Error(t("aiGesture")) : e; });
     chromeBase = p;
   }
   return chromeBase;
 }
-function chromeReset() { const p = chromeBase; chromeBase = null; if (p) p.then((ses) => { try { ses.destroy(); } catch (e) {} }, () => {}); }
-async function chromePrompt(text, blob, schema) {
-  const base = await chromeSession(), ses = base.clone ? await base.clone() : base;
+function chromeReset() { const p = chromeBase; chromeBase = null; chromeSys = null; if (p) p.then((ses) => { try { ses.destroy(); } catch (e) {} }, () => {}); }
+async function chromePrompt(sys, user, blob, schema) {
+  const base = await chromeSession(sys), ses = base.clone ? await base.clone() : base;
   try {
-    const msg = [{ role: "user", content: [{ type: "text", value: text }, { type: "image", value: blob }] }];
+    const msg = [{ role: "user", content: [{ type: "text", value: base.noSys ? sys + "\n\n" + user : user }, { type: "image", value: blob }] }];
     try { return await ses.prompt(msg, schema ? { responseConstraint: schema } : {}); }
     catch (e) { if (schema && e && (e.name === "NotSupportedError" || e.name === "TypeError")) return await ses.prompt(msg); throw e; }
   } catch (e) { if (e && /destroy|InvalidState/i.test(e.name + e.message)) chromeReset(); throw e; }
   finally { if (ses !== base) { try { ses.destroy(); } catch (e) {} } else chromeReset(); }   // sin clone, la sesion no se reutiliza para no acumular contexto
 }
 
+/* ---- Rostros: detector de caras de MediaPipe, cargado a pedido desde jsDelivr ----
+   Detecta donde hay caras, no de quien son. La imagen se recorre entera y despues en mosaicos
+   superpuestos cada vez mas chicos, porque el modelo mira 192 px y una cara lejana se le pierde. */
+const FD_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@0.4.1646425229/";
+let fdP = null, fdRes = [], fdLock = Promise.resolve(), fdCx = null;
+function fdLoad() {
+  if (!fdP) fdP = new Promise((ok, bad) => {
+    if (self.FaceDetection) { ok(); return; }
+    const sc = document.createElement("script"); sc.src = FD_BASE + "face_detection.js"; sc.crossOrigin = "anonymous";
+    sc.onload = () => ok(); sc.onerror = () => { sc.remove(); bad(new Error(t("fdLoadBad"))); }; document.head.appendChild(sc);
+  }).then(async () => {
+    const fd = new self.FaceDetection({ locateFile: (f) => FD_BASE + f });
+    fd.setOptions({ model: "full", minDetectionConfidence: 0.65 }); fd.onResults((r) => { fdRes = r.detections || []; });
+    await fd.initialize(); return fd;
+  }).catch((e) => { fdP = null; throw e && e.message ? e : new Error(t("fdLoadBad")); });
+  return fdP;
+}
+const fdScore = (d) => { for (const k in d) { const v = d[k]; if (k !== "landmarks" && Array.isArray(v) && v[0] && typeof v[0] === "object") for (const j in v[0]) if (j !== "index" && typeof v[0][j] === "number") return v[0][j]; } return 0.5; };
+async function fdScan(fd, src, W, H, mode) {
+  const N = 256, long = Math.max(W, H), out = [];
+  if (!fdCx) { const c = document.createElement("canvas"); c.width = c.height = N; fdCx = c.getContext("2d"); }
+  for (const div of mode === "fast" ? [1, 2] : mode === "fine" ? [1, 2, 3, 4] : [1, 2, 3]) {
+    const T = long / div; if (div > 1 && T < 200) break;   // agrandar un recorte tan chico no aporta
+    const st = T / 2, axis = (len) => { const a = []; for (let p = 0; ; p += st) { if (p + T >= len) { a.push(Math.max(0, len - T)); break; } a.push(p); } return a; };
+    for (const ty of axis(H)) for (const tx of axis(W)) {
+      const sw = Math.min(T, W - tx), sh = Math.min(T, H - ty);
+      fdCx.fillStyle = "#000"; fdCx.fillRect(0, 0, N, N); fdCx.drawImage(src, tx, ty, sw, sh, 0, 0, (sw / T) * N, (sh / T) * N);
+      fdRes = []; await fd.send({ image: fdCx.canvas });
+      for (const d of fdRes) { const b = d.boundingBox; if (!b) continue; out.push({ x: (tx + (b.xCenter - b.width / 2) * T) / W, y: (ty + (b.yCenter - b.height / 2) * T) / H, w: (b.width * T) / W, h: (b.height * T) / H, s: fdScore(d) }); }
+    }
+  }
+  // la misma cara aparece en varios mosaicos: queda la de mejor puntaje
+  out.sort((a, b) => b.s - a.s); const keep = [];
+  for (const f of out) {
+    if (keep.some((k) => { const ix = Math.max(0, Math.min(f.x + f.w, k.x + k.w) - Math.max(f.x, k.x)), iy = Math.max(0, Math.min(f.y + f.h, k.y + k.h) - Math.max(f.y, k.y)), i = ix * iy; return i > 0 && (i / (f.w * f.h + k.w * k.h - i) > 0.3 || i / Math.min(f.w * f.h, k.w * k.h) > 0.5); })) continue;
+    keep.push(f);
+  }
+  return keep;
+}
+async function aiFaces(e) {
+  const fd = await fdLoad(), src = await decode(await fileOf(e)), W = src.naturalWidth || src.width, H = src.naturalHeight || src.height;
+  let faces;
+  try { const job = fdLock.then(() => fdScan(fd, src, W, H, AI.fdet)); fdLock = job.catch(() => {}); faces = await job; }   // un solo detector: las imagenes pasan de a una
+  finally { if (src.close) src.close(); }
+  const n = faces.length, es = LANG === "es", tags = [];
+  if (n) {
+    tags.push(es ? "rostros" : "faces", n > 3 ? (es ? "grupo" : "group") : n === 1 ? (es ? "1 rostro" : "1 face") : n + (es ? " rostros" : " faces"));
+    if (n === 1 && faces[0].h >= 0.2) tags.push(es ? "retrato" : "portrait");
+  }
+  const r3 = (v) => Math.round(Math.max(0, Math.min(1, v)) * 1000) / 1000;
+  return { tags, caption: "", closed: true, faces: faces.map((f) => [r3(f.x), r3(f.y), r3(f.w), r3(f.h)]) };
+}
+
 /* ---- API propia: Gemini, OpenAI o compatible, Ollama ---- */
 async function blobB64(blob) { const b = new Uint8Array(await blob.arrayBuffer()); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
 async function aiPost(url, headers, body) {
-  let r; try { r = await fetch(url, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers), body: JSON.stringify(body) }); } catch (e) { throw new Error(t("aiNet")); }
+  let r;
+  for (let k = 0; ; k++) {
+    try { r = await fetch(url, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, headers), body: JSON.stringify(body) }); } catch (e) { throw new Error(t("aiNet")); }
+    if ((r.status !== 429 && r.status !== 503) || k >= 3 || AI.stop) break;
+    await new Promise((ok) => setTimeout(ok, 1000 * 2 ** k + Math.random() * 400));   // limite de pedidos: espera 1, 2 y 4 s antes de darlo por fallado
+  }
   if (!r.ok) { let d = ""; try { d = (await r.text()).replace(/\s+/g, " ").slice(0, 160); } catch (e) {} throw new Error(t("aiHttp", r.status, d)); }
   return r.json();
 }
 /* Una pregunta sobre una imagen al motor activo. Devuelve el texto de la respuesta. */
 async function aiAsk(sys, user, blob, schema) {
-  if (AI.eng === "chrome") return chromePrompt(sys + "\n\n" + user, blob, schema);
+  if (AI.eng === "chrome") return chromePrompt(sys, user, blob, schema);
   const g = (o, ...ks) => ks.reduce((a, k) => (a == null ? a : a[k]), o), data = await blobB64(blob), mime = blob.type || "image/jpeg";
   if (AI.provider === "gemini") {
     if (!AI.key) throw new Error(t("aiNoKey"));
@@ -1949,8 +2288,10 @@ async function aiAsk(sys, user, blob, schema) {
   }
   if (AI.provider === "openai") {
     if (!AI.key) throw new Error(t("aiNoKey"));
-    const d = await aiPost(AI.endpoint || AIDEF.openai[1], { Authorization: "Bearer " + AI.key },
-      { model: AI.model || AIDEF.openai[0], temperature: 0.2, messages: [{ role: "system", content: sys }, { role: "user", content: [{ type: "text", text: user }, { type: "image_url", image_url: { url: "data:" + mime + ";base64," + data } }] }] });
+    const body = { model: AI.model || AIDEF.openai[0], temperature: 0.2, messages: [{ role: "system", content: sys }, { role: "user", content: [{ type: "text", text: user }, { type: "image_url", image_url: { url: "data:" + mime + ";base64," + data } }] }] };
+    const url = AI.endpoint || AIDEF.openai[1], hd = { Authorization: "Bearer " + AI.key }; let d;
+    try { d = await aiPost(url, hd, body); }
+    catch (err) { if (!/temperature/i.test(err.message)) throw err; delete body.temperature; d = await aiPost(url, hd, body); }   // modelos que no aceptan temperatura
     return g(d, "choices", 0, "message", "content") || "";
   }
   const d = await aiPost(AI.endpoint || AIDEF.ollama[1], {}, Object.assign({ model: AI.model || AIDEF.ollama[0], system: sys, prompt: user, images: [data], stream: false }, schema ? { format: "json" } : {}));
@@ -1976,10 +2317,13 @@ async function aiLocal(e, o = AI.local) {
   await indexOne(e);
   const es = LANG === "es", tags = [], m = e.meta || {};
   if (o.color || o.tone) {
-    const N = 48, bmp = await createImageBitmap(await thumbBlob(e)), c = document.createElement("canvas"); c.width = c.height = N;
-    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(bmp, 0, 0, N, N); bmp.close();
-    const d = x.getImageData(0, 0, N, N).data, cnt = new Float32Array(12); let L = 0, chroma = 0;
+    const N = 48, bmp = await createImageBitmap(await thumbBlob(e));
+    if (!aiLocal.cx) { const c = document.createElement("canvas"); c.width = c.height = N; aiLocal.cx = c.getContext("2d", { willReadFrequently: true }); }   // un solo lienzo para todas
+    const x = aiLocal.cx; x.clearRect(0, 0, N, N); x.drawImage(bmp, 0, 0, N, N); bmp.close();
+    const d = x.getImageData(0, 0, N, N).data, cnt = new Float32Array(12); let L = 0, chroma = 0, px = 0;
     for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) continue;   // transparente
+      px++;
       const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dl = mx - mn;
       L += l; let k;
       if (dl < 0.12) k = l < 0.16 ? 0 : l > 0.84 ? 1 : 2;                       // negro, blanco, gris
@@ -1990,7 +2334,7 @@ async function aiLocal(e, o = AI.local) {
       }
       cnt[k]++;
     }
-    const px = N * N; L /= px;
+    px = px || 1; L /= px;
     if (o.color) {
       const names = es ? ["negro", "blanco", "gris", "marrón", "rojo", "naranja", "amarillo", "verde", "cian", "azul", "violeta", "rosa"] : ["black", "white", "gray", "brown", "red", "orange", "yellow", "green", "cyan", "blue", "purple", "pink"];
       if (chroma / px < 0.03) tags.push(es ? "blanco y negro" : "black and white");
@@ -2013,7 +2357,7 @@ function manualTags() {
 /* ---- catalogos de etiquetas: listas con nombre, compartidas entre vaults, exportables ---- */
 let TCATS = [];
 async function loadTcats() { const v = await db.get("kv", "tagcats"); TCATS = Array.isArray(v) ? v.filter((c) => c && c.id && typeof c.name === "string").map((c) => ({ id: c.id, name: c.name, tags: Array.isArray(c.tags) ? c.tags : [] })) : []; }
-function saveTcats() { db.put("kv", "tagcats", TCATS).catch(noDb); renderSideSoon(); }
+function saveTcats() { tcRev++; db.put("kv", "tagcats", TCATS).catch(noDb); renderSideSoon(); }
 const parseTagList = (txt) => [...new Set(String(txt).split(/[,\n]/).map(normTag).filter((g) => g.length >= 2))].slice(0, 300);
 const tcatsJson = () => JSON.stringify({ schema: "picsheet-tags-v1", exportedAt: new Date().toISOString(), catalogs: TCATS.map((c) => ({ name: c.name, tags: c.tags })) }, null, 2);
 function importTcats(text) {
@@ -2060,8 +2404,9 @@ $("cDlg").addEventListener("change", (ev) => {
 $("cDlg").addEventListener("close", () => { if ($("aiDlg").open && D) renderAiDlg(); });
 $("tcIn").addEventListener("change", async (ev) => { const f = ev.target.files[0]; ev.target.value = ""; if (!f) return; const n = importTcats(await f.text()); toast(n < 0 ? t("cImpBad") : t("cImpDone", n)); renderCatDlg(); });
 
-async function aiTagEntry(e) {
-  if (AI.eng === "local") return { tags: await aiLocal(e), caption: "" };
+/* Instrucciones y esquema de una pasada. Se arman una vez por lote, no por imagen. */
+function aiSpec() {
+  if (AI.eng === "local" || AI.eng === "faces") return null;
   const lang = LANG === "es" ? "Spanish" : "English", cat = aiCat(), closed = cat ? cat.tags : null, vocab = !closed && AI.voc === "manual" ? manualTags() : [];
   const sys = "You tag images for a personal catalog. "
     + (closed ? "Classify the image using ONLY tags from this closed list, copied exactly as written. Pick every tag that clearly applies to what is visible and none that does not; return an empty list if nothing fits. Allowed tags: " + closed.join(", ") + "."
@@ -2071,6 +2416,12 @@ async function aiTagEntry(e) {
     + (closed ? (AI.caption ? " Also write a one-sentence caption under 20 words in " + lang + "." : "") : " Write the tags" + (AI.caption ? " and a one-sentence caption under 20 words" : "") + " in " + lang + ".")
     + ' Return ONLY a JSON object of the form {"tags": ["tag one", "tag two"]' + (AI.caption ? ', "caption": "..."' : "") + "}.";
   const schema = { type: "object", properties: { tags: { type: "array", items: closed ? { type: "string", enum: closed } : { type: "string" }, maxItems: closed ? 10 : 6 }, caption: { type: "string" } }, required: ["tags"] };
+  return { sys, schema, closed };
+}
+async function aiTagEntry(e, spec) {
+  if (AI.eng === "faces") return aiFaces(e);
+  if (!spec) return { tags: await aiLocal(e), caption: "" };
+  const { sys, schema, closed } = spec;
   const res = parseAi(await aiAsk(sys, "File: " + e.path, await thumbBlob(e), schema), closed ? 10 : 6);
   if (closed) { const map = new Map(closed.map((g) => [canonTag(g), g])); res.tags = [...new Set(res.tags.map((g) => map.get(canonTag(g))).filter(Boolean))]; res.closed = true; }   // lo que no esta en la lista se descarta
   return res;
@@ -2090,39 +2441,43 @@ function setAiTags(e, res, label) {
 }
 function clearAi(list) {
   const done = [];
-  for (const i of list) { const u = ud(S.entries[i].path); if (!u || !(u.at && u.at.length)) continue; const ai = new Set(u.at); u.t = (u.t || []).filter((g) => !ai.has(g)); delete u.at; delete u.ax; delete u.ai; done.push(i); }
+  for (const i of list) { const u = ud(S.entries[i].path); if (!u || !((u.at && u.at.length) || u.fc)) continue; const ai = new Set(u.at || []); u.t = (u.t || []).filter((g) => !ai.has(g)); delete u.at; delete u.ax; delete u.ai; delete u.fc; cleanItem(S.entries[i].path); done.push(i); }
   if (done.length) touched(done);
   return done.length;
 }
 async function aiRun(list) {
   if (AI.run) { AI.stop = true; return; }
-  const cat = AI.eng === "local" ? null : aiCat(), label = aiLabel() + (cat ? " / " + cat.name : ""), gen = S.gen, addColor = AI.color && AI.eng !== "local";
+  const faces = AI.eng === "faces", cat = AI.eng === "local" || faces ? null : aiCat(), label = faces ? "Faces" : aiLabel() + (cat ? " / " + cat.name : ""), gen = S.gen, addColor = AI.color && AI.eng !== "local" && !faces;
   let todo = (list || (S.selected.size ? [...S.selected] : S.filtered.slice())).map((i) => S.entries[i]).filter(Boolean);
-  if (!list && AI.skip && AI.eng !== "local") todo = todo.filter((e) => !aiDoneBy(ud(e.path), label));
+  if (!list && AI.skip && AI.eng !== "local") todo = todo.filter((e) => { const u = ud(e.path); return !(faces ? u && Array.isArray(u.fc) : aiDoneBy(u, label)); });
   if (!todo.length) { toast(t("aiNothing")); return; }
   AI.run = true; AI.stop = false; syncAI();
-  if (AI.eng === "chrome") { try { setStatus(t("aiLoading"), true); await chromeSession(); } catch (e) { AI.run = false; syncAI(); statusNow(); toast(t("aiTestBad", e.message || e)); return; } }
+  const spec = aiSpec(), t0 = performance.now();
+  if (AI.eng === "chrome") { try { setStatus(t("aiLoading"), true); await chromeSession(spec.sys); } catch (e) { AI.run = false; syncAI(); statusNow(); toast(t("aiTestBad", e.message || e)); return; } }
+  if (faces) { try { setStatus(t("fdLoading"), true); await fdLoad(); } catch (e) { AI.run = false; syncAI(); statusNow(); toast(t("aiTestBad", e.message || e)); return; } }
   let ok = 0, bad = 0, streak = 0, last = "", next = 0, done = 0;
   const worker = async () => {
     while (next < todo.length && !AI.stop && streak < 3 && gen === S.gen) {
       const e = todo[next++];
       try {
-        const r = await aiTagEntry(e); if (!r.tags.length && !r.caption && !r.closed) throw new Error(t("aiBad"));
+        const r = await aiTagEntry(e, spec); if (!r.tags.length && !r.caption && !r.closed) throw new Error(t("aiBad"));
         const colors = addColor ? await aiLocal(e, { color: true }) : null;
-        if (gen === S.gen) { if (colors) setAiTags(e, { tags: colors, caption: "" }, "Color"); setAiTags(e, r, label); }
+        if (gen === S.gen) { if (colors) setAiTags(e, { tags: colors, caption: "" }, "Color"); if (r.faces) udw(e.path).fc = r.faces; setAiTags(e, r, label); }
         ok++; streak = 0;
       }
       catch (err) { bad++; streak++; last = e.name + ": " + (err.message || err); }
-      done++; $("aiCta").textContent = t("aiStop") + " " + done + "/" + todo.length; setStatus(t("aiProg", done, todo.length, e.name), true);
+      done++; $("aiCta").textContent = t("aiStop") + " " + done + "/" + todo.length; const per = (performance.now() - t0) / done / 1000, left = per * (todo.length - done);
+      setStatus(t("aiProg", done, todo.length, per < 10 ? per.toFixed(1) : Math.round(per), left >= 5400 ? (left / 3600).toFixed(1) + " h" : left >= 90 ? Math.round(left / 60) + " min" : Math.round(left) + " s"), true);
     }
   };
-  await Promise.all(Array.from({ length: AI.eng === "api" ? 3 : 1 }, worker));
+  await Promise.all(Array.from({ length: AI.eng === "api" ? 3 : AI.eng === "local" ? 4 : faces ? 2 : Math.min(4, Math.max(1, +AI.par || 1)) }, worker));
   AI.run = false; syncAI(); statusNow();
   toast(bad ? t("aiDoneErr", ok, todo.length, bad, last) : t("aiDone", ok, todo.length));
 }
 async function aiTest() {
   AI.test = { run: true }; renderAiDlg(); const t0 = performance.now();
   try {
+    if (AI.eng === "faces") { const fd = await fdLoad(), c0 = document.createElement("canvas"); c0.width = c0.height = 256; c0.getContext("2d").fillRect(0, 0, 256, 256); const t1 = performance.now(); await (fdLock = fdLock.then(() => fd.send({ image: c0 })).catch(() => {})); AI.test = { ok: true, msg: t("fdTestOk", Math.round(performance.now() - t1)) }; return; }
     const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.fillStyle = "#d81e1e"; x.fillRect(0, 0, 64, 64);
     const blob = await new Promise((ok) => c.toBlob(ok, "image/jpeg", 0.9));
     const out = String(await aiAsk("Answer with a single word.", "What is the main color of this image?", blob, null)).replace(/\s+/g, " ").trim();
@@ -2149,24 +2504,26 @@ function applyBridge(text) {
 
 /* ---- dialogo del motor ---- */
 let D = null;
-const aiPick = (o) => ({ eng: o.eng, provider: o.provider, model: o.model, key: o.key, endpoint: o.endpoint, remember: o.remember, skip: o.skip, caption: o.caption, voc: o.voc || "", color: !!o.color, hint: o.hint || "", local: Object.assign({}, o.local) });
+const aiPick = (o) => ({ eng: o.eng, provider: o.provider, model: o.model, key: o.key, endpoint: o.endpoint, remember: o.remember, skip: o.skip, caption: o.caption, voc: o.voc || "", color: !!o.color, par: +o.par || 1, fdet: o.fdet || "normal", hint: o.hint || "", local: Object.assign({}, o.local) });
 function renderAiDlg() {
   const c = AI.chrome, tst = AI.test || {}, dlg = $("aiDlg"), old = dlg.querySelector(".dlgb"), y = old ? old.scrollTop : 0;
   const card = (k, name, badge, cls, desc) => '<button type="button" class="engc" data-eng="' + k + '" aria-pressed="' + (D.eng === k) + '"><span class="top"><b>' + esc(name) + '</b><span class="bd ' + cls + '">' + esc(badge) + '</span></span><span class="d">' + esc(desc) + "</span></button>";
   const tstH = tst.msg ? '<p class="aidg' + (tst.ok ? " ok" : "") + '">' + esc(tst.msg) + "</p>" : "", tb = (lbl) => '<button type="button" class="btn sm" data-dg="test"' + (tst.run ? " disabled" : "") + ">" + esc(tst.run ? t("aiTesting") : lbl) + "</button>";
   const fld = (k, lbl, val, ph, type) => '<label class="f">' + esc(lbl) + '<input class="q" ' + (type ? 'type="' + type + '" ' : "") + 'data-dgf="' + k + '" value="' + esc(val || "") + '" placeholder="' + esc(ph || "") + '" autocomplete="off" spellcheck="false"></label>';
   let det;
-  if (D.eng === "chrome") det = '<p class="aidg' + (c.why === "ok" ? " ok" : "") + '">' + esc(t("aiWhy_" + c.why)) + '</p><div class="acts">' + (c.ok ? tb(c.why === "dl" ? t("aiPrep") : t("aiTest")) : "") + '<button type="button" class="btn sm" data-dg="recheck">' + esc(t("aiRecheck")) + '</button></div><div class="prog" id="aiDlWrap"' + (AI.dl < 0 ? " hidden" : "") + '><i id="aiDlBar" style="width:' + Math.max(0, AI.dl) + '%"></i></div>' + tstH;
+  if (D.eng === "chrome") det = '<p class="aidg' + (c.why === "ok" ? " ok" : "") + '">' + esc(t("aiWhy_" + c.why)) + '</p><div class="acts">' + (c.ok ? tb(c.why === "dl" ? t("aiPrep") : t("aiTest")) : "") + '<button type="button" class="btn sm" data-dg="recheck">' + esc(t("aiRecheck")) + '</button></div><div class="prog" id="aiDlWrap"' + (AI.dl < 0 ? " hidden" : "") + '><i id="aiDlBar" style="width:' + Math.max(0, AI.dl) + '%"></i></div>' + tstH
+    + '<label class="f">' + esc(t("aiPar")) + '<select class="sel" data-dgf="par">' + [1, 2, 3, 4].map((n) => '<option value="' + n + '"' + (+D.par === n ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label><p>" + esc(t("aiParNote")) + "</p>";
   else if (D.eng === "api") det = '<div class="g2"><label class="f">' + esc(t("aiProvL")) + '<select class="sel" data-dgf="provider">' + [["gemini", "Google Gemini"], ["openai", "OpenAI / compatible"], ["ollama", "Ollama local"]].map(([k, n]) => '<option value="' + k + '"' + (D.provider === k ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" + fld("model", t("aiModelL"), D.model, AIDEF[D.provider][0]) + "</div>"
     + (D.provider !== "ollama" ? fld("key", t("aiKeyL"), D.key, "", "password") + '<label class="chk"><input type="checkbox" data-dgf="remember"' + (D.remember ? " checked" : "") + "> " + esc(t("aiRemember")) + "</label>" : "")
     + (D.provider !== "gemini" ? fld("endpoint", t("aiEndL"), D.endpoint, AIDEF[D.provider][1]) : "") + "<p>" + esc(t("aiKeyNote")) + '</p><div class="acts">' + tb(t("aiTest")) + "</div>" + tstH;
+  else if (D.eng === "faces") det = "<p>" + esc(t("fdNote")) + '</p><label class="f">' + esc(t("fdDetail")) + '<select class="sel" data-dgf="fdet">' + ["fast", "normal", "fine"].map((k) => '<option value="' + k + '"' + (D.fdet === k ? " selected" : "") + ">" + esc(t("fd_" + k)) + "</option>").join("") + '</select></label><div class="acts">' + tb(t("aiTest")) + "</div>" + tstH + '<label class="chk"><input type="checkbox" data-dgf="skip"' + (D.skip ? " checked" : "") + "> " + esc(t("aiSkip")) + "</label>";
   else if (D.eng === "bridge") { const n = bridgeList().length, pr = bridgePrompt();
     det = "<p>" + esc(t("brgNote")) + "</p><p><b>1.</b> " + esc(t("brg1", n, Math.ceil(pr.length / 4).toLocaleString(LANG))) + '</p><textarea class="ta" id="brgOut" readonly>' + esc(pr) + '</textarea><div class="acts"><button type="button" class="btn sm" data-dg="brgCopy">' + esc(t("brgCopy")) + "</button></div><p><b>2.</b> " + esc(t("brg2")) + '</p><textarea class="ta" id="brgIn" placeholder=\'{ "folder/file.jpg": ["tag one", "tag two"] }\'>' + esc(D.imp || "") + '</textarea><div class="acts"><button type="button" class="btn sm pri" data-dg="brgApply">' + esc(t("brgApply")) + "</button></div>" + tstH; }
   else det = "<p>" + esc(t("aiLocalNote")) + "</p><p>" + esc(t("aiLocalPick")) + "</p>" + ["color", "tone", "format", "folder", "year", "kw"].map((k) => '<label class="chk"><input type="checkbox" data-dgl="' + k + '"' + (D.local[k] ? " checked" : "") + "> " + esc(t("lc_" + k)) + "</label>").join("");
   const scope = S.selected.size ? [...S.selected] : S.filtered, nAi = scope.filter((i) => { const u = ud(S.entries[i].path); return u && u.at && u.at.length; }).length;
   const real = D.eng === "chrome" || D.eng === "api";
   dlg.innerHTML = '<div class="dlgh"><div><h2>' + esc(t("aiDlgT")) + "</h2><p>" + esc(t("aiDlgP")) + '</p></div><button type="button" class="btn sm" data-dg="close">' + esc(t("close")) + '</button></div><div class="dlgb"><div class="engs">'
-    + card("local", t("e_local"), t("e_localB"), "", t("e_localD")) + card("chrome", t("e_chrome"), c.ok ? t(c.why === "ok" ? "aiReady" : "aiNeedDl") : t("aiOff"), c.why === "ok" ? "ok" : c.ok ? "wn" : "", t("e_chromeD")) + card("api", t("e_api"), t("e_apiB"), "", t("e_apiD")) + card("bridge", t("e_brg"), t("e_brgB"), "", t("e_brgD"))
+    + card("local", t("e_local"), t("e_localB"), "", t("e_localD")) + card("chrome", t("e_chrome"), c.ok ? t(c.why === "ok" ? "aiReady" : "aiNeedDl") : t("aiOff"), c.why === "ok" ? "ok" : c.ok ? "wn" : "", t("e_chromeD")) + card("api", t("e_api"), t("e_apiB"), "", t("e_apiD")) + card("faces", t("e_faces"), t("e_facesB"), "", t("e_facesD")) + card("bridge", t("e_brg"), t("e_brgB"), "", t("e_brgD"))
     + '</div><div class="engd">' + det + "</div>"
     + (real ? '<label class="chk"><input type="checkbox" data-dgf="caption"' + (D.caption ? " checked" : "") + "> " + esc(t("aiCaption")) + '</label><label class="chk"><input type="checkbox" data-dgf="skip"' + (D.skip ? " checked" : "") + "> " + esc(t("aiSkip")) + '</label><label class="chk"><input type="checkbox" data-dgf="color"' + (D.color ? " checked" : "") + "> " + esc(t("aiColor")) + '</label><label class="f">' + esc(t("vocL")) + '<select class="sel" data-dgf="voc"><option value="">' + esc(t("vocFree")) + '</option><option value="manual"' + (D.voc === "manual" ? " selected" : "") + ">" + esc(t("vocManual")) + "</option>" + TCATS.filter((c) => c.tags.length).map((c) => '<option value="cat:' + c.id + '"' + (D.voc === "cat:" + c.id ? " selected" : "") + ">" + esc(t("vocCat", c.name, c.tags.length)) + "</option>").join("") + '</select></label><div class="acts"><button type="button" class="lk" data-dg="cats">' + esc(t("cEdit")) + '</button></div><label class="f">' + esc(t("aiHint")) + '<textarea class="ta" data-dgf="hint" style="min-height:58px" placeholder="' + esc(t("aiHintPh")) + '">' + esc(D.hint || "") + "</textarea></label>" : "")
     + (nAi ? '<div class="acts"><button type="button" class="lk dz" data-dg="clear">' + esc(D.clearAsk ? t("aiClearAsk") : t("aiClear", nAi)) + "</button></div>" : "")
@@ -2219,7 +2576,7 @@ function setView(v) { S.view = v; for (const b of $("viewSeg").children) b.setAt
 async function init() {
   const p = prefs.get();
   LANG = p.lang === "en" || p.lang === "es" ? p.lang : (navigator.language || "es").startsWith("es") ? "es" : "en";
-  for (const k of ["group", "sort"]) if (typeof p[k] === "string" && $(k).querySelector('option[value="' + p[k] + '"]')) S[k] = p[k];
+  for (const k of ["group", "sort"]) if (typeof p[k] === "string" && [...$(k).options].some((o) => o.value === p[k])) S[k] = p[k];
   if (p.dir === -1) S.dir = -1;
   if (p.size >= 48 && p.size <= 420) S.size = p.size;
   S.cover = !!p.cover; S.preload = p.preload !== false; $("preBtn").setAttribute("aria-pressed", String(S.preload)); S.view = ["list", "table"].includes(p.view) ? p.view : "grid"; $("size").disabled = S.view !== "grid";
@@ -2240,8 +2597,10 @@ async function init() {
   $("addBtn").onclick = $("addBtn2").onclick = addFolder;
   $("rescanBtn").onclick = rescan;
   $("demoBtn").onclick = loadDemo;
-  $("q").oninput = () => { S.q = $("q").value; refresh(true); };
-  $("size").oninput = () => { S.size = +$("size").value; layoutGrid(); savePrefs(); };
+  let qTimer = 0;
+  $("q").oninput = () => { S.q = $("q").value; clearTimeout(qTimer); if (S.entries.length > 5000) qTimer = setTimeout(() => refresh(true), 110); else refresh(true); };
+  let prefTimer = 0;
+  $("size").oninput = () => { const pos = firstVisiblePos(); S.size = +$("size").value; layoutGrid(); scrollToPos(pos); clearTimeout(prefTimer); prefTimer = setTimeout(savePrefs, 300); };
   $("group").onchange = () => { S.group = $("group").value; refresh(true); savePrefs(); };
   $("sort").onchange = () => { S.sort = $("sort").value; refresh(true); savePrefs(); };
   $("dirBtn").onclick = () => { S.dir = -S.dir; $("dirBtn").textContent = S.dir > 0 ? t("asc") : t("desc"); refresh(true); savePrefs(); };
@@ -2263,6 +2622,7 @@ async function init() {
   $("detCollapse").onclick = () => { setDetail("rail"); savePrefs(); };
   $("detClose").onclick = () => { setDetail("off"); savePrefs(); };
   $("detRail").onclick = () => { setDetail("open"); savePrefs(); };
+  $("navBtn").onclick = () => { const on = document.querySelector("main").classList.toggle("nav-on"); $("navBtn").setAttribute("aria-pressed", String(on)); };
   $("detBtn").onclick = () => { setDetail(S.detail === "open" ? "off" : "open"); savePrefs(); };
   $("preBtn").onclick = () => { S.preload = !S.preload; $("preBtn").setAttribute("aria-pressed", String(S.preload)); savePrefs(); bgPos = 0; pump(); statusNow(); };
   $("selAll").onclick = () => { for (const i of S.filtered) setSelected(i, true); afterSelection(); };
@@ -2282,8 +2642,11 @@ async function init() {
     const loose = [];
     for (const g of got) {
       const h = g.handle ? await g.handle : null;
-      if (h && h.kind === "directory") { const r = upsertRoot(h.name, h); S.live.set(r.name, "ok"); await scanRoot(r); }
-      else if (g.entry && g.entry.isDirectory) { const out = []; setStatus(t("stReading", g.entry.name, 0), true); await walkEntry(g.entry, null, g.entry.name, out); upsertRoot(g.entry.name, null); setRootEntries(g.entry.name, out); }
+      if (h && h.kind === "directory") { const r = await rootForHandle(h); S.live.set(r.name, "ok"); await scanRoot(r); }
+      else if (g.entry && g.entry.isDirectory) { const out = []; setStatus(t("stReading", g.entry.name, 0), true); await walkEntry(g.entry, null, g.entry.name, out); upsertRoot(g.entry.name, null);
+        const sc = await new Promise((ok) => g.entry.getFile(SIDE, {}, (fe) => fe.file((f) => f.text().then(ok, () => ok(null)), () => ok(null)), () => ok(null)));
+        if (sc) { try { applySidecar(g.entry.name, JSON.parse(sc), false); } catch (e) {} }
+        setRootEntries(g.entry.name, out); }
       else if (h && h.kind === "file" && isImageName(h.name)) loose.push([h.name, () => h.getFile()]);
       else if (g.entry && g.entry.isFile && isImageName(g.entry.name)) loose.push([g.entry.name, () => new Promise((ok, ko) => g.entry.file(ok, ko))]);
     }
@@ -2293,7 +2656,7 @@ async function init() {
     }
     saveVaults();
   });
-  addEventListener("pagehide", () => { if (metaDirty && S.vault) db.put("kv", "meta:" + S.vault.id, S.meta).catch(() => {}); });
+  addEventListener("pagehide", () => saveMeta(true));
 }
 init();
 </script>
