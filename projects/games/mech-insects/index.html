@@ -1,0 +1,3260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCHIVO BIOMECÁNICO MK.IV–X — Laboratorio Unificado de Entomología Mecánica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --accent: #b45309;
+            --accent-bright: #d97706;
+            --accent-soft: rgba(217, 119, 6, 0.14);
+            --hud-bg: rgba(255, 255, 255, 0.85);
+            --hud-border: rgba(15, 23, 42, 0.12);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-faint: #64748b;
+            --pill-bg: rgba(241, 245, 249, 0.90);
+            --pill-border: rgba(15, 23, 42, 0.12);
+            --subbox-bg: rgba(15, 23, 42, 0.04);
+            --track-bg: rgba(15, 23, 42, 0.15);
+            --leader-stroke: rgba(15, 23, 42, 0.45);
+            --panel-shadow: 0 18px 46px rgba(15, 23, 42, 0.13);
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #eef2f7;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+        .hud-panel {
+            background: var(--hud-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--hud-border);
+            box-shadow: var(--panel-shadow);
+            color: var(--text-main);
+            transition: background 0.24s ease, border-color 0.24s ease, color 0.24s ease, opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hud-subbox {
+            background: var(--subbox-bg);
+            border: 1px solid var(--hud-border);
+        }
+        .hud-divider {
+            border-color: var(--hud-border);
+        }
+        .text-muted-dyn { color: var(--text-muted); }
+        .text-faint-dyn { color: var(--text-faint); }
+
+        .hud-btn {
+            background: var(--pill-bg);
+            border: 1px solid var(--pill-border);
+            color: var(--text-muted);
+            transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+        .hud-btn:hover {
+            border-color: var(--accent-bright);
+            color: var(--text-main);
+        }
+        .hud-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent-bright);
+            color: var(--text-main);
+            font-weight: 600;
+            box-shadow: 0 2px 10px var(--accent-soft);
+        }
+
+        .spec-card {
+            background: var(--pill-bg);
+            border: 1px solid var(--pill-border);
+            color: var(--text-muted);
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+        .spec-card:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent-bright);
+            color: var(--text-main);
+        }
+        .spec-card.active {
+            background: var(--accent-soft);
+            border-color: var(--accent-bright);
+            color: var(--text-main);
+            box-shadow: 0 4px 14px var(--accent-soft);
+        }
+
+        .action-btn {
+            background: var(--pill-bg);
+            border: 1.5px solid var(--pill-border);
+            color: var(--text-main);
+            transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+        .action-btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--accent-bright);
+            box-shadow: 0 6px 16px var(--accent-soft);
+        }
+        .action-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent-bright);
+            color: var(--text-main);
+            box-shadow: 0 4px 16px var(--accent-soft);
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+            height: 18px;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: var(--track-bg);
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: var(--accent-bright);
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            margin-top: -5px;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        input[type=color] {
+            -webkit-appearance: none;
+            appearance: none;
+            border: none;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type=color]::-webkit-color-swatch {
+            border: 1.5px solid rgba(100, 116, 139, 0.55);
+            border-radius: 6px;
+        }
+
+        .swatch-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 1.5px solid rgba(100, 116, 139, 0.45);
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .swatch-btn:hover {
+            transform: scale(1.14);
+            border-color: var(--accent-bright);
+        }
+        .swatch-btn.active {
+            border-color: var(--accent-bright);
+            box-shadow: 0 0 0 2px var(--accent-soft);
+            transform: scale(1.08);
+        }
+
+        #leader-svg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+        }
+        #labels-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+        .part-label {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            background: var(--hud-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid var(--hud-border);
+            border-left: 3px solid var(--accent-bright);
+            padding: 4px 9px;
+            border-radius: 7px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 9.5px;
+            letter-spacing: 0.02em;
+            color: var(--text-main);
+            white-space: nowrap;
+            box-shadow: var(--panel-shadow);
+            transition: opacity 0.2s ease, transform 0.15s ease;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        .part-label:hover {
+            border-color: var(--accent-bright);
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+        .part-label .code {
+            color: var(--accent-bright);
+            font-weight: 700;
+            margin-right: 5px;
+        }
+        .part-label .sub {
+            display: block;
+            font-size: 8px;
+            color: var(--text-faint);
+            margin-top: 1px;
+        }
+
+        .hud-hidden {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateY(10px) scale(0.98);
+        }
+        .deck-collapsed {
+            opacity: 0 !important;
+            pointer-events: none !important;
+            transform: translateY(18px) scale(0.96);
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 999px; }
+    </style>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Lienzo 3D WebGL -->
+    <div id="canvas-container"></div>
+
+    <!-- Líneas Guía SVG y Etiquetas Técnicas 3D -->
+    <svg id="leader-svg"></svg>
+    <div id="labels-container"></div>
+
+    <!-- Cabecera Superior Izquierda + Tira Rápida de 7 Especímenes -->
+    <header id="hud-header" class="fixed top-3 left-3 z-10 pointer-events-none max-w-[calc(100vw-1.5rem)] lg:max-w-[660px]">
+        <div class="hud-panel rounded-2xl px-3.5 py-2.5 pointer-events-auto">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="unit-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)] shrink-0"></span>
+                    <h1 id="header-title" class="mono text-[11px] sm:text-xs font-bold tracking-tight truncate">
+                        UNIDAD 01/07 · VESPULA-MK.IV
+                    </h1>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="mono text-[8.5px] px-1.5 py-0.5 rounded hud-subbox text-faint-dyn hidden sm:inline">TECLAS 1–7 · ◀ ▶</span>
+                    <span id="fps-pill" class="mono text-[9px] px-2 py-0.5 rounded-md hud-subbox text-muted-dyn font-semibold">60 FPS</span>
+                </div>
+            </div>
+            <p id="header-sub" class="text-[10.5px] text-muted-dyn mt-0.5 truncate">
+                Himenóptero Interceptor — Ojos Compuestos Instanciados • Alas Venadas • Turbina Torácica
+            </p>
+
+            <!-- Tira Rápida de 7 Especímenes (Accesible incluso con el panel colapsado) -->
+            <div id="top-quick-strip" class="flex items-center gap-1 mt-2 pt-2 border-t hud-divider overflow-x-auto pb-0.5"></div>
+        </div>
+    </header>
+
+    <!-- Barra Superior Derecha: Color de Fondo + Etiquetas 3D + Ocultar HUD -->
+    <div class="fixed top-3 right-3 z-20 flex items-center gap-1.5 flex-wrap justify-end max-w-[calc(100vw-1.5rem)]">
+        <div id="top-bg-pill" class="hud-panel rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
+            <span class="mono text-[9px] text-faint-dyn uppercase tracking-wider hidden sm:inline">FONDO</span>
+            <input id="bg-picker-top" type="color" value="#eef2f7" class="w-5 h-5 rounded" title="Color de Fondo del Estudio">
+            <span id="bg-hex-top" class="mono text-[9.5px] font-semibold">#EEF2F7</span>
+        </div>
+        <button id="callouts-top-btn" class="hud-panel hud-btn rounded-2xl px-2.5 py-1.5 mono text-[9.5px] font-semibold" title="Mostrar/Ocultar Etiquetas Técnicas 3D (Tecla L)">
+            Etiquetas 3D [L]
+        </button>
+        <button id="hide-hud-btn" class="hud-panel hud-btn rounded-2xl px-2.5 py-1.5 mono text-[9.5px] font-semibold" title="Ocultar o Mostrar HUD (Tecla H)">
+            Ocultar HUD [H]
+        </button>
+    </div>
+
+    <!-- Píldora Flotante Inferior Derecha para Expandir el Panel cuando está Colapsado -->
+    <button id="expand-deck-pill" class="fixed bottom-3 right-3 z-20 hud-panel rounded-full px-4 py-2.5 mono text-[10.5px] font-semibold flex items-center gap-2 deck-collapsed cursor-pointer hover:scale-[1.02] transition-transform" title="Expandir Panel de Ingeniería (Tecla C)">
+        <span style="color: var(--accent-bright);">⚙</span>
+        <span>Panel de Ingeniería · Expandir [C]</span>
+    </button>
+
+    <!-- Panel de Ingeniería Colapsable (Abajo a la Derecha) -->
+    <aside id="control-deck" class="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-[454px] z-10 hud-panel rounded-2xl p-3.5 max-h-[calc(100vh-92px)] overflow-y-auto">
+        <!-- Encabezado del Panel -->
+        <div class="flex items-center justify-between pb-2 mb-2.5 border-b hud-divider">
+            <div>
+                <span class="mono text-[10px] font-bold tracking-wider uppercase block">ARCHIVO BIOMECÁNICO MK.IV–X</span>
+                <span class="text-[9.5px] text-faint-dyn">Laboratorio Unificado de Entomología Mecánica</span>
+            </div>
+            <button id="collapse-deck-btn" class="hud-btn rounded-lg px-2.5 py-1 mono text-[9.5px] font-semibold" title="Colapsar Panel (Tecla C)">
+                Colapsar [C]
+            </button>
+        </div>
+
+        <!-- 1. Selector de Especímenes (7 Unidades + Anterior / Siguiente) -->
+        <div class="mb-2.5">
+            <div class="flex items-center justify-between mb-1.5">
+                <span class="mono text-[9px] text-faint-dyn uppercase tracking-wider font-semibold">1. Selector de Especímenes (7 Unidades)</span>
+                <div class="flex items-center gap-1">
+                    <button id="prev-spec-btn" class="hud-btn rounded-lg px-2 py-0.5 mono text-[9px] font-semibold" title="Espécimen Anterior (Flecha Izquierda)">◀ Anterior</button>
+                    <button id="next-spec-btn" class="hud-btn rounded-lg px-2 py-0.5 mono text-[9px] font-semibold" title="Siguiente Espécimen (Flecha Derecha)">Siguiente ▶</button>
+                </div>
+            </div>
+            <div id="specimen-cards-grid" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <!-- 2. Modo Cinemático + Velocidad -->
+        <div class="mb-2.5">
+            <div class="flex justify-between items-center mb-1">
+                <span class="mono text-[9px] text-faint-dyn uppercase tracking-wider font-semibold">2. Modo Cinemático</span>
+                <span id="mode-readout" class="mono text-[9.5px] font-semibold" style="color: var(--accent-bright);">ACCIÓN / VUELO EN VIVO</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1">
+                <button data-mode="live" id="mode-btn-live" class="mode-btn hud-btn active rounded-xl py-1.5 px-1 mono text-[8.5px] leading-tight">Acción / Vuelo</button>
+                <button data-mode="slowmo" id="mode-btn-slow" class="mode-btn hud-btn rounded-xl py-1.5 px-1 mono text-[8.5px] leading-tight">Cámara Lenta 10%</button>
+                <button data-mode="secondary" id="mode-btn-sec" class="mode-btn hud-btn rounded-xl py-1.5 px-1 mono text-[8.5px] leading-tight">Marcha / Paseo</button>
+                <button data-mode="static" id="mode-btn-stat" class="mode-btn hud-btn rounded-xl py-1.5 px-1 mono text-[8.5px] leading-tight">Reposo Estático</button>
+            </div>
+        </div>
+
+        <!-- 3. Acción Especial Dinámica de Especie + Compuertas / Élitros -->
+        <div class="grid grid-cols-12 gap-1.5 mb-2.5 items-stretch">
+            <button id="special-action-btn" class="col-span-7 action-btn rounded-xl py-2 px-2.5 mono text-[9.5px] font-semibold flex items-center justify-center gap-1.5 text-center">
+                <span>⚡ Ataque de Aguijón</span>
+            </button>
+            <div class="col-span-5 hud-subbox rounded-xl p-1 flex flex-col justify-center">
+                <span class="mono text-[7.5px] text-faint-dyn uppercase text-center block mb-0.5">Compuertas / Élitros</span>
+                <div class="grid grid-cols-3 gap-0.5">
+                    <button data-hatch="auto" class="hatch-btn hud-btn active rounded-lg py-1 mono text-[8px]">Auto</button>
+                    <button data-hatch="open" class="hatch-btn hud-btn rounded-lg py-1 mono text-[8px]">Abrir</button>
+                    <button data-hatch="closed" class="hatch-btn hud-btn rounded-lg py-1 mono text-[8px]">Cerrar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Vista Explosionada Mecánica (0% - 100%) + Factor de Tiempo -->
+        <div class="mb-2.5 p-2.5 rounded-xl hud-subbox">
+            <div class="flex justify-between items-center mb-0.5">
+                <label for="explode-slider" class="mono text-[9px] font-semibold uppercase tracking-wider">Vista Explosionada Mecánica</label>
+                <div class="flex items-center gap-1.5">
+                    <span id="explode-val" class="mono text-[10.5px] font-bold">0%</span>
+                    <button id="toggle-explode-btn" class="hud-btn rounded-lg px-2 py-0.5 mono text-[8.5px] font-semibold" title="Tecla E">Explosionar [E]</button>
+                </div>
+            </div>
+            <input id="explode-slider" type="range" min="0" max="100" step="0.5" value="0">
+
+            <div class="flex justify-between items-center mt-1 pt-1 border-t hud-divider">
+                <label for="speed-slider" class="mono text-[8.5px] text-faint-dyn uppercase tracking-wider font-semibold">Velocidad Cinemática</label>
+                <span id="speed-val" class="mono text-[9.5px] font-semibold">1.00x</span>
+            </div>
+            <input id="speed-slider" type="range" min="0" max="2.0" step="0.02" value="1.0">
+        </div>
+
+        <!-- 5. Acabado y Paleta + Vistas de Cámara -->
+        <div class="mb-2.5">
+            <span class="mono text-[9px] text-faint-dyn uppercase tracking-wider font-semibold block mb-1">Acabado y Paleta de Materiales</span>
+            <div class="grid grid-cols-2 gap-1">
+                <button data-finish="native" class="finish-btn hud-btn active rounded-xl py-1.5 px-2 mono text-[8.5px] flex items-center gap-1.5 text-left">
+                    <span id="native-swatch-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white/60 shrink-0"></span>
+                    <span class="truncate">Original de Especie</span>
+                </button>
+                <button data-finish="horological" class="finish-btn hud-btn rounded-xl py-1.5 px-2 mono text-[8.5px] flex items-center gap-1.5 text-left">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#141821] border border-amber-400 shrink-0"></span>
+                    <span class="truncate">Latón Horológico &amp; Obsidiana</span>
+                </button>
+                <button data-finish="porcelain" class="finish-btn hud-btn rounded-xl py-1.5 px-2 mono text-[8.5px] flex items-center gap-1.5 text-left">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#f1f5f9] border border-rose-400 shrink-0"></span>
+                    <span class="truncate">Porcelana &amp; Oro Rosa</span>
+                </button>
+                <button data-finish="cobalt" class="finish-btn hud-btn rounded-xl py-1.5 px-2 mono text-[8.5px] flex items-center gap-1.5 text-left">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#1e3a8a] border border-sky-300 shrink-0"></span>
+                    <span class="truncate">Titanio &amp; Cobalto</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-2.5">
+            <span class="mono text-[9px] text-faint-dyn uppercase tracking-wider font-semibold block mb-1">Vistas de Cámara</span>
+            <div class="grid grid-cols-4 gap-1">
+                <button data-cam="iso" class="cam-btn hud-btn active rounded-xl py-1 px-1 mono text-[8.5px]">Estudio 3/4</button>
+                <button data-cam="dorsal" class="cam-btn hud-btn rounded-xl py-1 px-1 mono text-[8.5px]">Cenital Dorsal</button>
+                <button data-cam="front" class="cam-btn hud-btn rounded-xl py-1 px-1 mono text-[8.5px]">Macro Frontal</button>
+                <button data-cam="core" class="cam-btn hud-btn rounded-xl py-1 px-1 mono text-[8.5px]">Núcleo Mecánico</button>
+            </div>
+        </div>
+
+        <!-- 6. Selector de Fondo + 6 Muestras + Auto-Noche en Luciérnaga -->
+        <div class="p-2.5 rounded-xl hud-subbox">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <input id="bg-picker-deck" type="color" value="#eef2f7" class="w-7 h-6 rounded" title="Color de Fondo del Estudio">
+                    <div>
+                        <span class="mono text-[8px] text-faint-dyn uppercase block leading-none">Color de Fondo</span>
+                        <span id="bg-hex-deck" class="mono text-[10px] font-bold">#EEF2F7</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button data-bg="#eef2f7" title="Estudio Claro (#EEF2F7)" class="swatch-btn active" style="background:#eef2f7;"></button>
+                    <button data-bg="#f6f2e9" title="Marfil Cálido (#F6F2E9)" class="swatch-btn" style="background:#f6f2e9;"></button>
+                    <button data-bg="#e4eef7" title="Cielo Ártico (#E4EEF7)" class="swatch-btn" style="background:#e4eef7;"></button>
+                    <button data-bg="#232b38" title="Pizarra (#232B38)" class="swatch-btn" style="background:#232b38;"></button>
+                    <button data-bg="#080c14" title="Noche Obsidiana (#080C14)" class="swatch-btn" style="background:#080c14;"></button>
+                    <button data-bg="#121018" title="Abismo (#121018)" class="swatch-btn" style="background:#121018;"></button>
+                </div>
+            </div>
+            <div class="flex items-center justify-between mt-2 pt-1.5 border-t hud-divider">
+                <label class="flex items-center gap-1.5 cursor-pointer text-[10px] text-muted-dyn">
+                    <input id="auto-night-toggle" type="checkbox" checked class="accent-amber-600 rounded cursor-pointer">
+                    <span class="mono text-[9px]">Auto-Noche en Luciérnaga (#05)</span>
+                </label>
+                <span id="auto-night-badge" class="mono text-[8.5px] text-faint-dyn">ACTIVO</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Tarjeta Inspectora Inferior Izquierda (Al hacer clic en Etiquetas Técnicas 3D) -->
+    <div id="part-inspector" class="fixed bottom-3 left-3 z-10 hidden sm:block max-w-xs pointer-events-none opacity-0 transition-opacity duration-300">
+        <div class="hud-panel rounded-2xl p-3.5 border-l-4" style="border-left-color: var(--accent-bright);">
+            <div id="insp-code" class="mono text-[10px] font-bold" style="color: var(--accent-bright);">01 // SUBSISTEMA</div>
+            <div id="insp-title" class="text-xs font-semibold mt-0.5">Detalle Mecánico</div>
+            <p id="insp-desc" class="text-[11px] text-muted-dyn mt-1 leading-relaxed"></p>
+        </div>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+        // ============================================================================
+        // 1. METADATOS Y CATÁLOGO DE LAS 7 UNIDADES BIOMECÁNICAS
+        // ============================================================================
+        const SPECIMEN_CATALOG = [
+            {
+                id: 'wasp',
+                num: '01',
+                name: 'Avispa',
+                code: 'VESPULA-MK.IV',
+                subtitle: 'Himenóptero Interceptor — Ojos Compuestos • Alas Venadas • Turbina Torácica',
+                dotColor: '#eab308',
+                secondaryLabel: 'Vuelo Rasante',
+                specialLabel: '⚡ Ataque de Aguijón',
+                camPos: [5.9, 3.6, 6.2],
+                camTarget: [0, 1.35, 0.05],
+                nativePalette: {
+                    primary: 0x151821,
+                    secondary: 0xf59e0b,
+                    accent: 0xd4a349,
+                    titanium: 0x94a3b8,
+                    wing: 0x93c5fd,
+                    glow: 0x38bdf8
+                },
+                svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="1.8"><path d="M12 4v15M8 7l-5-3 2 6 7-1M16 7l5-3-2 6-7-1M9 13h6M9.5 16h5"/></svg>`
+            },
+            {
+                id: 'beetle',
+                num: '02',
+                name: 'Escarabajo',
+                code: 'DYNASTES-MK.V',
+                subtitle: 'Unidad Hércules-Escarabeido — Pinza de Cuernos • Élitros Esmeralda • Alas Origami',
+                dotColor: '#10b981',
+                secondaryLabel: 'Marcha Trípode',
+                specialLabel: '⚔ Pinza de Cuernos',
+                camPos: [6.4, 3.9, 6.6],
+                camTarget: [0, 1.15, 0.25],
+                nativePalette: {
+                    primary: 0x065f46,
+                    secondary: 0x161b24,
+                    accent: 0xd8a24a,
+                    titanium: 0x94a3b8,
+                    wing: 0xfbbf24,
+                    glow: 0x34d399
+                },
+                svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="1.8"><ellipse cx="12" cy="14" rx="5.5" ry="6.5"/><path d="M12 7.5v13M9 7.5C9 4 11 2 12 2c1 0 3 2 3 5.5M5 11l2.5 1M19 11l-2.5 1"/></svg>`
+            },
+            {
+                id: 'spider',
+                num: '03',
+                name: 'Araña',
+                code: 'SALTICUS-MK.VI',
+                subtitle: 'Arácnido Saltador — 8 Lentes Telefoto • Quelíceros Esmeralda • 8 Patas Hidráulicas',
+                dotColor: '#14b8a6',
+                secondaryLabel: 'Acecho Óptico',
+                specialLabel: '🕸 Amenaza y Seda',
+                camPos: [6.2, 3.8, 6.4],
+                camTarget: [0, 1.0, 0.1],
+                nativePalette: {
+                    primary: 0x1e2430,
+                    secondary: 0x0d9488,
+                    accent: 0xd49b3e,
+                    titanium: 0x94a3b8,
+                    wing: 0x5eead4,
+                    glow: 0xf43f5e
+                },
+                svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="1.8"><circle cx="12" cy="9" r="2.8"/><ellipse cx="12" cy="15.5" rx="3.8" ry="4.2"/><path d="M9 8L4 5M9 10L3 11M9 12L4 17M15 8l5-3M15 10l6 1M15 12l5 5"/></svg>`
+            },
+            {
+                id: 'butterfly',
+                num: '04',
+                name: 'Mariposa',
+                code: 'MORPHO-MK.VII',
+                subtitle: 'Lepidóptero Fotónico — Microescamas Instanciadas • Espiritrompa • Sin Solapamiento',
+                dotColor: '#2563eb',
+                secondaryLabel: 'Baño Solar',
+                specialLabel: '🌀 Espiritrompa',
+                camPos: [6.0, 4.9, 6.1],
+                camTarget: [0, 1.35, -0.1],
+                nativePalette: {
+                    primary: 0x171c26,
+                    secondary: 0x1d4ed8,
+                    accent: 0xdba346,
+                    titanium: 0x94a3b8,
+                    wing: 0x2563eb,
+                    glow: 0x38bdf8
+                },
+                svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="1.8"><path d="M12 5v14M12 9C8 3 3 5 4 10c.7 3 4 3.5 8 2M12 9c4-6 9-4 8 1-.7 3-4 3.5-8 2M12 12c-3.5 1-6 4.5-4 7 1.5 1.8 3.5-.5 4-3M12 12c3.5 1 6 4.5 4 7-1.5 1.8-3.5-.5-4-3"/></svg>`
+            },
+            {
+                id: 'firefly',
+                num: '05',
+                name: 'Luciérnaga',
+                code: 'PHOTINUS-MK.VIII',
+                subtitle: 'Unidad Bioluminiscente 562nm — Capucha Pronotal • Linterna A5–A7 • Halo Real-Time',
+                dotColor: '#a3e635',
+                secondaryLabel: 'Marcha Nocturna',
+                specialLabel: '✦ Destello Sobrecarga',
+                camPos: [5.8, 3.6, 6.0],
+                camTarget: [0, 1.18, -0.05],
+                nativePalette: {
+                    primary: 0x161922,
+                    secondary: 0xbe123c,
+                    accent: 0xd9a443,
+                    titanium: 0x94a3b8,
+                    wing: 0xa3e635,
+                    glow: 0xc8ff2e
+                },
+                svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="1.8"><ellipse cx="12" cy="11" rx="4" ry="6"/><path d="M9 15h6M12 19v3M7 18l-2 2M17 18l2 2"/></svg>`
+            },
+            {
+                id: 'dragonfly',
+                num: '06',
+                name: 'Libélula',
+                code: 'ANAX-MK.IX',
+                subtitle: 'Interceptor Odonata — Ojos Holópticos 360° • 4 Pistones Directos • Máscara Labial',
+                dotColor: '#0284c7',
+                secondaryLabel: 'Planeo Térmico',
+                specialLabel: '🎯 Labio / Obelisco',
+                camPos: [7.2, 4.3, 6.8],
+                camTarget: [0, 1.45, -0.25],
+                nativePalette: {
+                    primary: 0x0f3b5f,
+                    secondary: 0x047857,
+                    accent: 0xd9a243,
+                    titanium: 0xcbd5e1,
+                    wing: 0x7dd3fc,
+                    glow: 0x38bdf8
+                },
+                svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="1.8"><path d="M12 3v18M12 7L3 5.5 12 9M12 7l9-1.5L12 9M12 10L4 11l8 1M12 10l8 1-8 1"/></svg>`
+            },
+            {
+                id: 'ant',
+                num: '07',
+                name: 'Hormiga',
+                code: 'MYRMECIA-MK.X',
+                subtitle: 'Soldado Formicidae — Mandíbulas Serradas • Doble Pecíolo • Reactor Fórmico',
+                dotColor: '#dc2626',
+                secondaryLabel: 'Guardia Alerta',
+                specialLabel: '◆ Carga Pesada',
+                camPos: [6.5, 4.1, 6.8],
+                camTarget: [0, 1.12, 0.2],
+                nativePalette: {
+                    primary: 0x72151a,
+                    secondary: 0x191f2a,
+                    accent: 0xd89b3c,
+                    titanium: 0x94a3b8,
+                    wing: 0x10b981,
+                    glow: 0x10b981
+                },
+                svg: `<svg viewBox="0 0 24 24" class="w-4 h-4 fill-none stroke-current" stroke-width="1.8"><circle cx="12" cy="6.5" r="2.3"/><ellipse cx="12" cy="11.5" rx="1.8" ry="2.4"/><ellipse cx="12" cy="17.8" rx="3" ry="3.4"/><path d="M10.5 4.5L9 2.5M13.5 4.5L15 2.5M10 11L5 9M14 11l5-2M10 13l-5 3M14 13l5 3"/></svg>`
+            }
+        ];
+
+        // ============================================================================
+        // 2. ESCENA THREE.JS, ILUMINACIÓN DE ESTUDIO Y ESCENARIO ADAPTATIVO
+        // ============================================================================
+        const container = document.getElementById('canvas-container');
+        const safeW = () => Math.max(window.innerWidth || 0, 300);
+        const safeH = () => Math.max(window.innerHeight || 0, 300);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(safeW(), safeH());
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const currentBgColor = new THREE.Color('#eef2f7');
+        const targetBgColor = new THREE.Color('#eef2f7');
+        scene.background = currentBgColor.clone();
+        scene.fog = new THREE.FogExp2('#eef2f7', 0.015);
+
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = 1.0;
+
+        const camera = new THREE.PerspectiveCamera(36, safeW() / safeH(), 0.1, 130);
+        camera.position.set(5.9, 3.6, 6.2);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.065;
+        controls.minDistance = 2.0;
+        controls.maxDistance = 28.0;
+        controls.target.set(0, 1.35, 0.05);
+
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05);
+        hemiLight.position.set(0, 18, 0);
+        scene.add(hemiLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfffcf5, 2.35);
+        keyLight.position.set(7.5, 13.5, 8.0);
+        keyLight.castShadow = true;
+        keyLight.shadow.mapSize.set(2048, 2048);
+        keyLight.shadow.camera.near = 1.5;
+        keyLight.shadow.camera.far = 36;
+        const sd = 7.2;
+        keyLight.shadow.camera.left = -sd;
+        keyLight.shadow.camera.right = sd;
+        keyLight.shadow.camera.top = sd;
+        keyLight.shadow.camera.bottom = -sd;
+        keyLight.shadow.bias = -0.0004;
+        keyLight.shadow.radius = 2.3;
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.35);
+        rimLight.position.set(-8.5, 6.5, -7.5);
+        scene.add(rimLight);
+
+        const fillLight = new THREE.DirectionalLight(0xfef3c7, 0.72);
+        fillLight.position.set(-6.0, 3.2, 8.0);
+        scene.add(fillLight);
+
+        // Texturas Procedurales Seguras (Sin dependencias CORS)
+        function makeRadialGradientTex(stops) {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+            stops.forEach(([pos, col]) => g.addColorStop(pos, col));
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 256, 256);
+            const tex = new THREE.CanvasTexture(c);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
+        function makeGridTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 256;
+            const ctx = c.getContext('2d');
+            ctx.clearRect(0, 0, 256, 256);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.35;
+            for (let i = 0; i <= 256; i += 64) {
+                ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 256); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke();
+            }
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = 0.65;
+            ctx.strokeRect(0, 0, 256, 256);
+            const t = new THREE.CanvasTexture(c);
+            t.wrapS = THREE.RepeatWrapping;
+            t.wrapT = THREE.RepeatWrapping;
+            t.repeat.set(18, 18);
+            t.anisotropy = 4;
+            return t;
+        }
+
+        const glowHaloTex = makeRadialGradientTex([
+            [0.0, 'rgba(255,255,255,1.0)'],
+            [0.25, 'rgba(220,255,140,0.68)'],
+            [0.6, 'rgba(180,255,60,0.20)'],
+            [1.0, 'rgba(180,255,60,0.0)']
+        ]);
+
+        const shadowTex = makeRadialGradientTex([
+            [0.0, 'rgba(15,23,42,0.48)'],
+            [0.48, 'rgba(15,23,42,0.22)'],
+            [0.82, 'rgba(15,23,42,0.05)'],
+            [1.0, 'rgba(15,23,42,0.0)']
+        ]);
+
+        // Escenario Circular Técnico (y = 0)
+        const stageGroup = new THREE.Group();
+        scene.add(stageGroup);
+
+        const stageDiscMat = new THREE.MeshStandardMaterial({ color: 0xe4eaf2, roughness: 0.88, metalness: 0.05 });
+        const stageDisc = new THREE.Mesh(new THREE.CircleGeometry(19, 96), stageDiscMat);
+        stageDisc.rotation.x = -Math.PI / 2;
+        stageDisc.receiveShadow = true;
+        stageGroup.add(stageDisc);
+
+        const gridTex = makeGridTexture();
+        const gridMat = new THREE.MeshBasicMaterial({ map: gridTex, transparent: true, opacity: 0.42, depthWrite: false });
+        const gridDisc = new THREE.Mesh(new THREE.CircleGeometry(18.6, 96), gridMat);
+        gridDisc.rotation.x = -Math.PI / 2;
+        gridDisc.position.y = 0.002;
+        stageGroup.add(gridDisc);
+
+        const cadRingMat = new THREE.MeshBasicMaterial({ color: 0x475569, side: THREE.DoubleSide, transparent: true, opacity: 0.26, depthWrite: false });
+        const cadGroup = new THREE.Group();
+        cadGroup.position.y = 0.004;
+        stageGroup.add(cadGroup);
+
+        [2.3, 4.0, 5.9, 8.5].forEach((r, idx) => {
+            const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + (idx === 1 ? 0.028 : 0.018), 128), cadRingMat);
+            ring.rotation.x = -Math.PI / 2;
+            cadGroup.add(ring);
+        });
+
+        const contactShadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.36, depthWrite: false });
+        const contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.8), contactShadowMat);
+        contactShadow.rotation.x = -Math.PI / 2;
+        contactShadow.position.set(0, 0.005, 0);
+        scene.add(contactShadow);
+
+        // Pool de Luz Bioluminiscente en el Piso (Especial para Luciérnaga #05)
+        const floorGlowPoolMat = new THREE.MeshBasicMaterial({
+            map: glowHaloTex,
+            color: 0xc8ff2e,
+            transparent: true,
+            opacity: 0.0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        const floorGlowPool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 5.6), floorGlowPoolMat);
+        floorGlowPool.rotation.x = -Math.PI / 2;
+        floorGlowPool.position.set(0, 0.008, -1.05);
+        scene.add(floorGlowPool);
+
+        // ============================================================================
+        // 3. MATERIALES COMPARTIDOS Y FÁBRICAS MECÁNICAS / HOROLÓGICAS
+        // ============================================================================
+        const mats = {
+            primary: new THREE.MeshPhysicalMaterial({ color: 0x151821, metalness: 0.45, roughness: 0.22, clearcoat: 0.92, clearcoatRoughness: 0.08 }),
+            secondary: new THREE.MeshPhysicalMaterial({ color: 0xf59e0b, metalness: 0.38, roughness: 0.24, clearcoat: 0.88, clearcoatRoughness: 0.10 }),
+            accent: new THREE.MeshStandardMaterial({ color: 0xd4a349, metalness: 0.92, roughness: 0.19 }),
+            copper: new THREE.MeshStandardMaterial({ color: 0xc26a3b, metalness: 0.90, roughness: 0.22 }),
+            titanium: new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.86, roughness: 0.25 }),
+            chrome: new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.98, roughness: 0.06 }),
+            darkFrame: new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.78, roughness: 0.36 }),
+            eyeFacet: new THREE.MeshPhysicalMaterial({
+                color: 0x0f172a, metalness: 0.34, roughness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.03, iridescence: 0.9, iridescenceIOR: 1.45
+            }),
+            wingMembrane: new THREE.MeshPhysicalMaterial({
+                color: 0x93c5fd, metalness: 0.15, roughness: 0.12, transparent: true, opacity: 0.56,
+                clearcoat: 1.0, iridescence: 0.92, iridescenceIOR: 1.42, side: THREE.DoubleSide, depthWrite: false
+            }),
+            glassShell: new THREE.MeshPhysicalMaterial({
+                color: 0xe2fbe8, transmission: 0.80, transparent: true, opacity: 0.52, roughness: 0.07, ior: 1.48, clearcoat: 1.0, side: THREE.DoubleSide
+            }),
+            coreGlow: new THREE.MeshStandardMaterial({
+                color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.9, roughness: 0.18
+            }),
+            amberSensor: new THREE.MeshStandardMaterial({
+                color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 1.5, roughness: 0.20
+            }),
+            crimsonPad: new THREE.MeshPhysicalMaterial({
+                color: 0xe11d48, emissive: 0x9f1239, emissiveIntensity: 0.45, roughness: 0.22, clearcoat: 0.9
+            }),
+            lanternCore: new THREE.MeshStandardMaterial({
+                color: 0xeaff99, emissive: 0xc8ff2e, emissiveIntensity: 3.2, roughness: 0.12
+            })
+        };
+
+        const EDITION_PALETTES = {
+            horological: { primary: 0x131720, secondary: 0x262f3f, accent: 0xe5a93b, titanium: 0x94a3b8, wing: 0xfcd34d, glow: 0xf59e0b },
+            porcelain:   { primary: 0xf1f5f9, secondary: 0x334155, accent: 0xe08b7e, titanium: 0xcbd5e1, wing: 0xfda4af, glow: 0x38bdf8 },
+            cobalt:      { primary: 0x172554, secondary: 0x0f172a, accent: 0x38bdf8, titanium: 0xe2e8f0, wing: 0x7dd3fc, glow: 0x22d3ee }
+        };
+
+        function enableShadows(target) {
+            const sceneNode = (target && target.isObject3D) ? target : (target && target.root);
+            if (sceneNode && typeof sceneNode.traverse === 'function') {
+                sceneNode.traverse((o) => {
+                    if (o.isMesh) {
+                        o.castShadow = o.material !== mats.glassShell;
+                        o.receiveShadow = true;
+                    }
+                });
+            }
+            return target;
+        }
+
+        function regExplode(rig, obj, dx, dy, dz) {
+            obj.userData.basePos = obj.position.clone();
+            obj.userData.explodeVec = new THREE.Vector3(dx, dy, dz);
+            rig.explodeItems.push(obj);
+        }
+
+        // Engranaje Horológico con Dientes Involuta
+        function makeSpurGear(radius = 0.22, thickness = 0.05, teeth = 16, material = mats.accent) {
+            const shape = new THREE.Shape();
+            const rIn = radius * 0.84;
+            const rOut = radius * 1.06;
+            const step = (Math.PI * 2) / teeth;
+            for (let i = 0; i < teeth; i++) {
+                const a0 = i * step;
+                if (i === 0) shape.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+                else shape.lineTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+                shape.lineTo(Math.cos(a0 + step * 0.22) * rIn, Math.sin(a0 + step * 0.22) * rIn);
+                shape.lineTo(Math.cos(a0 + step * 0.34) * rOut, Math.sin(a0 + step * 0.34) * rOut);
+                shape.lineTo(Math.cos(a0 + step * 0.66) * rOut, Math.sin(a0 + step * 0.66) * rOut);
+                shape.lineTo(Math.cos(a0 + step * 0.78) * rIn, Math.sin(a0 + step * 0.78) * rIn);
+            }
+            shape.closePath();
+            const bore = new THREE.Path();
+            bore.absarc(0, 0, radius * 0.28, 0, Math.PI * 2, true);
+            shape.holes.push(bore);
+
+            const geo = new THREE.ExtrudeGeometry(shape, {
+                depth: thickness, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 1, curveSegments: 10
+            });
+            geo.translate(0, 0, -thickness * 0.5);
+            return new THREE.Mesh(geo, material);
+        }
+
+        // Ojo Compuesto Instanciado con Facetas Hexagonales + Bisel de Latón
+        const hexFacetGeo = new THREE.CylinderGeometry(0.017, 0.014, 0.018, 6).rotateX(Math.PI / 2);
+        function makeCompoundEye(radius = 0.20, count = 150, capSpan = 0.46) {
+            const grp = new THREE.Group();
+            const bezel = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.95, 0.022, 12, 28), mats.accent);
+            bezel.position.z = 0.02;
+            grp.add(bezel);
+
+            const innerGlow = new THREE.Mesh(
+                new THREE.SphereGeometry(radius * 0.90, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.5),
+                mats.amberSensor
+            );
+            innerGlow.rotation.x = Math.PI / 2;
+            grp.add(innerGlow);
+
+            const inst = new THREE.InstancedMesh(hexFacetGeo, mats.eyeFacet, count);
+            const dummy = new THREE.Object3D();
+            const ga = Math.PI * (3 - Math.sqrt(5));
+            for (let i = 0; i < count; i++) {
+                const t = i / Math.max(1, count - 1);
+                const phi = Math.acos(1 - t * capSpan);
+                const theta = i * ga;
+                const sx = Math.sin(phi) * Math.cos(theta);
+                const sy = Math.sin(phi) * Math.sin(theta);
+                const sz = Math.cos(phi);
+                dummy.position.set(sx * radius, sy * radius, sz * radius - 0.022);
+                dummy.lookAt(sx * 2, sy * 2, sz * 2);
+                dummy.updateMatrix();
+                inst.setMatrixAt(i, dummy.matrix);
+            }
+            inst.instanceMatrix.needsUpdate = true;
+            grp.add(inst);
+            return grp;
+        }
+
+        // Cilindro Hidráulico Telescópico Dinámico (Barril de Latón + Vástago de Cromo)
+        function makeHydraulicPiston(rig, parentGroup, anchorA, anchorB, radius = 0.026) {
+            const barrelPivot = new THREE.Group();
+            const rodPivot = new THREE.Group();
+            parentGroup.add(barrelPivot, rodPivot);
+
+            const barrelMesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, 1, 12).rotateX(Math.PI / 2), mats.accent);
+            barrelMesh.position.z = 0.5;
+            barrelPivot.add(barrelMesh);
+            barrelPivot.add(new THREE.Mesh(new THREE.SphereGeometry(radius * 1.25, 10, 8), mats.titanium));
+
+            const rodMesh = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, 1, 10).rotateX(Math.PI / 2), mats.chrome);
+            rodMesh.position.z = 0.5;
+            rodPivot.add(rodMesh);
+            rodPivot.add(new THREE.Mesh(new THREE.SphereGeometry(radius * 1.15, 10, 8), mats.titanium));
+
+            const item = { barrelPivot, rodPivot, barrelMesh, rodMesh, anchorA, anchorB };
+            rig.hydraulics.push(item);
+            return item;
+        }
+
+        const _wA = new THREE.Vector3();
+        const _wB = new THREE.Vector3();
+        const _lA = new THREE.Vector3();
+        const _lB = new THREE.Vector3();
+        const _invP = new THREE.Matrix4();
+
+        function updateRigHydraulics(rig) {
+            for (let i = 0; i < rig.hydraulics.length; i++) {
+                const h = rig.hydraulics[i];
+                h.anchorA.getWorldPosition(_wA);
+                h.anchorB.getWorldPosition(_wB);
+                const p = h.barrelPivot.parent;
+                p.updateWorldMatrix(true, false);
+                _invP.copy(p.matrixWorld).invert();
+                _lA.copy(_wA).applyMatrix4(_invP);
+                _lB.copy(_wB).applyMatrix4(_invP);
+                const d = Math.max(0.05, _lA.distanceTo(_lB));
+                h.barrelPivot.position.copy(_lA);
+                h.barrelPivot.lookAt(_wB);
+                h.rodPivot.position.copy(_lB);
+                h.rodPivot.lookAt(_wA);
+                h.barrelMesh.scale.set(1, 1, d * 0.58);
+                h.barrelMesh.position.z = d * 0.29;
+                h.rodMesh.scale.set(1, 1, d * 0.66);
+                h.rodMesh.position.z = d * 0.33;
+            }
+        }
+
+        // Constructor de Ala Plana con Membrana Iridiscente + Venación Tubular 3D
+        function makeVeinedWing(points2D, veinPaths2D, side = 1, matMembrane = mats.wingMembrane, sparMat = mats.accent) {
+            const grp = new THREE.Group();
+            const shape = new THREE.Shape();
+            points2D.forEach(([x, z], idx) => {
+                const sx = x * side;
+                if (idx === 0) shape.moveTo(sx, z);
+                else shape.lineTo(sx, z);
+            });
+            shape.closePath();
+
+            const geoXZ = new THREE.ShapeGeometry(shape, 16);
+            geoXZ.rotateX(Math.PI / 2);
+            const membrane = new THREE.Mesh(geoXZ, matMembrane);
+            grp.add(membrane);
+
+            // Borde Costal y Venas 3D Tubulares
+            veinPaths2D.forEach((vp, vIdx) => {
+                const vecs = vp.map(([vx, vz]) => new THREE.Vector3(vx * side, 0.006, vz));
+                const curve = new THREE.CatmullRomCurve3(vecs);
+                const r = vIdx === 0 ? 0.022 : 0.011;
+                const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, r, 7, false), vIdx === 0 ? sparMat : mats.titanium);
+                grp.add(tube);
+            });
+
+            // Bisagra de Rotor en la Raíz
+            const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.07, 14), mats.accent);
+            grp.add(hinge);
+            return grp;
+        }
+
+        // Constructor de Pata Articulada Multi-Segmento con Pistón Hidráulico Opcional y Garras Tarsales
+        function makeArticulatedLeg(rig, side, femurLen = 0.85, tibiaLen = 0.95, withHydraulic = true, armorMat = mats.primary) {
+            const root = new THREE.Group();
+            const yawPivot = new THREE.Group();
+            root.add(yawPivot);
+
+            const coxa = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.18, 12).rotateX(Math.PI / 2), mats.darkFrame);
+            coxa.position.z = 0.09;
+            yawPivot.add(coxa);
+
+            const trochanter = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), mats.accent);
+            trochanter.position.z = 0.18;
+            yawPivot.add(trochanter);
+
+            const femurPivot = new THREE.Group();
+            femurPivot.position.z = 0.18;
+            yawPivot.add(femurPivot);
+
+            const femurMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.064, Math.max(0.2, femurLen - 0.14), 8, 14).rotateX(Math.PI / 2), armorMat);
+            femurMesh.position.z = femurLen * 0.5;
+            femurPivot.add(femurMesh);
+
+            const kneeJoint = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.12, 14).rotateZ(Math.PI / 2), mats.accent);
+            kneeJoint.position.z = femurLen;
+            femurPivot.add(kneeJoint);
+
+            const tibiaPivot = new THREE.Group();
+            tibiaPivot.position.z = femurLen;
+            femurPivot.add(tibiaPivot);
+
+            const tibiaMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.050, tibiaLen, 12).rotateX(Math.PI / 2), mats.darkFrame);
+            tibiaMesh.position.z = tibiaLen * 0.5;
+            tibiaPivot.add(tibiaMesh);
+
+            if (withHydraulic) {
+                const aA = new THREE.Object3D();
+                aA.position.set(0, -0.068, femurLen * 0.36);
+                femurPivot.add(aA);
+                const aB = new THREE.Object3D();
+                aB.position.set(0, -0.052, tibiaLen * 0.24);
+                tibiaPivot.add(aB);
+                makeHydraulicPiston(rig, yawPivot, aA, aB, 0.023);
+            }
+
+            const tarsusPivot = new THREE.Group();
+            tarsusPivot.position.z = tibiaLen;
+            tibiaPivot.add(tarsusPivot);
+
+            const tarsusLink = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.24, 8).rotateX(Math.PI / 2), mats.titanium);
+            tarsusLink.position.set(0, 0.02, 0.12);
+            tarsusPivot.add(tarsusLink);
+
+            [1, -1].forEach((cs) => {
+                const claw = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.11, 8).rotateX(Math.PI * 0.65), mats.chrome);
+                claw.position.set(cs * 0.024, 0.008, 0.26);
+                tarsusPivot.add(claw);
+            });
+
+            return { root, yawPivot, femurPivot, tibiaPivot, tarsusPivot, side, femurLen, tibiaLen };
+        }
+
+        // Solver Cinemático 2-Bone IK Rápido para que los Pies Apoyen en y = 0 sin Atravesar el Suelo
+        const _ikLocal = new THREE.Vector3();
+        const _ikInv = new THREE.Matrix4();
+        const _ikQuat = new THREE.Quaternion();
+        function solve2BoneLegIK(legObj, worldFootTarget) {
+            legObj.root.updateWorldMatrix(true, false);
+            _ikInv.copy(legObj.root.matrixWorld).invert();
+            _ikLocal.copy(worldFootTarget).applyMatrix4(_ikInv);
+
+            const yaw = Math.atan2(_ikLocal.x, _ikLocal.z);
+            legObj.yawPivot.rotation.set(0, yaw, 0);
+
+            const r = Math.max(0.12, Math.hypot(_ikLocal.x, _ikLocal.z) - 0.18);
+            const dy = _ikLocal.y + 0.03;
+            const L1 = legObj.femurLen;
+            const L2 = legObj.tibiaLen;
+            const d = THREE.MathUtils.clamp(Math.hypot(r, dy), Math.abs(L1 - L2) + 0.10, (L1 + L2) * 0.98);
+
+            const alpha = Math.atan2(dy, r);
+            const cosB = THREE.MathUtils.clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+            const femurPitch = alpha + Math.acos(cosB);
+
+            const cosK = THREE.MathUtils.clamp((L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2), -1, 1);
+            const tibiaBend = -(Math.PI - Math.acos(cosK));
+
+            legObj.femurPivot.rotation.set(-femurPitch, 0, 0);
+            legObj.tibiaPivot.rotation.set(-tibiaBend, 0, 0);
+
+            legObj.tibiaPivot.updateWorldMatrix(true, false);
+            legObj.tibiaPivot.getWorldQuaternion(_ikQuat).invert();
+            legObj.tarsusPivot.quaternion.copy(_ikQuat).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)));
+        }
+
+        // Núcleo Horológico Común (Engranajes + Eje + Núcleo Luminoso)
+        function makeHorologicalCore(rig, glowMat = mats.coreGlow) {
+            const core = new THREE.Group();
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.35, 14).rotateX(Math.PI / 2), mats.chrome);
+            core.add(shaft);
+            const plasma = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.85, 16).rotateX(Math.PI / 2), glowMat);
+            plasma.position.y = -0.05;
+            core.add(plasma);
+
+            const g1 = makeSpurGear(0.22, 0.048, 18, mats.accent);
+            g1.rotation.y = Math.PI / 2;
+            g1.position.set(0, 0.10, 0.26);
+            const g2 = makeSpurGear(0.25, 0.048, 20, mats.titanium);
+            g2.rotation.y = Math.PI / 2;
+            g2.position.set(0, 0.12, -0.06);
+            const g3 = makeSpurGear(0.18, 0.045, 14, mats.copper);
+            g3.position.set(0.14, 0.08, 0.10);
+            core.add(g1, g2, g3);
+            rig.gears.push({ mesh: g1, axis: 'x', speed: 1.0 }, { mesh: g2, axis: 'x', speed: -0.85 }, { mesh: g3, axis: 'z', speed: 1.5 });
+            return core;
+        }
+
+        // ============================================================================
+        // 4. CONSTRUCTORES MODULARES DE LOS 7 ARTRÓPODOS BIOMECÁNICOS
+        // ============================================================================
+        function createBaseRig(id) {
+            return {
+                id,
+                root: new THREE.Group(),
+                body: new THREE.Group(),
+                explodeItems: [],
+                hydraulics: [],
+                gears: [],
+                anchors: {},
+                callouts: [],
+                update: () => {}
+            };
+        }
+
+        // ----------------------------------------------------------------------------
+        // 01 · AVISPA (VESPULA-MK.IV)
+        // ----------------------------------------------------------------------------
+        function buildWaspRig() {
+            const rig = createBaseRig('wasp');
+            rig.body.position.set(0, 1.52, 0);
+            rig.root.add(rig.body);
+
+            // Tórax + Turbina + Compuertas Dorsales
+            const thorax = new THREE.Group();
+            rig.body.add(thorax);
+            const core = makeHorologicalCore(rig, mats.coreGlow);
+            thorax.add(core);
+            rig.anchors.core = core;
+
+            const flywheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.03, 12, 28), mats.accent);
+            flywheel.position.set(0, 0.04, 0.36);
+            thorax.add(flywheel);
+            rig.gears.push({ mesh: flywheel, axis: 'z', speed: 3.2 });
+
+            const ventral = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 18), mats.primary);
+            ventral.scale.set(0.86, 0.72, 1.45);
+            ventral.position.y = -0.06;
+            thorax.add(ventral);
+
+            const hatches = [];
+            [1, -1].forEach((s) => {
+                const hp = new THREE.Group();
+                hp.position.set(s * 0.04, 0.25, 0);
+                thorax.add(hp);
+                const sh = new THREE.Mesh(new THREE.SphereGeometry(0.43, 22, 16, 0, Math.PI, 0, Math.PI * 0.55), mats.primary);
+                sh.scale.set(0.82, 0.75, 1.42);
+                sh.position.set(s * 0.02, -0.15, 0);
+                hp.add(sh);
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.85), mats.secondary);
+                stripe.position.set(s * 0.22, 0.04, 0);
+                hp.add(stripe);
+                regExplode(rig, hp, s * 0.52, 0.56, 0);
+                hatches.push({ hp, s });
+            });
+
+            // Cabeza + Ojos Compuestos + Antenas + Mandíbulas Guadaña
+            const head = new THREE.Group();
+            head.position.set(0, 0.08, 0.96);
+            thorax.add(head);
+            regExplode(rig, head, 0, 0.16, 0.68);
+
+            const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 18), mats.primary);
+            cranium.scale.set(0.95, 0.90, 0.82);
+            head.add(cranium);
+            const faceShield = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.34, 6).rotateX(Math.PI), mats.secondary);
+            faceShield.position.set(0, -0.08, 0.20);
+            head.add(faceShield);
+
+            const jaws = [];
+            const antennae = [];
+            [1, -1].forEach((s) => {
+                const eye = makeCompoundEye(0.18, 140, 0.5);
+                eye.position.set(s * 0.27, 0.04, 0.12);
+                eye.rotation.y = s * 1.05;
+                head.add(eye);
+                regExplode(rig, eye, s * 0.45, 0.18, 0.15);
+                if (s === 1) rig.anchors.eyes = eye;
+
+                const ant = new THREE.Group();
+                ant.position.set(s * 0.10, 0.14, 0.28);
+                head.add(ant);
+                const curve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(s * 0.16, 0.25, 0.36),
+                    new THREE.Vector3(s * 0.38, 0.16, 0.78)
+                ]);
+                ant.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.022, 8, false), mats.darkFrame));
+                antennae.push({ ant, s });
+
+                const jp = new THREE.Group();
+                jp.position.set(s * 0.15, -0.20, 0.22);
+                head.add(jp);
+                const blade = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.34, 8).rotateZ(s * 1.15), mats.accent);
+                blade.position.set(-s * 0.10, -0.05, 0.10);
+                jp.add(blade);
+                jaws.push({ jp, s });
+            });
+
+            // 4 Alas Venadas Iridiscentes (Sin Solapamiento)
+            const forePts = [[0, 0.05], [0.55, 0.38], [1.95, 0.62], [2.25, 0.36], [1.55, -0.02], [0.35, -0.06]];
+            const foreVeins = [[[0, 0.05], [0.8, 0.46], [2.15, 0.52]], [[0.2, 0.02], [1.2, 0.26], [2.05, 0.32]], [[0.3, -0.02], [1.35, 0.06]]];
+            const hindPts = [[0, -0.08], [0.45, -0.10], [1.45, -0.16], [1.55, -0.44], [0.85, -0.52], [0.18, -0.28]];
+            const hindVeins = [[[0, -0.08], [0.8, -0.14], [1.50, -0.28]], [[0.2, -0.18], [1.05, -0.38]]];
+
+            const wings = [];
+            [1, -1].forEach((s) => {
+                const fw = makeVeinedWing(forePts, foreVeins, s);
+                fw.position.set(s * 0.32, 0.24, 0.26);
+                thorax.add(fw);
+                regExplode(rig, fw, s * 0.72, 0.52, 0.22);
+                wings.push({ mesh: fw, s, isFore: true });
+                if (s === 1) rig.anchors.wings = fw;
+
+                const hw = makeVeinedWing(hindPts, hindVeins, s);
+                hw.position.set(s * 0.29, 0.20, -0.14);
+                thorax.add(hw);
+                regExplode(rig, hw, s * 0.62, 0.36, -0.20);
+                wings.push({ mesh: hw, s, isFore: false });
+            });
+
+            // Cintura Pecíolo + Gáster Anillado Negro/Oro (6 Tergitos) + Aguijón Retráctil
+            const petiole = new THREE.Group();
+            petiole.position.set(0, -0.04, -0.72);
+            thorax.add(petiole);
+            petiole.add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.30, 14).rotateX(Math.PI / 2), mats.accent));
+
+            const gaster = new THREE.Group();
+            gaster.position.set(0, 0, -0.22);
+            petiole.add(gaster);
+            regExplode(rig, gaster, 0, -0.08, -0.52);
+
+            const gSpecs = [
+                { z: -0.26, r: 0.36 }, { z: -0.56, r: 0.48 }, { z: -0.88, r: 0.50 },
+                { z: -1.18, r: 0.43 }, { z: -1.45, r: 0.32 }, { z: -1.68, r: 0.20 }
+            ];
+            gSpecs.forEach((gs, idx) => {
+                const seg = new THREE.Group();
+                seg.position.z = gs.z;
+                gaster.add(seg);
+                const shell = new THREE.Mesh(new THREE.SphereGeometry(gs.r, 24, 16), idx % 2 === 0 ? mats.primary : mats.secondary);
+                shell.scale.set(0.95, 0.88, 0.78);
+                seg.add(shell);
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(gs.r * 0.90, 0.015, 10, 28), mats.accent);
+                ring.position.z = -0.08;
+                seg.add(ring);
+                regExplode(rig, seg, 0, (idx % 2 === 0 ? 0.26 : -0.20), -idx * 0.16);
+                if (idx === 2) rig.anchors.gaster = seg;
+            });
+
+            const stinger = new THREE.Group();
+            stinger.position.set(0, -0.02, -1.84);
+            gaster.add(stinger);
+            const needle = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.46, 12).rotateX(-Math.PI / 2), mats.chrome);
+            needle.position.z = -0.18;
+            stinger.add(needle);
+            const tipGlow = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 10), mats.coreGlow);
+            tipGlow.position.z = -0.40;
+            stinger.add(tipGlow);
+            rig.anchors.stinger = stinger;
+
+            // 6 Patas Hidráulicas Colgantes / Posadas
+            const legDefs = [
+                { s: 1, z: 0.42, foot: [0.95, 0, 1.05] }, { s: -1, z: 0.42, foot: [-0.95, 0, 1.05] },
+                { s: 1, z: 0.05, foot: [1.28, 0, 0.10] }, { s: -1, z: 0.05, foot: [-1.28, 0, 0.10] },
+                { s: 1, z: -0.32, foot: [1.18, 0, -1.05] }, { s: -1, z: -0.32, foot: [-1.18, 0, -1.05] }
+            ];
+            const legs = legDefs.map((ld, i) => {
+                const l = makeArticulatedLeg(rig, ld.s, 0.76, 0.88, true, i % 2 === 0 ? mats.secondary : mats.primary);
+                l.root.position.set(ld.s * 0.28, -0.24, ld.z);
+                thorax.add(l.root);
+                regExplode(rig, l.root, ld.s * 0.65, -0.28, ld.z * 0.4);
+                l.restFoot = new THREE.Vector3(...ld.foot);
+                return l;
+            });
+            rig.anchors.legs = legs[2].femurPivot;
+
+            rig.callouts = [
+                { id: '01', key: 'eyes', title: 'OJOS COMPUESTOS OMMATIDIA', sub: '280 Lentes Hexagonales Instanciadas', desc: 'Doble matriz óptica hemisférica con facetas de recubrimiento transparente sobre sensores fotónicos.', off: [105, -55] },
+                { id: '02', key: 'wings', title: 'ALAS VENADAS IRIDISCENTES', sub: 'Cinemática en Ocho + Venas 3D', desc: 'Membranas translúcidas iridiscentes reforzadas con venación tubular de titanio y bisagras de latón.', off: [115, -65] },
+                { id: '03', key: 'core', title: 'TURBINA TORÁCICA Y ENGRANAJES', sub: 'Volante + Tren Horológico', desc: 'Núcleo propulsor con volante de inercia, engranajes contrarrotativos y reactor de plasma.', off: [-115, -60] },
+                { id: '04', key: 'gaster', title: 'GÁSTER ANILLADO VESPULA', sub: '6 Tergitos Solapados + Respiración', desc: 'Placas abdominales articuladas en obsidiana y oro con bombeo respiratorio activo.', off: [-115, 25] },
+                { id: '05', key: 'stinger', title: 'AGUIJÓN HIPODÉRMICO', sub: 'Inyector Retráctil de Cromo', desc: 'Aguijón telescópico de precisión acoplado al giro ofensivo del pecíolo.', off: [-95, 65] }
+            ];
+
+            rig.update = (t, dt, st) => {
+                const flying = st.mode === 'live' || st.mode === 'slowmo' || st.mode === 'secondary';
+                const strike = st.specialBlend;
+                const hoverY = flying ? 1.56 + Math.sin(t * 5.2) * 0.09 : 0.96;
+                rig.body.position.y = THREE.MathUtils.lerp(rig.body.position.y, hoverY, 0.16);
+                rig.body.rotation.x = (flying ? 0.10 + Math.sin(t * 2.6) * 0.03 : 0) + strike * 0.16;
+
+                hatches.forEach((h) => { h.hp.rotation.z = -h.s * st.hatchBlend * 0.58; });
+
+                const flapFreq = st.mode === 'secondary' ? 34 : 26;
+                wings.forEach((w) => {
+                    if (flying) {
+                        const ph = t * flapFreq + (w.isFore ? 0 : -0.35);
+                        w.mesh.rotation.z = w.s * (0.18 + Math.sin(ph) * 0.62);
+                        w.mesh.rotation.x = Math.cos(ph) * 0.28;
+                    } else {
+                        w.mesh.rotation.z = w.s * 0.10;
+                        w.mesh.rotation.x = 0;
+                        w.mesh.rotation.y = -w.s * 0.42;
+                    }
+                    if (flying) w.mesh.rotation.y = 0;
+                });
+
+                petiole.rotation.x = Math.sin(t * 3.8) * 0.06 - strike * 0.88;
+                gaster.rotation.x = -strike * 0.55;
+                stinger.position.z = -1.84 - Math.max(strike, st.explode * 0.8) * 0.28;
+
+                jaws.forEach((j) => { j.jp.rotation.y = j.s * (0.15 + strike * 0.45 + Math.sin(t * 6) * 0.05); });
+                antennae.forEach((a, idx) => { a.ant.rotation.x = Math.sin(t * 5 + idx) * 0.10; });
+
+                legs.forEach((l, idx) => {
+                    if (flying) {
+                        const tuck = idx < 2 ? 0.45 : -0.22;
+                        const ft = new THREE.Vector3(l.side * (0.62 + (idx >= 4 ? 0.25 : 0)), 0.42 - (idx >= 4 ? 0.22 : 0), l.root.position.z + tuck - strike * 0.2);
+                        solve2BoneLegIK(l, ft);
+                    } else {
+                        solve2BoneLegIK(l, l.restFoot);
+                    }
+                });
+            };
+
+            return enableShadows(rig);
+        }
+
+        // ----------------------------------------------------------------------------
+        // 02 · ESCARABAJO (DYNASTES-MK.V)
+        // ----------------------------------------------------------------------------
+        function buildBeetleRig() {
+            const rig = createBaseRig('beetle');
+            rig.body.position.set(0, 1.15, 0);
+            rig.root.add(rig.body);
+
+            // Cuerpo Mesotórax + Núcleo Horológico
+            const chassis = new THREE.Group();
+            rig.body.add(chassis);
+            const core = makeHorologicalCore(rig, mats.coreGlow);
+            core.position.set(0, 0.12, -0.35);
+            chassis.add(core);
+            rig.anchors.core = core;
+
+            const abdomenBase = new THREE.Mesh(new THREE.SphereGeometry(0.72, 26, 18), mats.secondary);
+            abdomenBase.scale.set(1.05, 0.62, 1.38);
+            abdomenBase.position.set(0, -0.04, -0.45);
+            chassis.add(abdomenBase);
+
+            // Escudo Protorácico + Cuerno Torácico Superior con Cerdas Doradas
+            const prothorax = new THREE.Group();
+            prothorax.position.set(0, 0.08, 0.52);
+            chassis.add(prothorax);
+            regExplode(rig, prothorax, 0, 0.32, 0.42);
+
+            const pronotum = new THREE.Mesh(new THREE.SphereGeometry(0.62, 28, 20), mats.secondary);
+            pronotum.scale.set(1.08, 0.82, 0.96);
+            prothorax.add(pronotum);
+
+            const upperHornCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0, 0.28, 0.15),
+                new THREE.Vector3(0, 0.56, 0.95),
+                new THREE.Vector3(0, 0.50, 1.72),
+                new THREE.Vector3(0, 0.30, 2.22)
+            ]);
+            const upperHorn = new THREE.Mesh(new THREE.TubeGeometry(upperHornCurve, 24, 0.10, 12, false), mats.secondary);
+            prothorax.add(upperHorn);
+            rig.anchors.upperHorn = upperHorn;
+
+            // Cerdas Sensoriales Doradas Ventrales del Cuerno Superior
+            for (let b = 0; b < 11; b++) {
+                const pt = upperHornCurve.getPoint(0.22 + b * 0.068);
+                const bristle = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, 0.09, 6), mats.accent);
+                bristle.position.set(0, pt.y - 0.10, pt.z);
+                prothorax.add(bristle);
+            }
+
+            // Cabeza + Cuerno Cefálico Inferior Articulado + Antenas Lameladas de 3 Placas
+            const head = new THREE.Group();
+            head.position.set(0, -0.14, 0.56);
+            prothorax.add(head);
+            regExplode(rig, head, 0, -0.14, 0.55);
+
+            head.add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 16), mats.secondary));
+
+            const lowerHornPivot = new THREE.Group();
+            lowerHornPivot.position.set(0, -0.04, 0.16);
+            head.add(lowerHornPivot);
+            const lowerCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(0, -0.08, 0.65),
+                new THREE.Vector3(0, 0.18, 1.25),
+                new THREE.Vector3(0, 0.48, 1.56)
+            ]);
+            lowerHornPivot.add(new THREE.Mesh(new THREE.TubeGeometry(lowerCurve, 20, 0.068, 10, false), mats.secondary));
+            for (let t = 0; t < 4; t++) {
+                const pt = lowerCurve.getPoint(0.35 + t * 0.16);
+                const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.085, 8), mats.accent);
+                tooth.position.set(0, pt.y + 0.07, pt.z);
+                lowerHornPivot.add(tooth);
+            }
+            rig.anchors.lowerHorn = lowerHornPivot;
+
+            const lamellae = [];
+            [1, -1].forEach((s) => {
+                const eye = makeCompoundEye(0.11, 80, 0.45);
+                eye.position.set(s * 0.24, 0.04, 0.10);
+                eye.rotation.y = s * 1.2;
+                head.add(eye);
+
+                const clubRoot = new THREE.Group();
+                clubRoot.position.set(s * 0.22, -0.04, 0.24);
+                head.add(clubRoot);
+                const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.26, 8).rotateZ(-s * 0.8), mats.accent);
+                stalk.position.set(s * 0.10, 0, 0.08);
+                clubRoot.add(stalk);
+                for (let p = 0; p < 3; p++) {
+                    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.07, 0.14), mats.accent);
+                    plate.position.set(s * (0.20 + p * 0.025), 0.02, 0.16);
+                    clubRoot.add(plate);
+                    lamellae.push({ plate, s, idx: p });
+                }
+            });
+
+            // Élitros Esmeralda Divididos con Estrías + Alas Traseras Plegables Origami
+            const elytra = [];
+            const hindWings = [];
+            [1, -1].forEach((s) => {
+                const ep = new THREE.Group();
+                ep.position.set(s * 0.06, 0.42, 0.02);
+                chassis.add(ep);
+
+                const phiStart = s > 0 ? 0 : Math.PI * 0.5;
+                const eGeo = new THREE.SphereGeometry(0.74, 28, 20, phiStart, Math.PI * 0.5, 0, Math.PI * 0.86);
+                const eMesh = new THREE.Mesh(eGeo, mats.primary);
+                eMesh.rotation.x = -Math.PI / 2;
+                eMesh.rotation.z = s > 0 ? 0 : Math.PI * 0.5;
+                eMesh.scale.set(0.98, 1.48, 0.68);
+                eMesh.position.set(-s * 0.04, -0.34, -0.52);
+                ep.add(eMesh);
+
+                const trim = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 1.38), mats.accent);
+                trim.position.set(s * 0.02, 0.02, -0.52);
+                ep.add(trim);
+
+                regExplode(rig, ep, s * 0.68, 0.62, -0.25);
+                elytra.push({ ep, s });
+                if (s === 1) rig.anchors.elytra = ep;
+
+                // Ala Trasera con Articulación Origami a Mitad de Envergadura
+                const hwBase = new THREE.Group();
+                hwBase.position.set(s * 0.24, 0.28, -0.08);
+                chassis.add(hwBase);
+
+                const innerWing = makeVeinedWing([[0, 0.08], [1.15, 0.24], [1.15, -0.28], [0, -0.22]], [[[0, 0.06], [1.15, 0.20]], [[0, -0.08], [1.15, -0.12]]], s);
+                hwBase.add(innerWing);
+
+                const outerFold = new THREE.Group();
+                outerFold.position.set(s * 1.15, 0, 0.02);
+                innerWing.add(outerFold);
+                const outerWing = makeVeinedWing([[0, 0.22], [1.25, 0.14], [0.95, -0.30], [0, -0.30]], [[[0, 0.18], [1.20, 0.12]], [[0, -0.10], [0.9, -0.24]]], s);
+                outerFold.add(outerWing);
+
+                regExplode(rig, hwBase, s * 0.75, 0.36, -0.15);
+                hindWings.push({ hwBase, outerFold, s });
+                if (s === -1) rig.anchors.origami = hwBase;
+            });
+
+            // 6 Patas Acorazadas con Espinas Tibiales
+            const bLegs = [
+                { s: 1, z: 0.42, foot: [1.15, 0, 1.25], tri: 0 }, { s: -1, z: 0.42, foot: [-1.15, 0, 1.25], tri: 1 },
+                { s: 1, z: -0.12, foot: [1.45, 0, -0.05], tri: 1 }, { s: -1, z: -0.12, foot: [-1.45, 0, -0.05], tri: 0 },
+                { s: 1, z: -0.68, foot: [1.32, 0, -1.35], tri: 0 }, { s: -1, z: -0.68, foot: [-1.32, 0, -1.35], tri: 1 }
+            ].map((ld) => {
+                const l = makeArticulatedLeg(rig, ld.s, 0.88, 0.98, true, mats.secondary);
+                l.root.position.set(ld.s * 0.44, -0.18, ld.z);
+                chassis.add(l.root);
+                regExplode(rig, l.root, ld.s * 0.68, -0.25, ld.z * 0.25);
+                l.restFoot = new THREE.Vector3(...ld.foot);
+                l.tri = ld.tri;
+                return l;
+            });
+
+            rig.callouts = [
+                { id: '01', key: 'upperHorn', title: 'CUERNO TORÁCICO HÉRCULES', sub: 'Escudo Dorsal + Cerdas Doradas', desc: 'Proyección protorácica superior revestida con cerdas mecanosensoriales de latón.', off: [110, -65] },
+                { id: '02', key: 'lowerHorn', title: 'PINZA CEFÁLICA ARTICULADA', sub: 'Dientes Serrados + Ariete', desc: 'Cuerno cefálico inferior accionado hidráulicamente para agarre y combate.', off: [115, 10] },
+                { id: '03', key: 'elytra', title: 'ÉLITROS CLEARCOAT ESMERALDA', sub: 'Cubiertas Protectoras en Puntales', desc: 'Estuches alares con acabado automotriz esmeralda que se despliegan antes del vuelo.', off: [115, -55] },
+                { id: '04', key: 'origami', title: 'ALAS TRASERAS ORIGAMI', sub: 'Bisagra de Pliegue Medio Activa', desc: 'Alas membranosas con articulación central que se pliega bajo los élitros en marcha.', off: [-120, -50] },
+                { id: '05', key: 'core', title: 'MOTOR HOROLÓGICO ESCARABEIDO', sub: 'Tren de Engranajes Involuta', desc: 'Transmisión central de latón y titanio expuesta al elevar los élitros.', off: [-115, 35] }
+            ];
+
+            rig.update = (t, dt, st) => {
+                const flying = st.mode === 'live' || st.mode === 'slowmo';
+                const marching = st.mode === 'secondary';
+                const grapple = st.specialBlend;
+
+                const openAmt = st.hatchMode === 'open' ? 1 : (st.hatchMode === 'closed' ? 0 : (flying ? 1 : Math.min(1, st.explode * 1.4)));
+                elytra.forEach((e) => {
+                    e.ep.rotation.z = -e.s * openAmt * 0.82;
+                    e.ep.rotation.x = openAmt * 0.34;
+                    e.ep.rotation.y = e.s * openAmt * 0.36;
+                });
+
+                hindWings.forEach((hw) => {
+                    const deploy = openAmt;
+                    hw.outerFold.rotation.y = hw.s * (1 - deploy) * 2.35;
+                    if (flying && deploy > 0.5) {
+                        const ph = t * 24;
+                        hw.hwBase.rotation.z = hw.s * (0.14 + Math.sin(ph) * 0.56);
+                        hw.hwBase.rotation.y = 0;
+                    } else {
+                        hw.hwBase.rotation.z = 0;
+                        hw.hwBase.rotation.y = -hw.s * (1 - deploy) * 1.18;
+                    }
+                });
+
+                rig.body.position.y = THREE.MathUtils.lerp(rig.body.position.y, flying ? 1.62 + Math.sin(t * 4.5) * 0.08 : 1.05 + (marching ? Math.sin(st.gait * Math.PI * 4) * 0.03 : 0), 0.14);
+                rig.body.rotation.x = (flying ? 0.16 : 0) - grapple * 0.10;
+
+                // Acción Especial: Pinza de Cuernos
+                lowerHornPivot.rotation.x = -grapple * 0.36 + Math.sin(t * 3) * 0.02;
+                prothorax.rotation.x = grapple * 0.16;
+                lamellae.forEach((lm) => { lm.plate.rotation.z = lm.s * (lm.idx - 1) * (0.22 + grapple * 0.25); });
+
+                bLegs.forEach((l, idx) => {
+                    if (flying) {
+                        solve2BoneLegIK(l, new THREE.Vector3(l.side * 0.85, 0.55, l.root.position.z + (idx < 2 ? 0.35 : -0.25)));
+                    } else if (marching) {
+                        const ph = (st.gait + (l.tri ? 0.5 : 0)) % 1;
+                        const ft = l.restFoot.clone();
+                        if (ph < 0.5) {
+                            ft.z += (0.5 - ph * 2) * 0.45;
+                        } else {
+                            const u = (ph - 0.5) * 2;
+                            ft.z += (-0.5 + u) * 0.45;
+                            ft.y = Math.sin(u * Math.PI) * 0.24;
+                        }
+                        solve2BoneLegIK(l, ft);
+                    } else {
+                        solve2BoneLegIK(l, l.restFoot);
+                    }
+                });
+            };
+
+            return enableShadows(rig);
+        }
+
+        // ----------------------------------------------------------------------------
+        // 03 · ARAÑA (SALTICUS-MK.VI — 8 Lentes Telefoto + 8 Patas Hidráulicas + Seda)
+        // ----------------------------------------------------------------------------
+        function buildSpiderRig() {
+            const rig = createBaseRig('spider');
+            rig.body.position.set(0, 1.02, 0.1);
+            rig.root.add(rig.body);
+
+            // Cefalotórax Cúbico Phidippus + Colector Hidráulico Radial de 8 Puertos
+            const prosoma = new THREE.Group();
+            rig.body.add(prosoma);
+
+            const manifold = makeHorologicalCore(rig, mats.coreGlow);
+            manifold.scale.setScalar(0.85);
+            prosoma.add(manifold);
+
+            const carapace = new THREE.Group();
+            prosoma.add(carapace);
+            const boxHead = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.62, 1.12), mats.primary);
+            boxHead.position.set(0, 0.16, 0.24);
+            carapace.add(boxHead);
+            const browBar = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.08, 0.22), mats.accent);
+            browBar.position.set(0, 0.44, 0.74);
+            carapace.add(browBar);
+            regExplode(rig, carapace, 0, 0.56, 0.18);
+
+            // Matriz de 8 Ocelos con Tubos Telefoto AME Frontales
+            const opticsGroup = new THREE.Group();
+            opticsGroup.position.set(0, 0.22, 0.80);
+            prosoma.add(opticsGroup);
+            regExplode(rig, opticsGroup, 0, 0.15, 0.55);
+            rig.anchors.ame = opticsGroup;
+
+            const eyeSpecs = [
+                { x: 0.20, y: 0.02, z: 0.04, r: 0.17, ry: 0 },   // AME Izq
+                { x: -0.20, y: 0.02, z: 0.04, r: 0.17, ry: 0 },  // AME Der
+                { x: 0.44, y: 0.06, z: -0.04, r: 0.10, ry: 0.35 }, // ALE Izq
+                { x: -0.44, y: 0.06, z: -0.04, r: 0.10, ry: -0.35 }, // ALE Der
+                { x: 0.48, y: 0.14, z: -0.34, r: 0.055, ry: 1.1 }, // PME
+                { x: -0.48, y: 0.14, z: -0.34, r: 0.055, ry: -1.1 },
+                { x: 0.46, y: 0.14, z: -0.62, r: 0.09, ry: 1.35 }, // PLE
+                { x: -0.46, y: 0.14, z: -0.62, r: 0.09, ry: -1.35 }
+            ];
+            eyeSpecs.forEach((es) => {
+                const barrel = new THREE.Group();
+                barrel.position.set(es.x, es.y, es.z);
+                barrel.rotation.y = es.ry;
+                opticsGroup.add(barrel);
+                barrel.add(new THREE.Mesh(new THREE.CylinderGeometry(es.r, es.r * 1.08, 0.14, 24).rotateX(Math.PI / 2), mats.accent));
+                const retina = new THREE.Mesh(new THREE.CircleGeometry(es.r * 0.76, 20), mats.coreGlow);
+                retina.position.z = 0.065;
+                barrel.add(retina);
+                const lens = new THREE.Mesh(new THREE.SphereGeometry(es.r * 0.88, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.45), mats.glassShell);
+                lens.rotation.x = Math.PI / 2;
+                lens.position.z = 0.04;
+                barrel.add(lens);
+            });
+
+            // Quelíceros Esmeralda-Teal + Colmillos Hipodérmicos + Pedipalpos
+            const chelicerae = [];
+            const pedipalps = [];
+            [1, -1].forEach((s) => {
+                const ch = new THREE.Group();
+                ch.position.set(s * 0.19, -0.10, 0.78);
+                prosoma.add(ch);
+                const cyl = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.22, 10, 16), mats.secondary);
+                cyl.position.y = -0.10;
+                ch.add(cyl);
+                const fang = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.22, 10).rotateZ(s * 0.9), mats.chrome);
+                fang.position.set(-s * 0.04, -0.26, 0.04);
+                ch.add(fang);
+                regExplode(rig, ch, s * 0.28, -0.25, 0.48);
+                chelicerae.push({ ch, s });
+                if (s === 1) rig.anchors.chelicerae = ch;
+
+                const pp = new THREE.Group();
+                pp.position.set(s * 0.38, -0.08, 0.72);
+                prosoma.add(pp);
+                const pArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.32, 8, 12).rotateX(Math.PI * 0.35), mats.primary);
+                pArm.position.set(s * 0.06, -0.08, 0.22);
+                pp.add(pArm);
+                pedipalps.push({ pp, s });
+            });
+
+            // Opistosoma + Bobinas de Seda + 6 Hileras Posteriores + Hilo de Seda
+            const opisthosoma = new THREE.Group();
+            opisthosoma.position.set(0, 0.08, -0.58);
+            prosoma.add(opisthosoma);
+            regExplode(rig, opisthosoma, 0, 0.06, -0.55);
+
+            const bobbins = [];
+            [1, -1].forEach((s) => {
+                const spool = new THREE.Group();
+                spool.position.set(s * 0.18, 0.06, -0.48);
+                opisthosoma.add(spool);
+                spool.add(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.24, 18).rotateZ(Math.PI / 2), mats.chrome));
+                spool.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 18).rotateZ(Math.PI / 2), mats.accent));
+                bobbins.push(spool);
+            });
+            rig.anchors.bobbins = bobbins[0];
+
+            const opHatches = [];
+            [1, -1].forEach((s) => {
+                const oh = new THREE.Group();
+                oh.position.set(s * 0.04, 0.32, -0.45);
+                opisthosoma.add(oh);
+                const phiS = s > 0 ? 0 : Math.PI * 0.5;
+                const sh = new THREE.Mesh(new THREE.SphereGeometry(0.58, 24, 18, phiS, Math.PI * 0.5, 0, Math.PI * 0.9), mats.primary);
+                sh.rotation.x = -Math.PI / 2;
+                sh.rotation.z = s > 0 ? 0 : Math.PI * 0.5;
+                sh.scale.set(0.95, 1.25, 0.82);
+                sh.position.set(-s * 0.03, -0.26, 0);
+                oh.add(sh);
+                regExplode(rig, oh, s * 0.55, 0.55, -0.15);
+                opHatches.push({ oh, s });
+            });
+
+            // 6 Hileras (Spinnerets) + Hebra de Seda Luminosa
+            const spinnerets = new THREE.Group();
+            spinnerets.position.set(0, -0.06, -1.16);
+            opisthosoma.add(spinnerets);
+            for (let sp = 0; sp < 6; sp++) {
+                const ang = (sp / 6) * Math.PI * 2;
+                const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.18, 10).rotateX(-Math.PI / 2), mats.accent);
+                nozzle.position.set(Math.cos(ang) * 0.09, Math.sin(ang) * 0.07, -0.08);
+                spinnerets.add(nozzle);
+            }
+            const silkStrand = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.014, 1.8, 8).rotateX(Math.PI / 2), mats.chrome);
+            silkStrand.position.z = -1.0;
+            silkStrand.visible = false;
+            spinnerets.add(silkStrand);
+            rig.anchors.spinnerets = spinnerets;
+
+            // 8 Patas Hidráulicas (L1–L4 y R1–R4) con Marcha Tetrapodal
+            const sLegSpecs = [
+                { s: 1, z: 0.56, foot: [1.35, 0, 1.55], grp: 0, p: 0 }, { s: -1, z: 0.56, foot: [-1.35, 0, 1.55], grp: 1, p: 0 },
+                { s: 1, z: 0.30, foot: [1.68, 0, 0.65], grp: 1, p: 1 }, { s: -1, z: 0.30, foot: [-1.68, 0, 0.65], grp: 0, p: 1 },
+                { s: 1, z: 0.04, foot: [1.65, 0, -0.35], grp: 0, p: 2 }, { s: -1, z: 0.04, foot: [-1.65, 0, -0.35], grp: 1, p: 2 },
+                { s: 1, z: -0.22, foot: [1.38, 0, -1.45], grp: 1, p: 3 }, { s: -1, z: -0.22, foot: [-1.38, 0, -1.45], grp: 0, p: 3 }
+            ];
+            const sLegs = sLegSpecs.map((ld) => {
+                const l = makeArticulatedLeg(rig, ld.s, 1.02, 1.15, true, mats.primary);
+                l.root.position.set(ld.s * 0.48, -0.06, ld.z);
+                prosoma.add(l.root);
+                regExplode(rig, l.root, ld.s * 0.76, -0.20, (1.5 - ld.p) * 0.22);
+                l.restFoot = new THREE.Vector3(...ld.foot);
+                l.grp = ld.grp;
+                l.pair = ld.p;
+                return l;
+            });
+            rig.anchors.legs = sLegs[2].femurPivot;
+
+            rig.callouts = [
+                { id: '01', key: 'ame', title: '8 OCELOS TELEFOTO SALTICIDAE', sub: 'Doble Lente AME + Torretas ALE/PLE', desc: 'Matriz óptica de 8 lentes con barriles telefoto principales y retinas emisivas.', off: [110, -65] },
+                { id: '02', key: 'chelicerae', title: 'QUELÍCEROS ESMERALDA-TEAL', sub: 'Colmillos Hipodérmicos de Titanio', desc: 'Quelíceros metálicos tipo Phidippus audax con colmillos retráctiles articulados.', off: [115, 25] },
+                { id: '03', key: 'legs', title: '8 PATAS HIDRÁULICAS 7-DOF', sub: 'Pistones Telescópicos Fémur-Patela', desc: 'Ocho extremidades con cilindros hidráulicos vivos de latón y cromo en las rodillas.', off: [120, -20] },
+                { id: '04', key: 'bobbins', title: 'BOBINAS DE SEDA Y COLECTOR', sub: 'Carretes Giratorios Internos', desc: 'Tambores de hilado mecánico alojados bajo las compuertas dorsales del opistosoma.', off: [-120, -55] },
+                { id: '05', key: 'spinnerets', title: '6 HILERAS MICRO-BOQUILLA', sub: 'Extrusor Activo de Fibra', desc: 'Seis boquillas posteriores articuladas que hilan filamento tensado en vivo.', off: [-110, 45] }
+            ];
+
+            rig.update = (t, dt, st) => {
+                const walking = st.mode === 'live' || st.mode === 'slowmo';
+                const stalk = st.mode === 'secondary';
+                const threat = st.specialBlend;
+
+                opHatches.forEach((h) => { h.oh.rotation.z = -h.s * st.hatchBlend * 0.62; });
+
+                rig.body.position.y = 1.00 + (walking ? Math.sin(st.gait * Math.PI * 4) * 0.035 : 0) + threat * 0.22;
+                rig.body.rotation.x = -threat * 0.34 + (stalk ? Math.sin(t * 2.4) * 0.06 : 0);
+                rig.body.rotation.y = stalk ? Math.sin(t * 1.8) * 0.14 : 0;
+
+                chelicerae.forEach((c) => { c.ch.rotation.z = c.s * (0.06 + threat * 0.38); });
+                pedipalps.forEach((p) => { p.pp.rotation.x = -threat * 0.95 + Math.sin(t * 6 + p.s) * 0.08; });
+
+                bobbins.forEach((b) => { b.rotation.x += dt * (2.0 + threat * 14.0); });
+                silkStrand.visible = threat > 0.15;
+                silkStrand.scale.set(1, 1, threat);
+
+                sLegs.forEach((l) => {
+                    if (threat > 0.05 && l.pair === 0) {
+                        // En Postura de Amenaza levanta el primer par de patas L1 y R1 bien alto
+                        const highTarget = new THREE.Vector3(l.side * (1.15 + Math.sin(t * 7) * 0.08), 1.95 * threat, 1.75);
+                        const blended = l.restFoot.clone().lerp(highTarget, threat);
+                        solve2BoneLegIK(l, blended);
+                        return;
+                    }
+                    if (walking) {
+                        const ph = (st.gait + (l.grp ? 0.5 : 0)) % 1;
+                        const ft = l.restFoot.clone();
+                        if (ph < 0.5) {
+                            ft.z += (0.5 - ph * 2) * 0.44;
+                        } else {
+                            const u = (ph - 0.5) * 2;
+                            ft.z += (-0.5 + u) * 0.44;
+                            ft.y = Math.sin(u * Math.PI) * 0.26;
+                        }
+                        solve2BoneLegIK(l, ft);
+                    } else {
+                        solve2BoneLegIK(l, l.restFoot);
+                    }
+                });
+            };
+
+            return enableShadows(rig);
+        }
+
+        // ----------------------------------------------------------------------------
+        // 04 · MARIPOSA (MORPHO-MK.VII — Sin Solapamiento Alar + Microescamas Recortadas + Espiritrompa)
+        // ----------------------------------------------------------------------------
+        function pointInPoly2D(px, pz, poly) {
+            let inside = false;
+            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                const xi = poly[i][0], zi = poly[i][1];
+                const xj = poly[j][0], zj = poly[j][1];
+                const intersect = ((zi > pz) !== (zj > pz)) && (px < (xj - xi) * (pz - zi) / (zj - zi + 1e-9) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function buildButterflyRig() {
+            const rig = createBaseRig('butterfly');
+            rig.body.position.set(0, 1.48, 0);
+            rig.root.add(rig.body);
+
+            const thorax = new THREE.Group();
+            rig.body.add(thorax);
+            const core = makeHorologicalCore(rig, mats.coreGlow);
+            core.scale.setScalar(0.82);
+            thorax.add(core);
+            rig.anchors.core = core;
+
+            const thBottom = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.52, 12, 18).rotateX(Math.PI / 2), mats.primary);
+            thorax.add(thBottom);
+
+            const hatch = new THREE.Mesh(new THREE.SphereGeometry(0.32, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.52), mats.primary);
+            hatch.scale.set(0.92, 0.85, 1.45);
+            hatch.position.y = 0.08;
+            thorax.add(hatch);
+            regExplode(rig, hatch, 0, 0.58, 0);
+
+            // Cabeza + Ojos Compuestos + Antenas Mazudas + Espiritrompa en Espiral de 30 Eslabones
+            const head = new THREE.Group();
+            head.position.set(0, 0.08, 0.68);
+            thorax.add(head);
+            regExplode(rig, head, 0, 0.14, 0.58);
+            head.add(new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 16), mats.primary));
+
+            [1, -1].forEach((s) => {
+                const eye = makeCompoundEye(0.15, 130, 0.52);
+                eye.position.set(s * 0.19, 0.04, 0.08);
+                eye.rotation.y = s * 1.15;
+                head.add(eye);
+                regExplode(rig, eye, s * 0.36, 0.14, 0.14);
+
+                const antCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(s * 0.08, 0.16, 0.14),
+                    new THREE.Vector3(s * 0.28, 0.48, 0.65),
+                    new THREE.Vector3(s * 0.52, 0.62, 1.28)
+                ]);
+                head.add(new THREE.Mesh(new THREE.TubeGeometry(antCurve, 18, 0.015, 8, false), mats.darkFrame));
+                const club = new THREE.Mesh(new THREE.CapsuleGeometry(0.032, 0.08, 8, 10).rotateX(Math.PI / 3), mats.accent);
+                club.position.set(s * 0.52, 0.62, 1.28);
+                head.add(club);
+            });
+
+            // Espiritrompa de 30 Eslabones Tipo Resorte de Reloj
+            const proboscisRoot = new THREE.Group();
+            proboscisRoot.position.set(0, -0.14, 0.18);
+            head.add(proboscisRoot);
+            const probLinks = [];
+            let pParent = proboscisRoot;
+            for (let i = 0; i < 30; i++) {
+                const link = new THREE.Group();
+                link.position.z = i === 0 ? 0 : 0.048;
+                pParent.add(link);
+                const seg = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.016 * (1 - i * 0.02), 0.018 * (1 - i * 0.02), 0.052, 8).rotateX(Math.PI / 2),
+                    i % 2 === 0 ? mats.accent : mats.darkFrame
+                );
+                seg.position.z = 0.025;
+                link.add(seg);
+                probLinks.push(link);
+                pParent = link;
+            }
+            rig.anchors.proboscis = probLinks[12];
+
+            // ALAS MORPHO ESTRICTAMENTE SIN SOLAPAMIENTO:
+            // Ala Anterior: z en [+0.26, +2.15] | Ala Posterior Golondrina: z en [-2.55, +0.10] (~0.16 canal libre!)
+            const forePoly = [
+                [0.05, 0.34], [0.55, 0.95], [1.45, 1.78], [2.42, 2.12],
+                [2.68, 1.82], [2.52, 1.05], [2.15, 0.44], [1.15, 0.28], [0.05, 0.26]
+            ];
+            const foreVeins = [
+                [[0.05, 0.34], [1.2, 1.56], [2.50, 2.04]],
+                [[0.15, 0.31], [1.3, 1.15], [2.56, 1.52]],
+                [[0.20, 0.29], [1.4, 0.78], [2.42, 0.95]],
+                [[0.20, 0.27], [1.2, 0.42], [2.12, 0.46]]
+            ];
+
+            const hindPoly = [
+                [0.05, 0.08], [1.05, 0.10], [1.92, -0.18], [2.05, -0.82],
+                [1.76, -1.52], [1.58, -2.42], [1.34, -1.78], [0.85, -1.92], [0.28, -1.48], [0.05, -0.45]
+            ];
+            const hindVeins = [
+                [[0.05, 0.06], [1.05, 0.06], [1.88, -0.22]],
+                [[0.12, -0.05], [1.20, -0.58], [1.96, -0.85]],
+                [[0.12, -0.15], [1.15, -1.15], [1.58, -2.36]],
+                [[0.10, -0.26], [0.75, -1.35], [0.85, -1.86]]
+            ];
+
+            // Geometría de Microescama Fotónica Recortada Estrictamente dentro de la Silueta
+            const scaleTileGeo = new THREE.BoxGeometry(0.055, 0.006, 0.068);
+            function addClippedMicroScales(wingGroup, poly, side, marginPolyScale = 0.86, ocellus = null) {
+                // Calculamos centroide para encoger levemente el polígono de margen interior
+                let cx = 0, cz = 0;
+                poly.forEach(([x, z]) => { cx += x; cz += z; });
+                cx /= poly.length; cz /= poly.length;
+                const insetPoly = poly.map(([x, z]) => [cx + (x - cx) * marginPolyScale, cz + (z - cz) * marginPolyScale]);
+
+                const validPts = [];
+                for (let gx = 0.18; gx <= 2.55; gx += 0.088) {
+                    for (let gz = -2.35; gz <= 2.05; gz += 0.092) {
+                        if (!pointInPoly2D(gx, gz, insetPoly)) continue;
+                        if (ocellus && Math.hypot(gx - ocellus[0], gz - ocellus[1]) < ocellus[2]) continue;
+                        validPts.push([gx * side, gz]);
+                    }
+                }
+                const inst = new THREE.InstancedMesh(scaleTileGeo, mats.secondary, validPts.length);
+                const d = new THREE.Object3D();
+                validPts.forEach(([sx, sz], idx) => {
+                    d.position.set(sx, 0.013, sz);
+                    d.rotation.set(0.08, side * -0.12, 0);
+                    d.updateMatrix();
+                    inst.setMatrixAt(idx, d.matrix);
+                });
+                wingGroup.add(inst);
+                regExplode(rig, inst, 0, 0.24, 0);
+            }
+
+            const bWings = [];
+            [1, -1].forEach((s) => {
+                const fwPivot = new THREE.Group();
+                fwPivot.position.set(s * 0.24, 0.14, 0.0);
+                thorax.add(fwPivot);
+
+                const fw = makeVeinedWing(forePoly, foreVeins, s, mats.wingMembrane, mats.accent);
+                fwPivot.add(fw);
+                addClippedMicroScales(fw, forePoly, s, 0.85, null);
+                regExplode(rig, fwPivot, s * 0.65, 0.42, 0.25);
+                bWings.push({ pivot: fwPivot, s, isFore: true });
+                if (s === 1) rig.anchors.forewing = fwPivot;
+
+                const hwPivot = new THREE.Group();
+                hwPivot.position.set(s * 0.22, 0.11, 0.0);
+                thorax.add(hwPivot);
+
+                const hw = makeVeinedWing(hindPoly, hindVeins, s, mats.wingMembrane, mats.accent);
+                hwPivot.add(hw);
+                addClippedMicroScales(hw, hindPoly, s, 0.84, [1.28, -1.25, 0.24]);
+
+                // Ocelo Joya Concéntrico en el Ala Posterior
+                const ocellusRing = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.018, 10, 24).rotateX(Math.PI / 2), mats.accent);
+                ocellusRing.position.set(s * 1.28, 0.014, -1.25);
+                hw.add(ocellusRing);
+                const ocellusCore = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.016, 20), mats.coreGlow);
+                ocellusCore.position.set(s * 1.28, 0.012, -1.25);
+                hw.add(ocellusCore);
+
+                regExplode(rig, hwPivot, s * 0.62, 0.24, -0.28);
+                bWings.push({ pivot: hwPivot, s, isFore: false });
+                if (s === -1) rig.anchors.hindwing = hwPivot;
+            });
+
+            // Abdomen Esbelto de 8 Segmentos + 6 Patas Delicadas
+            const abdomen = new THREE.Group();
+            abdomen.position.set(0, -0.02, -0.46);
+            thorax.add(abdomen);
+            regExplode(rig, abdomen, 0, -0.06, -0.45);
+            for (let a = 0; a < 8; a++) {
+                const r = 0.21 * (1 - a * 0.075);
+                const seg = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r, 0.19, 16).rotateX(Math.PI / 2), a % 2 === 0 ? mats.primary : mats.darkFrame);
+                seg.position.z = -a * 0.19;
+                abdomen.add(seg);
+                const band = new THREE.Mesh(new THREE.TorusGeometry(r, 0.012, 8, 20), mats.accent);
+                band.position.z = -a * 0.19 - 0.08;
+                abdomen.add(band);
+            }
+            rig.anchors.abdomen = abdomen;
+
+            const mLegs = [
+                { s: 1, z: 0.26 }, { s: -1, z: 0.26 },
+                { s: 1, z: 0.0 },  { s: -1, z: 0.0 },
+                { s: 1, z: -0.24 }, { s: -1, z: -0.24 }
+            ].map((ld) => {
+                const l = makeArticulatedLeg(rig, ld.s, 0.58, 0.68, false, mats.darkFrame);
+                l.root.position.set(ld.s * 0.20, -0.20, ld.z);
+                thorax.add(l.root);
+                regExplode(rig, l.root, ld.s * 0.45, -0.30, 0);
+                return l;
+            });
+
+            rig.callouts = [
+                { id: '01', key: 'proboscis', title: 'ESPIRITROMPA RESORTE 30-LINK', sub: 'Sifón Galea Enrollado/Desplegable', desc: 'Trompa horológica de 30 eslabones que pasa de espiral compacta a curva de libación.', off: [110, -55] },
+                { id: '02', key: 'forewing', title: 'ALA ANTERIOR FALCADA MORPHO', sub: 'Microescamas Fotónicas Recortadas', desc: 'Dominio anterior [+0.26, +2.15] con microescamas InstancedMesh filtradas estrictamente en su silueta.', off: [120, -60] },
+                { id: '03', key: 'hindwing', title: 'ALA POSTERIOR COLA GOLONDRINA', sub: 'Ocelos Joya + Canal Libre 0.16u', desc: 'Dominio posterior [-2.55, +0.10] sin solapamiento alar y con ocelos concéntricos.', off: [-125, -45] },
+                { id: '04', key: 'core', title: 'NÚCLEO CAM-ROCKER LEPIDÓPTERO', sub: 'Bielas de Aleteo Clap-and-Fling', desc: 'Mecanismo de levas y engranajes que acopla el batido alar con la oscilación vertical.', off: [-115, -70] },
+                { id: '05', key: 'abdomen', title: 'ABDOMEN ARTICULADO 8 TERGITOS', sub: 'Anillos de Latón sobre Espina', desc: 'Ocho segmentos ligeros con juntas metálicas continuas sin huecos flotantes.', off: [-105, 50] }
+            ];
+
+            rig.update = (t, dt, st) => {
+                const flutter = st.mode === 'live' || st.mode === 'slowmo';
+                const bask = st.mode === 'secondary';
+                const rest = st.mode === 'static';
+
+                hatch.position.y = 0.08 + st.hatchBlend * 0.34 + st.explode * 0.58;
+
+                // Clap-and-Fling con desfase ala anterior/posterior y rebote vertical acoplado
+                const flapPhase = t * 9.5;
+                if (flutter) {
+                    rig.body.position.y = 1.56 - Math.sin(flapPhase) * 0.15;
+                    rig.body.rotation.x = 0.08 + Math.cos(flapPhase) * 0.07;
+                } else {
+                    rig.body.position.y = THREE.MathUtils.lerp(rig.body.position.y, 1.05, 0.14);
+                    rig.body.rotation.x = 0.04;
+                }
+
+                bWings.forEach((w) => {
+                    if (flutter) {
+                        const lag = w.isFore ? 0 : -0.24;
+                        const ang = Math.sin(flapPhase + lag) * 0.96 + 0.14;
+                        w.pivot.rotation.z = w.s * ang;
+                        w.pivot.rotation.x = Math.cos(flapPhase + lag) * 0.10;
+                    } else if (bask) {
+                        // Baño Solar: Planforma dorsal extendida para apreciar el canal limpio entre alas
+                        w.pivot.rotation.z = w.s * (0.04 + Math.sin(t * 1.6) * 0.03);
+                        w.pivot.rotation.x = 0;
+                    } else if (rest) {
+                        // Reposo Dorsal Vertical
+                        w.pivot.rotation.z = w.s * 1.38;
+                        w.pivot.rotation.x = 0;
+                    }
+                });
+
+                // Acción Especial: Desenrollar Espiritrompa
+                const unfurl = st.specialBlend;
+                probLinks.forEach((lk, i) => {
+                    const coiledCurl = 0.34 + i * 0.016;
+                    const extendedProbe = i < 10 ? -0.04 : 0.055;
+                    lk.rotation.x = THREE.MathUtils.lerp(coiledCurl, extendedProbe, unfurl);
+                });
+
+                mLegs.forEach((l) => {
+                    if (flutter) {
+                        solve2BoneLegIK(l, new THREE.Vector3(l.side * 0.45, 0.85, l.root.position.z + 0.1));
+                    } else {
+                        solve2BoneLegIK(l, new THREE.Vector3(l.side * 0.72, 0.0, l.root.position.z));
+                    }
+                });
+            };
+
+            return enableShadows(rig);
+        }
+
+        // ----------------------------------------------------------------------------
+        // 05 · LUCIÉRNAGA (PHOTINUS-MK.VIII — Capucha Pronotal + Linterna Bioluminiscente A5–A7)
+        // ----------------------------------------------------------------------------
+        function buildFireflyRig() {
+            const rig = createBaseRig('firefly');
+            rig.body.position.set(0, 1.24, 0.05);
+            rig.root.add(rig.body);
+
+            const thorax = new THREE.Group();
+            rig.body.add(thorax);
+            const core = makeHorologicalCore(rig, mats.lanternCore);
+            core.scale.setScalar(0.84);
+            thorax.add(core);
+            rig.anchors.core = core;
+
+            // Capucha Pronotal Photinus (Quilla Obsidiana, Cámaras Carmesí y Ventana Ámbar)
+            const pronotum = new THREE.Group();
+            pronotum.position.set(0, 0.18, 0.72);
+            thorax.add(pronotum);
+            regExplode(rig, pronotum, 0, 0.48, 0.42);
+            rig.anchors.hood = pronotum;
+
+            const hoodShell = new THREE.Mesh(new THREE.SphereGeometry(0.56, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.52), mats.primary);
+            hoodShell.scale.set(0.96, 0.54, 1.18);
+            hoodShell.rotation.x = 0.15;
+            pronotum.add(hoodShell);
+
+            const hoodRim = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.022, 10, 32).rotateX(Math.PI / 2 - 0.15), mats.accent);
+            hoodRim.scale.set(0.96, 1.16, 1);
+            pronotum.add(hoodRim);
+
+            [1, -1].forEach((s) => {
+                const pad = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mats.crimsonPad);
+                pad.scale.set(0.75, 0.35, 1.15);
+                pad.position.set(s * 0.24, 0.10, -0.02);
+                pronotum.add(pad);
+            });
+            const sightWin = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), mats.amberSensor);
+            sightWin.scale.set(1.1, 0.4, 0.9);
+            sightWin.position.set(0, 0.14, 0.36);
+            pronotum.add(sightWin);
+
+            // Cabeza Cobijada bajo el Pronoto + Ojos Compuestos + Antenas Serradas 11-Seg
+            const head = new THREE.Group();
+            head.position.set(0, -0.02, 0.78);
+            thorax.add(head);
+            regExplode(rig, head, 0, -0.16, 0.56);
+            head.add(new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 16), mats.primary));
+
+            [1, -1].forEach((s) => {
+                const eye = makeCompoundEye(0.15, 120, 0.5);
+                eye.position.set(s * 0.20, 0, 0.10);
+                eye.rotation.y = s * 1.1;
+                head.add(eye);
+
+                const ant = new THREE.Group();
+                ant.position.set(s * 0.10, 0.06, 0.22);
+                head.add(ant);
+                for (let sg = 0; sg < 11; sg++) {
+                    const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.095, 5).rotateX(Math.PI / 2), sg % 2 === 0 ? mats.darkFrame : mats.accent);
+                    tooth.position.set(s * sg * 0.032, sg * 0.018, sg * 0.072);
+                    ant.add(tooth);
+                }
+            });
+
+            // Élitros Estilizados con Franjas de Latón + Alas Traseras Fibra Óptica
+            const fElytra = [];
+            const fWings = [];
+            [1, -1].forEach((s) => {
+                const ep = new THREE.Group();
+                ep.position.set(s * 0.05, 0.26, 0.22);
+                thorax.add(ep);
+
+                const phiS = s > 0 ? 0 : Math.PI * 0.5;
+                const eMesh = new THREE.Mesh(new THREE.SphereGeometry(0.54, 24, 18, phiS, Math.PI * 0.5, 0, Math.PI * 0.88), mats.primary);
+                eMesh.rotation.x = -Math.PI / 2;
+                eMesh.rotation.z = s > 0 ? 0 : Math.PI * 0.5;
+                eMesh.scale.set(0.92, 2.05, 0.62);
+                eMesh.position.set(-s * 0.03, -0.22, -0.92);
+                ep.add(eMesh);
+
+                const racingStripe = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.025, 1.72), mats.accent);
+                racingStripe.position.set(s * 0.26, -0.02, -0.90);
+                ep.add(racingStripe);
+
+                regExplode(rig, ep, s * 0.65, 0.58, -0.18);
+                fElytra.push({ ep, s });
+                if (s === 1) rig.anchors.elytra = ep;
+
+                const hw = makeVeinedWing(
+                    [[0, 0.05], [1.65, 0.34], [1.85, -0.08], [1.15, -0.44], [0, -0.24]],
+                    [[[0, 0.05], [1.75, 0.22]], [[0.1, -0.06], [1.45, -0.18]]],
+                    s, mats.wingMembrane, mats.lanternCore
+                );
+                hw.position.set(s * 0.22, 0.18, 0.04);
+                thorax.add(hw);
+                regExplode(rig, hw, s * 0.72, 0.32, -0.12);
+                fWings.push({ hw, s });
+            });
+
+            // Abdomen A1–A4 + LINTERNA BIOLUMINISCENTE TRI-CÁMARA A5–A7 + PointLight + Sprites Halo
+            const abdomen = new THREE.Group();
+            abdomen.position.set(0, -0.06, -0.36);
+            thorax.add(abdomen);
+            regExplode(rig, abdomen, 0, -0.14, -0.45);
+
+            for (let a = 0; a < 4; a++) {
+                const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.36 - a * 0.015, 0.37 - a * 0.015, 0.22, 20).rotateX(Math.PI / 2), mats.darkFrame);
+                seg.position.z = -a * 0.22;
+                abdomen.add(seg);
+            }
+
+            const lanternChambers = [];
+            for (let c = 0; c < 3; c++) {
+                const ch = new THREE.Group();
+                ch.position.z = -0.92 - c * 0.26;
+                abdomen.add(ch);
+                const r = 0.31 - c * 0.045;
+
+                // Reflector Parabólico Dorsal + Bobina de Cobre + Fotóforo Luciferina + Difusor Borosilicato
+                const reflector = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.02, r * 0.96, 0.22, 20, 1, false, -Math.PI * 0.5, Math.PI).rotateX(Math.PI / 2), mats.accent);
+                ch.add(reflector);
+
+                const chamberMat = mats.lanternCore.clone();
+                const photophore = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.82, r * 0.78, 0.20, 18).rotateX(Math.PI / 2), chamberMat);
+                ch.add(photophore);
+
+                const diffuser = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.98, r * 0.92, 0.23, 20).rotateX(Math.PI / 2), mats.glassShell);
+                ch.add(diffuser);
+
+                const haloMat = new THREE.SpriteMaterial({
+                    map: glowHaloTex, color: 0xc8ff2e, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false
+                });
+                const sprite = new THREE.Sprite(haloMat);
+                sprite.scale.setScalar(1.45 - c * 0.2);
+                sprite.position.y = -0.06;
+                ch.add(sprite);
+
+                regExplode(rig, ch, 0, -0.25 - c * 0.14, -0.18 * (c + 1));
+                lanternChambers.push({ ch, chamberMat, haloMat, sprite });
+            }
+            rig.anchors.lantern = lanternChambers[1].ch;
+
+            // Luz Puntual Real-Time bajo el Abdomen
+            const lanternPointLight = new THREE.PointLight(0xc8ff2e, 4.2, 8.5, 1.6);
+            lanternPointLight.position.set(0, -0.22, -1.18);
+            abdomen.add(lanternPointLight);
+
+            // 6 Patas Articuladas
+            const fLegs = [
+                { s: 1, z: 0.42, foot: [1.0, 0, 1.15], tri: 0 }, { s: -1, z: 0.42, foot: [-1.0, 0, 1.15], tri: 1 },
+                { s: 1, z: 0.0, foot: [1.28, 0, 0.05], tri: 1 },  { s: -1, z: 0.0, foot: [-1.28, 0, 0.05], tri: 0 },
+                { s: 1, z: -0.42, foot: [1.18, 0, -1.15], tri: 0 }, { s: -1, z: -0.42, foot: [-1.18, 0, -1.15], tri: 1 }
+            ].map((ld) => {
+                const l = makeArticulatedLeg(rig, ld.s, 0.74, 0.86, true, mats.darkFrame);
+                l.root.position.set(ld.s * 0.30, -0.20, ld.z);
+                thorax.add(l.root);
+                regExplode(rig, l.root, ld.s * 0.58, -0.26, 0);
+                l.restFoot = new THREE.Vector3(...ld.foot);
+                l.tri = ld.tri;
+                return l;
+            });
+
+            rig.callouts = [
+                { id: '01', key: 'hood', title: 'CAPUCHA PRONOTAL PHOTINUS', sub: 'Quilla Obsidiana + Cámaras Carmesí', desc: 'Escudo convexo protector con almohadillas laterales carmesí y ventana óptica ámbar.', off: [110, -65] },
+                { id: '02', key: 'elytra', title: 'ÉLITROS CON FRANJA DE LATÓN', sub: 'Reflectores Internos Dorados', desc: 'Estuches aerodinámicos oscuros con molduras de latón que liberan las alas traseras.', off: [120, -25] },
+                { id: '03', key: 'core', title: 'EXCITADOR BIO-HOROLÓGICO', sub: 'Generador de Impulsos 562nm', desc: 'Tren de engranajes y dinamo torácica que alimenta los pulsos de cortejo J-Flash.', off: [-120, -60] },
+                { id: '04', key: 'lantern', title: 'LINTERNA TRI-CÁMARA A5–A7', sub: 'Luciferina + Borosilicato + PointLight', desc: 'Tres cámaras bioluminiscentes independientes con ondas síncronas e iluminación real del piso.', off: [-120, 45] }
+            ];
+
+            rig.update = (t, dt, st, worldFloorPool) => {
+                const flying = st.mode === 'live' || st.mode === 'slowmo';
+                const walking = st.mode === 'secondary';
+                const surge = st.specialBlend;
+
+                const openAmt = st.hatchMode === 'open' ? 1 : (st.hatchMode === 'closed' ? 0 : (flying ? 1 : Math.min(1, st.explode * 1.4)));
+                fElytra.forEach((e) => {
+                    e.ep.rotation.z = -e.s * openAmt * 0.76;
+                    e.ep.rotation.x = openAmt * 0.30;
+                });
+
+                fWings.forEach((w) => {
+                    if (flying && openAmt > 0.4) {
+                        w.hw.visible = true;
+                        w.hw.rotation.z = w.s * (0.14 + Math.sin(t * 26) * 0.58);
+                        w.hw.rotation.y = 0;
+                    } else {
+                        w.hw.rotation.z = 0;
+                        w.hw.rotation.y = -w.s * (1 - openAmt) * 1.32;
+                    }
+                });
+
+                // Trazo Ascendente J-Stroke de Cortejo en Vuelo
+                const jCycle = (t * 0.55) % 1;
+                const jStroke = flying ? Math.pow(Math.sin(jCycle * Math.PI), 2.2) : 0;
+                rig.body.position.y = THREE.MathUtils.lerp(rig.body.position.y, flying ? 1.42 + jStroke * 0.36 : 0.98, 0.14);
+                rig.body.rotation.x = flying ? 0.10 + jStroke * 0.18 : 0;
+
+                // Onda Bioluminiscente A5 -> A6 -> A7 + Destello Sobrecarga
+                let totalGlow = 0;
+                lanternChambers.forEach((lc, idx) => {
+                    const wave = 0.32 + 0.68 * Math.max(0, Math.sin(t * 3.4 - idx * 0.75));
+                    const level = THREE.MathUtils.lerp(wave, 1.85, surge);
+                    totalGlow += level;
+                    lc.chamberMat.emissiveIntensity = 1.2 + level * 3.2;
+                    lc.haloMat.opacity = THREE.MathUtils.clamp(0.22 + level * 0.56, 0, 1);
+                    const sc = (1.25 - idx * 0.15) * (0.85 + level * 0.48);
+                    lc.sprite.scale.set(sc, sc, 1);
+                });
+
+                const avgGlow = totalGlow / 3;
+                lanternPointLight.intensity = avgGlow * 5.2;
+
+                if (worldFloorPool) {
+                    worldFloorPool.opacity = THREE.MathUtils.clamp(avgGlow * 0.46, 0.08, 0.88);
+                }
+
+                fLegs.forEach((l, idx) => {
+                    if (flying) {
+                        solve2BoneLegIK(l, new THREE.Vector3(l.side * 0.72, 0.52, l.root.position.z + (idx < 2 ? 0.28 : -0.22)));
+                    } else if (walking) {
+                        const ph = (st.gait + (l.tri ? 0.5 : 0)) % 1;
+                        const ft = l.restFoot.clone();
+                        if (ph < 0.5) ft.z += (0.5 - ph * 2) * 0.42;
+                        else {
+                            const u = (ph - 0.5) * 2;
+                            ft.z += (-0.5 + u) * 0.42;
+                            ft.y = Math.sin(u * Math.PI) * 0.22;
+                        }
+                        solve2BoneLegIK(l, ft);
+                    } else {
+                        solve2BoneLegIK(l, l.restFoot);
+                    }
+                });
+            };
+
+            return enableShadows(rig);
+        }
+
+        // ----------------------------------------------------------------------------
+        // 06 · LIBÉLULA (ANAX-MK.IX — Ojos Holópticos 360° + 4 Pistones + 4 Alas Anisoptera + S1–S10)
+        // ----------------------------------------------------------------------------
+        function buildDragonflyRig() {
+            const rig = createBaseRig('dragonfly');
+            rig.body.position.set(0, 1.65, 0.35);
+            rig.root.add(rig.body);
+
+            // Sintórax Oblicuo + Motor de 4 Pistones de Accionamiento Directo
+            const synthorax = new THREE.Group();
+            rig.body.add(synthorax);
+
+            const bodyShell = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.72, 14, 20).rotateX(Math.PI / 2 - 0.24), mats.primary);
+            synthorax.add(bodyShell);
+
+            const directPistons = [];
+            const pistonHub = new THREE.Group();
+            pistonHub.position.set(0, 0.14, 0.02);
+            synthorax.add(pistonHub);
+            rig.anchors.pistons = pistonHub;
+
+            const pCoords = [[0.14, 0.24], [-0.14, 0.24], [0.15, -0.16], [-0.15, -0.16]];
+            pCoords.forEach(([px, pz], idx) => {
+                const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.28, 14), mats.accent);
+                barrel.position.set(px, 0, pz);
+                pistonHub.add(barrel);
+                const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.30, 12), mats.chrome);
+                rod.position.y = 0.12;
+                barrel.add(rod);
+                directPistons.push({ rod, isFore: idx < 2 });
+            });
+
+            const synHatch = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.48), mats.secondary);
+            synHatch.scale.set(0.9, 0.75, 1.45);
+            synHatch.position.set(0, 0.24, 0.02);
+            synthorax.add(synHatch);
+            regExplode(rig, synHatch, 0, 0.62, 0.08);
+
+            // Cabeza Cardán Holóptica 360° + Máscara Labial Prensil de 2 Etapas
+            const head = new THREE.Group();
+            head.position.set(0, 0.14, 0.88);
+            synthorax.add(head);
+            regExplode(rig, head, 0, 0.16, 0.62);
+
+            [1, -1].forEach((s) => {
+                const holopticEye = makeCompoundEye(0.24, 180, 0.66);
+                holopticEye.position.set(s * 0.17, 0.05, 0.10);
+                holopticEye.rotation.y = s * 0.85;
+                head.add(holopticEye);
+                regExplode(rig, holopticEye, s * 0.42, 0.18, 0.15);
+                if (s === 1) rig.anchors.holoptic = holopticEye;
+            });
+
+            // Máscara Labial Prensil Articulada
+            const labialStage1 = new THREE.Group();
+            labialStage1.position.set(0, -0.16, 0.04);
+            head.add(labialStage1);
+            const arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.38), mats.titanium);
+            arm1.position.z = 0.18;
+            labialStage1.add(arm1);
+
+            const labialStage2 = new THREE.Group();
+            labialStage2.position.z = 0.36;
+            labialStage1.add(labialStage2);
+            const arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.05, 0.36), mats.accent);
+            arm2.position.z = 0.18;
+            labialStage2.add(arm2);
+            [1, -1].forEach((s) => {
+                const hook = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.16, 8).rotateZ(s * 1.1), mats.chrome);
+                hook.position.set(s * 0.08, 0, 0.38);
+                labialStage2.add(hook);
+            });
+            rig.anchors.labium = labialStage2;
+
+            // 4 ALAS ANISOPTERA ESTRICTAMENTE SIN SOLAPAMIENTO (Nodo + Pterostigma)
+            const dForePoly = [[0, 0.34], [1.45, 0.52], [3.05, 0.50], [3.18, 0.34], [2.45, 0.16], [0.45, 0.16]];
+            const dForeVeins = [[[0, 0.34], [1.5, 0.50], [3.10, 0.44]], [[0.1, 0.25], [1.8, 0.32], [2.95, 0.32]]];
+
+            const dHindPoly = [[0, -0.06], [1.35, -0.04], [2.88, -0.08], [2.98, -0.28], [2.15, -0.52], [0.55, -0.62], [0.05, -0.38]];
+            const dHindVeins = [[[0, -0.06], [1.4, -0.05], [2.92, -0.14]], [[0.1, -0.22], [1.5, -0.34], [2.65, -0.34]]];
+
+            const dWings = [];
+            [1, -1].forEach((s) => {
+                const fw = makeVeinedWing(dForePoly, dForeVeins, s);
+                fw.position.set(s * 0.28, 0.26, 0.12);
+                // Nodo y Pterostigma
+                const pteroF = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.022, 0.06), mats.accent);
+                pteroF.position.set(s * 2.75, 0.01, 0.46);
+                fw.add(pteroF);
+                synthorax.add(fw);
+                regExplode(rig, fw, s * 0.78, 0.48, 0.26);
+                dWings.push({ w: fw, s, isFore: true });
+                if (s === 1) rig.anchors.wings = fw;
+
+                const hw = makeVeinedWing(dHindPoly, dHindVeins, s);
+                hw.position.set(s * 0.28, 0.22, -0.12);
+                const pteroH = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.022, 0.06), mats.accent);
+                pteroH.position.set(s * 2.62, 0.01, -0.10);
+                hw.add(pteroH);
+                synthorax.add(hw);
+                regExplode(rig, hw, s * 0.78, 0.28, -0.26);
+                dWings.push({ w: hw, s, isFore: false });
+            });
+
+            // Abdomen Elongado S1–S10 + Cercos Terminales
+            const abdomenPivot = new THREE.Group();
+            abdomenPivot.position.set(0, -0.02, -0.56);
+            synthorax.add(abdomenPivot);
+            regExplode(rig, abdomenPivot, 0, -0.06, -0.45);
+            rig.anchors.abdomen = abdomenPivot;
+
+            for (let sg = 0; sg < 10; sg++) {
+                const segGrp = new THREE.Group();
+                segGrp.position.z = -sg * 0.27;
+                abdomenPivot.add(segGrp);
+                const r = sg === 1 ? 0.13 : (0.16 - sg * 0.006);
+                const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.94, r, 0.26, 16).rotateX(Math.PI / 2), sg % 2 === 0 ? mats.primary : mats.secondary);
+                segGrp.add(cyl);
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.013, 8, 20), mats.accent);
+                ring.position.z = -0.12;
+                segGrp.add(ring);
+                regExplode(rig, segGrp, 0, 0, -sg * 0.11);
+            }
+            [1, -1].forEach((s) => {
+                const cercus = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.24, 8).rotateX(-Math.PI / 2), mats.accent);
+                cercus.position.set(s * 0.055, 0, -2.76);
+                abdomenPivot.add(cercus);
+            });
+
+            // 6 Patas Raptoriales en Cesta Frontal
+            const dLegs = [0.46, 0.24, 0.02].flatMap((zPos) => [1, -1].map((s) => {
+                const l = makeArticulatedLeg(rig, s, 0.56, 0.64, false, mats.darkFrame);
+                l.root.position.set(s * 0.22, -0.24, zPos);
+                synthorax.add(l.root);
+                regExplode(rig, l.root, s * 0.45, -0.32, 0.15);
+                return l;
+            }));
+
+            rig.callouts = [
+                { id: '01', key: 'holoptic', title: 'OJOS HOLÓPTICOS 360°', sub: '360 Facetas Envolventes + Cardán', desc: 'Cúpulas ópticas envolventes estabilizadas con horizonte activo.', off: [110, -65] },
+                { id: '02', key: 'labium', title: 'MÁSCARA LABIAL PRENSIL', sub: ' Pinza Extensible de 2 Etapas', desc: 'Mandíbula inferior balística plegada bajo la cabeza que se proyecta en ataque.', off: [115, 25] },
+                { id: '03', key: 'pistons', title: 'MOTOR 4 PISTONES DIRECTOS', sub: 'Accionamiento Alar Independiente', desc: 'Cuatro cilindros alternativos que impulsan cada ala con desfase controlado.', off: [-120, -65] },
+                { id: '04', key: 'wings', title: '4 ALAS ANISOPTERA + PTEROSTIGMA', sub: 'Contrafase 180° Sin Solapamiento', desc: 'Alas anteriores y posteriores separadas con nodo estructural y contrapeso pterostigma.', off: [125, -20] },
+                { id: '05', key: 'abdomen', title: 'ABDOMEN S1–S10 + CERCOS', sub: '10 Segmentos + Pose Obelisco', desc: 'Fuselaje estabilizador articulado capaz de elevarse hacia el cenit.', off: [-115, 45] }
+            ];
+
+            rig.update = (t, dt, st) => {
+                const hover = st.mode === 'live' || st.mode === 'slowmo';
+                const glide = st.mode === 'secondary';
+                const strikeObelisk = st.specialBlend;
+
+                synHatch.position.y = 0.24 + st.hatchBlend * 0.36 + st.explode * 0.62;
+                rig.body.position.y = THREE.MathUtils.lerp(rig.body.position.y, (hover || glide) ? 1.68 + Math.sin(t * 4.2) * 0.07 : 1.02, 0.14);
+
+                // Contrafase 180° auténtica de Libélula entre Alas Anteriores y Posteriores
+                const ph = t * 28;
+                dWings.forEach((dw) => {
+                    if (hover) {
+                        const phaseOffset = dw.isFore ? 0 : Math.PI;
+                        dw.w.rotation.z = dw.s * (0.06 + Math.sin(ph + phaseOffset) * 0.56);
+                        dw.w.rotation.x = Math.cos(ph + phaseOffset) * 0.18;
+                    } else if (glide) {
+                        dw.w.rotation.z = dw.s * (0.04 + Math.sin(t * 2) * 0.03);
+                        dw.w.rotation.x = 0;
+                    } else {
+                        dw.w.rotation.z = dw.s * -0.06;
+                        dw.w.rotation.x = 0;
+                    }
+                });
+
+                directPistons.forEach((dp) => {
+                    const phaseOffset = dp.isFore ? 0 : Math.PI;
+                    dp.rod.position.y = 0.10 + (hover ? Math.sin(ph + phaseOffset) * 0.08 : 0);
+                });
+
+                // Acción Especial: Ataque Labial Balístico + Pose Obelisco Solar S1–S10
+                labialStage1.rotation.x = THREE.MathUtils.lerp(2.55, 0.28, strikeObelisk);
+                labialStage2.rotation.x = THREE.MathUtils.lerp(-2.45, -0.15, strikeObelisk);
+                abdomenPivot.rotation.x = strikeObelisk * 1.12 + Math.sin(t * 2.5) * 0.03;
+
+                dLegs.forEach((l, idx) => {
+                    if (hover || glide) {
+                        solve2BoneLegIK(l, new THREE.Vector3(l.side * 0.34, 1.15, l.root.position.z + 0.55));
+                    } else {
+                        solve2BoneLegIK(l, new THREE.Vector3(l.side * 0.85, 0, l.root.position.z + (1 - Math.floor(idx / 2)) * 0.4));
+                    }
+                });
+            };
+
+            return enableShadows(rig);
+        }
+
+        // ----------------------------------------------------------------------------
+        // 07 · HORMIGA (MYRMECIA-MK.X — Cabeza Bilobulada + Mandíbulas + Doble Pecíolo + Reactor Fórmico + Cristal)
+        // ----------------------------------------------------------------------------
+        function buildAntRig() {
+            const rig = createBaseRig('ant');
+            rig.body.position.set(0, 1.14, 0.05);
+            rig.root.add(rig.body);
+
+            // Alitrunk Arqueado sin Alas + Núcleo Horológico
+            const alitrunk = new THREE.Group();
+            rig.body.add(alitrunk);
+            const core = makeHorologicalCore(rig, mats.coreGlow);
+            alitrunk.add(core);
+            rig.anchors.core = core;
+
+            const sternite = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 1.05, 12, 18).rotateX(Math.PI / 2), mats.secondary);
+            sternite.position.y = -0.06;
+            alitrunk.add(sternite);
+
+            const aHatches = [];
+            [1, -1].forEach((s) => {
+                const ah = new THREE.Group();
+                ah.position.set(s * 0.04, 0.26, 0.05);
+                alitrunk.add(ah);
+                const phiS = s > 0 ? 0 : Math.PI * 0.5;
+                const sh = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 16, phiS, Math.PI * 0.5, 0, Math.PI * 0.86), mats.primary);
+                sh.rotation.x = -Math.PI / 2;
+                sh.rotation.z = s > 0 ? 0 : Math.PI * 0.5;
+                sh.scale.set(0.92, 1.75, 0.80);
+                sh.position.set(-s * 0.03, -0.18, 0);
+                ah.add(sh);
+                regExplode(rig, ah, s * 0.52, 0.55, 0);
+                aHatches.push({ ah, s });
+            });
+
+            // Cabeza Soldado Bilobulada + Antenas Geniculadas 85° + Mandíbulas Serradas 6 Dientes
+            const head = new THREE.Group();
+            head.position.set(0, 0.10, 1.06);
+            alitrunk.add(head);
+            regExplode(rig, head, 0, 0.16, 0.65);
+
+            [1, -1].forEach((s) => {
+                const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), mats.primary);
+                lobe.scale.set(0.84, 0.72, 1.16);
+                lobe.position.set(s * 0.19, 0.06, 0.34);
+                head.add(lobe);
+                regExplode(rig, lobe, s * 0.42, 0.26, 0.08);
+
+                const eye = makeCompoundEye(0.16, 130, 0.45);
+                eye.position.set(s * 0.40, 0.12, 0.44);
+                eye.rotation.y = s * 1.12;
+                head.add(eye);
+            });
+
+            const genAntennae = [];
+            const mandibles = [];
+            [1, -1].forEach((s) => {
+                // Antena Geniculada (Escapo + Codo 85° + Funículo)
+                const antRoot = new THREE.Group();
+                antRoot.position.set(s * 0.14, 0.16, 0.72);
+                head.add(antRoot);
+                const scape = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.68, 10).rotateX(Math.PI / 2), mats.secondary);
+                scape.position.set(s * 0.16, 0.16, 0.30);
+                scape.rotation.y = s * 0.45;
+                scape.rotation.x = -0.35;
+                antRoot.add(scape);
+
+                const elbow = new THREE.Group();
+                elbow.position.set(s * 0.31, 0.28, 0.58);
+                antRoot.add(elbow);
+                elbow.add(new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), mats.accent));
+                for (let f = 0; f < 8; f++) {
+                    const fs = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.016, 0.075, 8).rotateX(Math.PI / 2), f === 7 ? mats.amberSensor : mats.darkFrame);
+                    fs.position.set(0, -f * 0.045, 0.05 + f * 0.068);
+                    fs.rotation.x = 0.55;
+                    elbow.add(fs);
+                }
+                genAntennae.push({ antRoot, elbow, s });
+                if (s === -1) rig.anchors.antennae = elbow;
+
+                // Mandíbula Trituradora con 6 Dientes de Cromo + Ariete Hidráulico
+                const jawPivot = new THREE.Group();
+                jawPivot.position.set(s * 0.27, -0.08, 0.76);
+                head.add(jawPivot);
+                jawPivot.add(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.16, 14), mats.accent));
+
+                const jawCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(s * 0.06, 0, 0.36),
+                    new THREE.Vector3(-s * 0.20, 0, 0.78)
+                ]);
+                jawPivot.add(new THREE.Mesh(new THREE.TubeGeometry(jawCurve, 16, 0.055, 10, false), mats.secondary));
+
+                for (let td = 0; td < 6; td++) {
+                    const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.07, 8).rotateZ(s * 1.45), mats.chrome);
+                    tooth.position.set(-s * (0.04 + td * 0.025), 0, 0.20 + td * 0.095);
+                    jawPivot.add(tooth);
+                }
+
+                const hAnchor = new THREE.Object3D();
+                hAnchor.position.set(s * 0.36, -0.08, 0.38);
+                head.add(hAnchor);
+                const jAnchor = new THREE.Object3D();
+                jAnchor.position.set(s * 0.06, 0, 0.20);
+                jawPivot.add(jAnchor);
+                makeHydraulicPiston(rig, head, hAnchor, jAnchor, 0.024);
+
+                regExplode(rig, jawPivot, s * 0.35, -0.18, 0.45);
+                mandibles.push({ jawPivot, s });
+                if (s === 1) rig.anchors.mandibles = jawPivot;
+            });
+
+            // Cristal Geodésico de Carga Pesada (Acción Especial #07)
+            const payload = new THREE.Group();
+            payload.position.set(0, -0.06, 1.38);
+            payload.visible = false;
+            head.add(payload);
+            const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.30, 1), mats.coreGlow);
+            payload.add(crystal);
+            const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(0.35, 0), new THREE.MeshStandardMaterial({ color: 0xd89b3c, metalness: 0.92, roughness: 0.2, wireframe: true }));
+            payload.add(cage);
+
+            // Cintura de Doble Nodo (Pecíolo + Postpecíolo) + Gáster con Reactor Fórmico
+            const waist = new THREE.Group();
+            waist.position.set(0, -0.04, -0.86);
+            alitrunk.add(waist);
+
+            const node1 = new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 14), mats.primary);
+            node1.position.set(0, 0.06, -0.14);
+            waist.add(node1);
+            const node2 = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 14), mats.primary);
+            node2.position.set(0, 0.06, -0.44);
+            waist.add(node2);
+            waist.add(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.10, 0.56, 14).rotateX(Math.PI / 2), mats.titanium));
+            rig.anchors.waist = node1;
+
+            const gaster = new THREE.Group();
+            gaster.position.set(0, 0.02, -0.66);
+            waist.add(gaster);
+            regExplode(rig, gaster, 0, 0, -0.45);
+
+            // Reactor de Ácido Fórmico Interno
+            const reactor = new THREE.Group();
+            reactor.position.set(0, 0.02, -0.68);
+            gaster.add(reactor);
+            reactor.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.52, 12, 18).rotateX(Math.PI / 2), mats.coreGlow));
+            reactor.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.62, 14, 20).rotateX(Math.PI / 2), mats.glassShell));
+            rig.anchors.reactor = reactor;
+
+            const gShells = [];
+            [0.42, 0.54, 0.50, 0.38, 0.24].forEach((r, idx) => {
+                const tg = new THREE.Group();
+                tg.position.set(0, 0.04, -0.22 - idx * 0.30);
+                gaster.add(tg);
+                const sh = new THREE.Mesh(new THREE.SphereGeometry(r, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), idx % 2 === 0 ? mats.secondary : mats.primary);
+                sh.scale.set(1, 0.92, 0.85);
+                tg.add(sh);
+                const st = new THREE.Mesh(new THREE.SphereGeometry(r * 0.94, 20, 12, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5), mats.secondary);
+                st.scale.set(1, 0.82, 0.85);
+                st.position.set(0, 0, -0.22 - idx * 0.30);
+                gaster.add(st);
+                regExplode(rig, tg, 0, 0.50 + idx * 0.07, -idx * 0.14);
+                regExplode(rig, st, 0, -0.38, -idx * 0.12);
+                gShells.push({ tg, idx });
+            });
+
+            // 6 Patas Hidráulicas Soldado (Marcha Trípode a ras de suelo y = 0)
+            const aLegs = [
+                { s: 1, z: 0.62, foot: [1.15, 0, 1.42], tri: 0 }, { s: -1, z: 0.62, foot: [-1.15, 0, 1.42], tri: 1 },
+                { s: 1, z: 0.04, foot: [1.48, 0, 0.10], tri: 1 }, { s: -1, z: 0.04, foot: [-1.48, 0, 0.10], tri: 0 },
+                { s: 1, z: -0.52, foot: [1.38, 0, -1.36], tri: 0 }, { s: -1, z: -0.52, foot: [-1.38, 0, -1.36], tri: 1 }
+            ].map((ld) => {
+                const l = makeArticulatedLeg(rig, ld.s, 0.94, 1.06, true, mats.primary);
+                l.root.position.set(ld.s * 0.28, -0.16, ld.z);
+                alitrunk.add(l.root);
+                regExplode(rig, l.root, ld.s * 0.68, -0.20, ld.z * 0.25);
+                l.restFoot = new THREE.Vector3(...ld.foot);
+                l.tri = ld.tri;
+                return l;
+            });
+
+            rig.callouts = [
+                { id: '01', key: 'mandibles', title: 'MANDÍBULAS SERRADAS 6 DIENTES', sub: 'Arietes Hidráulicos + Agarre Pesado', desc: 'Mandíbulas de soldado accionadas por cilindros de latón y cromo para izar cargas geodésicas.', off: [110, -60] },
+                { id: '02', key: 'antennae', title: 'ANTENAS GENICULADAS 85°', sub: 'Escapo + Codo de Latón + Funículo', desc: 'Antenas acodadas características de Formicidae con barrido quimiosensorial.', off: [-120, -65] },
+                { id: '03', key: 'core', title: 'MOTOR HOROLÓGICO ALITRUNK', sub: 'Engranajes Involuta + Eje Hexápodo', desc: 'Transmisión central alojada bajo el tórax arqueado sin alas de casta soldado.', off: [115, -65] },
+                { id: '04', key: 'waist', title: 'CINTURA DOBLE PECÍOLO', sub: 'Nodos Pecíolo + Postpecíolo', desc: 'Articulación doble tipo Myrmecia sobre eje de titanio para máxima torsión.', off: [-115, -25] },
+                { id: '05', key: 'reactor', title: 'REACTOR DE ÁCIDO FÓRMICO', sub: 'Ampolla Borosilicato en Gáster', desc: 'Cámara interna luminiscente visible al abrir las placas dorsales del gáster.', off: [-115, 50] }
+            ];
+
+            rig.update = (t, dt, st) => {
+                const marching = st.mode === 'live' || st.mode === 'slowmo';
+                const guard = st.mode === 'secondary';
+                const heavyLoad = st.specialBlend;
+
+                aHatches.forEach((h) => { h.ah.rotation.z = -h.s * st.hatchBlend * 0.58; });
+                gShells.forEach((g) => { g.tg.rotation.x = st.hatchBlend * (0.20 + g.idx * 0.04); });
+
+                rig.body.position.y = 1.14 + (marching ? Math.sin(st.gait * Math.PI * 4) * 0.032 : 0) - heavyLoad * 0.04;
+                head.rotation.x = -heavyLoad * 0.26 - (guard ? 0.18 : 0) + Math.sin(t * 2.2) * 0.025;
+
+                payload.visible = heavyLoad > 0.02;
+                payload.scale.setScalar(Math.max(0.001, heavyLoad));
+                crystal.rotation.y = t * 1.1;
+
+                const jawAng = THREE.MathUtils.lerp(guard ? 0.42 : 0.20 + Math.sin(t * 3) * 0.04, 0.12, heavyLoad);
+                mandibles.forEach((m) => { m.jawPivot.rotation.y = m.s * jawAng; });
+
+                genAntennae.forEach((a, idx) => {
+                    a.antRoot.rotation.x = Math.sin(t * 3.8 + idx) * 0.10;
+                    a.elbow.rotation.x = Math.cos(t * 4.5 + idx) * 0.12;
+                });
+
+                waist.rotation.x = (guard ? 0.25 : 0) + Math.sin(t * 2.5) * 0.03;
+
+                aLegs.forEach((l) => {
+                    if (marching) {
+                        const ph = (st.gait + (l.tri ? 0.5 : 0)) % 1;
+                        const ft = l.restFoot.clone();
+                        if (ph < 0.5) {
+                            ft.z += (0.5 - ph * 2) * 0.48;
+                        } else {
+                            const u = (ph - 0.5) * 2;
+                            ft.z += (-0.5 + u) * 0.48;
+                            ft.y = Math.sin(u * Math.PI) * 0.26;
+                        }
+                        solve2BoneLegIK(l, ft);
+                    } else {
+                        solve2BoneLegIK(l, l.restFoot);
+                    }
+                });
+            };
+
+            return enableShadows(rig);
+        }
+
+        const RIG_BUILDERS = {
+            wasp: buildWaspRig,
+            beetle: buildBeetleRig,
+            spider: buildSpiderRig,
+            butterfly: buildButterflyRig,
+            firefly: buildFireflyRig,
+            dragonfly: buildDragonflyRig,
+            ant: buildAntRig
+        };
+
+        // ============================================================================
+        // 5. GESTIÓN DE CACHÉ DE ESPECÍMENES, UI DINÁMICA Y ETIQUETAS 3D
+        // ============================================================================
+        const rigStageRoot = new THREE.Group();
+        scene.add(rigStageRoot);
+        const rigCache = {};
+        let activeSpecIndex = 0;
+        let activeRig = null;
+
+        const state = {
+            mode: 'live',          // 'live' | 'slowmo' | 'secondary' | 'static'
+            hatchMode: 'auto',     // 'auto' | 'open' | 'closed'
+            hatchBlend: 0,
+            explodeTarget: 0,
+            explode: 0,
+            timeScale: 1.0,
+            specialActive: false,
+            specialBlend: 0,
+            finishKey: 'native',
+            autoNightFirefly: true,
+            manualBgLocked: false,
+            userDayBg: '#eef2f7',
+            calloutsForced: false,
+            hudHidden: false,
+            deckCollapsed: false,
+            gait: 0,
+            clock: 0,
+            revealSpin: 0,
+            camTween: null
+        };
+
+        // Elementos DOM
+        const headerTitle = document.getElementById('header-title');
+        const headerSub = document.getElementById('header-sub');
+        const unitDot = document.getElementById('unit-dot');
+        const nativeSwatchDot = document.getElementById('native-swatch-dot');
+        const topQuickStrip = document.getElementById('top-quick-strip');
+        const specimenCardsGrid = document.getElementById('specimen-cards-grid');
+        const specialActionBtn = document.getElementById('special-action-btn');
+        const modeBtnSec = document.getElementById('mode-btn-sec');
+        const modeReadout = document.getElementById('mode-readout');
+        const labelsContainer = document.getElementById('labels-container');
+        const leaderSvg = document.getElementById('leader-svg');
+        const inspectorCard = document.getElementById('part-inspector');
+        const inspCode = document.getElementById('insp-code');
+        const inspTitle = document.getElementById('insp-title');
+        const inspDesc = document.getElementById('insp-desc');
+
+        let activeCalloutNodes = [];
+
+        function rebuildCalloutDOM(rig) {
+            labelsContainer.innerHTML = '';
+            leaderSvg.innerHTML = '';
+            inspectorCard.style.opacity = '0';
+
+            activeCalloutNodes = rig.callouts.map((def) => {
+                const el = document.createElement('div');
+                el.className = 'part-label';
+                el.style.opacity = '0';
+                el.innerHTML = `<span class="code">${def.id} //</span>${def.title}<span class="sub">${def.sub}</span>`;
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('stroke', 'var(--leader-stroke)');
+                line.setAttribute('stroke-width', '1.25');
+                line.setAttribute('stroke-dasharray', '3 3');
+                leaderSvg.appendChild(line);
+
+                const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                dot.setAttribute('r', '3.2');
+                dot.setAttribute('fill', 'var(--accent-bright)');
+                leaderSvg.appendChild(dot);
+
+                el.addEventListener('click', () => {
+                    const anchor = rig.anchors[def.key];
+                    if (!anchor) return;
+                    const wp = new THREE.Vector3();
+                    anchor.getWorldPosition(wp);
+                    flyCamera(wp.clone().add(new THREE.Vector3(2.2, 1.4, 2.4)), wp);
+                    inspCode.textContent = `${def.id} // ${def.title}`;
+                    inspTitle.textContent = def.sub;
+                    inspDesc.textContent = def.desc;
+                    inspectorCard.style.opacity = '1';
+                });
+
+                labelsContainer.appendChild(el);
+                return { def, el, line, dot };
+            });
+        }
+
+        function applyMaterialPalette(spec) {
+            const pal = state.finishKey === 'native' ? spec.nativePalette : EDITION_PALETTES[state.finishKey];
+            mats.primary.color.setHex(pal.primary);
+            mats.secondary.color.setHex(pal.secondary);
+            mats.accent.color.setHex(pal.accent);
+            mats.titanium.color.setHex(pal.titanium);
+            mats.wingMembrane.color.setHex(pal.wing);
+            mats.coreGlow.color.setHex(pal.glow);
+            mats.coreGlow.emissive.setHex(pal.glow);
+        }
+
+        function flyCamera(posVec, targetVec) {
+            state.camTween = {
+                sPos: camera.position.clone(),
+                ePos: posVec.clone(),
+                sTar: controls.target.clone(),
+                eTar: targetVec.clone(),
+                t: 0
+            };
+        }
+
+        // Motor de Color de Fondo con Luminancia Adaptativa y Transición Suave
+        const bgPickerTop = document.getElementById('bg-picker-top');
+        const bgHexTop = document.getElementById('bg-hex-top');
+        const bgPickerDeck = document.getElementById('bg-picker-deck');
+        const bgHexDeck = document.getElementById('bg-hex-deck');
+        const swatchBtns = document.querySelectorAll('.swatch-btn');
+
+        function setStudioBackdrop(hexStr, fromUser = false) {
+            const clean = hexStr.toLowerCase();
+            if (fromUser) {
+                state.manualBgLocked = true;
+                state.userDayBg = clean;
+            }
+            targetBgColor.set(clean);
+
+            bgPickerTop.value = clean;
+            bgPickerDeck.value = clean;
+            bgHexTop.textContent = clean.toUpperCase();
+            bgHexDeck.textContent = clean.toUpperCase();
+            swatchBtns.forEach((b) => b.classList.toggle('active', b.dataset.bg.toLowerCase() === clean));
+
+            const L = 0.2126 * targetBgColor.r + 0.7152 * targetBgColor.g + 0.0722 * targetBgColor.b;
+            const isLight = L > 0.22;
+
+            cadRingMat.color.setHex(isLight ? 0x334155 : 0x94a3b8);
+            cadRingMat.opacity = isLight ? 0.26 : 0.22;
+            gridMat.opacity = isLight ? 0.42 : 0.20;
+            contactShadowMat.opacity = isLight ? 0.36 : 0.62;
+
+            const rs = document.documentElement.style;
+            if (isLight) {
+                rs.setProperty('--hud-bg', 'rgba(255, 255, 255, 0.85)');
+                rs.setProperty('--hud-border', 'rgba(15, 23, 42, 0.12)');
+                rs.setProperty('--text-main', '#0f172a');
+                rs.setProperty('--text-muted', '#475569');
+                rs.setProperty('--text-faint', '#64748b');
+                rs.setProperty('--pill-bg', 'rgba(241, 245, 249, 0.90)');
+                rs.setProperty('--pill-border', 'rgba(15, 23, 42, 0.12)');
+                rs.setProperty('--subbox-bg', 'rgba(15, 23, 42, 0.04)');
+                rs.setProperty('--track-bg', 'rgba(15, 23, 42, 0.15)');
+                rs.setProperty('--leader-stroke', 'rgba(15, 23, 42, 0.45)');
+                rs.setProperty('--accent-bright', '#b45309');
+                rs.setProperty('--accent-soft', 'rgba(180, 83, 9, 0.14)');
+                rs.setProperty('--panel-shadow', '0 18px 46px rgba(15, 23, 42, 0.13)');
+            } else {
+                rs.setProperty('--hud-bg', 'rgba(12, 18, 30, 0.85)');
+                rs.setProperty('--hud-border', 'rgba(148, 163, 184, 0.22)');
+                rs.setProperty('--text-main', '#f8fafc');
+                rs.setProperty('--text-muted', '#cbd5e1');
+                rs.setProperty('--text-faint', '#94a3b8');
+                rs.setProperty('--pill-bg', 'rgba(30, 41, 59, 0.84)');
+                rs.setProperty('--pill-border', 'rgba(148, 163, 184, 0.22)');
+                rs.setProperty('--subbox-bg', 'rgba(255, 255, 255, 0.05)');
+                rs.setProperty('--track-bg', 'rgba(255, 255, 255, 0.18)');
+                rs.setProperty('--leader-stroke', 'rgba(226, 232, 240, 0.58)');
+                rs.setProperty('--accent-bright', '#f59e0b');
+                rs.setProperty('--accent-soft', 'rgba(245, 158, 11, 0.22)');
+                rs.setProperty('--panel-shadow', '0 18px 48px rgba(0, 0, 0, 0.52)');
+            }
+        }
+
+        // Selección de Espécimen (0..6)
+        function selectSpecimen(index) {
+            const idx = (index + SPECIMEN_CATALOG.length) % SPECIMEN_CATALOG.length;
+            activeSpecIndex = idx;
+            const spec = SPECIMEN_CATALOG[idx];
+
+            // Quitar espécimen anterior de la escena para mantener 60 FPS puros
+            if (activeRig) {
+                rigStageRoot.remove(activeRig.root);
+            }
+
+            if (!rigCache[spec.id]) {
+                rigCache[spec.id] = RIG_BUILDERS[spec.id]();
+            }
+            activeRig = rigCache[spec.id];
+            rigStageRoot.add(activeRig.root);
+
+            // Reiniciar acción especial al cambiar y dar sutil giro de presentación
+            state.specialActive = false;
+            state.specialBlend = 0;
+            specialActionBtn.classList.remove('active');
+            state.revealSpin = 0.36;
+
+            // Actualizar Textos y Botones Dinámicos
+            headerTitle.textContent = `UNIDAD ${spec.num}/07 · ${spec.code} (${spec.name.toUpperCase()})`;
+            headerSub.textContent = spec.subtitle;
+            unitDot.style.backgroundColor = spec.dotColor;
+            nativeSwatchDot.style.backgroundColor = spec.dotColor;
+            specialActionBtn.innerHTML = `<span>${spec.specialLabel}</span>`;
+            modeBtnSec.textContent = spec.secondaryLabel;
+            updateModeReadout();
+
+            // Resaltar Píldoras Rápidas Superiores y Tarjetas del Panel
+            document.querySelectorAll('.quick-spec-pill').forEach((el, i) => el.classList.toggle('active', i === idx));
+            document.querySelectorAll('.spec-card').forEach((el, i) => el.classList.toggle('active', i === idx));
+
+            // Aplicar Paleta de Materiales y Reconstruir Etiquetas 3D del Espécimen
+            applyMaterialPalette(spec);
+            rebuildCalloutDOM(activeRig);
+
+            // Pool de Piso exclusivo para Luciérnaga (#05)
+            floorGlowPool.visible = spec.id === 'firefly';
+            if (spec.id !== 'firefly') floorGlowPoolMat.opacity = 0;
+
+            // Asistencia Inteligente Auto-Noche en Luciérnaga
+            if (state.autoNightFirefly && !state.manualBgLocked) {
+                if (spec.id === 'firefly') {
+                    setStudioBackdrop('#080c14', false);
+                } else {
+                    setStudioBackdrop('#eef2f7', false);
+                }
+            }
+
+            // Encuadre de Cámara Suave
+            flyCamera(new THREE.Vector3(...spec.camPos), new THREE.Vector3(...spec.camTarget));
+        }
+
+        // Poblar Píldoras Superiores y Grid de 7 Tarjetas en el Panel
+        SPECIMEN_CATALOG.forEach((spec, idx) => {
+            const pill = document.createElement('button');
+            pill.className = 'quick-spec-pill hud-btn rounded-xl px-2 py-1 mono text-[9px] whitespace-nowrap flex items-center gap-1 shrink-0';
+            pill.innerHTML = `<span class="font-bold">${spec.num}</span><span>${spec.name}</span>`;
+            pill.addEventListener('click', () => selectSpecimen(idx));
+            topQuickStrip.appendChild(pill);
+
+            const card = document.createElement('button');
+            card.className = 'spec-card rounded-xl p-1.5 flex flex-col items-center justify-center gap-0.5 text-center';
+            card.innerHTML = `
+                <div class="flex items-center gap-1">
+                    <span class="mono text-[8.5px] font-bold" style="color:${spec.dotColor}">${spec.num}</span>
+                    ${spec.svg}
+                </div>
+                <span class="mono text-[8.5px] font-semibold truncate w-full">${spec.name}</span>
+            `;
+            card.addEventListener('click', () => selectSpecimen(idx));
+            specimenCardsGrid.appendChild(card);
+        });
+
+        document.getElementById('prev-spec-btn').addEventListener('click', () => selectSpecimen(activeSpecIndex - 1));
+        document.getElementById('next-spec-btn').addEventListener('click', () => selectSpecimen(activeSpecIndex + 1));
+
+        // ============================================================================
+        // 6. EVENTOS DEL PANEL DE INGENIERÍA Y ATAJOS DE TECLADO
+        // ============================================================================
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const speedSlider = document.getElementById('speed-slider');
+        const speedVal = document.getElementById('speed-val');
+
+        function updateModeReadout() {
+            const spec = SPECIMEN_CATALOG[activeSpecIndex];
+            const map = {
+                live: 'ACCIÓN / VUELO EN VIVO',
+                slowmo: 'CÁMARA LENTA 10%',
+                secondary: spec.secondaryLabel.toUpperCase(),
+                static: 'REPOSO ESTÁTICO'
+            };
+            modeReadout.textContent = map[state.mode] || 'ACCIÓN EN VIVO';
+        }
+
+        modeBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.mode = btn.dataset.mode;
+                modeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+                if (state.mode === 'slowmo') state.timeScale = 0.10;
+                else if (state.timeScale < 0.2) state.timeScale = 1.00;
+                speedSlider.value = state.timeScale;
+                speedVal.textContent = state.timeScale.toFixed(2) + 'x';
+                updateModeReadout();
+            });
+        });
+
+        speedSlider.addEventListener('input', (e) => {
+            state.timeScale = parseFloat(e.target.value);
+            speedVal.textContent = state.timeScale.toFixed(2) + 'x';
+        });
+
+        specialActionBtn.addEventListener('click', () => {
+            state.specialActive = !state.specialActive;
+            specialActionBtn.classList.toggle('active', state.specialActive);
+        });
+
+        const hatchBtns = document.querySelectorAll('.hatch-btn');
+        hatchBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.hatchMode = btn.dataset.hatch;
+                hatchBtns.forEach((b) => b.classList.toggle('active', b === btn));
+            });
+        });
+
+        const explodeSlider = document.getElementById('explode-slider');
+        const explodeVal = document.getElementById('explode-val');
+        const toggleExplodeBtn = document.getElementById('toggle-explode-btn');
+
+        function setExplodePct(pct) {
+            const c = THREE.MathUtils.clamp(pct, 0, 100);
+            state.explodeTarget = c / 100;
+            explodeSlider.value = c;
+            explodeVal.textContent = Math.round(c) + '%';
+            toggleExplodeBtn.classList.toggle('active', c > 5);
+            if (c <= 14 && !state.calloutsForced) inspectorCard.style.opacity = '0';
+        }
+        explodeSlider.addEventListener('input', (e) => setExplodePct(parseFloat(e.target.value)));
+        toggleExplodeBtn.addEventListener('click', () => setExplodePct(state.explodeTarget > 0.25 ? 0 : 78));
+
+        const finishBtns = document.querySelectorAll('.finish-btn');
+        finishBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                state.finishKey = btn.dataset.finish;
+                finishBtns.forEach((b) => b.classList.toggle('active', b === btn));
+                applyMaterialPalette(SPECIMEN_CATALOG[activeSpecIndex]);
+            });
+        });
+
+        const camBtns = document.querySelectorAll('.cam-btn');
+        camBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                camBtns.forEach((b) => b.classList.toggle('active', b === btn));
+                const spec = SPECIMEN_CATALOG[activeSpecIndex];
+                const baseT = new THREE.Vector3(...spec.camTarget);
+                const view = btn.dataset.cam;
+                if (view === 'iso') flyCamera(new THREE.Vector3(...spec.camPos), baseT);
+                else if (view === 'dorsal') flyCamera(new THREE.Vector3(0.01, 9.6, 0.15), baseT);
+                else if (view === 'front') flyCamera(new THREE.Vector3(1.8, 2.2, 5.2), baseT.clone().add(new THREE.Vector3(0, 0.1, 0.8)));
+                else if (view === 'core') flyCamera(new THREE.Vector3(3.1, 2.5, 1.4), baseT);
+            });
+        });
+
+        // Selectores de Fondo y Auto-Noche
+        bgPickerTop.addEventListener('input', (e) => setStudioBackdrop(e.target.value, true));
+        bgPickerDeck.addEventListener('input', (e) => setStudioBackdrop(e.target.value, true));
+        swatchBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                // Si elige Estudio Claro #eef2f7 y Auto-Noche está marcado, desbloquea el modo automático
+                const chosen = btn.dataset.bg.toLowerCase();
+                setStudioBackdrop(chosen, true);
+                if (chosen === '#eef2f7' && state.autoNightFirefly) state.manualBgLocked = false;
+            });
+        });
+
+        const autoNightToggle = document.getElementById('auto-night-toggle');
+        const autoNightBadge = document.getElementById('auto-night-badge');
+        autoNightToggle.addEventListener('change', (e) => {
+            state.autoNightFirefly = e.target.checked;
+            state.manualBgLocked = false;
+            autoNightBadge.textContent = state.autoNightFirefly ? 'ACTIVO' : 'MANUAL';
+            if (state.autoNightFirefly) {
+                const isFirefly = SPECIMEN_CATALOG[activeSpecIndex].id === 'firefly';
+                setStudioBackdrop(isFirefly ? '#080c14' : '#eef2f7', false);
+            }
+        });
+
+        // Colapsar Panel [C], Etiquetas 3D [L] y Ocultar HUD [H]
+        const controlDeck = document.getElementById('control-deck');
+        const expandDeckPill = document.getElementById('expand-deck-pill');
+        const collapseDeckBtn = document.getElementById('collapse-deck-btn');
+        const hudHeader = document.getElementById('hud-header');
+        const topBgPill = document.getElementById('top-bg-pill');
+        const calloutsTopBtn = document.getElementById('callouts-top-btn');
+        const hideHudBtn = document.getElementById('hide-hud-btn');
+
+        function setDeckCollapsed(col) {
+            state.deckCollapsed = col;
+            if (state.hudHidden) return;
+            controlDeck.classList.toggle('deck-collapsed', col);
+            expandDeckPill.classList.toggle('deck-collapsed', !col);
+        }
+        collapseDeckBtn.addEventListener('click', () => setDeckCollapsed(true));
+        expandDeckPill.addEventListener('click', () => setDeckCollapsed(false));
+
+        calloutsTopBtn.addEventListener('click', () => {
+            state.calloutsForced = !state.calloutsForced;
+            calloutsTopBtn.classList.toggle('active', state.calloutsForced);
+            if (!state.calloutsForced && state.explode <= 0.14) inspectorCard.style.opacity = '0';
+        });
+
+        function toggleHud() {
+            state.hudHidden = !state.hudHidden;
+            hideHudBtn.textContent = state.hudHidden ? 'Mostrar HUD [H]' : 'Ocultar HUD [H]';
+            hideHudBtn.classList.toggle('active', state.hudHidden);
+            hudHeader.classList.toggle('hud-hidden', state.hudHidden);
+            topBgPill.classList.toggle('hud-hidden', state.hudHidden);
+            calloutsTopBtn.classList.toggle('hud-hidden', state.hudHidden);
+            if (state.hudHidden) {
+                controlDeck.classList.add('deck-collapsed');
+                expandDeckPill.classList.add('deck-collapsed');
+                inspectorCard.style.opacity = '0';
+            } else {
+                setDeckCollapsed(state.deckCollapsed);
+            }
+        }
+        hideHudBtn.addEventListener('click', toggleHud);
+
+        // Atajos de Teclado: 1–7, Flechas Izq/Der, [C], [H], [L], [E]
+        window.addEventListener('keydown', (e) => {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+            const k = e.key.toLowerCase();
+            if (k >= '1' && k <= '7') selectSpecimen(parseInt(k, 10) - 1);
+            else if (e.key === 'ArrowLeft') selectSpecimen(activeSpecIndex - 1);
+            else if (e.key === 'ArrowRight') selectSpecimen(activeSpecIndex + 1);
+            else if (k === 'c') setDeckCollapsed(!state.deckCollapsed);
+            else if (k === 'h') toggleHud();
+            else if (k === 'l') calloutsTopBtn.click();
+            else if (k === 'e') toggleExplodeBtn.click();
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = safeW() / safeH();
+            camera.updateProjectionMatrix();
+            renderer.setSize(safeW(), safeH());
+        });
+
+        // ============================================================================
+        // 7. BUCLE PRINCIPAL DE SIMULACIÓN A 60 FPS
+        // ============================================================================
+        const fpsPill = document.getElementById('fps-pill');
+        let lastT = performance.now();
+        let frames = 0;
+        let fpsTime = 0;
+        const _proj = new THREE.Vector3();
+
+        // Inicializar en Estudio Claro con Unidad 01 (Avispa)
+        setStudioBackdrop('#eef2f7', false);
+        selectSpecimen(0);
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const rawDt = Math.min((now - lastT) / 1000, 0.05);
+            lastT = now;
+
+            frames++;
+            fpsTime += rawDt;
+            if (fpsTime >= 0.5) {
+                fpsPill.textContent = `${Math.round(frames / fpsTime)} FPS`;
+                frames = 0;
+                fpsTime = 0;
+            }
+
+            // Interpolación Suave del Color de Fondo del Estudio
+            currentBgColor.lerp(targetBgColor, 1 - Math.exp(-rawDt * 7.0));
+            scene.background.copy(currentBgColor);
+            scene.fog.color.copy(currentBgColor);
+            const isLightNow = (0.2126 * currentBgColor.r + 0.7152 * currentBgColor.g + 0.0722 * currentBgColor.b) > 0.22;
+            stageDiscMat.color.copy(currentBgColor).offsetHSL(0, 0, isLightNow ? -0.035 : 0.038);
+
+            // Vuelo Suave de Cámara
+            if (state.camTween) {
+                state.camTween.t = Math.min(1, state.camTween.t + rawDt * 2.2);
+                const ease = 1 - Math.pow(1 - state.camTween.t, 3);
+                camera.position.lerpVectors(state.camTween.sPos, state.camTween.ePos, ease);
+                controls.target.lerpVectors(state.camTween.sTar, state.camTween.eTar, ease);
+                if (state.camTween.t >= 1) state.camTween = null;
+            }
+            controls.update();
+
+            const dt = rawDt * state.timeScale;
+            state.clock += dt;
+
+            // Mezclas Suaves Globales
+            state.explode = THREE.MathUtils.lerp(state.explode, state.explodeTarget, 1 - Math.exp(-rawDt * 8.5));
+            state.specialBlend = THREE.MathUtils.lerp(state.specialBlend, state.specialActive ? 1 : 0, 1 - Math.exp(-rawDt * 9.0));
+            const targetH = state.hatchMode === 'open' ? 1 : (state.hatchMode === 'closed' ? 0 : Math.min(1, state.explode * 1.35));
+            state.hatchBlend = THREE.MathUtils.lerp(state.hatchBlend, targetH, 1 - Math.exp(-rawDt * 8.0));
+
+            // Giro Sutil de Revelación al Cambiar Espécimen
+            state.revealSpin = THREE.MathUtils.lerp(state.revealSpin, 0, 1 - Math.exp(-rawDt * 5.5));
+            rigStageRoot.rotation.y = state.revealSpin;
+
+            if (activeRig) {
+                // Fase de Marcha y Desplazamiento de Cuadrícula cuando Camina
+                const specId = activeRig.id;
+                const isGroundWalker =
+                    (specId === 'ant' && (state.mode === 'live' || state.mode === 'slowmo')) ||
+                    (specId === 'spider' && (state.mode === 'live' || state.mode === 'slowmo')) ||
+                    (specId === 'beetle' && state.mode === 'secondary') ||
+                    (specId === 'firefly' && state.mode === 'secondary');
+
+                if (isGroundWalker) {
+                    state.gait = (state.gait + dt * 1.65) % 1.0;
+                    gridTex.offset.y = (gridTex.offset.y - dt * 0.78) % 1.0;
+                }
+
+                // 1. Vista Explosionada Universal
+                for (let i = 0; i < activeRig.explodeItems.length; i++) {
+                    const obj = activeRig.explodeItems[i];
+                    obj.position.copy(obj.userData.basePos).addScaledVector(obj.userData.explodeVec, state.explode);
+                }
+
+                // 2. Rotación de Engranajes Internos
+                const gearSpin = state.mode === 'static' ? 0.6 : 4.2;
+                for (let i = 0; i < activeRig.gears.length; i++) {
+                    const g = activeRig.gears[i];
+                    if (g.axis === 'x') g.mesh.rotation.x += dt * gearSpin * g.speed;
+                    else g.mesh.rotation.z += dt * gearSpin * g.speed;
+                }
+
+                // 3. Cinemática Específica del Espécimen Activo
+                activeRig.update(state.clock, dt, state, floorGlowPoolMat);
+
+                // 4. Actualizar Cilindros Hidráulicos Telescópicos Vivos
+                activeRig.root.updateMatrixWorld(true);
+                updateRigHydraulics(activeRig);
+
+                // 5. Proyección de Etiquetas Técnicas 3D Dinámicas
+                const showLabels = !state.hudHidden && (state.calloutsForced || state.explode > 0.14);
+                const vw = safeW();
+                const vh = safeH();
+                for (let i = 0; i < activeCalloutNodes.length; i++) {
+                    const cn = activeCalloutNodes[i];
+                    const anchor = activeRig.anchors[cn.def.key];
+                    if (!showLabels || !anchor) {
+                        cn.el.style.opacity = '0';
+                        cn.el.style.pointerEvents = 'none';
+                        cn.line.style.display = 'none';
+                        cn.dot.style.display = 'none';
+                        continue;
+                    }
+                    anchor.getWorldPosition(_proj);
+                    _proj.project(camera);
+                    if (_proj.z > 1.0) {
+                        cn.el.style.opacity = '0';
+                        cn.line.style.display = 'none';
+                        cn.dot.style.display = 'none';
+                        continue;
+                    }
+                    const ax = (_proj.x * 0.5 + 0.5) * vw;
+                    const ay = (-_proj.y * 0.5 + 0.5) * vh;
+                    const lx = THREE.MathUtils.clamp(ax + cn.def.off[0], 95, vw - 95);
+                    const ly = THREE.MathUtils.clamp(ay + cn.def.off[1], 58, vh - 46);
+
+                    cn.el.style.left = `${lx}px`;
+                    cn.el.style.top = `${ly}px`;
+                    cn.el.style.opacity = '1';
+                    cn.el.style.pointerEvents = 'auto';
+
+                    cn.line.style.display = 'block';
+                    cn.line.setAttribute('x1', ax.toFixed(1));
+                    cn.line.setAttribute('y1', ay.toFixed(1));
+                    cn.line.setAttribute('x2', lx.toFixed(1));
+                    cn.line.setAttribute('y2', ly.toFixed(1));
+
+                    cn.dot.style.display = 'block';
+                    cn.dot.setAttribute('cx', ax.toFixed(1));
+                    cn.dot.setAttribute('cy', ay.toFixed(1));
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        requestAnimationFrame(animate);
+    </script>
+</body>
+</html>
